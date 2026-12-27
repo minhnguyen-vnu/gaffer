@@ -67,6 +67,7 @@ Gaffer.UI = (() => {
     shell(screens[tab]());
     if (at) [...root.querySelectorAll('.top [data-do]')].find(el => el.dataset.do === at)?.focus({ preventScroll: true }); // the keyboard stays on the button
     if (G.Save.blocked) G.Save.ask(); // the question about the other tab is still open
+    G.Login.offer(); // and so may be the one about the account
     root.scrollTop = y;
     for (const el of root.querySelectorAll('.slide')) { const on = el.querySelector('[aria-pressed=true]'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - 60; } // rows that slide sideways start at the chosen button
   }
@@ -87,7 +88,13 @@ Gaffer.UI = (() => {
     root.append(el);
     el.querySelector('.x').focus({ preventScroll: true });
   }
-  const closeSheet = () => root.querySelector('.sheet')?.remove();
+  const closers = [];
+  /** `f` is called whenever a sheet has been closed. */
+  const onClose = f => closers.push(f);
+  function closeSheet() {
+    const el = root.querySelector('.sheet');
+    if (el) { el.remove(); closers.forEach(f => f()); }
+  }
 
   // ---------- events ----------
   Object.assign(actions, {
@@ -97,7 +104,7 @@ Gaffer.UI = (() => {
     tab(k) { state.sel = null; state.sq = 'team'; state.day = null; state.month = null; show(k); },
     close: closeSheet,
     /** On a phone the small buttons of the header live here, with words. */
-    menu() { sheet(`<h2 style="padding-inline-end:46px">More</h2><div class="kinds">${[['savefile', 'Save to a file', 'The game also saves by itself after every match.'], ['sound', G.Sound.on ? 'Turn the sound off' : 'Turn the sound on', ''], ['help', 'Help for this page', ''], ['exit', 'Main menu', 'Your career is saved.']].map(([k, t, d]) => `<button data-do="from:${k}"><b>${t}</b>${d}</button>`).join('')}</div><h3 class="sub">Language</h3>${Lang.picker('dark')}`, true); },
+    menu() { sheet(`<h2 style="padding-inline-end:46px">More</h2><div class="kinds">${[['savefile', 'Save to a file', 'The game also saves by itself after every match.'], ['account'], ['sound', G.Sound.on ? 'Turn the sound off' : 'Turn the sound on', ''], ['help', 'Help for this page', ''], ['exit', 'Main menu', 'Your career is saved.']].map(([k, t, d]) => k === 'account' ? G.Login.place('menu') : `<button data-do="from:${k}"><b>${t}</b>${d}</button>`).join('')}</div><h3 class="sub">Language</h3>${Lang.picker('dark')}`, true); },
     from(k) { closeSheet(); actions[k](); },
   });
   const refresh = () => { if (root.querySelector('.top')) show(state.tab, true); };
@@ -127,6 +134,6 @@ Gaffer.UI = (() => {
     U.title();
     return root;
   }
-  const U = { mount, show, shell, sheet, closeSheet, toast, refresh, screens, actions, portrait, strengths, legs, today, roundBtn, SOUND, crest, sticker, pos, rt, many, meter, formDots, esc, on, lum, safeColor, group, get root() { return root; }, get state() { return state; } };
+  const U = { mount, show, shell, sheet, closeSheet, onClose, icon, toast, refresh, screens, actions, portrait, strengths, legs, today, roundBtn, SOUND, crest, sticker, pos, rt, many, meter, formDots, esc, on, lum, safeColor, group, get root() { return root; }, get state() { return state; } };
   return U;
 })();

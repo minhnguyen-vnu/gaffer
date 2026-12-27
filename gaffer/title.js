@@ -10,8 +10,8 @@
   /** In a relaxed career the board is patient: only relegation costs the job. The choice is remembered for the next career. */
   const relaxed = () => { try { return localStorage.getItem(RELAX) === 'true'; } catch { return !!st().relaxed; } };
   const relaxSwitch = () => `<button class="switch" type="button" role="switch" data-do="relax" aria-checked="${relaxed()}"><i></i><span><b>Relaxed career</b><small>Only relegation can cost you the job.</small></span></button>`;
-  /** The blue top of the front pages: sound, language, words, and the picture beside them. */
-  const front = words => `<div class="hero front"><div><div><div class="herobar">${roundBtn('sound', 'Sound on or off', SOUND())}${Lang.picker()}</div>${words}</div>${G.Poster.canvas}</div></div>`;
+  /** The blue top of the front pages: sound, language, account, words, and the picture beside them. */
+  const front = words => `<div class="hero front"><div><div><div class="herobar">${roundBtn('sound', 'Sound on or off', SOUND())}${Lang.picker()}${G.Login.place('pill')}</div>${words}</div>${G.Poster.canvas}</div></div>`;
 
   /** `kept`: the career in memory is newer than the stored one, so it must not be read again. */
   let unsaved = false;
@@ -23,10 +23,11 @@
     const c = G.club(w.me), at = G.Save.when(), pos = c.lg && w.lg[c.lg].tab[c.id].p ? `${S.ordinal(S.position(c.id))} in the league. ` : '';
     U.root.style.setProperty('--c1', '#1746d1');
     U.root.innerHTML = `${front('<h1>Gaffer</h1><p>Welcome back, boss.</p>')}
-      <main><div class="panel saved">${crest(c, 84)}<div><h2>${esc(c.n)}</h2><p>${where(w)}. ${pos}${w.trophies.length ? `${w.trophies.length} ${w.trophies.length > 1 ? 'trophies' : 'trophy'} so far.` : ''}</p>${kept && !w.closed ? '<small>Not stored in this browser. Save it to a file before you close this page.</small>' : at ? `<small>Saved in this browser on ${clock(at)}</small>` : '<small>Saved in this browser</small>'}</div>
+      <main>${G.Login.place('note')}<div class="panel saved">${crest(c, 84)}<div><h2>${esc(c.n)}</h2><p>${where(w)}. ${pos}${w.trophies.length ? `${w.trophies.length} ${w.trophies.length > 1 ? 'trophies' : 'trophy'} so far.` : ''}</p>${kept && !w.closed ? '<small>Not stored in this browser. Save it to a file before you close this page.</small>' : at ? `<small>Saved in this browser on ${clock(at)}</small>` : '<small>Saved in this browser</small>'}</div>
       <button class="go" data-do="resume">Continue with ${esc(c.n)}</button></div>
       <div class="btns">${kept && !w.closed ? '<button class="btn alt" data-do="savefile">Save to a file</button>' : ''}${LOAD}<button class="btn alt" data-do="choose">New career</button></div><h3 style="margin-top:30px">Your best players</h3><div class="six">${[...G.squad(c.id)].sort((a, b) => b.o - a.o).slice(0, 6).map(p => sticker(p, c).replace('data-do="player:' + p.i + '"', 'tabindex="-1"')).join('')}</div><div id="gf-copies"></div></main>`;
     listCopies();
+    G.Login.offer();
   }
   /** The stored career cannot be read: say so, and offer the copies the game has made. */
   function lost() {
@@ -54,9 +55,10 @@
     const list = ranked(lg);
     U.root.innerHTML = `${front(`<h1>Pick your club</h1><p>The 2026/27 season in Europe's top five leagues, with the real squads and ages of today and market values from this summer. A big club gives you money and pressure. A small one gives you time.</p><p><b>New to this?</b> Take a club marked "Easy start". You can learn everything while you play.</p>
       <div class="btns" style="margin-top:16px"><button class="go" data-do="lucky">Pick one for me</button>${LOAD}${G.W ? '<button class="btn alt" data-do="front">Back to my career</button>' : ''}</div>`)}
-      <main><div class="seg">${Object.entries(G.LEAGUES).map(([k, L]) => `<button data-do="choose:${k}" aria-pressed="${k === lg}">${L.name}</button>`).join('')}</div>
+      <main>${G.Login.place('note')}<div class="seg">${Object.entries(G.LEAGUES).map(([k, L]) => `<button data-do="choose:${k}" aria-pressed="${k === lg}">${L.name}</button>`).join('')}</div>
       <div class="clubs">${list.map(([c, n], i) => `<button data-do="preview:${c.id}">${crest(c, 42)}<span><b>${esc(c.n)}</b><em class="lvl l${level(i, list.length)}">${LEVEL[level(i, list.length)]}</em><br>Team rating ${n}${c.eu > 0 ? `<br>${S.EU[c.eu === 1 ? 'ucl' : 'uel']}` : ''}</span></button>`).join('')}</div></main>`;
     U.root.scrollTop = 0;
+    G.Login.offer();
   }
   function preview(id) {
     const c = st().pool.clubs[id], l = st().pool.by.get(+id);
@@ -122,12 +124,12 @@
     if (U.root.querySelector('.clash')) return;
     U.sheet('<div class="clash"><h2>You played on in another tab</h2><p>That tab saved your career after this one opened. Which one do you want to keep?</p><div class="btns"><button class="btn" data-do="latest">The newest one</button><button class="btn alt" data-do="keepmine">The one in this tab</button></div></div>', true);
   };
-  const panel = () => `<div class="panel"><h3>Save and load</h3><p>The game saves by itself after every decision and match, in this browser. A file is safer, and lets you carry on in another browser.</p><div class="btns"><button class="btn" data-do="savefile">Save to a file</button>${LOAD}<button class="btn alt" data-do="restart">New career</button></div></div>`;
+  const panel = () => `<div class="panel"><h3>Save and load</h3><p>The game saves by itself after every decision and match, in this browser. A file is safer, and lets you carry on in another browser.</p>${G.Login.place('club')}<div class="btns"><button class="btn" data-do="savefile">Save to a file</button>${LOAD}<button class="btn alt" data-do="restart">New career</button></div></div>`;
   /** Another language: dates are written anew, and the page stays where it is. */
   Lang.onChange(() => {
     if (!U.root?.isConnected) return;
     if (st().playing && U.root.querySelector('.top')) U.show(st().tab, true);
     else if (U.root.querySelector('.saved')) title(unsaved);
   });
-  Object.assign(U, { title, choose, savePanel: panel });
+  Object.assign(U, { title, choose, clock, savePanel: panel });
 }
