@@ -4,9 +4,14 @@ A football manager game in the browser: real 2026/27 squads of Europe's top five
 
 ## Run and test
 
-- Play: open `index.html`. There is no build step and no server; it also has to work from `file://`.
+- Play: open `index.html`. There is no build step, and only accounts need a server; it also has to work from `file://`.
+- Play with accounts (Node 22 or later, MySQL 8.0): `cd server && npm ci`, copy `.env.example` to `.env` and fill it in, `npm run setup` (makes the tables, can be run again at any time), `npm start`.
+- Every test at once, with a table at the end: `cd server && npm run test:all`. GitHub does the same on every push (`.github/workflows/test.yml`).
 - Rules without a browser (about 15 seconds): `node tests/logic.js [seed]`
 - Every page in WebKit, two phone sizes and computer, both languages: `cd tests && npm install && npx playwright install webkit && node pages.js`
+- Accounts, saves and sync without a browser: `cd server && npm test`, or one file: `npm test -- test/saves.test.js`
+- Accounts in WebKit and Chromium: `cd tests && npx playwright install webkit chromium && node login.js`. By itself it needs `DB_HOST`, `DB_PORT`, `DB_USER` and `DB_PASSWORD`.
+- `npm test` and `test:all` start a MySQL of their own and remove it (MySQL 8.0 has to be installed, not running), unless `DB_HOST` or `DB_PORT` is set. Tests only write to databases that begin with `gaffer_test`.
 
 ## Never lose the career
 
@@ -19,7 +24,7 @@ The owner plays from this folder while it is being changed.
 
 ## How the code is laid out
 
-Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no `fetch`, no libraries. `index.html` sets the order. **Everything before `gaffer/ui.js` is logic and must not touch the page**; `tests/logic.js` relies on that. `gaffer/data.js` (the players) is loaded by `main.js`.
+Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no libraries, no `fetch` outside `gaffer/account.js`: only that file talks to the server. `index.html` sets the order. **Everything before `gaffer/ui.js` is logic and must not touch the page**; `tests/logic.js` relies on that. `gaffer/data.js` (the players) is loaded by `main.js`.
 
 | Part | Files in `gaffer/` |
 |---|---|
@@ -28,13 +33,32 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no `fetch`
 | Season and time | `season` `cups` `days` `moments` |
 | Transfers, club, people | `market` `stance` `deals` `club` `people` `youth` `assistant` |
 | What is remembered | `honours` (records, awards), `annals` (numbers of every season) |
+| Accounts | `account` (server and sync, never touches the page) `login` (its dialogs) |
 | Pages | `ui` (shell, actions) `title` `screens` `board` `profiles` `stats` `talks` `datebook` `comps` `leaders` `guide` and others |
 | Live match on screen | `live` `play` `setpieces` `pitch` `touchline` `replay` `breaks` |
+
+| Part | Files in `server/`, plain Node without a framework |
+|---|---|
+| Starting, settings | `index` `setup` `db` (reads `.env`) `schema.sql` |
+| Requests | `app` (routes, cookie, limits, security headers) `files` (hands out the game) `limiter` `refusal` |
+| What is kept | `accounts` (names, passwords, sessions) `saves` (careers and their versions) `outline` (checks JSON) |
 
 - `G.W` is the saved world: `season`, `step` (place in `cal`), `day`, `me` (club id), `clubs`, `players`, `log` (reports of this season), `annals` (yearbook of the manager's team).
 - A player: `st` = this season `[matches, goals, assists, sum of marks]`, `leg` = earlier clubs this season, `past` = finished seasons, `ls` = real 2025/26. `Annals.close()` must run at the start of `rollover()`, before anybody moves.
 - Players change clubs only through `G.move()`; it keeps the numbers of the season with the right club.
 - Buttons carry `data-do="name:value"` and call `U.actions[name]`; fields carry `data-in`.
+
+## Accounts
+
+- They are optional. Guests play as before, and from `file://` or a host without `/api` nothing of accounts shows.
+- The career in the browser stays the first place; the account has a copy. `arcade.gaffer.cloud` in localStorage says which version of whose career this browser has.
+- Every save names the version it replaces, 0 for the first. If the account has another one by now, the server answers 409 and stores nothing. When both have changed the player chooses, and the other career becomes a safety copy.
+- The session is the cookie `iam_token`: `HttpOnly`, `SameSite=Strict`, only for `/api`, 90 days from signing in and never extended. The database has only its SHA-256, and passwords as Argon2id. There is no CSRF token: `SameSite` protects, and signing in and joining only take `application/json`.
+- Limits for one address (IPv6: its first 64 bits): 10 wrong passwords for a name and 50 for all names in 15 minutes, 10 new accounts an hour. For one account: 90 saves in 5 minutes, 20 sessions (the oldest go). All but the sessions are in memory, a restart forgets them.
+- A career may have 6 MB as sent, 12 MB unpacked, 100 levels and 750,000 arrays and objects; a real one has 3 MB, 8 levels and 59,000 after ten seasons. `outline.js` checks that without `JSON.parse`, which a small parcel can keep busy for seconds.
+- Behind a proxy: `TRUST_PROXY=true`, or all players share the limits of one address, and `HOST=127.0.0.1` when it runs on the same computer, or anybody can go around it and invent addresses. Without a proxy `TRUST_PROXY` stays `false`. With https: `COOKIE_SECURE=true`.
+- `files.js` hands out `index.html`, `.js` and `.css` in `gaffer/` and `.js` in `js/`, nothing else. Another kind of file has to be allowed there, another source in the security headers of `app.js`.
+- `setup` leaves tables that exist as they are. A new column needs a step of its own in `setup.js`, as `gmail` has.
 
 ## Two languages
 
@@ -53,4 +77,4 @@ The code and the save are written in English. `js/lang.js` lays the translations
 
 ## Online copy
 
-Artifact "Gaffer": https://claude.ai/artifact/QuWZR8SGpo5AuwmWo2fZsG. It holds the same files, without `tests/` and this file. Only the owner can share it, from its page.
+Artifact "Gaffer": https://claude.ai/artifact/QuWZR8SGpo5AuwmWo2fZsG. It holds the same files, without `server/`, `tests/`, `.github/` and this file, so it has no accounts. Only the owner can share it, from its page.
