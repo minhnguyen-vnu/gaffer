@@ -1,0 +1,42 @@
+// npm run test:all: every test there is, with one MySQL. The parts run at the same time, except the longest one with its many browsers: beside it the others would get too slow. What each says comes in one piece when it is over, and a table at the end.
+const path = require('path'), { SERVER, run, start, kill, isStopped } = require('./run');
+const TESTS = path.join(SERVER, '../tests'), MINUTES = 10; // the longest one part may take
+const PARTS = [
+  { name: 'server, database and sync', cwd: SERVER, args: ['--test', '--test-reporter=spec', 'test/*.test.js'], needs: ['database'] },
+  { name: 'rules of the game', cwd: TESTS, args: ['logic.js'], needs: [] },
+  { name: 'pages in a browser', cwd: TESTS, args: ['pages.js'], needs: ['webkit'] },
+  { name: 'accounts in browsers', cwd: TESTS, args: ['login.js'], needs: ['database', 'webkit', 'chromium'], last: true },
+];
+const say = text => process.stdout.write(`${text}\n`), line = (word, seconds, name) => `${word.padEnd(8)}${seconds.padStart(6)}  ${name}`;
+
+/** Opens this browser once. When it is missing that is known in a second, and every test would only say so in its own way. */
+async function browser(name, env) {
+  const p = start(process.execPath, ['-e', `Promise.resolve().then(() => require('playwright').${name}.launch()).then(b => b.close()).catch(e => { console.error(e.message); process.exit(1); })`], { cwd: TESTS, env });
+  if (await p.over) throw new Error(`Playwright cannot open ${name}. In the folder tests, this installs what is needed:\n  npm install\n  npx playwright install webkit chromium\nPlaywright itself said:\n${p.said.trim()}`);
+  return {};
+}
+run(async ({ env, database }) => {
+  const ready = { database: database(), webkit: browser('webkit', env), chromium: browser('chromium', env) };
+  for (const r of Object.values(ready)) r.catch(() => {}); // the parts that need it hear of it
+  say(`${PARTS.length} parts. Each shows what it said when it is over.`);
+  const first = [], one = async ({ name, cwd, args, needs, last }) => {
+    if (last) await Promise.all(first);
+    let word = 'not run', said, from = Date.now();
+    try {
+      const more = await Promise.all(needs.map(n => ready[n]));
+      from = Date.now();
+      const p = start(process.execPath, args, { cwd, env: Object.assign({}, env, ...more) });
+      let late = '';
+      const limit = setTimeout(() => { late = `\nStopped: it was not over after ${MINUTES} minutes.`; kill(p); }, MINUTES * 6e4);
+      word = await p.over.finally(() => clearTimeout(limit)) ? 'FAILED' : 'passed';
+      said = p.said.trimEnd() + late;
+    } catch (e) { said = e.message; }
+    const seconds = `${((Date.now() - from) / 1000).toFixed(0)} s`;
+    if (!isStopped()) say(`\n========== ${name}: ${word} ==========\n${said}`);
+    return { name, word, seconds: word === 'not run' ? '' : seconds };
+  };
+  const table = await Promise.all(PARTS.map(part => { const p = one(part); if (!part.last) first.push(p); return p; }));
+  if (isStopped()) { say('\nStopped before the end.'); return 1; }
+  say(`\n${table.map(t => line(t.word, t.seconds, t.name)).join('\n')}`);
+  return table.every(t => t.word === 'passed') ? 0 : 1;
+});

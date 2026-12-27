@@ -20,6 +20,7 @@
     try { await load(); } catch (e) { console.error(e); return failed('That did not load', 'Gaffer could not fetch one of its files.', start); }
     box.innerHTML = '';
     try { G.UI.mount(box); } catch (e) { console.error('Could not start', e); return failed('That did not start', 'Gaffer could not start in this browser.'); }
+    G.Account.start();
     let last = performance.now();
     const frame = now => {
       requestAnimationFrame(frame);

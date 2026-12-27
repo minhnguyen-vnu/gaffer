@@ -6,6 +6,9 @@
   let waiting = null;         // a safety copy that must be stored before the career is overwritten
   let onClash = () => {}, onFull = () => {}, warned = false;
   let later = 0;              // a save that is waiting to be written
+  let base = 0;               // the stamp of the stored career that the one in memory goes on from
+  let failed = false;         // the last write did not get through: the career in memory is newer than the stored one
+  let onWrite = () => {}, onLoad = () => {}, onBegin = () => {}; // for account.js, which must never throw here
 
   // ---------- safety copies (IndexedDB has far more room than localStorage) ----------
   const db = () => new Promise((ok, no) => {
@@ -24,14 +27,44 @@
       });
     } finally { d.close(); }
   }
-  const NAMES = { squads: 'From before the squad profiles', update: 'From before the December update', replaced: 'The career you replaced' };
-  /** Keep the raw text of a career under a name. Resolves to false when the browser offers no storage. */
+  const PATIENCE = 10000;     // some browsers now and then never answer when asked for their storage
+  const inTime = work => { let clock; return Promise.race([work, new Promise((_, no) => { clock = setTimeout(no, PATIENCE, new Error('no answer')); })]).finally(() => clearTimeout(clock)); };
+  // `replaced` is only for what the player replaced himself. What the game puts aside on its own goes to `auto`.
+  const NAMES = {
+    squads: 'From before the squad profiles', update: 'From before the December update', replaced: 'The career you replaced',
+    other: 'The career you did not choose', other2: 'The career you did not choose before that', auto: 'The career that was here before', auto2: 'An older career that was here',
+  };
+  /** Does this career go on from the older one in the text? Careers have no name, but nobody else has the same fixtures and results. */
+  function follows(w, text) {
+    try {
+      const old = JSON.parse(text), like = (a, b) => JSON.stringify(a) === JSON.stringify(b), n = old.history.length;
+      if (w.career.p < old.career.p || w.season < old.season) return false;
+      if (w.season > old.season) {
+        const men = new Map(w.players.map(p => [p.i, p])), done = q => G.Annals.past(q).filter(x => x.s === old.season);
+        // The season they share is over in this one, so nobody can have played or scored less in it than he had by then.
+        return w.history.length > n && like(w.history.slice(w.history.length - n), old.history) && old.players.every(p => { const q = men.get(p.i); return !p.st[0] || q?.n !== p.n || ['m', 'g', 'a'].every((k, i) => G.sum(done(q), x => x[k]) >= p.st[i]); });
+      }
+      return w.step >= old.step && Object.entries(old.lg).every(([k, l]) => l.rounds.every((r, i) => r.every((f, j) => like(f, w.lg[k].rounds[i][j].slice(0, f.length)))));
+    } catch { return false; }
+  }
+  /** Keep the raw text of a career under a name. Where there is a second place, another career that has the first one moves there. Resolves to false, with nothing changed, when that is not possible. */
   async function keep(name, raw) {
     try {
-      const w = JSON.parse(raw);
-      await store('readwrite', s => s.put({ raw, at: Date.now(), club: w.clubs[w.me].n, season: w.season }, name));
+      const w = JSON.parse(raw), second = `${name}2`, copy = { raw, at: Date.now(), club: w.clubs[w.me].n, season: w.season };
+      await inTime(store('readwrite', s => {
+        if (!NAMES[second]) return s.put(copy, name);
+        const q = s.get(name);
+        q.onsuccess = () => { if (q.result && !follows(w, q.result.raw)) s.put(q.result, second); s.put(copy, name); };
+        return q;
+      }));
       return true;
     } catch { return false; }
+  }
+  /** Is there room for a copy of this career? Only trying tells. */
+  async function room(raw) {
+    const ok = await keep('trial', raw); // not in NAMES, so nobody sees it
+    if (ok) store('readwrite', s => s.delete('trial')).catch(() => {}); // it may take its time
+    return ok;
   }
   async function copies() {
     const out = [];
@@ -98,16 +131,27 @@
   const pack = w => { const { byId, ...rest } = w; return JSON.stringify(rest).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); };
   const raw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   const stamp = () => { try { return +localStorage.getItem(AT) || 0; } catch { return 0; } };
+  /** The newest text of the career: from memory when it could not be stored. */
+  const newest = () => failed && G.W?.cal && !G.W.closed ? pack(G.W) : raw();
   function write() {
-    try { const t = pack(G.W); localStorage.setItem(KEY, t); mine = Date.now(); localStorage.setItem(AT, mine); return true; }
-    catch { if (!warned) { warned = true; onFull(); } return false; }
+    const before = stamp(), goesOn = before === base;
+    try {
+      const t = pack(G.W);
+      localStorage.setItem(KEY, t);
+      mine = Date.now();
+      if (mine === before) mine++; // no two writes have the same stamp: account.js tells by it whether something has changed
+      localStorage.setItem(AT, mine);
+      base = mine; failed = false;
+    } catch { failed = true; if (!warned) { warned = true; onFull(); } }
+    onWrite(!failed, goesOn);
+    return !failed;
   }
   function save() {
     clearTimeout(later); later = 0;
     if (!G.W) return false;
     if (G.W.closed) return true; // between two seasons nothing is stored: the next season is saved as a whole
     if (blocked || stamp() > mine) { blocked = true; onClash(); return true; }
-    if (waiting) { waiting.then(() => { waiting = null; write(); }); return true; }
+    if (waiting) { waiting.then(() => { waiting = null; if (G.W) write(); }); return true; }
     return write();
   }
   // Small changes on the squad page are stored a moment later, all at once, so that dragging and choosing stay smooth.
@@ -119,26 +163,49 @@
     try {
       const was = JSON.parse(text), w = read(text);
       if (was.rev !== REV) waiting = keep('update', text); else if (!was.plans) waiting = keep('squads', text);
-      G.W = w; mine = Math.max(Date.now(), stamp()); blocked = false;
+      G.W = w; mine = Math.max(Date.now(), stamp()); blocked = false; base = stamp(); failed = false;
+      onLoad();
       return w;
     } catch { return null; }
   }
-  /** Make this career the current one. The one it replaces is kept as a safety copy, unless `copy` is null. */
+  /** While the career in memory could not be stored, what is stored may be another one, from another tab. It would give way without anybody having seen it. */
+  const foreign = () => { const text = raw(); return text && text !== newest() && (blocked || stamp() !== base) ? text : null; };
+  /** The player replaces the present career: a safety copy of it, with the matches that could not be stored. */
+  async function replace() {
+    const now = newest(), beside = foreign();
+    onBegin();
+    if (beside) await keep('auto', beside);
+    return !!now && keep('replaced', now);
+  }
+  /** Make this career the current one. The one it replaces is kept as a safety copy. */
   async function adopt(w) {
-    const text = raw();
-    if (text) await keep('replaced', text);
+    await replace();
+    return put(w);
+  }
+  /** The same without a copy and at once: only for a career that goes on from the present one, or when there is a copy already. */
+  function put(w) {
     waiting = null; blocked = false; mine = Infinity;
     G.W = w;
-    if (!write()) mine = Date.now();
+    if (!write()) { mine = Date.now(); base = NaN; } // what is stored is another career
     return w;
   }
+  /** Take the present career away, but only once there is a copy of it under this name. */
+  async function aside(name) {
+    let at;
+    do { at = stamp(); const beside = foreign(); if ((beside && !(await keep('auto', beside))) || !(await keep(name, newest()))) return false; } while (at !== stamp());
+    clearTimeout(later); later = 0;
+    try { localStorage.removeItem(KEY); localStorage.removeItem(AT); } catch { return false; }
+    G.W = null; waiting = null; blocked = failed = false; mine = base = 0;
+    return true;
+  }
   /** Before a new career starts, put the present one aside. */
-  function shelve() { const text = raw(); if (text) waiting = keep('replaced', text); blocked = false; mine = Infinity; }
+  function shelve() { const copied = replace(); if (newest()) waiting = copied; blocked = false; mine = Infinity; }
   addEventListener('storage', e => { if (e.key === KEY && e.newValue && G.W) { blocked = true; onClash(); } });
   // The browser does not always announce a change made in another tab, so look again when the manager comes back to this one.
   const look = () => { if (G.W && !blocked && document.visibilityState !== 'hidden' && stamp() > mine) { blocked = true; onClash(); } };
   addEventListener('focus', look); addEventListener('visibilitychange', look); addEventListener('pointerdown', look);
-  const claim = () => { blocked = false; mine = Infinity; return write(); };
+  /** The manager goes on in this tab. What the other one stored may have come from another device, so a copy of it is kept. */
+  const claim = () => { const text = raw(); if (text) keep('auto', text); blocked = false; mine = Infinity; return write(); };
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   addEventListener('pagehide', () => { flush(); if (G.W?.cal && !G.W.closed && !blocked && !G.UI?.state.live && G.UI?.state.playing && stamp() <= mine) save(); });
 
@@ -165,5 +232,5 @@
     return name;
   }
 
-  Object.assign(G, { save, soon, load, wipe: shelve, Save: { ask: () => { if (blocked) onClash(); }, read, adopt, copies, restore, toFile, prepare, claim, pack, when: stamp, stored: () => !!raw(), set onClash(f) { onClash = f; }, set onFull(f) { onFull = f; }, get blocked() { return blocked; } } });
+  Object.assign(G, { save, soon, load, wipe: shelve, Save: { ask: () => { if (blocked) onClash(); }, read, adopt, copies, restore, toFile, prepare, claim, pack, when: stamp, stored: () => !!raw(), keep, room, put, aside, foreign, follows, flush, newest, text: raw, get failed() { return failed; }, get current() { return stamp() === base; }, set onWrite(f) { onWrite = f; }, set onLoad(f) { onLoad = f; }, set onBegin(f) { onBegin = f; }, set onClash(f) { onClash = f; }, set onFull(f) { onFull = f; }, get blocked() { return blocked; } } });
 }

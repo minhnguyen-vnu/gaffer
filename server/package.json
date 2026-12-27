@@ -1,0 +1,17 @@
+{
+  "name": "gaffer-server",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node setup.js",
+    "start": "node index.js",
+    "test": "node test/run.js",
+    "test:all": "node test/all.js"
+  },
+  "dependencies": {
+    "argon2": "^0.44.0",
+    "mysql2": "^3.11.0"
+  }
+}

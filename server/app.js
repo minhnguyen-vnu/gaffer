@@ -1,0 +1,118 @@
+// The server of Gaffer: accounts and careers under /api, and the files of the game. No framework.
+const http = require('http'), net = require('net'), { accounts, newcomer, visitor, LIFE } = require('./accounts'), { saves, career, versionOf, MOST_SENT } = require('./saves'), limiter = require('./limiter'), files = require('./files'), { down } = require('./db'), Refusal = require('./refusal');
+const MOST_FORM = 4096, HOUR = 36e5, JOINS = 10; // bytes in a form; new accounts an hour from one address
+const QUARTER = 9e5, TRIES = 10, GUESSES = 50; // wrong passwords in a quarter of an hour from one address: for one name, and for all names together
+const SPAN = 3e5, STORES = 90; // saves in five minutes for one account. The game sends at most one every five seconds
+// Scripts only from here, and no other site may show the game inside its own page. The game has styles in the page, Google Fonts, and drawings in its style sheet.
+const HEADERS = new Map([
+  ['Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"],
+  ['X-Content-Type-Options', 'nosniff'], ['X-Frame-Options', 'DENY'],
+]);
+
+async function bodyOf(req, most) {
+  const parts = [];
+  let size = 0;
+  for await (const p of req.iterator({ destroyOnReturn: false })) { if ((size += p.length) > most) throw new Refusal(413, 'too-big'); parts.push(p); }
+  return Buffer.concat(parts);
+}
+/** Lets the rest of a refused upload come in, unread and up to a limit. Hanging up at once would break the connection before the browser has seen the answer. */
+function drain(req) {
+  let left = MOST_SENT + 2 ** 20;
+  req.on('data', p => { if ((left -= p.length) < 0) req.destroy(); }).on('error', () => {}).resume();
+}
+async function form(req) {
+  // A form on another site can only send other types. With SameSite=Strict this is all there is against forged requests.
+  if (!/^application\/json *(;|$)/i.test(req.headers['content-type'] || '')) throw new Refusal(415, 'json-only');
+  const text = (await bodyOf(req, MOST_FORM)).toString('utf8');
+  try { const o = JSON.parse(text); if (o && typeof o === 'object') return o; } catch { /* refused below */ }
+  throw new Refusal(400, 'form');
+}
+function json(res, status, o) {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.writeHead(status).end(JSON.stringify(o));
+}
+/** The token in the cookie iam_token, if there is one. */
+const tokenOf = req => /(?:^|; *)iam_token=([\w-]+)/.exec(req.headers.cookie || '')?.[1];
+const asked = req => new URLSearchParams(req.url.split('?')[1]);
+const shown = user => user && { username: user.username, gmail: user.gmail };
+
+/** The address that counts. Whoever has an IPv6 address has all that begin with the same 64 bits, so those are one. ::ffff:10.1.2.3 is how an IPv4 address looks from there. */
+function network(address) {
+  if (!net.isIPv6(address)) return address;
+  const parts = address.replace(/%.*/, '').replace(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/, (_, a, b, c, d) => `${(a * 256 + +b).toString(16)}:${(c * 256 + +d).toString(16)}`).split('::').map(half => half.split(':').filter(Boolean).map(x => parseInt(x, 16)));
+  const [head, tail = []] = parts, all = [...head, ...Array(8 - head.length - tail.length).fill(0), ...tail]; // :: stands for as many zeros as are missing
+  if (all.slice(0, 5).every(x => !x) && all[5] === 0xffff) return [all[6] >> 8, all[6] & 255, all[7] >> 8, all[7] & 255].join('.');
+  return `${all.slice(0, 4).map(x => x.toString(16)).join(':')}::/64`;
+}
+
+/** Gives tries back when something broke on our side: that was nobody's mistake. */
+const orGiveBack = (work, ...tries) => work.catch(e => { if (!(e instanceof Refusal)) for (const undo of tries) undo(); throw e; });
+
+/** `secure`: players come over https, so the cookie may only travel that way. `proxy`: they come through a proxy that sets X-Forwarded-For. `root`: where the game is. */
+function createApp(pool, { now = Date.now, secure = false, proxy = false, root } = {}) {
+  const A = accounts(pool), S = saves(pool), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root);
+  /** Where a request comes from. A proxy adds the address it sees at the end of X-Forwarded-For; what stands before that can be made up. */
+  const addressOf = req => network((proxy && (req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '');
+  const setCookie = (res, token, age) => res.setHeader('Set-Cookie', `iam_token=${token}; Path=/api; Max-Age=${age}; HttpOnly; SameSite=Strict${secure ? '; Secure' : ''}`);
+  async function welcome(res, status, user) {
+    setCookie(res, await A.open(user.id), LIFE);
+    json(res, status, { user: shown(user), save: await S.about(user.id) });
+  }
+  /** Who is signed in, as long as that is who the page shows: in another tab somebody else may have signed in since. */
+  async function owner(req) {
+    const token = tokenOf(req), user = token && await A.whose(token);
+    if (!user || user.username !== asked(req).get('user')) throw new Refusal(401, 'session');
+    return user;
+  }
+  const routes = {
+    async 'POST /api/register'(req, res) {
+      const who = newcomer(await form(req)), joined = joins.take(addressOf(req)); // only what gets as far as the database counts, not a slip of the keyboard
+      await welcome(res, 201, await orGiveBack(A.register(who), joined));
+    },
+    async 'POST /api/login'(req, res) {
+      const who = visitor(await form(req)), from = addressOf(req), key = `${from} ${who.username}`; // with the address, or anybody could lock out anybody
+      guesses.check(from); // before `tries` counts, so that a sign-in refused by one limit does not count for the other
+      const mine = tries.take(key), ours = guesses.take(from); // before the password is checked, so that many at the same moment count too
+      const user = await orGiveBack(A.login(who), mine, ours);
+      tries.forget(key);
+      ours(); // only this one: whoever guesses could clear the rest with an account of their own
+      await welcome(res, 200, user);
+    },
+    async 'POST /api/logout'(req, res) {
+      const token = tokenOf(req);
+      if (token) { await A.close(token); setCookie(res, '', 0); } // a request from another site brings no cookie and must not clear it
+      json(res, 200, {});
+    },
+    async 'GET /api/me'(req, res) {
+      const user = await A.whose(tokenOf(req) || ''); // asks the database without a cookie too: this is how the game learns whether accounts work at all
+      json(res, 200, { user: shown(user), save: user && await S.about(user.id) });
+    },
+    async 'GET /api/save'(req, res) {
+      const { id } = await owner(req), save = await S.load(id);
+      if (!save) throw new Refusal(404, 'no-save');
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', 'Content-Length': save.data.length, 'Cache-Control': 'no-store', 'X-Save-Version': save.version, 'X-Save-At': save.at }).end(save.data);
+    },
+    async 'PUT /api/save'(req, res) {
+      const { id } = await owner(req), version = versionOf(asked(req).get('version'));
+      stores.take(id); // all of this before the body is read. What is refused later was work too
+      json(res, 200, { version: await S.store(id, version, await career(await bodyOf(req, MOST_SENT), req.headers['content-type'])) });
+    },
+  };
+  async function answer(req, res) {
+    const url = req.url.split('?')[0], route = routes[`${req.method} ${url}`];
+    res.setHeaders(HEADERS);
+    await (route ? route(req, res) : file(req, res, url));
+  }
+  const server = http.createServer((req, res) => answer(req, res).catch(e => {
+    if (e === req.errored) return; // the player is gone, as when a tab is closed during an upload: nobody is left to answer, and nothing broke here
+    const no = e instanceof Refusal ? e : down(e) ? new Refusal(503, 'down') : new Refusal(500, 'error');
+    if (no !== e) process.stderr.write(`${new Date().toISOString()} ${req.method} ${req.url.split('?')[0]}: ${e.code || ''} ${e.message}\n`);
+    if (res.headersSent) return res.destroy();
+    if (!req.complete) drain(req);
+    if (no.more.wait) res.setHeader('Retry-After', no.more.wait);
+    json(res, no.status, { error: no.code, ...no.more });
+  }));
+  return Object.assign(server, { sweep: A.sweep });
+}
+module.exports = { createApp };

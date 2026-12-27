@@ -35,7 +35,7 @@
 .gf .btns{display:flex;flex-wrap:wrap;gap:8px}
 .gf .link{padding:0;font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:#14213d44;text-underline-offset:3px}
 .gf .link:hover{text-decoration-color:currentColor}
-.gf select,.gf input[type=text],.gf input[type=search]{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;background-color:#fff;padding:0 12px;width:100%}
+.gf select,.gf input:is([type=text],[type=search],[type=email],[type=password]){min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;background-color:#fff;padding:0 12px;width:100%}
 .gf select{appearance:none;-webkit-appearance:none;padding-inline-end:34px;text-overflow:ellipsis;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2314213d' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center}
 .gf .toast{position:fixed;left:16px;right:16px;bottom:24px;width:fit-content;margin:auto;background:var(--ink);color:#fff;padding:13px 22px;border-radius:16px;font-weight:700;z-index:30;max-width:560px;text-align:center;pointer-events:none}
 
@@ -462,3 +462,39 @@
 .gf .career td,.gf .career th{border:0;padding-block:3px}.gf .career .n{grid-row:1}.gf .career :is(td,th):first-child{grid-area:1/1}.gf .career :is(td,th):nth-child(2):not(.n){grid-area:2/1/auto/-1;padding-top:0}
 .gf .career tr:first-child{border-bottom:2px solid var(--ink)}.gf .career tr.sum{border-top:2px solid var(--ink)}.gf .career tr.sum td{border:0}.gf .career tr.part,.gf .career tr.real{border-bottom:0}.gf .career tr.part td{font-size:13px}.gf .career tr.part td:first-child{padding-inline-start:4px}}
 @media(max-width:350px){.gf main .panel td{white-space:normal}}
+
+/* accounts */
+.gf [data-acc]:empty{display:none}
+.gf .sr:empty{display:none}
+.gf .pill{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 16px 0 13px;border-radius:99px;background:#ffffff24;font-weight:700}
+.gf .pill svg,.gf .who0 svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gf .pill span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gf .herobar [data-acc=pill]{max-width:260px;margin-inline-end:20px}
+.gf .acct .x{float:none;display:block;margin:-10px -10px -56px auto} /* a float would push the band aside in Chromium */
+.gf .acct .band{display:flex;align-items:center;gap:16px;margin:-22px -22px 18px;padding:20px 22px 25px;border-radius:22px 22px 0 0;background:#1746d1;color:#fff;box-shadow:inset 0 -5px 0 var(--c2)}
+.gf .acct .band h2{min-height:33px;align-content:center;margin:0;text-wrap:balance;padding-inline-end:40px;overflow-wrap:anywhere}.gf .acct .band h2.long{font-size:17px}.gf .acct .band>div{min-height:52px;align-content:center;flex:1}.gf .acct .band p{margin:7px 0 0;line-height:1.35;overflow-wrap:anywhere}
+.gf .who0{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#ffffff24}.gf .who0 svg{width:28px;height:28px}
+.gf .acct .seg{flex-wrap:nowrap;gap:4px;padding:4px;border-radius:99px;background:var(--soft)}.gf .acct .seg button{flex:1 1 auto;padding:0 8px;white-space:nowrap}.gf .acct .seg button[aria-pressed=false]{background:none}
+.gf .acct .field{margin-bottom:14px}.gf .acct label{font-size:15px;margin-bottom:5px}.gf .acct label span{font-weight:500}
+.gf .acct .go,.gf .acct>.btn{display:block;width:100%}.gf .go:disabled{opacity:.6;cursor:default}
+.gf .pw{position:relative}.gf .pw input{padding-inline-end:82px}
+.gf .pw button{position:absolute;inset:0 0 0 auto;min-width:72px;padding:0 14px;border-radius:12px;font-weight:700;text-decoration:underline;text-decoration-color:#14213d44;text-underline-offset:3px}
+.gf input[aria-invalid=true]{border-color:var(--red)}
+.gf .oops{margin:0;color:var(--red);font-weight:700}.gf .oops:not(:empty){position:relative;margin:7px 0 10px;padding-left:26px}
+.gf .oops.sr:not(:empty){margin:0}.gf .oops:not(:empty)::before{content:"!";position:absolute;left:0;top:1px;width:19px;height:19px;border-radius:50%;background:var(--red);color:#fff;font:800 13px/19px var(--body);text-align:center}
+.gf .rules{margin-top:6px}.gf .rules li{padding:2px 0 2px 26px}
+.gf .rules li::before{left:2px;top:5px;width:16px;height:16px;background:none;box-shadow:inset 0 0 0 2px #77705f}
+.gf .rules .good::before{content:"✓";background:var(--yes);box-shadow:none;color:#fff;font:800 11px/16px var(--body);text-align:center}
+.gf .rules .bad{color:var(--red);font-weight:700}.gf .rules .bad::before{content:"!";background:var(--red);box-shadow:none;border-radius:50%;color:#fff;font:800 11px/16px var(--body);text-align:center}
+.gf .hint,.gf .when{font-size:14px;color:#565145}
+.gf .sync{position:relative;padding-left:26px}.gf .sync::before{content:"";position:absolute;left:4px;top:5px;width:12px;height:12px;border-radius:50%;background:#a9a391}
+.gf .sync.good::before{background:var(--yes)}.gf .sync.warn::before{background:#e89b00;border-radius:2px}.gf .sync.bad::before{background:var(--red);border-radius:2px}
+.gf .account .sync{margin:0}.gf .account .sync span{display:block;font-weight:800;font-size:17px}.gf .account .sync::before{top:7px}.gf .account .when{padding-left:26px;margin:2px 0 0}.gf .account .go{margin-top:14px}.gf .account .hint{margin:16px 0 10px}
+.gf .acc{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff}.gf .acc>b{display:block;overflow-wrap:anywhere;font-size:16px}.gf .acc .sync{margin-bottom:12px}
+.gf .kinds [data-acc] button{width:100%}
+.gf .card.choice{width:min(640px,100%)}
+.gf .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-bottom:14px}
+.gf .side{display:flex;flex-direction:column;position:relative;padding:16px;border-radius:18px;background:var(--soft)}
+.gf .side .what{display:flex;gap:14px;align-items:center;flex:1;margin-bottom:14px}.gf .side b{font-size:17px;font-weight:800;line-height:1.2;margin-bottom:3px}.gf .side :is(b,span,small){display:block}.gf .side .what:last-child{margin:0}.gf .side .tag{font-style:normal;margin:6px 0 0}
+.gf .fate{margin:0 0 14px}.gf .fate.lost{padding:11px 14px;border-radius:12px;background:#fff3cc;font-weight:700}
+@media(max-width:400px){.gf .herobar{gap:8px}.gf .herobar [data-acc=pill]{margin-inline-end:16px}.gf .pill{gap:6px;padding:0 13px 0 10px}.gf .acct .band{gap:12px;padding-inline-start:18px}.gf .acct .band h2:not(.long){font-size:19px}}
