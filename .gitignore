@@ -8,3 +8,6 @@ node_modules/
 
 # Careers saved to a file from the game
 gaffer-*-saved-*.json
+
+# Settings and passwords of the server
+.env
