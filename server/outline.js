@@ -32,7 +32,9 @@ function name(b, i) {
 }
 
 /** Where the value of each of these members of the outermost object begins: { name: place }. Null when the bytes, which have to be UTF-8, are no JSON or have far more in them than a career. */
-module.exports = (b, names) => {
+module.exports = (bytes, names) => {
+  const end = bytes.length, b = new Uint8Array(end + 16); // zeros behind the end: one look past an array makes V8 give up its quick code, here and in every call after it
+  b.set(bytes);
   const open = new Uint8Array(DEEPEST + 1), wanted = names.map(n => [n, Buffer.from(`"${n}"`)]), found = {};
   for (let i = space(b, 0), deep = 0, parts = 0, named = false; ; i = space(b, i + 1)) {
     if (named) {
@@ -55,7 +57,7 @@ module.exports = (b, names) => {
     }
     // Something is over, or closes at once because it is empty; what closes ends the value around it too.
     for (; deep && b[i] === open[deep] + CLOSES; i = space(b, i + 1)) deep--;
-    if (!deep) return i === b.length ? found : null;
+    if (!deep) return i === end ? found : null;
     if (b[i] !== COMMA) return null;
     named = open[deep] === OBJECT;
   }
