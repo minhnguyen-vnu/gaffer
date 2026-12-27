@@ -1,0 +1,10 @@
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# Test tools
+node_modules/
+
+# Careers saved to a file from the game
+gaffer-*-saved-*.json

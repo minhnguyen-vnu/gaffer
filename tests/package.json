@@ -1,0 +1,5 @@
+{
+  "name": "gaffer-tests",
+  "private": true,
+  "devDependencies": { "playwright": "1.59" }
+}

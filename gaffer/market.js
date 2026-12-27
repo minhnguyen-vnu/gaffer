@@ -1,0 +1,241 @@
+// Gaffer, part 4: transfers, contracts, the board, dressing-room decisions, and moving time forward.
+{
+  const G = Gaffer, { clamp, rnd, pick, sum, money } = G, S = G.Season;
+  const MIN_SQUAD = 17, MAX_SQUAD = 40, REPLACE = 250;
+
+  // ---------- price tags ----------
+  /** What a club asks for a player, in thousands of euros. Stable: the same player shows the same tag until something changes. */
+  function price(p, buyer) {
+    if (p.c < 0) return 0;
+    const W = G.W, rank = G.squad(p.c).filter(q => q.o > p.o).length, years = p.ct - W.season;
+    let k = 1.08 + ((p.i * 37) % 17) / 100;
+    if (rank < 3) k += .3; else if (rank < 7) k += .15; else if (rank > 15) k -= .1;
+    if (years < 1) k *= .72; else if (years < 2) k *= .88;
+    if (p.listed) k *= .82;
+    if (p.age < 22 && p.pot > 85) k *= 1.2;
+    let least = 0;
+    if (p.c !== W.me || buyer) {
+      const s = G.Stance.of(p, buyer);
+      k *= G.Stance.factor(s); // the harder a club holds on, the dearer he is
+      if (rank < 7 && p.o > 79 && !p.listed) least = (p.o - 74) ** 2 * REPLACE * (years < 1 ? .6 : 1) * (p.age > 34 ? .6 : 1); // an old star is worth little on paper, but he has to be replaced
+    }
+    const v = Math.max(least, p.v * k), unit = v > 20000 ? 1000 : v > 2000 ? 250 : 50;
+    return Math.max(100, Math.round(v / unit) * unit);
+  }
+  const forSale = p => p.lp < 0 && p.c !== G.W.me;
+
+  /** Would he come, and for how much a week? A reluctant player costs more; only a hopeless case says no outright. */
+  function terms(p) {
+    const me = G.club(G.W.me), from = p.c >= 0 ? G.club(p.c) : null, gap = (from ? from.rep : p.o) - me.rep;
+    const starter = G.squad(me.id).filter(q => q.o >= p.o).length < 11, eu = G.W.eu.ucl.teams.includes(me.id);
+    const main = from && from.id !== me.id && from.rep >= 82 && G.squad(from.id).filter(q => q.o > p.o).length < 5, foe = main && G.Stance.derby(from, me), cl = from && !eu && p.o > 79 && G.W.eu.ucl.teams.includes(from.id);
+    const keen = clamp(72 - gap * 7 + (starter ? 12 : -14) + (eu ? 10 : 0) - (p.o - me.rep > 5 ? 14 : 0) + (p.listed ? 12 : 0) - (main && p.mor >= 45 ? 24 : 0) - (foe ? 20 : 0) - (cl ? 15 : 0) + (from ? G.Stance.heart(p) * 20 : 0), 0, 100);
+    const fresh = from && p.paid > 1; // he changed clubs this very season
+    const wage = Math.round(Math.max(G.wageFor(p, me), p.w * 1.08) * (gap > 0 ? 1 + gap * .03 : 1) * (1 + Math.max(0, 40 - keen) * .008));
+    return { wage, keen, no: fresh ? `He has only just joined ${from.n}.` : keen < 8 ? foe ? `He would never leave ${from.n} for you.` : cl ? 'He wants to play in the Champions League.' : (gap > 4 ? 'He only wants to join a bigger club.' : 'He does not think he would play enough.') : null };
+  }
+  const room = () => G.club(G.W.me).wageCap - G.wages(G.W.me);
+
+  function sell(p, to, fee) {
+    const W = G.W, me = G.club(W.me);
+    if (G.squad(me.id).length <= MIN_SQUAD || !G.Club.spare(p)) return false;
+    me.budget += fee; to.budget = Math.max(0, to.budget - fee);
+    const star = G.squad(me.id).filter(q => q.o > p.o).length < 3;
+    p.listed = 0; delete p.role; p.ct = W.season + 3 + Math.floor(rnd(2)); p.w = G.wageFor(p, to); p.mor = 72;
+    G.move(p, to.id);
+    news(`${p.n} joins ${to.n} for ${money(fee)}.`, 1);
+    if (star) { W.conf = clamp(W.conf - 4, 0, 100); G.squad(me.id).forEach(q => { q.mor = clamp(q.mor - 3, 10, 100); }); }
+    return true;
+  }
+  function release(p) {
+    const me = G.club(G.W.me), cost = Math.round(p.w * 52 * Math.max(.3, p.ct - G.W.season) * .35);
+    if (p.lp >= 0) return { text: 'He is only on loan with you.' };
+    if (G.squad(me.id).length <= MIN_SQUAD) return { text: 'You need at least 17 players.' };
+    if (!G.Club.spare(p)) return { text: 'He is your last goalkeeper. Find another one first.' };
+    if (cost > me.budget) return { text: `Paying off his contract costs ${money(cost)}.` };
+    me.budget -= cost; p.free = 1; G.move(p, -1);
+    return { ok: true, text: `Released. The pay-off cost ${money(cost)}.` };
+  }
+
+  // ---------- the rest of the market ----------
+  function need(c) {
+    const f = G.slotsOf(c.tac), list = G.squad(c.id);
+    const best = f.map(([pos]) => [pos, Math.max(0, ...list.map(p => p.pos === pos || G.familiar(p.pos, pos) > .95 ? G.rate(p, pos) : 0))]);
+    return best.sort((a, b) => a[1] - b[1])[Math.floor(rnd(3))];
+  }
+  function trade(deals) {
+    const W = G.W, buyers = W.clubs.filter(c => c.id !== W.me && c.budget > 2500 && G.squad(c.id).length < 30);
+    for (let i = 0; i < deals; i++) {
+      const c = G.weighted(buyers, b => b.budget ** .7), [pos, level] = need(c);
+      const list = W.players.filter(p => p.pos === pos && p.c >= 0 && p.c !== W.me && p.c !== c.id && p.lp < 0 && !p.paid && p.o > level && p.o < c.rep + 6 && p.age < 33 && G.club(p.c).rep < c.rep + 2 && G.squad(p.c).length > 20);
+      const open = list.sort((a, b) => b.o - a.o).slice(0, 14).filter(q => G.Stance.of(q, c).level < G.Stance.CLOSED), p = open.length && pick(open), fee = p && price(p, c);
+      if (!p || fee > c.budget) continue;
+      const from = G.club(p.c);
+      c.budget -= fee; from.budget += Math.round(fee * .8);
+      delete W.talks[p.i]; // a price agreed with his old club no longer counts
+      p.paid = fee; p.ct = W.season + 4; p.w = G.wageFor(p, c); p.listed = 0;
+      G.move(p, c.id);
+      if (fee > 14000 || c.lg === G.club(W.me).lg) news(`${p.n}: ${from.n} to ${c.n}, ${money(fee)}.`);
+    }
+  }
+  /** Nobody pays much more for a man than you paid for him this very season. Signing free players to sell them on is no gold mine. */
+  const fair = (p, fee) => p.paid ? Math.min(fee, Math.max(p.paid * 1.1, p.v * .2)) : fee;
+  /** Other clubs bid for the manager's men. `share` is how much of a full round this day counts for. */
+  function suitors(share = 1) {
+    const W = G.W;
+    if (W.inbox.filter(m => m.k === 'offer').length > 3) return;
+    for (const p of G.squad(W.me)) {
+      if (p.lp >= 0 || W.inbox.some(m => m.p === p.i) || (p.paid && !p.listed)) continue;
+      const chance = p.listed ? .42 : p.o > 72 ? .035 : .014;
+      if (Math.random() > chance * share) continue;
+      const fee = Math.round(fair(p, p.v * (p.listed ? rnd(.72, 1.08) : rnd(.95, 1.4))) / 100) * 100;
+      const to = W.clubs.filter(c => c.id !== W.me && c.budget >= fee && c.rep > p.o - 7 && c.rep < p.o + 7);
+      if (!to.length || fee < 100) continue;
+      const c = pick(to);
+      W.inbox.push({ k: 'offer', p: p.i, c: c.id, fee, t: `${c.n} bid ${money(fee)} for ${p.n}` });
+    }
+  }
+  function answer(m, how) {
+    const W = G.W, p = G.player(m.p), c = G.club(m.c);
+    const drop = () => { W.inbox = W.inbox.filter(x => x !== m); };
+    if (!p || p.c !== W.me) { drop(); return 'That offer is no longer on the table.'; }
+    if (how === 'yes') { if (!sell(p, c, m.fee)) return G.Club.spare(p) ? 'You need to keep at least 17 players.' : 'He is your last goalkeeper. Find another one first.'; drop(); return `${p.n} has gone to ${c.n} for ${money(m.fee)}.`; }
+    drop();
+    if (!p.listed && c.rep > G.club(W.me).rep + 2) { p.mor = clamp(p.mor - 9, 10, 100); return `Rejected. ${p.n} is a little disappointed.`; }
+    return 'Rejected.';
+  }
+
+  /** Name your price for a bid. The buyer has a hidden limit and little patience. */
+  function haggle(m, price) {
+    const W = G.W, p = G.player(m.p), c = G.club(m.c);
+    if (!p || p.c !== W.me) { W.inbox = W.inbox.filter(x => x !== m); return { gone: 1, text: 'That offer is no longer on the table.' }; }
+    m.max ||= Math.min(c.budget, Math.round(Math.max(m.fee, fair(p, p.v * .9)) * (p.paid ? rnd(1.02, 1.1) : rnd(1.04, 1.32)) / 100) * 100);
+    m.pat ??= 3;
+    if (price <= m.fee) return { text: `${c.n} are already offering that.` };
+    if (price <= m.max) { m.fee = price; m.t = `${c.n} agree to pay ${money(price)} for ${p.n}`; return { ok: true, text: `${c.n} agree to ${money(price)}.` }; }
+    if (--m.pat <= 0 || price > m.max * 1.8) { W.inbox = W.inbox.filter(x => x !== m); return { gone: 1, text: `${c.n} have pulled out of the deal for ${p.n}.` }; }
+    m.fee = Math.max(m.fee, Math.round((m.fee + (m.max - m.fee) * rnd(.35, .7)) / 100) * 100);
+    m.t = `${c.n} raise it to ${money(m.fee)} for ${p.n}`;
+    return { text: `Too much for them. They come back with ${money(m.fee)}.` };
+  }
+
+  // ---------- decisions ----------
+  const mine = () => G.squad(G.W.me);
+  const mood = d => mine().forEach(p => { p.mor = clamp(p.mor + d, 10, 100); });
+  const board = d => { G.W.conf = clamp(G.W.conf + d, 0, 100); };
+  const cash = k => { const c = G.club(G.W.me); c.budget = Math.max(0, c.budget + k); };
+  const scale = () => Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260);
+  // `who` picks a player for the event; without a match the event is skipped.
+  const EVENTS = {
+    minutes: { who: () => mine().filter(p => p.lp < 0 && p.o > G.club(G.W.me).rep - 2 && p.mor < 52 && !p.inj).sort((a, b) => a.mor - b.mor)[0], t: 'Knock on the door', b: p => `${p.n} wants to know why he is not playing more.`,
+      o: [['Promise him a start soon', p => { p.mor += 20; return 'He leaves smiling. Now you have to pick him.'; }], ['Tell him to earn it', p => { const hit = Math.random() < .5; p.mor += hit ? 8 : -10; return hit ? 'He takes it well and trains hard.' : 'He is not impressed.'; }], ['Put him up for sale', p => { p.listed = 1; p.mor -= 6; return 'He is on the transfer list.'; }]] },
+    kid: { who: () => mine().filter(p => p.age < 21 && p.pot > p.o + 6).sort((a, b) => b.pot - a.pot)[0], t: 'The young one', b: p => `Your coaches say ${p.n} (${p.age}) is ready for extra sessions with the first team.`,
+      o: [['Give him the sessions', p => { for (let i = 0; i < 8; i++) p.a[i] = Math.min(99, p.a[i] + .8); G.refresh(p); p.fit -= 10; return 'A few steps forward, and heavy legs this week.'; }], ['Protect him, no rush', p => { p.mor += 6; p.pot = Math.min(96, p.pot + 1); return 'Patience. His ceiling just went up.'; }]] },
+    tired: { who: () => mine().filter(p => G.fit(p) < 72 && p.o > G.club(G.W.me).rep - 1 && !p.inj)[0], t: 'From the medical room', b: p => `${p.n} is running on empty. The physio wants him rested.`,
+      o: [['Send him home for the week', p => { p.fit = Math.min(100, p.fit + 24); return 'He comes back fresh.'; }], ['He plays through it', p => { if (Math.random() < .3) { p.inj = 3; return 'He pulls up in training. Out for three weeks.'; } p.mor += 5; return 'He says he feels fine.'; }]] },
+    tour: { t: 'The commercial team calls', b: () => `A sponsor will pay ${money(scale())} for a two-day trip abroad this week.`,
+      o: [['Take the money', () => { cash(scale()); mine().forEach(p => { p.fit = Math.max(40, p.fit - 9); }); return 'The budget grows. The legs are heavier.'; }], ['Training comes first', () => { mood(4); return 'The players appreciate it.'; }]] },
+    press: { t: 'Press conference', b: () => 'A reporter asks if your side can really reach the target the board has set.',
+      o: [['"We will do better than that"', () => { board(4); mood(3); G.W.brag = 1; return 'The board loves the ambition. Now win the next match.'; }], ['"One match at a time"', () => { mood(2); return 'Calm. The dressing room likes calm.'; }], ['"We need reinforcements"', () => { if (Math.random() < .5) { cash(scale() * 2); return `The board hears you and adds ${money(scale() * 2)}.`; } board(-6); return 'The board would rather have heard that in private.'; }]] },
+    dinner: { t: 'Team spirit', b: () => 'The captain suggests a team dinner instead of the evening video session.',
+      o: [['Dinner it is, on the club', () => { mood(7); return 'A long table and a lot of laughing. Morale is up.'; }], ['Video session stays', () => { mine().forEach(p => { p.form = clamp(p.form + .15, 4, 9.5); }); mood(-3); return 'Grumbling, but they learn something.'; }]] },
+    slump: { when: () => G.club(G.W.me).form.slice(-3).join('') === 'LLL', t: 'Three defeats in a row', b: () => 'The dressing room is quiet. What do they need from you?',
+      o: [['An arm round the shoulder', () => { mood(12); return 'Heads come up again.'; }], ['The truth, loudly', () => { const ok = Math.random() < .55; mood(ok ? 14 : -7); return ok ? 'That woke them up.' : 'Some of them took it badly.'; }], ['A day off', () => { mood(6); mine().forEach(p => { p.fit = Math.min(100, p.fit + 8); }); return 'Fresh air. It helps.'; }]] },
+    hot: { when: () => G.club(G.W.me).form.slice(-4).join('') === 'WWWW', t: 'Four wins on the trot', b: () => 'The board is delighted and offers you something extra.',
+      o: [['More transfer money', () => { cash(scale() * 2); return `${money(scale() * 2)} added to the budget.`; }], ['A bonus for the players', () => { mood(12); return 'The squad would run through walls for you.'; }], ['Room for wages', () => { const c = G.club(G.W.me); c.wageCap = Math.round(c.wageCap * 1.04); return 'The wage budget goes up by 4%.'; }]] },
+    academy: { t: 'Academy proposal', b: () => `The academy director asks for ${money(scale())} to scout one special teenager.`,
+      o: [['Back the academy', () => { if (G.club(G.W.me).budget < scale()) return 'The money is not there right now.'; cash(-scale()); const p = S.academy(G.club(G.W.me)); p.pot = Math.min(94, Math.max(p.pot, 82) + Math.floor(rnd(6))); return `${p.n} (17, ${p.pos}) joins. The coaches think he could become very good.`; }], ['Not this year', () => 'He understands. Maybe next season.']] },
+    grass: { t: 'The groundsman', b: () => 'The pitch is wearing out. He can cut it long and heavy, or short and fast for the next weeks.',
+      o: [['Short and fast', () => { mine().filter(p => p.a[2] > 78).forEach(p => { p.mor += 6; }); return 'Your passers love it.'; }], ['Long and heavy', () => { mine().filter(p => p.a[6] > 78).forEach(p => { p.mor += 6; }); return 'Your strong players love it.'; }]] },
+  };
+  /** Something unexpected, with the given chance. */
+  function decide(chance = .34) {
+    const W = G.W;
+    if (W.inbox.some(m => m.k === 'event')) return;
+    const urgent = ['slump', 'hot'].filter(k => EVENTS[k].when() && (W.seen[k] || -9) < W.step - 6);
+    if (!urgent.length && Math.random() > chance) return;
+    const id = urgent[0] || pick(Object.keys(EVENTS).filter(k => !EVENTS[k].when && !EVENTS[k].fixed && (W.seen[k] ?? -99) < W.step - 12));
+    if (!id) return;
+    const E = EVENTS[id], p = E.who ? E.who() : null;
+    if (E.who && !p) return;
+    W.seen[id] = W.step;
+    W.inbox.unshift({ k: 'event', id, p: p ? p.i : -1, t: E.t });
+  }
+  const eventOf = m => { const E = EVENTS[m.id], p = m.p >= 0 ? G.player(m.p) : null; return { t: E.t, p, body: E.b(p || {}, m), opts: E.o.map(o => o[0]) }; };
+  function resolve(m, i) {
+    const p = m.p >= 0 ? G.player(m.p) : null, out = EVENTS[m.id].o[i][1](p, m);
+    if (p) p.mor = clamp(p.mor, 10, 100);
+    G.W.inbox = G.W.inbox.filter(x => x !== m);
+    return out;
+  }
+  function news(t, me = 0) { const W = G.W; W.news.unshift({ t, me, w: W.step, s: W.season }); if (W.news.length > 70) W.news.length = 70; }
+
+  // ---------- the board ----------
+  const PRIZE = { L: 1, E: 1.6, K: 3, C: .8 };
+  function verdict(M, comp) {
+    const W = G.W, home = M.h.c.id === W.me, us = home ? M.h : M.a, them = home ? M.a : M.h, d = us.goals - them.goals;
+    const res = d > 0 ? 'W' : d < 0 ? 'L' : 'D', gap = us.c.rep - them.c.rep + (home ? 1.5 : -1.5);
+    board({ W: 2.6 - gap * .13, D: -.4 - gap * .16, L: -2.8 - gap * .2 }[res]);
+    if (res === 'W') cash(Math.round(scale() * .16 * PRIZE[comp]));
+    if (home) cash(Math.round(us.c.cap * .012 * (1 + .15 * G.Club.levels().s)));
+    if (W.brag && res !== 'D') { W.brag = 0; board(res === 'W' ? 3 : -5); news(res === 'W' ? 'You promised more than the target, and you won. The board likes that.' : 'You promised more than the target, and then you lost. The board has not forgotten.', 1); }
+    W.career.p++; W.career[res.toLowerCase()]++;
+    return res;
+  }
+  const mark = M => { const d = M.h.goals - M.a.goals; M.h.c.form.push(d > 0 ? 'W' : d < 0 ? 'L' : 'D'); M.a.c.form.push(d < 0 ? 'W' : d > 0 ? 'L' : 'D'); [M.h, M.a].forEach(s => { if (s.c.form.length > 6) s.c.form.shift(); }); };
+  const sacked = () => { const W = G.W; return !W.relaxed && W.conf <= 6 && W.step > 14; };
+  /** Clubs that would hire you after leaving a job. */
+  function vacancies() {
+    const W = G.W, now = G.club(W.me).rep, wins = W.career.w / Math.max(1, W.career.p);
+    const open = W.clubs.filter(c => c.lg && c.id !== W.me).sort((a, b) => b.rep - a.rep), fit = open.filter(c => c.rep < now + (wins - .4) * 8 + 1);
+    return (fit.length > 4 ? fit : open.slice(-8)).slice(0, 14).sort(() => Math.random() - .5).slice(0, 3).map(c => c.id);
+  }
+  function takeJob(id) {
+    const W = G.W;
+    for (const p of G.squad(W.me)) p.listed = 0; // the men he leaves behind are not his to sell any more
+    W.woo = null;
+    W.me = id; W.brag = 0; W.build = null; W.log = {}; W.conf = 60; W.inbox = []; W.shortlist = []; W.talks = {}; W.ask = null; W.asked = null; W.youth = null;
+    G.Days.moved();
+    if (W.mon) W.mon = { ...W.mon, own: 0 };
+    const c = G.club(id);
+    G.squad(id).forEach(p => { if (!p.w) p.w = G.wageFor(p, c); });
+    G.People.mark(true);
+    c.xi = G.autoXI(G.squad(id), c.tac);
+    c.wageCap = Math.round(G.wages(id) * 1.12 + 150);
+    W.target = S.target(id);
+  }
+
+  // ---------- time ----------
+  /**
+   * Play every match of the current step. `live` is the manager's finished match (or null when not involved).
+   * Returns the other results so the screen can show them.
+   */
+  function playStep(live) {
+    const W = G.W, step = W.cal[W.step], out = [], fresh = step.k === 'pre' && W.day === undefined; // a new career starts just before the season
+    G.Days.reach();
+    G.Club.keepers();
+    G.Annals.book(); // before the round: a new yearbook must not count these matches twice
+    if (step.k !== 'pre' && step.k !== 'end') for (const m of S.matches(step)) {
+      const own = m.h === W.me || m.a === W.me;
+      const M = own && live ? live : G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true }).run();
+      m.done(M); G.Match.settle(M, m.comp); mark(M);
+      if (m.comp === 'L' && m.key === G.club(W.me).lg) G.Honours.note(M);
+      if (own) { verdict(M, m.comp); G.Honours.own(M); G.Annals.own(M, m.comp); }
+      out.push({ h: m.h, a: m.a, s: [M.h.goals, M.a.goals], pens: M.pens, comp: m.comp, key: m.key, own, win: M.winner() });
+    }
+    const next = W.cal[W.step + 1];
+    if (!next || next.k === 'end') G.Honours.close(step, next);
+    G.Days.played(step, out.some(r => r.own));
+    G.Diary.expire(G.Days.now() + 1); // the press conference before a match is over when it is played
+    W.step++;
+    if (step.k === 'L') S.develop(G.Days.effort());
+    if (fresh) { trade(26); suitors(); }
+    if (!S.inWindow() && W.step % 9 === 0) W.talks = {};
+    if (step.k !== 'pre') G.Club.works();
+    G.Club.keepers();
+    G.Squads.next();
+    return out;
+  }
+
+  Object.assign(G, { Market: { price, terms, room, sell, release, answer, haggle, eventOf, resolve, news, forSale, sacked, vacancies, takeJob, playStep, trade, suitors, decide, EVENTS, MIN_SQUAD, MAX_SQUAD } });
+}
