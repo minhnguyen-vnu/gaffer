@@ -6,7 +6,7 @@ A football manager game in the browser: real 2026/27 squads of Europe's top five
 
 - Play: open `index.html`. There is no build step, and only accounts need a server; it also has to work from `file://`.
 - Play with accounts (Node 22 or later, MySQL 8.0): `cd server && npm ci`, copy `.env.example` to `.env` and fill it in, `npm run setup` (makes the tables, can be run again at any time), `npm start`.
-- Every test at once, with a table at the end: `cd server && npm run test:all`. GitHub does the same on every push (`.github/workflows/test.yml`).
+- Every test at once, with a table at the end: `cd server && npm run test:all`. GitHub does the same on every pull request and merge (`.github/workflows/deploy.yml`). After a merge to `main` the owner presses a button there to update the server.
 - Rules without a browser (about 15 seconds): `node tests/logic.js [seed]`
 - Every page in WebKit, two phone sizes and computer, both languages: `cd tests && npm install && npx playwright install webkit && node pages.js`
 - Accounts, saves and sync without a browser: `cd server && npm test`, or one file: `npm test -- test/saves.test.js`
