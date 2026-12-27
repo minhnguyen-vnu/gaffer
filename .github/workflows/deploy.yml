@@ -1,0 +1,71 @@
+# Tests every pull request. After a merge to main: tests again, then updates the server.
+name: Test and deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Test the rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tests/logic.js
+
+  pages:
+    name: Test the pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npx playwright install --with-deps webkit
+      - run: node pages.js
+
+  deploy:
+    name: Update the server
+    needs: [rules, pages]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: deploy
+    permissions:
+      id-token: write
+    env:
+      SERVER: ${{ secrets.EC2_INSTANCE_ID }}
+    steps:
+      - name: Borrow the AWS role
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+
+      - name: Press the gaffer-update button
+        id: press
+        run: |
+          id=$(aws ssm send-command --document-name gaffer-update --instance-ids "$SERVER" --query Command.CommandId --output text)
+          echo "command=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for the server
+        run: aws ssm wait command-executed --command-id "${{ steps.press.outputs.command }}" --instance-id "$SERVER"
+
+      - name: Show the result
+        if: always() && steps.press.outputs.command != ''
+        run: aws ssm get-command-invocation --command-id "${{ steps.press.outputs.command }}" --instance-id "$SERVER" --query '[Status, StandardOutputContent, StandardErrorContent]' --output text
