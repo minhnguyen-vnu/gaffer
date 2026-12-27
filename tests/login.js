@@ -165,6 +165,7 @@ const TESTS = [
     await newAccount(page, { username });
     await gone(page);
     t.check(await shownName(page) === username, 'the front page shows the name');
+    await until(() => page.evaluate(() => window.Gaffer.Account.state === 'ok'), 'saved'); // WebKit on Linux calls a request that a reload cuts off an error
     await page.reload();
     t.check(await shownName(page) === username, 'after a reload too');
     const me = await page.evaluate(() => fetch('/api/me').then(r => r.json()));
