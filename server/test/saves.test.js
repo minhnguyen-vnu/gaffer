@@ -286,7 +286,7 @@ test('127. a small parcel that unpacks to millions of brackets or names does not
   for (const [what, inner, fine] of [
     ['arrays in arrays', '['.repeat(5e6) + ']'.repeat(5e6)], ['objects in objects', '{"a":'.repeat(2e6) + '0' + '}'.repeat(2e6)], ['only the beginning of it', '['.repeat(1.2e7)],
     ['empty arrays', `[${fill('[]', 4e6)}]`], ['empty objects', `[${fill('{}', 4e6)}]`], ['small objects', `[${fill('{"a":1}', 15e5)}]`],
-    ['names that are all different', `{${names}}`, true], ['texts that are all different', `[${names.replaceAll(':0', '')}]`, true], ['numbers', `[${fill('1', 6e6)}]`, true],
+    ['names that are all different', `{${names}}`, true], ['texts that are all different', `[${names.replaceAll(':0', '')}]`, true], ['numbers', `[${fill('1', 6e6)}]`, true], ['numbers with a space', `[${fill('1 ', 4e6)}]`, true],
   ]) {
     const body = zip(holds(inner));
     let ms = Infinity;
