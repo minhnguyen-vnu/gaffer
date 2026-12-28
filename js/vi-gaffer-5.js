@@ -22,5 +22,5 @@ Lang.add('vi', {
   "Vietnam": "Việt Nam",
   "Win promotion": "Thăng hạng",
   "The football world has grown: second divisions, Portugal, the Netherlands, Belgium, Turkey and the V.League are played now.": "Thế giới bóng đá vừa rộng thêm: từ nay có các giải hạng hai, Bồ Đào Nha, Hà Lan, Bỉ, Thổ Nhĩ Kỳ và V.League.",
-  "{} of {}": "{1} trên {2}",
+  "{#} of {#}": "{1} trên {2}",
 });

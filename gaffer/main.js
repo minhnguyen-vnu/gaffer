@@ -27,7 +27,6 @@
       const dt = Math.min(LONGEST, (now - last) / 1000);
       last = now;
       if (dt > 0) G.Live.frame(dt);
-      G.Poster.frame(now);
     };
     requestAnimationFrame(frame);
   }

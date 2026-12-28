@@ -305,13 +305,13 @@ const TESTS = [
     await page.click(ACCOUNT); await page.click('.sheet [data-do=which]'); await sheet(page);
     t.check(true, 'and from the account');
     await page.click('.sheet [data-do="gowith:there"]'); await gone(page);
-    await page.waitForFunction(name => document.querySelector('[data-do=resume]')?.textContent.includes(name), b.club);
-    await page.locator('.copy b', { hasText: a.club }).waitFor();
+    await page.waitForFunction(name => document.querySelector('[data-do=resume]') && document.querySelector('.hero.mine h1')?.textContent.includes(name), b.club);
+    await page.locator('#gf-copies .row span', { hasText: a.club }).waitFor();
     t.check(true, 'the career of the account goes on, the other one is a safety copy');
     const mine = await two();
     await sheet(mine.page); await mine.page.click('.sheet [data-do="gowith:here"]'); await gone(mine.page);
     await until(async () => (await stored(mine.who)).me === JSON.parse(a.text).me, 'the account gets the career of this browser');
-    t.check(await mine.page.locator('[data-do=resume]', { hasText: a.club }).count() === 1, 'the career of this browser goes on');
+    t.check(await mine.page.locator('[data-do=resume]').count() === 1 && await mine.page.locator('.hero.mine h1', { hasText: a.club }).count() === 1, 'the career of this browser goes on');
     // no room for copies
     const bare = await two({ before: p => p.addInitScript(() => { IDBFactory.prototype.open = () => { throw new Error('no storage'); }; }) });
     await sheet(bare.page);

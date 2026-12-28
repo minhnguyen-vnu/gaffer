@@ -47,6 +47,6 @@
     return true;
   }
   /** The goals that can be seen again after the match. */
-  const list = L => L.clips?.length ? `<p style="margin:12px 0 6px"><b>See the goals again</b></p><div class="btns" style="margin-bottom:14px">${L.clips.map((c, i) => `<button class="btn" data-do="lvagain:${i}">${G.Referee.when(c.e)} ${G.UI.esc(G.Tactics.last(G.player(c.e.p)))}</button>`).join('')}</div>` : '';
+  const list = L => L.clips?.length ? `<p><b>See the goals again</b></p><div class="btns">${L.clips.map((c, i) => `<button class="btn" data-do="lvagain:${i}">${G.Referee.when(c.e)} ${G.UI.esc(G.Tactics.last(G.player(c.e.p)))}</button>`).join('')}</div>` : '';
   Object.assign(G, { Replay: { note, goal, flush, play, stop, frame, list } });
 }

@@ -9,7 +9,7 @@
     U.sheet(`<div class="youth"><h2>Youth day</h2><p>${left.length ? 'These are the best boys of your academy this year. Give a contract to as many as you like. They are not ready for the first team yet, but they grow when they train and play.' : 'You have signed them all. They are in your squad now, under "All players".'}</p>
       ${note ? `<p class="answer" role="status">${esc(note)}</p>` : ''}
       <ul class="boys">${shown.map((p, i) => `<li><span class="pic">${U.portrait(p, G.club(G.W.me))}</span><div><b>${esc(p.n)}</b><small>${pos(p.pos)} aged ${p.age}, ${money(p.w)} a week</small><small>Best at ${best(p)}</small><small><b>${hope(p)}</b> (up to ${p.pot})</small></div>${rt(p.o)}${left.includes(p) ? `<button class="btn" data-do="signboy:${i}" aria-label="Sign ${esc(p.n)}">Sign</button>` : '<b class="signed">Signed</b>'}</li>`).join('')}</ul>
-      <div class="btns"><button class="btn alt" data-do="youthend">${!left.length ? 'Done' : left.length < shown.length ? 'Let the others go' : 'Let them all go'}</button></div></div>`);
+      <div class="foot"><button class="btn alt" data-do="youthend">${!left.length ? 'Done' : left.length < shown.length ? 'Let the others go' : 'Let them all go'}</button></div></div>`);
     if (y) U.root.querySelector('.sheet').scrollTop = y;
   }
   Object.assign(actions, {

@@ -40,12 +40,11 @@
     W.conf = clamp(W.conf + PLEASED * got.length, 0, 100);
     return got.map(g => g[1]);
   }
-  /** The next few for the home page. */
-  function next() {
-    const l = GOALS.filter(([k]) => !have()[k]).slice(0, 3);
-    return l.length ? `<div class="panel"><h3>Goals to aim for</h3><ul class="aims">${l.map(g => `<li>${g[1]}</li>`).join('')}</ul><p style="margin:10px 0 0"><small>${GOALS.length - l.length ? `${GOALS.filter(([k]) => have()[k]).length} of ${GOALS.length} reached. ` : ''}Each one pleases the board.</small></p></div>` : '';
+  /** The next few, and all of them behind a tap. */
+  function aims() {
+    const got = GOALS.filter(([k]) => have()[k]), open = GOALS.filter(([k]) => !have()[k]), item = ([k, t]) => `<li class="${have()[k] ? 'ok' : ''}">${t}${have()[k] ? '<span class="sr">, reached</span>' : ''}</li>`;
+    return `<section class="panel"><h3>Goals to aim for</h3><p>${got.length} of ${GOALS.length} reached. Each one pleases the board.</p><ul class="aims">${open.slice(0, 3).map(item).join('')}</ul><details><summary>All goals</summary><ul class="aims">${[...open.slice(3), ...got].map(item).join('')}</ul></details></section>`;
   }
-  const all = () => `<div class="panel"><h3>Goals reached: ${GOALS.filter(([k]) => have()[k]).length} of ${GOALS.length}</h3><ul class="aims">${GOALS.map(([k, t]) => `<li class="${have()[k] ? 'ok' : ''}">${t}${have()[k] ? '<span class="sr">, reached</span>' : ''}</li>`).join('')}</ul></div>`;
   Object.assign(G, { Goals: { check } });
-  Object.assign(U, { nextGoals: next, allGoals: all });
+  Object.assign(U, { aims });
 }

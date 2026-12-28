@@ -18,13 +18,14 @@
     const { o, them, mine } = p, me = G.W.me, played = S.schedule(o.id).filter(m => m.s), met = played.filter(m => m.h === me || m.a === me), rest = played.slice(-LAST).reverse();
     const stars = them.on.filter(x => x.pos !== 'GK').sort((a, b) => T.ATT[b.pos] * G.today(b.p, b.pos) - T.ATT[a.pos] * G.today(a.p, a.pos)).slice(0, DANGER);
     const back = them.on.filter(x => /B$/.test(x.pos)).sort((a, b) => G.today(a.p, a.pos) - G.today(b.p, b.pos))[0], out = G.squad(o.id).filter(q => !G.ready(q) && q.o > o.rep - 3).sort((a, b) => b.o - a.o).slice(0, 3), good = T.reasons(mine, them).slice(0, 3);
-    U.sheet(`<div class="brief"><div class="bh">${crest(o, 56)}<div><h2>${esc(o.n)}</h2>${o.lg ? `${S.ordinal(S.position(o.id))} in the ${G.LEAGUES[o.lg].name}, team rating ${Math.round(o.rep)}` : `Team rating ${Math.round(o.rep)}`}<div>${formDots(o.form)}</div></div></div>
+    U.sheet(`<div class="brief"><div class="bh">${crest(o, 56)}<div><h2>${esc(o.n)}</h2><p>${o.lg ? `${S.ordinal(S.position(o.id))} in the ${G.LEAGUES[o.lg].name}, team rating ${Math.round(o.rep)}` : `Team rating ${Math.round(o.rep)}`}</p>${formDots(o.form)}</div></div>
       <p>${U.scoutWords(p)}</p>
-      <div class="two"><div><h3>Their probable team</h3>${pitch(them.on)}</div>
+      <div class="two even"><div><h3>Their probable team</h3>${pitch(them.on)}</div>
       <div><h3>Watch these three</h3><ul class="stars">${stars.map(x => `<li><button data-do="player:${x.p.i}"><span class="pic">${U.portrait(x.p, o)}</span><span class="nm"><b>${esc(x.p.n)}</b><small>${G.POS_NAME[x.pos]}${x.p.st[1] ? `, ${U.many(x.p.st[1], 'goal')} this season` : ''}</small></span>${rt(x.p.o)}</button></li>`).join('')}</ul>
       ${back ? `<h3>Where they can be hurt</h3><p>${esc(back.p.n)} is their weakest defender (${Math.round(G.today(back.p, back.pos))}).${out.length ? ` They miss ${out.map(q => `${esc(last(q))} (${q.inj ? 'injured' : 'banned'})`).join(', ')}.` : ''}</p>` : ''}
       ${good.length ? `<h3>Your plan against them</h3><ul class="why">${good.map(U.reason).join('')}</ul>` : ''}</div></div>
-      ${met.length ? `<h3>Against you this season</h3>${results(met, me)}` : ''}${rest.length ? `<h3>Their last matches</h3>${results(rest, o.id)}` : ''}</div>`);
+      ${met.length ? `<h3>Against you this season</h3>${results(met, me)}` : ''}${rest.length ? `<h3>Their last matches</h3>${results(rest, o.id)}` : ''}
+      <div class="foot"><button class="btn alt" data-do="tab:squad">Change my team</button><button class="btn alt" data-do="aide">Ask my assistant</button>${p.fx.now ? '<button class="btn alt" data-do="quick">Instant result</button>' : ''}</div></div>`);
   }
   actions.briefing = open;
 }

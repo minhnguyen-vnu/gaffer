@@ -30,13 +30,13 @@
     const all = [...legs.map(([, m, g, a, r]) => ({ m, g, a, r: r / m })), ...done], marked = all.filter(x => x.r !== null), sum = (l, f) => G.sum(l, f);
     const total = all.length > 1 ? line('', 'Together in this game', [sum(all, x => x.m), sum(all, x => x.g), sum(all, x => x.a), mark(sum(marked, x => x.r * x.m), sum(marked, x => x.m))], 'sum') : '';
     const real = p.ls ? line(label(A.FIRST_YEAR - 1), 'In real life', [...p.ls.slice(0, 3), NONE], 'real') : '';
-    return `<h3 class="cap">Season by season</h3><div class="scroll"><table class="career"><tr><th>Season</th><th>Club</th><th class="n">Apps</th><th class="n">Goals</th><th class="n">Assists</th><th class="n">Mark</th></tr>${present(p)}${older}${total}${real}</table></div>${p.c === G.W.me ? lately(p) : ''}`;
+    return `<div class="scroll"><table class="career"><tr><th>Season</th><th>Club</th><th class="n">Apps</th><th class="n">Goals</th><th class="n">Assists</th><th class="n">Mark</th></tr>${present(p)}${older}${total}${real}</table></div>${p.c === G.W.me ? lately(p) : ''}`;
   }
   /** His last matches for the manager, newest first. */
   function lately(p) {
     const W = G.W, l = S.schedule().filter(m => m.s && U.story(m.step)?.r.some(x => x[0] === p.i)).slice(-LAST).reverse();
     if (!l.length) return '';
-    return `<h3 class="cap">His last matches</h3><div class="lately">${l.map(m => {
+    return `<h4 class="sub">His last matches</h4><div class="lately">${l.map(m => {
       const [, , r, g, a] = U.story(m.step).r.find(x => x[0] === p.i), did = [g && U.many(g, 'goal'), a && U.many(a, 'assist')].filter(Boolean).join(', ');
       return `<button data-do="report:${m.step}"><b class="${r >= GOOD ? 'hi' : r < POOR ? 'lo' : ''}">${r.toFixed(1)}</b><span>${esc(U.shortName(G.club(m.h === W.me ? m.a : m.h)))}</span>${did ? `<small>${did}</small>` : ''}</button>`;
     }).join('')}</div>`;
@@ -83,7 +83,7 @@
   function page() {
     const q = choice(), pick = (id, title, opts, cur, off) => `<label for="gf-${id}">${title}<select id="gf-${id}" data-in="${id}" ${off ? 'disabled' : ''}>${opts.map(([v, t]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
     const seasons = [...q.years.map((y, i) => [i, `${label(y.s, y.to)}${i ? '' : ' (now)'}`]), ...(q.years.length > 1 ? [['all', 'All seasons together']] : [])];
-    return `<div class="opts" style="max-width:520px">${pick('statyear', 'Season', seasons, q.all ? 'all' : q.at)}${pick('statcomp', 'Competition', [[A.WHOLE, 'All matches'], ['L', 'League'], ['C', 'National cup'], ['E', 'Europe']], q.comp, q.list.length === 1 && q.list[0].old)}</div>${summary(q)}${table(q)}${notes(q)}`;
+    return `<div class="opts short">${pick('statyear', 'Season', seasons, q.all ? 'all' : q.at)}${pick('statcomp', 'Competition', [[A.WHOLE, 'All matches'], ['L', 'League'], ['C', 'National cup'], ['E', 'Europe']], q.comp, q.list.length === 1 && q.list[0].old)}</div>${summary(q)}${table(q)}${notes(q)}`;
   }
   const again = () => U.show('squad', true);
   /** The page of numbers for one season, from anywhere in the game. */
