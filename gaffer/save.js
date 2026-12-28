@@ -135,12 +135,14 @@
 
   // ---------- the career in this browser ----------
   // What is true of most players is not written down, and fractions keep two places: ten thousand players have to fit into the 5 MB of a browser.
-  const USUAL = { lp: -1, paid: 0, free: 0, listed: 0, inj: 0, ban: 0, y: 0, est: 0, foot: 'right' };
-  const lean = p => { const o = {}; for (const k in p) if (p[k] !== USUAL[k]) o[k] = p[k]; return o; };
+  const USUAL = { lp: -1, paid: 0, free: 0, listed: 0, inj: 0, ban: 0, y: 0, est: 0, foot: 'right' }, KEPT = new Set(['lp', 'y']); // a version of before December 2026 cannot do without these two
+  const lean = p => { const o = {}; for (const k in p) if (p[k] !== USUAL[k] || KEPT.has(k)) o[k] = p[k]; return o; };
   const full = p => ({ ...p, ...Object.fromEntries(Object.entries(USUAL).filter(([k]) => p?.[k] === undefined)) });
   const short = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v;
-  /** Text with every non-Latin letter escaped: Safari counts such text at half the size. */
+  /** Text with every non-Latin letter escaped, so that it can be stored with one byte for each letter: see `slim`. */
   const pack = w => { const { byId, ...rest } = w; return JSON.stringify({ ...rest, players: w.players.map(lean) }, short).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); };
+  /** The same text in one byte for each letter. Safari counts bytes, and a text that once had other letters in it keeps two for each, so that only 2.6 million fit instead of 5.2. */
+  const slim = text => new TextDecoder().decode(new TextEncoder().encode(text));
   const raw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   const stamp = () => { try { return +localStorage.getItem(AT) || 0; } catch { return 0; } };
   /** The newest text of the career: from memory when it could not be stored. */
@@ -148,8 +150,7 @@
   function write() {
     const before = stamp(), goesOn = before === base;
     try {
-      const t = pack(G.W);
-      localStorage.setItem(KEY, t);
+      localStorage.setItem(KEY, slim(pack(G.W)));
       mine = Date.now();
       if (mine === before) mine++; // no two writes have the same stamp: account.js tells by it whether something has changed
       localStorage.setItem(AT, mine);

@@ -48,7 +48,7 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 - Players change clubs only through `G.move()`; it keeps the numbers of the season with the right club.
 - Buttons carry `data-do="name:value"` and call `U.actions[name]`; fields carry `data-in`.
 - A refresh leads back to the same page: `place.js` keeps the keys of `U.state` named in its `KEPT` in sessionStorage. A page that remembers something belongs in that list, with a string or a number.
-- `Save.pack()` leaves out what is usual (`USUAL` in `save.js`) and keeps two decimals. Everything that reads a career goes through `Save.read()`, which puts it back. A career has about 2.7 MB in the first season and 4 MB after ten; Safari stops at 5.
+- `Save.pack()` leaves out what is usual (`USUAL` in `save.js`) and keeps two decimals. Everything that reads a career goes through `Save.read()`, which puts it back. A career has about 2.7 MB in the first season and 4 MB after ten; Safari stops at 5.2, and only when the text goes through `slim()`; without it at 2.6. Node and Chromium do not show that: `tests/pages.js` checks it in WebKit.
 
 ## Leagues
 

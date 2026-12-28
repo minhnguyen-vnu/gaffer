@@ -79,9 +79,9 @@
     if (mid ? !extra.includes(w) : off.includes(w)) return -1;
     return w - off.filter(x => x < w).length + extra.filter(x => x < w || (x === w && !mid)).length;
   }
-  /** The clubs of a national cup: 32 of them, or 16 where a country has fewer. The first division goes first, then the best of the others. The manager's club is always there. */
+  /** The clubs of a national cup: 32 of them, or 16 where a country has fewer. The first division goes first, then the best of the others; reserve sides stay at home. The manager's club is always there. */
   function cupField(k) {
-    const W = G.W, first = c => c.id === W.me ? 2 : c.tier === 1 ? 1 : 0, all = W.clubs.filter(c => c.ctry === k).sort((a, b) => first(b) - first(a) || b.rep - a.rep);
+    const W = G.W, first = c => c.id === W.me ? 2 : c.tier === 1 ? 1 : 0, all = W.clubs.filter(c => c.ctry === k && (c.own === undefined || c.id === W.me)).sort((a, b) => first(b) - first(a) || b.rep - a.rep);
     return all.slice(0, all.length < FULL_CUP ? HALF_CUP : FULL_CUP).map(c => c.id);
   }
   /** A new cup. One with 16 clubs starts with the round of 16, and its first round stays empty. */
@@ -126,7 +126,7 @@
   }
   function target(id) {
     const W = G.W, c = G.club(id), teams = W.lg[c.lg].teams, rank = [...teams].sort((a, b) => G.club(b).rep - G.club(a).rep).indexOf(id) + 1, n = teams.length;
-    const safe = n - LEAGUES[c.lg].down, up = LEAGUES[c.lg].up || 0;
+    const safe = n - LEAGUES[c.lg].down, up = c.own === undefined ? LEAGUES[c.lg].up || 0 : 0;
     if (up && rank <= up) return { pos: rank, slack: up, text: 'Win promotion' };
     if (rank < 3) return { pos: rank, slack: rank + 1, text: rank === 1 ? 'Finish in the top two' : 'Finish in the top three' };
     if (rank <= 4) return { pos: rank, slack: 5, text: 'Finish in the top five' };
@@ -219,19 +219,20 @@
     let q = 0, e = 0;
     if (!L.uel) return;
     for (const id of s) { if (next.ucl.includes(id)) continue; if (q < L.ucl) { next.ucl.push(id); q++; } else if (e < L.uel - (late ? 1 : 0)) { next.uel.push(id); e++; } }
-    if (cup != null && ![...next.ucl, ...next.uel].includes(cup)) next.uel.push(cup);
+    if (cup != null && G.club(cup).own === undefined && ![...next.ucl, ...next.uel].includes(cup)) next.uel.push(cup);
   }
-  /** Up and down in one country. Below the last division that is played wait a few clubs, and the best of them come up. A reserve side never plays in the division of its first team. */
+  /** Up and down in one country. Below the last division that is played wait a few clubs, and the best of them come up. A reserve side only plays in the second division while its first team is in the first. Gives who came `up` to the first division and went `down` from it, and who had to `leave` the second. */
   function turn(k) {
     const W = G.W, L = LEAGUES[k], b = G.leagues().includes(L.below) ? L.below : null, set = (c, tier, lg) => { c.tier = tier; c.lg = lg; };
-    const waiting = (tier, n) => W.clubs.filter(c => c.ctry === k && c.tier === tier).map(c => [c.rep + gauss() * 2.2, c]).sort((x, y) => y[0] - x[0]).slice(0, n).map(x => x[1]);
+    const waiting = (tier, n, may = () => true) => W.clubs.filter(c => c.ctry === k && c.tier === tier && may(c)).map(c => [c.rep + gauss() * 2.2, c]).sort((x, y) => y[0] - x[0]).slice(0, n).map(x => x[1]);
     const down = sorted(W.lg[k].tab).slice(-L.down).map(G.club);
-    if (!b) { const up = waiting(2, L.down); down.forEach(c => set(c, 2, null)); up.forEach(c => set(c, 1, k)); return { up, down }; }
+    if (!b) { const up = waiting(2, L.down); down.forEach(c => set(c, 2, null)); up.forEach(c => set(c, 1, k)); return { up, down, leave: [] }; }
     const second = sorted(W.lg[b].tab).map(G.club), up = second.filter(c => c.own === undefined).slice(0, L.down), rest = second.filter(c => !up.includes(c));
-    const leave = [...new Set([...rest.filter(c => down.some(d => d.id === c.own)), ...rest.slice(-LEAGUES[b].down)])], come = waiting(3, leave.length);
+    const above = id => up.some(c => c.id === id) || (G.club(id).lg === k && !down.some(c => c.id === id)), may = c => c.own === undefined || above(c.own);
+    const leave = [...new Set([...rest.filter(c => !may(c)), ...rest.slice(-LEAGUES[b].down)])], come = waiting(3, leave.length, may);
     leave.splice(come.length); // never more than can be replaced
     down.forEach(c => set(c, 2, b)); up.forEach(c => set(c, 1, k)); leave.forEach(c => set(c, 3, null)); come.forEach(c => set(c, 2, b));
-    return { up: [...up, ...come], down: [...down, ...leave] };
+    return { up, down, leave };
   }
   function closeSeason() {
     const W = G.W, me = G.club(W.me), rep = { season: seasonName(), club: me.n, pos: position(), of: W.lg[me.lg].teams.length, league: LEAGUES[me.lg].name, target: W.target.text, won: [], champs: [], down: [], up: [] };
@@ -247,8 +248,8 @@
       if (L.cup) places(k, s, next);
       if (L.cup && W.cup[k].win === W.me) rep.won.push(L.cup);
     }
-    const home = me.ctry;
-    for (const k of G.leagues()) if (LEAGUES[k].cup) { const { up, down } = turn(k); if (k === home) Object.assign(rep, { up: up.map(c => c.n), down: down.map(c => c.n), relegated: down.includes(me), promoted: up.includes(me) }); }
+    const second = me.lg !== me.ctry; // before anybody moves
+    for (const k of G.leagues()) if (LEAGUES[k].cup) { const { up, down, leave } = turn(k), out = second ? leave : down; if (k === me.ctry) Object.assign(rep, { up: up.map(c => c.n), down: out.map(c => c.n), relegated: out.includes(me), promoted: up.includes(me) }); }
     for (const k of ['ucl', 'uel']) if (W.eu[k].win === W.me) rep.won.push(EU[k]);
     rep.champs.push([EU.ucl, G.club(W.eu.ucl.win).n], [EU.uel, G.club(W.eu.uel.win).n]);
     const abroad = W.clubs.filter(c => c.ctry === 'OTH' && c.uefa !== 0 && !next.ucl.includes(c.id) && !next.uel.includes(c.id)).sort((a, b) => b.rep + gauss() * 2 - a.rep - gauss() * 2).map(c => c.id);
@@ -295,7 +296,7 @@
     const W = G.W, me = W.me, news = [];
     G.Annals.close();
     W.season++;
-    if (G.Growth.due()) news.push(G.Growth.join());
+    if (G.Growth?.due()) news.push(G.Growth.join());
     const pillars = new Set(W.clubs.filter(c => c.id !== me).flatMap(c => [...G.squad(c.id)].sort((a, b) => Math.max(b.o, b.age < 22 ? b.pot - 5 : 0) - Math.max(a.o, a.age < 22 ? a.pot - 5 : 0)).slice(0, PILLARS)).map(p => p.i));
     for (const p of [...W.players]) {
       p.age++; p.paid = 0;
