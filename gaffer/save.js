@@ -147,6 +147,9 @@
   const stamp = () => { try { return +localStorage.getItem(AT) || 0; } catch { return 0; } };
   /** The newest text of the career: from memory when it could not be stored. */
   const newest = () => failed && G.W?.cal && !G.W.closed ? pack(G.W) : raw();
+  /** What is only different when something has happened. A page may work out the line-up of an opponent again: that is no reason to store the career, because the account would take it for a career that somebody has played on. */
+  const happened = () => { const W = G.W; return JSON.stringify([W.season, W.step, W.day, W.me, W.conf, W.clubs[W.me].budget, W.career, W.news.length, W.news[0], W.inbox.length, W.players.length]); };
+  let last = ''; // that, when the career was stored or loaded
   function write() {
     const before = stamp(), goesOn = before === base;
     try {
@@ -154,7 +157,7 @@
       mine = Date.now();
       if (mine === before) mine++; // no two writes have the same stamp: account.js tells by it whether something has changed
       localStorage.setItem(AT, mine);
-      base = mine; failed = false;
+      base = mine; failed = false; last = happened();
     } catch { failed = true; if (!warned) { warned = true; onFull(); } }
     onWrite(!failed, goesOn);
     return !failed;
@@ -176,7 +179,7 @@
     try {
       const was = JSON.parse(text), w = read(text);
       if (was.rev !== REV) waiting = keep('update', text); else if (!was.plans) waiting = keep('squads', text);
-      G.W = w; mine = Math.max(Date.now(), stamp()); blocked = false; base = stamp(); failed = false;
+      G.W = w; mine = Math.max(Date.now(), stamp()); blocked = false; base = stamp(); failed = false; last = happened();
       onLoad();
       return w;
     } catch { return null; }
@@ -220,7 +223,7 @@
   /** The manager goes on in this tab. What the other one stored may have come from another device, so a copy of it is kept. */
   const claim = () => { const text = raw(); if (text) keep('auto', text); blocked = false; mine = Infinity; return write(); };
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
-  addEventListener('pagehide', () => { flush(); if (G.W?.cal && !G.W.closed && !blocked && !G.UI?.state.live && G.UI?.state.playing && stamp() <= mine) save(); });
+  addEventListener('pagehide', () => { flush(); if (G.W?.cal && !G.W.closed && !blocked && !G.UI?.state.live && G.UI?.state.playing && stamp() <= mine && (failed || happened() !== last)) save(); });
 
   // ---------- files ----------
   let downloads = null;
