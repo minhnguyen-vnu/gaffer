@@ -34,7 +34,7 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 | Transfers, club, people | `market` `stance` `deals` `club` `people` `youth` `assistant` |
 | What is remembered | `honours` (records, awards), `annals` (numbers of every season) |
 | Accounts | `account` (server and sync, never touches the page) `login` (its dialogs) |
-| Pages | `ui` (shell, actions) `title` `screens` `board` `profiles` `stats` `talks` `datebook` `comps` `leaders` `guide` and others |
+| Pages | `ui` (shell, actions) `title` `home` `finale` (end of a season) `place` (where a refresh leads back to) `screens` `board` `profiles` `stats` `talks` `datebook` `comps` `leaders` `guide` and others |
 | Live match on screen | `live` `play` `setpieces` `pitch` `touchline` `replay` `breaks` |
 
 | Part | Files in `server/`, plain Node without a framework |
@@ -85,11 +85,14 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 
 The code and the save are written in English. `js/lang.js` lays the translations in `js/vi-gaffer-*.js` over the page.
 
-- Every new text on screen needs an entry there: `"English": "Vietnamese"`. `{}` is a gap, `{#}` a number, `{1} {2}` change the order, `th@P` applies inside `th` only.
+- Every new text on screen needs an entry there (new ones in `vi-gaffer-6.js`, leagues in `vi-gaffer-5.js`): `"English": "Vietnamese"`. `{}` is a gap, `{#}` a number, `{1} {2}` change the order, `th@P` applies inside `th` only.
 - Use `Lang.date` and `Lang.num` for dates and numbers.
 
 ## Rules for pages
 
+- The look (December 2026): ink `#11161d`, white full-width sections, Barlow and Barlow Condensed, underlined tabs, no boxes in boxes. **One yellow button**: it is always the next step. On phones it stands at the foot of the screen, above the six tabs. Club colours are only in the match block and in the header.
+- A page shows what the manager needs now; the rest waits behind a tab or a line that opens. New things go into a tab or a `details`, not at the end of a page.
+- Styles: `style.css` (colours, shell, shared parts), `home.css`, `squad.css`, `pages.css`, `sheets.css`, `match.css`.
 - Must fit at 320, 390 and 1280 pixels. Touch targets at least 44px, text at least 13px, fields 16px.
 - Put every name through `U.esc()`. No `alert`, `confirm` or `prompt`: use `U.sheet` and `U.toast`.
 - Faces are cartoons and crests are invented. Keep the credits on the Club page (Wikipedia CC BY-SA 4.0, transfermarkt-datasets CC0).
