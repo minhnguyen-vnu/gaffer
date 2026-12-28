@@ -23,12 +23,12 @@
 
   // ---------- the map ----------
   /** The round the map starts with on a small screen: the one that is being played, or the last before the final. */
-  const present = m => Math.min(3, Math.max(0, m.win != null ? 0 : m.drawn - 1));
+  const present = m => Math.min(3, Math.max(m.first, m.win != null ? 0 : m.drawn - 1));
   function map(key) {
     const m = C.tree(key), st = U.state, small = matchMedia(PHONE).matches;
     if (!m) return `<div class="panel"><h3>The map to the final</h3><p>It appears after the first matchday. Eight matches each: the top eight go straight to the round of 16, places 9 to 24 meet in a play-off, and the rest are out.</p></div>`;
-    const from = !small ? 0 : st.mapFrom?.key === key ? st.mapFrom.r : present(m);
-    const head = `<div class="seg small rounds slide" role="group" aria-label="First round to show">${m.names.slice(0, 4).map((n, r) => `<button data-do="mapfrom:${key}:${r}" aria-pressed="${r === from}">${n}</button>`).join('')}</div>`;
+    const from = !small ? m.first : st.mapFrom?.key === key ? st.mapFrom.r : present(m);
+    const head = `<div class="seg small rounds slide" role="group" aria-label="First round to show">${m.names.slice(0, 4).map((n, r) => r < m.first ? '' : `<button data-do="mapfrom:${key}:${r}" aria-pressed="${r === from}">${n}</button>`).join('')}</div>`;
     const cols = m.cols.map((c, r) => r < from ? '' : `<section class="col ${m.cols[r + 1]?.length === c.length ? 'straight' : ''}"><h4>${m.names[r]}<small>${m.dates[r].map(day).join(' and ')}</small></h4><div class="ties">${c.map((t, i) => box(t, m, r, i)).join('')}</div></section>`).join('');
     const cup = m.win == null ? '' : `<div class="msg champ">${crest(G.club(m.win), 40)}<b>${esc(G.club(m.win).n)} won the ${m.name}</b></div>`;
     return `${cup}${m.guess ? '<p class="hintline"><b>If the league phase ended today,</b> this would be the road to the final. The table still changes it.</p>' : ''}${head}<div class="map ${m.guess ? 'guess' : ''}" tabindex="0" role="group" aria-label="${m.name}, knockout map">${cols}</div>
@@ -45,7 +45,7 @@
   }
 
   // ---------- the manager's cups, for the home page ----------
-  const cups = () => ['ucl', 'uel', `c${G.club(G.W.me).lg}`].filter(k => G.W.eu[k] || G.W.cup[k.slice(1)]).map(k => [k, C.road(k)]).filter(x => x[1]);
+  const cups = () => ['ucl', 'uel', `c${G.club(G.W.me).ctry}`].filter(k => G.W.eu[k] || G.W.cup[k.slice(1)]).map(k => [k, C.road(k)]).filter(x => x[1]);
   function panel() {
     const l = cups();
     return l.length ? `<div class="panel"><h3>Your cups</h3><div class="cups">${l.map(([k, r]) => `<button data-do="cup:${k}" class="${r.state}"><b>${r.name}</b><span>${esc(r.text)}</span></button>`).join('')}</div></div>` : '';

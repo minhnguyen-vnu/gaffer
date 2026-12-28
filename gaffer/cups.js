@@ -58,22 +58,24 @@
   // ---------- the map ----------
   const dates = (E, n) => G.W.cal.filter(s => E ? s.k === 'K' && Math.floor(s.r / 2) === n : s.k === 'C' && s.r === n).map(s => S.date(s.w, s.mid));
   /**
+   * `first` is the first round that is played: 1 in a cup with 16 clubs.
    * One column per round, with the ties in the order in which their winners meet. Rounds that are not drawn yet hold empty ties that know where their clubs come from (`from`).
    * Before a European knock-out phase starts, the map shows what the present table would mean (`guess`). Null when there is nothing to show at all.
    */
   function tree(key) {
-    const W = G.W, E = W.eu[key], C = E ? null : W.cup[key.slice(1)], sizes = E ? SIZES.eu : SIZES.cup, names = E ? S.EU_NAMES : S.CUP_NAMES, table = E && S.sorted(E.tab);
+    const W = G.W, E = W.eu[key], C = E ? null : W.cup[key.slice(1)], sizes = E ? SIZES.eu : SIZES.cup, names = E ? S.EU_NAMES : S.CUP_NAMES, table = E && S.sorted(E.tab), first = C && C.rounds[0]?.length === 0 ? 1 : 0;
     const guess = !!E && !E.ko.length, plan = guess ? roads(table, false) : null, rounds = guess ? [plan.ties] : E ? E.ko.map(k => k.ties) : C.rounds;
     if (!rounds.length || (guess && !Object.values(E.tab).some(t => t.p))) return null;
     const cols = [], seeds = plan ? plan.seeds : E ? seedsOf(E, table) : null;
     let order = [...rounds.at(-1)];
-    for (let r = rounds.length - 1; r >= 0; r--) {
+    for (let r = rounds.length - 1; r >= first; r--) {
       cols[r] = order;
       const before = rounds[r - 1], winner = id => before.find(t => t.w === id) || { a: null, b: null, w: null };
-      if (r) order = E && r === 1 ? order.map(t => winner(t.a)) : order.flatMap(t => [winner(t.a), winner(t.b)].sort((x, y) => before.indexOf(x) - before.indexOf(y))); // clubs keep their place from draw to draw
+      if (r > first) order = E && r === 1 ? order.map(t => winner(t.a)) : order.flatMap(t => [winner(t.a), winner(t.b)].sort((x, y) => before.indexOf(x) - before.indexOf(y))); // clubs keep their place from draw to draw
     }
     for (let r = rounds.length; r <= FINAL; r++) cols[r] = Array.from({ length: sizes[r] }, (_, i) => ({ a: null, b: E && r === 1 ? seeds[i] : null, w: null, from: !E ? null : r === 1 ? [cols[0][i]] : [cols[r - 1][i * 2], cols[r - 1][i * 2 + 1]] }));
-    return { key, europe: !!E, name: E ? S.EU[key] : C.name, guess, drawn: guess ? 0 : rounds.length, cols, names, dates: names.map((_, n) => dates(E, n)), win: E ? E.win : C.win };
+    if (first) cols[0] = [];
+    return { key, first, europe: !!E, name: E ? S.EU[key] : C.name, guess, drawn: guess ? 0 : rounds.length, cols, names, dates: names.map((_, n) => dates(E, n)), win: E ? E.win : C.win };
   }
   /** Goals of a tie, both matches added up; null before it has begun. */
   const score = t => t.s ? t.s : t.l1 ? [t.l1[0] + (t.l2?.[0] || 0), t.l1[1] + (t.l2?.[1] || 0)] : null;
@@ -81,7 +83,7 @@
   /** Where a club stands in a cup: { name, state: 'in' | 'out' | 'won', text }, or null when it does not take part. */
   function road(key, id = G.W.me) {
     const W = G.W, E = W.eu[key], C = E ? null : W.cup[key.slice(1)], rounds = E ? E.ko.map(k => k.ties) : C.rounds, names = E ? S.EU_NAMES : S.CUP_NAMES, name = E ? S.EU[key] : C.name;
-    if (E ? !E.teams.includes(id) : !(rounds[0] ? rounds[0].some(t => has(t, id)) : C.alive.includes(id))) return null;
+    if (E ? !E.teams.includes(id) : !C.alive.includes(id) && !rounds.some(r => r.some(t => has(t, id)))) return null;
     if ((E || C).win === id) return { name, state: 'won', text: 'You won it.' };
     const at = rounds.findLastIndex(r => r.some(t => has(t, id))), place = E ? S.sorted(E.tab).indexOf(id) + 1 : 0;
     if (at < 0) {
