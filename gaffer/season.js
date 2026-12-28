@@ -331,10 +331,10 @@
   }
   G.setupClubSeason = (c, left) => {
     const W = G.W, mine = c.id === W.me, f = c.tac.f;
-    const rep = W.history[0], own = rep?.club === c.n, bonus = mine ? ((own ? rep.won.length * 18 + (rep.met ? 12 : -6) : 0) + (W.euNext.ucl.includes(c.id) ? 25 : W.euNext.uel.includes(c.id) ? 8 : 0)) * 1000 : 0;
+    const rep = W.history[0], own = rep?.club === c.n, bonus = mine ? ((own ? rep.won.length * 18 + (rep.met ? 12 : -6) : 0) + (W.euNext.ucl.includes(c.id) ? 25 : W.euNext.uel.includes(c.id) ? 8 : 0)) * 1000 * G.coin(c) : 0;
     const tac = { ...c.tac };
     G.setupClub(c);
-    if (mine) { c.tac = tac; c.tac.f = f; c.budget = Math.max(3000, Math.round(c.budget * .75 + left * .7 + bonus)); c.wageCap = Math.max(Math.round(G.wages(c.id) * 1.08), c.wageCap || 0); }
+    if (mine) { c.tac = tac; c.tac.f = f; c.budget = Math.round(Math.max(3000 * G.coin(c), c.budget * .75 + left * .7 + bonus)); c.wageCap = Math.max(Math.round(G.wages(c.id) * 1.08), c.wageCap || 0); }
     for (const p of G.squad(c.id)) if (!mine) p.w = G.wageFor(p, c);
   };
 
