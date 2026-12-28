@@ -241,6 +241,7 @@ Lang.add('vi', {
   "That file could not be read.": "Không đọc được tệp đó.",
   "This browser will not store your career. Use Save to keep it in a file.": "Trình duyệt này không lưu được sự nghiệp. Hãy dùng Lưu để giữ trong tệp.",
   "Loaded. Welcome back to {}.": "Đã mở. Chào mừng trở lại {}.",
+  "The match was not finished. It starts again from the beginning.": "Trận đấu chưa đá xong. Trận sẽ bắt đầu lại từ đầu.",
   "Safety copy restored.": "Đã khôi phục bản sao an toàn.",
   "That copy could not be opened.": "Không mở được bản sao đó.",
   "Saved. Your career is also in {}, in your downloads.": "Đã lưu. Sự nghiệp của bạn cũng nằm trong {}, ở thư mục tải về.",

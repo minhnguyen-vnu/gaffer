@@ -217,7 +217,7 @@
       own().querySelector('.oops').textContent = why;
     },
   });
-  A.busy = () => !!(U.state.playing || U.state.live);
+  A.busy = () => !!((U.state.playing && !G.Place.fresh) || U.state.live); // a page that has just been refreshed may still take the newer career from the account
   A.onChange(() => {
     if (!A.choice) asked = null;
     if (!U.root?.isConnected) return;

@@ -67,7 +67,9 @@
       <dl><div><dt>Players</dt><dd>${l.length}</dd></div><div><dt>Squad value</dt><dd>${money(l.reduce((t, p) => t + p.v, 0))}</dd></div><div><dt>Average age</dt><dd>${(l.reduce((t, p) => t + p.age, 0) / l.length).toFixed(1)}</dd></div></dl>
       ${G.W ? `<p>Your career at ${esc(G.club(G.W.me).n)} will be kept as a safety copy.</p>` : ''}${relaxSwitch()}<div class="btns"><button class="btn" data-do="hire:${id}">Take the job</button><button class="btn alt" data-do="close">Keep looking</button></div>`);
   }
-  const enter = () => { Object.assign(st(), { sel: null, comp: null, compview: null, euview: null, day: null, month: null, mapFrom: null, talk: null, fx: null, summer: false }); const old = !G.W.book || !G.W.annals; G.Honours.book(); G.Annals.book(); if (!G.W.closed && ((G.W.day === undefined && G.Cups.draws()) || old)) G.save(); if (G.W.closed) G.Pages.seasonEnd(); else if (M.sacked()) G.Pages.jobs(); else U.show('home'); };
+  const enter = () => { Object.assign(st(), { sel: null, comp: null, compview: null, euview: null, day: null, month: null, mapFrom: null, talk: null, fx: null, summer: false }); goOn(); };
+  /** Opens the career in memory on a page. When the season is over, or the job is lost, that comes first. */
+  const goOn = (tab = 'home') => { const old = !G.W.book || !G.W.annals; G.Honours.book(); G.Annals.book(); if (!G.W.closed && ((G.W.day === undefined && G.Cups.draws()) || old)) G.save(); if (G.W.closed) G.Pages.seasonEnd(); else if (M.sacked()) G.Pages.jobs(); else U.show(tab); };
 
   // ---------- save files ----------
   /** Ask for a file on this computer, check it, and show what is in it before anything changes. */
@@ -131,5 +133,5 @@
     if (st().playing && U.root.querySelector('.top')) U.show(st().tab, true);
     else if (U.root.querySelector('.saved')) title(unsaved);
   });
-  Object.assign(U, { title, choose, clock, savePanel: panel });
+  Object.assign(U, { title, goOn, choose, clock, savePanel: panel });
 }

@@ -4,6 +4,8 @@ const TESTS = path.join(SERVER, '../tests'), MINUTES = 10; // the longest one pa
 const PARTS = [
   { name: 'server, database and sync', cwd: SERVER, args: ['--test', '--test-reporter=spec', 'test/*.test.js'], needs: ['database'] },
   { name: 'rules of the game', cwd: TESTS, args: ['logic.js'], needs: [] },
+  { name: 'leagues, a new career', cwd: TESTS, args: ['leagues.js', 'new'], needs: [] },
+  { name: 'leagues, an older career', cwd: TESTS, args: ['leagues.js', 'old'], needs: [] },
   { name: 'pages in a browser', cwd: TESTS, args: ['pages.js'], needs: ['webkit'] },
   { name: 'accounts in browsers', cwd: TESTS, args: ['login.js'], needs: ['database', 'webkit', 'chromium'], last: true },
 ];

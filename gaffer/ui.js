@@ -131,7 +131,7 @@ Gaffer.UI = (() => {
       if (e.key === 'Escape') closeSheet();
       else if (e.target.matches('tr[data-do]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.target.click(); } // a row is no button by itself
     });
-    U.title();
+    if (!G.Place.back()) U.title();
     return root;
   }
   const U = { mount, show, shell, sheet, closeSheet, onClose, icon, toast, refresh, screens, actions, portrait, strengths, legs, today, roundBtn, SOUND, crest, sticker, pos, rt, many, meter, formDots, esc, on, lum, safeColor, group, get root() { return root; }, get state() { return state; } };
