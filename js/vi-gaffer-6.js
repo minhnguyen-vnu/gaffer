@@ -46,6 +46,7 @@ Lang.add('vi', {
   ".week@Building": "Xây",
   ".week@End": "Hết mùa",
   "They want: {}": "Họ muốn: {}",
+  "They want: finish in the top {#}": "Họ muốn: vào tốp {}",
   "Your job is on the line": "Ghế của bạn đang lung lay",
   "The board is getting nervous": "Ban lãnh đạo bắt đầu sốt ruột",
   "The board is delighted with you": "Ban lãnh đạo rất hài lòng",
