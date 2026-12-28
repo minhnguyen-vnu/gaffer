@@ -11,3 +11,6 @@ gaffer-*-saved-*.json
 
 # Settings and passwords of the server
 .env
+
+# Numbers of the AWS account, only for this computer
+CLAUDE.local.md

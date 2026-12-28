@@ -60,6 +60,15 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 - `files.js` hands out `index.html`, `.js` and `.css` in `gaffer/` and `.js` in `js/`, nothing else. Another kind of file has to be allowed there, another source in the security headers of `app.js`.
 - `setup` leaves tables that exist as they are. A new column needs a step of its own in `setup.js`, as `gmail` has.
 
+## The server on AWS
+
+- The game with accounts: https://16.4.158.21 (Mumbai, `ap-south-1`). There is no domain; Caddy gets the certificate for the address itself and renews it.
+- One small Ubuntu machine runs all of it: Caddy (https) → Node on `127.0.0.1:3000` → MySQL 8.0 on `127.0.0.1:3306`, database `gaffer`, tables `users`, `sessions` and `saves`. MySQL is on that machine, so the RDS page of AWS shows nothing.
+- On the machine: the game in `/var/www/gaffer`, the service `gaffer`, `/usr/local/bin/gaffer-update` (newest `main`, packages, tables, restart), `/etc/caddy/Caddyfile`. The password of the database is only in `/var/www/gaffer/server/.env` there.
+- Only through the AWS CLI, profile `gaffer-free`, always with `--region ap-south-1`: other regions are blocked. There is no SSH; commands go through SSM (`aws ssm send-command`).
+- GitHub borrows the role `gaffer-deploy` and may only run the SSM document `gaffer-update`. Its secrets are `AWS_REGION`, `AWS_ROLE_ARN` and `EC2_INSTANCE_ID`.
+- This repository is public: account numbers and ids are in `CLAUDE.local.md`, which stays on the owner's computer. Keys and passwords go in neither file.
+
 ## Two languages
 
 The code and the save are written in English. `js/lang.js` lays the translations in `js/vi-gaffer-*.js` over the page.
