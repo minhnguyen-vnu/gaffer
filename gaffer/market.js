@@ -228,7 +228,7 @@
     G.Days.played(step, out.some(r => r.own));
     G.Diary.expire(G.Days.now() + 1); // the press conference before a match is over when it is played
     W.step++;
-    if (step.k === 'L') S.develop(G.Days.effort());
+    if (step.k === 'L' && !step.mid) S.develop(G.Days.effort()); // once a week: on the Wednesdays only the long leagues play
     if (fresh) { trade(26); suitors(); }
     if (!S.inWindow() && W.step % 9 === 0) W.talks = {};
     if (step.k !== 'pre') G.Club.works();

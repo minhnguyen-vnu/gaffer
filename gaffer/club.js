@@ -15,7 +15,7 @@
     if (!ok) { const l = c.rep > 83 ? 3 : c.rep > 79 ? 2 : c.rep > 75 ? 1 : 0; c.fac = { t: l, m: l, a: l, s: l }; }
     return c.fac;
   }
-  const cost = (k, c = me()) => { const l = levels(c)[k]; return l >= TOP ? 0 : Math.round(COST[l] * clamp((c.rep - 62) / 22, .2, 1.15) / 100) * 100; };
+  const cost = (k, c = me()) => { const l = levels(c)[k]; return l >= TOP ? 0 : Math.round(COST[l] * clamp((c.rep - 62) / 22, .2, 1.15) * G.coin(c) / 50) * 50; };
   function build(k) {
     const W = G.W, c = me(), price = cost(k);
     if (!FACILITIES[k] || levels()[k] >= TOP) return 'There is nothing left to improve there.';
