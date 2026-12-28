@@ -13,7 +13,7 @@
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   function players(r) {
     if (!r.swaps.length) return '<p>He would play the same eleven as you.</p>';
-    return `<ul class="tipsl">${r.swaps.map((x, i) => `<li><div><b>${esc(last(x.inn))}</b> for ${esc(last(x.out))}<small>${esc(last(x.out))} ${x.bad}. ${x.good ? `${esc(last(x.inn))} is ${x.good}. ` : ''}${gain(x)}</small></div><button class="btn alt" data-do="aideswap:${i}" aria-label="Play ${esc(x.inn.n)} for ${esc(x.out.n)}">Change</button></li>`).join('')}</ul>${r.swaps.length > 1 ? `<p style="margin:12px 0 0"><button class="btn alt" data-do="aideswap:all">Make all ${r.swaps.length} changes</button></p>` : ''}`;
+    return `<ul class="tipsl">${r.swaps.map((x, i) => `<li><div><b>${esc(last(x.inn))}</b> for ${esc(last(x.out))}<small>${esc(last(x.out))} ${x.bad}. ${x.good ? `${esc(last(x.inn))} is ${x.good}. ` : ''}${gain(x)}</small></div><button class="btn alt" data-do="aideswap:${i}" aria-label="Play ${esc(x.inn.n)} for ${esc(x.out.n)}">Change</button></li>`).join('')}</ul>${r.swaps.length > 1 ? `<p><button class="btn alt" data-do="aideswap:all">Make all ${r.swaps.length} changes</button></p>` : ''}`;
   }
   function shapes(r) {
     const cur = G.Squads.active().tac, name = f => `${f.split(' ')[0]}${G.FORMATION_NOTE[f] ? `, ${G.FORMATION_NOTE[f]}` : ''}`;
@@ -33,11 +33,11 @@
     const doit = [r.move ? `play ${r.move.f.split(' ')[0]}${r.move.fresh.length ? ` with ${U.many(r.move.fresh.length, 'new player')}` : ''}` : swaps ? `bring in ${U.many(swaps, 'fresh or better player')}` : '', r.best.plus ? 'change the tactics' : ''].filter(Boolean).join(' and ');
     U.sheet(`<div class="aide"><h2>Your assistant</h2><p>Against ${esc(r.m.o.n)}, ${S.when(r.m.fx.date, { weekday: 'long', day: 'numeric', month: 'long' })}.</p>${U.oddsBar(r.now)}
       ${note ? `<p class="answer" role="status">${esc(note)}</p>` : ''}
-      ${better > 0 && doit ? `<div class="legs"><p><b>His advice:</b> ${cap(doit)}. Win ${pc(r.best.odds[0])} instead of ${pc(r.now[0])}.</p><button class="btn" data-do="aideall">Do it</button></div>` : `<p class="cmp"><b>${swaps ? 'Your team is as good as he can make it.' : 'He agrees with your team.'}</b>${swaps ? ' The changes below make little difference today.' : ''}</p>`}
+      ${better > 0 && doit ? `<p class="cmp"><b>His advice:</b> ${cap(doit)}. Win ${pc(r.best.odds[0])} instead of ${pc(r.now[0])}.</p>` : `<p class="cmp"><b>${swaps ? 'Your team is as good as he can make it.' : 'He agrees with your team.'}</b>${swaps ? ' The changes below make little difference today.' : ''}</p>`}
       ${undoable() ? '<p><button class="btn alt" data-do="aideback">Undo his changes</button></p>' : ''}
       ${r.next ? `<p class="cmp">${r.next.harder ? `<b>Think ahead:</b> in ${U.many(r.next.days, 'day')} you meet ${esc(r.next.o.n)}, a harder match. Rest your best men today if you can.` : `Your next match after this is in ${U.many(r.next.days, 'day')}, against ${esc(r.next.o.n)}. Whoever plays today will be tired then.`}</p>` : ''}
-      <div class="two"><div><h3>Players</h3>${players(r)}<h3 style="margin-top:22px">Formation</h3>${shapes(r)}${tact ? `<h3 style="margin-top:22px">Tactics</h3><p>${cap(tact.words)}. Win ${pc(tact.win)}.</p><button class="btn alt" data-do="aidetact">Use his tactics</button>` : ''}</div>
-      <div><h3>Form and stamina</h3><ul class="why">${effect(r)}</ul>${table(r)}</div></div></div>`);
+      <div class="two even"><div><h3>Players</h3>${players(r)}<h3>Formation</h3>${shapes(r)}${tact ? `<h3>Tactics</h3><p>${cap(tact.words)}. Win ${pc(tact.win)}.</p><button class="btn alt" data-do="aidetact">Use his tactics</button>` : ''}</div>
+      <div><h3>Form and stamina</h3><ul class="why">${effect(r)}</ul>${table(r)}</div></div>${better > 0 && doit ? '<div class="foot"><button class="go" data-do="aideall">Do what he says</button></div>' : ''}</div>`);
     if (y) U.root.querySelector('.sheet').scrollTop = y;
   }
   /** Change something, remember how it was, and show the new report. */

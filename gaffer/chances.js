@@ -12,7 +12,7 @@
   function panel(p) {
     if (p.c < 0 || p.c === G.W.me || p.lp >= 0) return '';
     const s = T.of(p), c = esc(G.club(p.c).n), no = T.silent(p), h = hint(p, s);
-    return `<div class="chance c${s.level}"><b class="lab">Can you get him?</b><div class="steps" aria-hidden="true">${T.LEVELS.map((_, i) => `<i class="${i <= s.level ? 'on' : ''}"></i>`).join('')}</div><p><b>${s.name}.</b> ${s.never ? `${c} will not sell him to a rival, whatever you pay.` : SAYS[s.level](c)}</p>
+    return `<div class="chance c${s.level}"><h3 class="sub">Can you get him?</h3><div class="steps" aria-hidden="true">${T.LEVELS.map((_, i) => `<i class="${i <= s.level ? 'on' : ''}"></i>`).join('')}</div><p><b>${s.name}.</b> ${s.never ? `${c} will not sell him to a rival, whatever you pay.` : SAYS[s.level](c)}</p>
       <ul class="why">${s.why.slice(0, REASONS).map(([good, t]) => `<li class="${good ? 'good' : 'bad'}">${esc(t)}</li>`).join('')}</ul>${h ? `<p>${h}</p>` : ''}
       ${s.level < 2 ? '' : no ? (T.heart(p) ? '' : s.never ? '' : `<p>${esc(no)}</p>`) : `<div class="btns"><button class="btn alt" data-do="woo:${p.i}">Let him know you want him</button></div><p class="fine">He may ask his club to let him go. Or they get angry and hold on even more. One try a year for each player.</p>`}</div>`;
   }

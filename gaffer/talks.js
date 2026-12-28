@@ -1,34 +1,39 @@
 // Gaffer: the player page and the negotiating table (club first, then player; also renewals and bids for your own players).
 {
-  const G = Gaffer, U = G.UI, M = G.Market, D = G.Deals, { money, clamp } = G, { esc, sticker, pos, rt, meter, actions } = U;
+  const G = Gaffer, U = G.UI, M = G.Market, D = G.Deals, { money, clamp } = G, { esc, pos, rt, actions } = U;
   const st = () => U.state, $ = id => document.getElementById(id);
-  const FREE = { id: 0, n: 'Free agent', c1: '#77705f', c2: '#ffffff' };
-  const plain = p => sticker(p, p.c >= 0 ? G.club(p.c) : FREE).replace('data-do="player:' + p.i + '"', 'tabindex="-1"');
+  const FREE = { id: 0, n: 'Free agent', c1: '#66707c', c2: '#ffffff' };
+  /** The man the talks are about: his face, his name, how good he is. */
+  const plain = p => { const c = p.c >= 0 ? G.club(p.c) : FREE; return `<div class="man"><span class="pic">${U.portrait(p, c)}</span><div><b>${esc(p.n)}</b><p>${G.POS_NAME[p.pos]}, ${p.age}, ${esc(U.shortName(c))}</p></div>${rt(p.o)}</div>`; };
 
   // ---------- the player page ----------
   function facts(p, own) {
-    const born = p.dob ? G.Season.when(new Date(p.dob + 'T12:00'), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-    const list = [['Age', p.age], born && ['Born', born], ['Potential', Math.max(p.pot, p.o)], p.h && ['Height', `${p.h} cm`], p.foot && ['Foot', esc(p.foot)], p.c >= 0 && ['Contract', `June ${p.ct + 1}`], p.c >= 0 && ['Wage', `${money(p.w)}/week`],
-      own && p.role != null && ['Promised role', D.ROLES[p.role]], own && ['Fitness', G.Days.target() > G.Days.now() ? `${Math.round(p.fit)}%, ${Math.round(G.fit(p))}% on match day` : `${Math.round(p.fit)}%`], own && ['Morale', p.mor > 75 ? 'Happy' : p.mor > 50 ? 'Content' : p.mor > 32 ? 'Unsettled' : 'Unhappy']];
-    return `<dl>${list.filter(Boolean).map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
+    const born = p.dob ? G.Season.when(new Date(p.dob + 'T12:00'), { day: 'numeric', month: 'long', year: 'numeric' }) : '', closed = p.c >= 0 && !own && G.Stance.closed(p);
+    const list = [p.c >= 0 && !own && p.lp < 0 && ['Price tag', U.priceTag(p)], ['Market value', `${money(p.v)}${p.est === 1 ? ', estimated' : ''}`], p.c >= 0 && ['Wage', `${money(p.w)}/week`], p.c >= 0 && ['Contract', `June ${p.ct + 1}`], ['Potential', Math.max(p.pot, p.o)], own && ['Fitness', G.Days.target() > G.Days.now() && Math.round(G.fit(p)) !== Math.round(p.fit) ? `${Math.round(p.fit)}%, ${Math.round(G.fit(p))}% on match day` : `${Math.round(p.fit)}%`], own && p.role != null && ['Promised role', D.ROLES[p.role]], born && ['Born', born], p.h && ['Height', `${p.h} cm`], p.foot && ['Foot', esc(p.foot)]];
+    return `<dl>${list.filter(Boolean).map(([t, d]) => `<div class="${closed && t === 'Price tag' ? 'shut' : ''}"><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
   }
+  /** What can be done with him: { say, more, foot }. The buttons of `foot` stay at the bottom of the screen. */
   function choices(p, own) {
-    if (p.lp >= 0) return `<div class="deal">On loan from ${esc(G.club(p.lp).n)} until the summer. Not for sale.</div>`;
-    if (own) return `<div class="btns" style="margin-top:14px"><button class="btn" data-do="talk:${p.i}">Talk about a new contract</button><button class="btn alt" data-do="list:${p.i}">${p.listed ? 'Take off the list' : 'Put up for sale'}</button>${G.Club.canLoan(p) ? `<button class="btn alt" data-do="loanout:${p.i}">Loan out until the summer</button>` : ''}<button class="btn bad" data-do="release:${p.i}">Release</button></div>`;
-    const t = M.terms(p), star = G.W.shortlist.includes(p.i), live = G.W.talks[p.i] && D.current(p), shut = p.c >= 0 && G.Stance.closed(p) && live?.stage !== 'player';
-    return `<div class="deal">${t.no ? `<b>Will not join.</b> ${esc(t.no)}` : `<b>${t.keen > 60 ? 'Keen to join you.' : t.keen > 35 ? 'Open to a move.' : 'Would need convincing.'}</b> Expects about ${money(t.wage)} a week.`}${live?.said && !shut ? `<br>${esc(live.said)}` : ''}
-      <div class="btns" style="margin-top:12px">${shut ? '' : `<button class="btn" data-do="talk:${p.i}" ${t.no || live?.shut ? 'disabled' : ''}>${live?.stage === 'player' && p.c >= 0 ? 'Go on with the contract' : p.c < 0 ? 'Talk to him' : 'Negotiate'}</button>`}<button class="btn alt" data-do="star:${p.i}">${star ? 'Remove from shortlist' : 'Add to shortlist'}</button>${U.borrowButton(p)}</div></div>`;
+    if (p.lp >= 0) return { say: `<p class="cmp">On loan from ${esc(G.club(p.lp).n)} until the summer. Not for sale.</p>`, more: '', foot: '' };
+    if (own) return { say: '', foot: `<button class="go" data-do="talk:${p.i}">New contract</button><button class="btn alt" data-do="list:${p.i}">${p.listed ? 'Take off the list' : 'Put up for sale'}</button>`,
+      more: `<details ${st().sure === String(p.i) ? 'open' : ''}><summary>Loan out or release</summary><div class="btns">${G.Club.canLoan(p) ? `<button class="btn alt" data-do="loanout:${p.i}">Loan out until the summer</button>` : ''}<button class="btn bad" data-do="release:${p.i}">Release</button></div></details>` };
+    const t = M.terms(p), star = G.W.shortlist.includes(p.i), live = G.W.talks[p.i] && D.current(p), shut = p.c >= 0 && G.Stance.closed(p) && live?.stage !== 'player', able = !shut && !t.no && !live?.shut;
+    const word = live?.stage === 'player' && p.c >= 0 ? 'Go on with the contract' : p.c < 0 ? 'Talk to him' : `Make an offer`;
+    return { say: `<p class="cmp">${t.no ? `<b>Will not join.</b> ${esc(t.no)}` : `<b>${t.keen > 60 ? 'Keen to join you.' : t.keen > 35 ? 'Open to a move.' : 'Would need convincing.'}</b> Expects about ${money(t.wage)} a week.`}${live?.said && !shut ? ` ${esc(live.said)}` : ''}</p>`, more: U.borrowButton(p),
+      foot: `${able ? `<button class="go" data-do="talk:${p.i}">${word}</button>` : ''}<button class="btn alt" data-do="star:${p.i}">${star ? 'Remove from shortlist' : 'Add to shortlist'}</button>` };
   }
+  /** Eight strengths as numbers. Green ones stand out, red ones are weak spots. */
+  const powers = p => `<div class="at">${p.a.map((v, i) => `<div><b class="${v >= 78 ? 'hi' : v >= 60 ? '' : 'lo'}">${Math.round(v)}</b><span>${(p.pos === 'GK' ? G.GK_ATTR : G.ATTR)[i]}</span></div>`).join('')}</div>`;
   function playerSheet(id, note = '') {
     const p = G.player(+id);
     if (!p) return;
     if (!note) st().sure = null; // a question asked earlier is no longer open
     const old = U.root.querySelector('.sheet'), y = note && old ? old.scrollTop : 0; // an answer appears where the manager is looking
-    const own = p.c === G.W.me, names = p.pos === 'GK' ? G.GK_ATTR : G.ATTR, tag = own || p.c < 0;
-    U.sheet(`<div class="pl"><div class="face">${plain(p)}<p class="price">${tag ? money(p.v) : U.priceTag(p)}</p><small>${tag ? 'market value' : G.Stance.closed(p) ? `market value ${money(p.v)}` : `price tag (market value ${money(p.v)}${p.est === 1 ? ', estimated' : ''})`}</small></div>
-      <div><h2>${esc(p.n)}</h2>${pos(p.pos)} ${G.POS_NAME[p.pos]}, ${esc(p.c >= 0 ? G.club(p.c).n : FREE.n)}<div style="margin-top:10px">${U.strengths(p).map(s => `<span class="tag">${s}</span>`).join('')}${p.inj ? `<span class="tag" style="background:#ffc3b8">Injured, ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}</span>` : ''}${p.ban ? '<span class="tag" style="background:#ffc3b8">Suspended</span>' : ''}</div>
-      <div class="at">${p.a.map((v, i) => `<div><span>${names[i]}</span><span>${Math.round(v)}</span>${meter(v, v >= 78 ? '' : v >= 60 ? 'md' : 'lo')}</div>`).join('')}</div>${U.compare(p)}${facts(p, own)}${U.career(p)}${U.personal(p)}${U.chance(p)}
-      ${note ? `<p class="answer" role="status">${esc(note)}</p>` : ''}${choices(p, own)}</div></div>`);
+    const own = p.c === G.W.me, c = p.c >= 0 ? G.club(p.c) : FREE, act = choices(p, own), good = U.strengths(p);
+    U.sheet(`<div class="pl"><div class="man"><span class="pic">${U.portrait(p, c)}</span><div><h2>${esc(p.n)}</h2><p>${G.POS_NAME[p.pos]}, ${p.age}</p><p>${esc(c.n)}</p></div>${rt(p.o)}</div>
+      ${p.inj || p.ban ? `<p><span class="tag bad">${p.inj ? `Injured, ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}` : 'Suspended'}</span></p>` : ''}${note ? `<p class="answer" role="status">${esc(note)}</p>` : ''}
+      <div class="two even"><div>${powers(p)}${good.length ? `<p class="good">${good.join(', ')}</p>` : ''}${U.compare(p)}${facts(p, own)}</div><div>${act.say}${U.chance(p)}${U.personal(p)}${act.more}</div></div>
+      <details class="years"><summary>Season by season</summary>${U.career(p)}</details>${act.foot ? `<div class="foot">${act.foot}</div>` : ''}</div>`);
     if (y) U.root.querySelector('.sheet').scrollTop = y;
     if (note) U.root.querySelector('.sheet .answer').scrollIntoView({ block: 'nearest' }); // and it must not land below the edge
   }
@@ -49,8 +54,8 @@
   function table() {
     const k = st().talk, p = G.player(k.i), t = D.open(p), club = t.stage === 'club';
     const old = U.root.querySelector('.sheet'), y = old ? old.scrollTop : 0;
-    U.sheet(`<div class="tbl"><div class="who2">${plain(p)}</div><div><h2>${club ? `Talks with ${esc(G.club(p.c).n)}` : `Talks with ${esc(p.n)}`}</h2>
-      <div class="speech" role="status">${esc(t.said)}</div><p class="mood">${t.shut ? 'Talks are over for now.' : `${club ? 'Their' : 'His'} patience ${dots(t.pat)}`}</p>${t.shut ? `<button class="btn" data-do="player:${p.i}">Back to his page</button>` : `${/^Your squad is full/.test(t.said) && G.squad(G.W.me).length >= M.MAX_SQUAD ? '<p><button class="btn alt" data-do="makeroom">Choose who leaves</button></p>' : ''}${club ? clubPart(p, t, k) : playerPart(p, t, k)}`}</div></div>`);
+    U.sheet(`<div class="tbl"><h2>${club ? `Talks with ${esc(G.club(p.c).n)}` : `Talks with ${esc(p.n)}`}</h2>${plain(p)}
+      <div class="speech" role="status">${esc(t.said)}</div><p class="mood">${t.shut ? 'Talks are over for now.' : `${club ? 'Their' : 'His'} patience ${dots(t.pat)}`}</p>${t.shut ? `<div class="foot"><button class="btn alt" data-do="player:${p.i}">Back to his page</button></div>` : `${/^Your squad is full/.test(t.said) && G.squad(G.W.me).length >= M.MAX_SQUAD ? '<p><button class="btn alt" data-do="makeroom">Choose who leaves</button></p>' : ''}${club ? clubPart(p, t, k) : playerPart(p, t, k)}`}</div>`);
     U.root.querySelector('.sheet').scrollTop = y;
   }
   function clubPart(p, t, k) {
@@ -60,7 +65,7 @@
       <div class="swap"><b>Players in exchange</b>${k.swap.map(i => { const q = G.player(i); return `<div class="give">${pos(q.pos)} <span>${esc(q.n)} ${rt(q.o)}</span><span>worth ${money(D.swapValue(q, seller))} to them</span><button class="btn alt" data-do="unswap:${i}" aria-label="Take ${esc(q.n)} out">✕</button></div>`; }).join('')}
       ${k.swap.length < 2 ? `<label for="gf-swap" class="sr">Add one of your players</label><select id="gf-swap" data-in="addswap"><option value="">Add one of your players</option>${mine.map(q => `<option value="${q.i}">${esc(q.n)}, ${q.pos} ${q.o}, worth ${money(D.swapValue(q, seller))} to them</option>`).join('')}</select>` : ''}</div>
       ${!k.swap.length && G.squad(me.id).length >= M.MAX_SQUAD ? `<p class="hintline">Your squad is full: ${G.squad(me.id).length} players, and ${M.MAX_SQUAD} is the most. Add one of your players above, or make room first.</p>` : ''}${scale(p, t, k)}
-      <div class="btns"><button class="btn" data-do="makeoffer">Make the offer</button><button class="btn alt" data-do="halfway">Meet halfway</button><button class="btn alt" data-do="wishlist">Who would they like?</button><button class="btn alt" data-do="player:${p.i}">Walk away</button></div><div id="gf-wish"></div><p class="fine">You have ${money(me.budget)} to spend.</p>`;
+      <p class="fine">You have ${money(me.budget)} to spend.</p><button class="link" data-do="wishlist">Who would they like?</button><div id="gf-wish"></div><div class="foot"><button class="go" data-do="makeoffer">Make the offer</button><button class="btn alt" data-do="halfway">Meet halfway</button><button class="btn alt" data-do="player:${p.i}">Walk away</button></div>`;
   }
   const scale = (p, t, k) => { const v = D.offerValue(p, k); return `<div class="total" id="gf-total"><span>Your offer is worth <b>${money(v)}</b></span><span>They want ${money(t.ask)}</span><span class="meter"><i class="${v >= t.ask ? '' : v >= t.ask * .85 ? 'md' : 'lo'}" style="width:${clamp(v / t.ask * 100, 0, 100)}%"></i></span></div>`; };
   function playerPart(p, t, k) {
@@ -70,8 +75,7 @@
     return `${deal}${full ? `<p class="hintline">Your squad is full: ${G.squad(G.W.me).length} players, and ${M.MAX_SQUAD} is the most. Somebody must leave before he can sign.</p><p><button class="btn alt" data-do="makeroom">Choose who leaves</button></p>` : ''}${dial('wage', 'Wage a week', k.wage, Math.round(t.wage * .5), Math.round(t.wage * 1.4), step, money(k.wage))}
       <b class="lab">Contract until</b>${seg('years', years.map(n => [n, `June ${G.W.season + n}`]), k.years)}<b class="lab">His role</b>${seg('role', D.ROLES.map((r, i) => [i, r]), k.role)}
       ${dial('bonus', 'Signing fee, paid once', k.bonus, 0, Math.max(10, t.bonus * 4), Math.max(1, stepFor(t.bonus)), money(k.bonus))}<div id="gf-like">${likes(t, k)}</div>
-      <div class="btns"><button class="btn" data-do="makecontract">Offer the contract</button><button class="btn alt" data-do="hisway">Give him what he asks</button><button class="btn alt" data-do="player:${p.i}">Walk away</button></div>
-      <p class="fine">Wage room: ${money(Math.max(0, M.room() + (own ? p.w : 0)))} a week. Budget: ${money(G.club(G.W.me).budget - (own ? 0 : t.deal.cash))}. A role is a promise: leave him out and he will sulk.</p>`;
+      <p class="fine">Wage room: ${money(Math.max(0, M.room() + (own ? p.w : 0)))} a week. Budget: ${money(G.club(G.W.me).budget - (own ? 0 : t.deal.cash))}. A role is a promise: leave him out and he will sulk.</p><div class="foot"><button class="go" data-do="makecontract">Offer the contract</button><button class="btn alt" data-do="hisway">Give him what he asks</button><button class="btn alt" data-do="player:${p.i}">Walk away</button></div>`;
   }
   const likes = (t, k) => { const a = D.appeal(t, k); return `<div class="total"><span>${a >= .995 ? 'He would sign this.' : a > .93 ? 'He is tempted.' : a > .82 ? 'He is not convinced.' : 'He would be offended.'}</span><span class="meter"><i class="${a >= .995 ? '' : a > .88 ? 'md' : 'lo'}" style="width:${clamp((a - .5) * 200, 4, 100)}%"></i></span></div>`; };
 
@@ -88,7 +92,7 @@
     [0, 4, 7, 12].forEach((n, i) => G.Sound.note(67 + n, { at: i * .08, t: .3, v: .13, type: 'triangle', wet: true }));
     U.refresh(); G.save();
     if (own) return playerSheet(p.i, r.text);
-    U.sheet(`<div class="done"><h2>${esc(p.n)} is yours</h2><div style="width:190px;margin:0 auto 14px">${plain(p)}</div><p>${esc(r.text)}</p><div class="btns" style="justify-content:center"><button class="btn" data-do="tab:squad">See the squad</button><button class="btn alt" data-do="close">Back to the market</button></div></div>`, true);
+    U.sheet(`<h2>${esc(p.n)} is yours</h2>${plain(p)}<p>${esc(r.text)}</p><div class="foot"><button class="go" data-do="tab:squad">See the squad</button><button class="btn alt" data-do="close">Back to the market</button></div>`, true);
   }
 
   // ---------- bids for your players ----------
@@ -96,9 +100,9 @@
     const m = G.W.inbox[+i], p = m && G.player(m.p);
     if (!p) return U.closeSheet();
     st().bid = { i: +i, price: st().bid?.i === +i ? st().bid.price : Math.round(m.fee * 1.15) };
-    U.sheet(`<div class="tbl"><div class="who2">${plain(p)}</div><div><h2>Talks with ${esc(G.club(m.c).n)}</h2><div class="speech" role="status">${esc(note || m.t + '.')}</div><p class="mood">Their patience ${dots(m.pat ?? 3)}</p>
+    U.sheet(`<div class="tbl"><h2>Talks with ${esc(G.club(m.c).n)}</h2>${plain(p)}<div class="speech" role="status">${esc(note || m.t + '.')}</div><p class="mood">Their patience ${dots(m.pat ?? 3)}</p>
       ${dial('price', 'Your price', st().bid.price, m.fee, Math.round(Math.max(m.fee, p.v) * 1.8), stepFor(m.fee), money(st().bid.price))}
-      <div class="btns"><button class="btn" data-do="askprice">Name this price</button><button class="btn alt" data-do="answer:${i}:yes">Accept ${money(m.fee)}</button><button class="btn alt" data-do="answer:${i}:no">Reject</button></div></div></div>`);
+      <div class="foot"><button class="go" data-do="askprice">Name this price</button><button class="btn alt" data-do="answer:${i}:yes">Accept ${money(m.fee)}</button><button class="btn alt" data-do="answer:${i}:no">Reject</button></div></div>`);
   }
 
   Object.assign(actions, {

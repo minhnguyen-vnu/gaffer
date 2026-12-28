@@ -15,7 +15,7 @@
     if (L.half === 'pk') return penalties(L);
     const extra = L.half === 'et', lines = TALK[extra ? 'extra' : d > 0 ? 'up' : d < 0 ? 'down' : 'level'];
     L.lines = lines;
-    $('lv-p').innerHTML = `<div class="panel"><h3>${extra ? 'Extra time' : 'Half-time talk'}</h3><p>${extra ? 'Nobody has won, so you play 30 more minutes in two halves. You get one more substitution. ' : ''}What do you tell them?</p><div class="btns">${lines.map(([t], i) => `<button class="btn" data-do="lvtalk:${i}">${t}</button>`).join('')}</div>${U.liveTips(2)}<p style="margin:14px 0 0"><button class="link" data-do="lvchange">Change tactics or players first</button></p></div>`;
+    $('lv-p').innerHTML = `<div class="panel"><h3>${extra ? 'Extra time' : 'Half-time talk'}</h3><p>${extra ? 'Nobody has won, so you play 30 more minutes in two halves. You get one more substitution. ' : ''}What do you tell them?</p><div class="kinds says">${lines.map(([t], i) => `<button data-do="lvtalk:${i}"><b>${t}</b></button>`).join('')}</div>${U.liveTips(2)}<p><button class="link" data-do="lvchange">Change tactics or players first</button></p></div>`;
   }
 
   // ---------- who takes the penalties ----------
@@ -24,7 +24,7 @@
   const ranked = s => [...s.on].sort((a, b) => (b.p.i === s.take?.p) - (a.p.i === s.take?.p) || skill(b) - skill(a));
   function penalties(L) {
     const list = ranked(mine(L)), order = L.kickers = (L.kickers || list.slice(0, FIRST).map(x => x.p.i)).filter(id => list.some(x => x.p.i === id)), full = order.length >= Math.min(FIRST, list.length);
-    $('lv-p').innerHTML = `<div class="panel"><h3>Penalties</h3><p>Still level. ${full ? 'These five shoot first. Tap a number to take a player off the list.' : 'Tap the players in the order they should shoot.'}</p><ul class="kickers">${list.map(x => { const n = order.indexOf(x.p.i); return `<li><button data-do="lvkicker:${x.p.i}" aria-pressed="${n >= 0}" ${full && n < 0 ? 'disabled' : ''}><i>${n >= 0 ? n + 1 : ''}</i><b>${esc(last(x.p))}</b><small>${x.p.pos === 'GK' ? 'goalkeeper' : `shooting ${Math.round(skill(x))}`}</small></button></li>`; }).join('')}</ul><p style="margin:14px 0 0"><button class="btn" data-do="lvpens" ${full ? '' : 'disabled'}>Start the penalties</button></p></div>`;
+    $('lv-p').innerHTML = `<div class="panel"><h3>Penalties</h3><p>Still level. ${full ? 'These five shoot first. Tap a number to take a player off the list.' : 'Tap the players in the order they should shoot.'}</p><ul class="kickers">${list.map(x => { const n = order.indexOf(x.p.i); return `<li><button data-do="lvkicker:${x.p.i}" aria-pressed="${n >= 0}" ${full && n < 0 ? 'disabled' : ''}><i>${n >= 0 ? n + 1 : ''}</i><b>${esc(last(x.p))}</b><small>${x.p.pos === 'GK' ? 'goalkeeper' : `shooting ${Math.round(skill(x))}`}</small></button></li>`; }).join('')}</ul><button class="go wide" data-do="lvpens" ${full ? '' : 'disabled'}>Start the penalties</button></div>`;
   }
   /** Which way the manager's team plays now, in words. */
   const way = L => L.P.way(L.mine) > 0 ? 'You attack to the right →' : '← You attack to the left';

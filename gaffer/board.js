@@ -10,7 +10,8 @@
 
   /** The pitch with its men: [{ s, p, ps, x, y, r, fit }]. `act` is what a tap does. */
   function field(slots, c, act) {
-    return `<div class="pitch" id="gf-pitch">${LINES}<div class="zone" id="gf-zone" hidden></div>${slots.map(({ s, p, ps, x, y, r, fit, then }) => `<button class="slot ${st().sel === p.i ? 'on' : ''}" style="left:${x}%;top:${top(y)}%" data-do="${act}:${p.i}" data-s="${s}" aria-label="${esc(p.n)}, ${G.POS_NAME[ps]}, ${r}">${U.portrait(p, c, true)}<em class="${ease(p, ps)}">${ps}</em><i class="num">${r}</i><b>${esc(surname(p.n))}</b>${legs({ fit, then })}</button>`).join('')}</div>`;
+    const low = f => /"(then )?(md|lo)"/.test(f); // the bar of a man with fresh legs says nothing: it stays away
+    return `<div class="pitch" id="gf-pitch">${LINES}<div class="zone" id="gf-zone" hidden></div>${slots.map(({ s, p, ps, x, y, r, fit, then }) => `<button class="slot ${st().sel === p.i ? 'on' : ''}" style="left:${x}%;top:${top(y)}%" data-do="${act}:${p.i}" data-s="${s}" aria-label="${esc(p.n)}, ${G.POS_NAME[ps]}, ${r}">${U.portrait(p, c, true)}<em class="${ease(p, ps)}">${ps}</em><i class="num">${r}</i><b>${esc(surname(p.n))}</b>${(f => low(f) ? f : '')(legs({ fit, then }))}</button>`).join('')}</div>`;
   }
   function pitch(c) {
     const xi = G.repairXI(c);
@@ -49,6 +50,7 @@
   // The same dragging serves two boards: the squad page and, during a match, the men on the pitch.
   const squadDesk = { spot: s => G.slotsOf(me().tac)[s][0], place, swap, redraw, shape: () => G.shapeName(me().tac.slots), save: () => G.soon() };
   const desk = () => st().live ? G.LiveBoard.desk : squadDesk;
+  const EDGE = 110; // the bars at the top and the bottom of a phone
   let drag = null, hush = false;
   function down(e) {
     const el = e.target.closest?.('.slot,.chip');
@@ -76,7 +78,7 @@
     return { x, y, inside, hit };
   }
   /** Scroll along when the finger nears the top or bottom edge. */
-  function creep(e) { const r = U.root.getBoundingClientRect(), k = e.clientY > r.bottom - 56 ? 12 : e.clientY < r.top + 130 ? -12 : 0; if (k) U.root.scrollTop += k; }
+  function creep(e) { const r = U.root.getBoundingClientRect(), k = e.clientY > r.bottom - EDGE ? 12 : e.clientY < r.top + EDGE ? -12 : 0; if (k) U.root.scrollTop += k; }
   function movePtr(e) {
     if (!drag || e.pointerId !== drag.pid) return;
     if (!drag.on) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return; begin(); }
@@ -121,7 +123,7 @@
     const s = c.xi.indexOf(st().sel);
     if (s < 1) return '';
     const p = G.player(st().sel), now = G.slotsOf(c.tac)[s][0];
-    return `<label for="gf-role2" style="margin-top:12px">${esc(p.n)} plays as<select id="gf-role2" data-in="rolefor">${G.POS.slice(1).map(k => `<option value="${k}" ${k === now ? 'selected' : ''}>${G.POS_NAME[k]} (${Math.round(G.today(p, k))})</option>`).join('')}</select></label>`;
+    return `<label for="gf-role2">${esc(p.n)} plays as<select id="gf-role2" data-in="rolefor">${G.POS.slice(1).map(k => `<option value="${k}" ${k === now ? 'selected' : ''}>${G.POS_NAME[k]} (${Math.round(G.today(p, k))})</option>`).join('')}</select></label>`;
   }
   const TRAIN = [['balanced', 'Balanced'], ['attack', 'Attack'], ['defence', 'Defence'], ['passing', 'Passing'], ['fitness', 'Fitness']];
   screens.squad = () => {
@@ -130,18 +132,17 @@
     const told = (name, label, opts, cur, k) => seg(name, label, opts, cur).replace('</label>', `<small class="tip">${G.Guide.hint(k, cur)}</small></label>`); // what this choice does, in plain words
     const sel = st().sel != null && G.player(st().sel), own = c.tac.slots || G.Squads.active().shape;
     const shapes = [...(own ? [['own', `My own shape (${G.shapeName(own)})`]] : []), ...Object.keys(FORMATIONS).map(f => [f, G.FORMATION_NOTE[f] ? `${f.split(' ')[0]}, ${G.FORMATION_NOTE[f]}` : f])];
-    const view = ['men', 'stats', 'sets'].includes(st().sq) ? st().sq : 'team', views = `<div class="seg" role="group" aria-label="Parts of this page">${[['team', 'Team'], ['men', 'Players'], ['stats', 'Statistics'], ['sets', 'Saved squads']].map(([k, t]) => `<button data-do="squadview:${k}" aria-pressed="${k === view}">${t}</button>`).join('')}</div>`;
-    if (view === 'men') return `${views}<div class="opts" style="max-width:340px">${seg('train', 'Training focus', TRAIN, W.train)}</div><p>Tap a player to see everything about him, to renew his contract or to sell him.</p>
-      <h3>In the team</h3><div class="scroll"><table class="mans">${squadHead(true)}${list.filter(p => xi.includes(p.i)).map(p => row(p, true)).join('')}</table></div>
-      <h3 style="margin-top:22px">On the bench and in the stands</h3><div class="scroll"><table class="mans">${squadHead(true)}${list.filter(p => !xi.includes(p.i)).map(p => row(p, true)).join('')}</table></div>`;
-    if (view === 'stats') return `${views}${U.teamStats()}`;
-    if (view === 'sets') return `${views}${U.planBar()}${U.planSettings()}`;
-    G.Guide.seen('team');
-    return `<div class="viewrow">${views}${U.planPick()}</div>${U.standIns()}<div class="two flip"><div>${U.plan()}<h3>Tactics</h3>
-      <div class="opts tact">${seg('formation', 'Formation', shapes, c.tac.slots ? 'own' : c.tac.f)}${told('mentality', 'Mentality', T.MENTALITY.map((m, i) => [i, m.n]), c.tac.m, 'm')}
-      ${told('style', 'Style of play', T.STYLES, c.tac.s, 's')}${told('line', 'Defensive line', T.LINES, c.tac.l, 'l')}${told('focus', 'Attack', T.FOCUS, c.tac.w, 'w')}${told('tackle', 'Tackling', T.TACKLE, c.tac.k, 'k')}${told('tempo', 'Possession', T.TEMPO, c.tac.p ?? 2, 'p')}</div></div>
-      <div><p>${sel ? `<b>${esc(sel.n)}</b> selected. Tap the player he should swap with, or <button class="link" data-do="player:${sel.i}">open his page</button>.` : 'Drag a player to any spot and his position follows. Drop him on a team-mate to swap.'}</p>${pitch(c)}${benchStrip(c)}${rolePicker(c)}
-      <p style="margin:12px 0 0"><button class="btn" data-do="aide">Ask my assistant</button> <button class="btn alt" data-do="bestxi">Pick the best eleven for me</button></p></div></div>`;
+    const view = ['men', 'stats', 'sets'].includes(st().sq) ? st().sq : 'team', views = `<div class="seg tabs slide" role="group" aria-label="Parts of this page">${[['team', 'Team'], ['men', 'Players'], ['stats', 'Statistics'], ['sets', 'Saved squads']].map(([k, t]) => `<button data-do="squadview:${k}" aria-pressed="${k === view}">${t}</button>`).join('')}</div>`;
+    if (view === 'men') return `${views}<section class="panel"><div class="opts short">${seg('train', 'Training focus', TRAIN, W.train)}</div><h3>In the team</h3><div class="scroll"><table class="mans">${squadHead(true)}${list.filter(p => xi.includes(p.i)).map(p => row(p, true)).join('')}</table></div></section>
+      <section class="panel"><h3>On the bench and in the stands</h3><div class="scroll"><table class="mans">${squadHead(true)}${list.filter(p => !xi.includes(p.i)).map(p => row(p, true)).join('')}</table></div></section>`;
+    if (view === 'stats') return `${views}<section class="panel">${U.teamStats()}</section>`;
+    if (view === 'sets') return `${views}${U.planSettings()}`;
+    const line = sel ? `<b>${esc(sel.n)}</b><button class="link" data-do="player:${sel.i}">Open his page</button><span>Tap who he should swap with</span>` : '<span>Drag a player, or tap two to swap them.</span>';
+    return `${views}<div class="team"><section class="panel odds1">${U.planPick()}${U.standIns()}${U.chances()}</section>
+      <section class="panel field1">${pitch(c)}<p class="pickline">${line}</p>${benchStrip(c)}${rolePicker(c)}</section>
+      <section class="panel tact1"><div class="sh"><h3>Tactics</h3><button class="link" data-do="aide">Ask my assistant</button></div>
+      <div class="tact">${seg('formation', 'Formation', shapes, c.tac.slots ? 'own' : c.tac.f)}${told('mentality', 'Mentality', T.MENTALITY.map((m, i) => [i, m.n]), c.tac.m, 'm')}${told('style', 'Style of play', T.STYLES, c.tac.s, 's')}${told('line', 'Defensive line', T.LINES, c.tac.l, 'l')}${told('focus', 'Attack', T.FOCUS, c.tac.w, 'w')}${told('tackle', 'Tackling', T.TACKLE, c.tac.k, 'k')}${told('tempo', 'Possession', T.TEMPO, c.tac.p ?? 2, 'p')}</div>
+      ${U.reasons()}<button class="btn alt" data-do="bestxi">Pick the best eleven for me</button></section></div>`;
   };
   function pickOrSwap(id) {
     const a = st().sel, b = +id, xi = me().xi;
@@ -153,10 +154,10 @@
   }
   /** Change one instruction and say at once what it does to the chances. */
   function tune(k, v) {
-    const win = () => { const p = U.preview(); return p && Math.round(p.odds[0] * 100); }, was = win();
+    const does = G.Guide.hint(k, v), win = () => { const p = U.preview(); return p && Math.round(p.odds[0] * 100); }, was = win();
     me().tac[k] = v; redraw(); G.soon();
     const now = win();
-    if (now != null) U.toast(now === was ? `No difference: still ${now}% to win.` : `${now > was ? 'Better' : 'Worse'}: ${now}% to win, it was ${was}%.`);
+    if (now != null) U.toast(`${now === was ? `No difference: still ${now}% to win.` : `${now > was ? 'Better' : 'Worse'}: ${now}% to win, it was ${was}%.`} ${does}`);
   }
   Object.assign(actions, {
     slot: pickOrSwap,

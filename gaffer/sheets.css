@@ -1,0 +1,64 @@
+/* Gaffer: what opens over a page. A player, talks about money, the scout report, the assistant, youth day, and the account. */
+
+/* a player */
+.man>div{flex:1;min-width:0}.man .pic{width:84px}.man p{margin:2px 0 0;color:var(--ink2);line-height:1.3}.man .rt{font-size:44px}.man b{font:700 24px/1.05 var(--display)}
+.at{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line);margin-bottom:10px}.at div{padding:8px 2px;background:#fff;text-align:center}.at b{display:block;font:700 26px/1 var(--display)}.at .hi{color:var(--yes)}.at .lo{color:var(--red)}.at span{display:block;margin-top:3px;font-size:13px;color:var(--ink2)}
+.good{font-weight:600}.why .good{font-weight:inherit}.cmp{line-height:1.45}.shut dd{color:var(--ink2)}
+.chance .sub{margin-top:4px}.steps{display:flex;gap:3px;max-width:280px;margin-bottom:8px}.steps i{flex:1;height:8px;background:var(--line)}.c0 .steps .on,.c1 .steps .on{background:var(--yes)}.c2 .steps .on{background:#d98200}.c3 .steps .on,.c4 .steps .on{background:var(--red)}
+.chance .why,.chance p{margin-bottom:8px}.chance .fine{margin-top:8px}
+.personal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px 22px;margin-bottom:8px}.pl .more{margin:8px 0}
+.career :is(th,td):not(:first-child){padding-inline:4px}.career td{height:38px}.career td:nth-child(2):not(.n){white-space:normal}.career tr.now td{font-weight:600}.career tr.part td{height:28px;border:0;font-size:14px}.career tr.part td:first-child{padding-inline-start:16px}.career tr.sum td{border-top:2px solid var(--ink);font-weight:600}.career tr:is(.gap,.real) td{color:var(--ink2)}
+@media(max-width:480px){
+  .career,.career tbody{display:block}.career tr{display:grid;grid-template-columns:minmax(0,1fr) 38px 44px 52px 44px;align-items:end;border-top:1px solid var(--line);padding:4px 0}.career tr:first-child{border:0}.career :is(td,th){height:auto;padding:2px 0;border:0!important}
+  .career .n{grid-row:1}.career :is(td,th):first-child{grid-area:1/1}.career :is(td,th):nth-child(2):not(.n){grid-area:2/1/auto/-1;color:var(--ink2);font-size:14px}.career tr.part{border:0;padding:0}.career tr.sum{border-top:2px solid var(--ink)}.career tr.part td:first-child{padding-inline-start:10px}
+}
+.lately{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.lately button{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:8px;background:#fff;line-height:1.2;font-size:14px}.lately button:hover{background:var(--soft)}.lately button b{font:700 22px/1 var(--display)}.lately .hi{color:var(--yes)}.lately .lo{color:var(--red)}.lately span,.lately small{overflow-wrap:anywhere}
+ul.lately{display:block;background:none;border:0}ul.lately li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}ul.lately b{font:700 18px/1 var(--display)}
+
+/* talks about money */
+.speech{padding:12px 16px;margin-bottom:10px;background:var(--page);font-size:18px;font-weight:600;line-height:1.35}
+.mood{display:flex;align-items:center;gap:10px;margin-bottom:14px}.pat{display:inline-flex;gap:4px}.pat i{width:16px;height:16px;border-radius:2px;background:var(--line)}.pat .on{background:var(--yes)}
+.dial{margin-bottom:10px}.dial label{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.dial output{font:700 26px/1 var(--display)}.dial>div{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center}.dial .btn{padding:0;font-size:22px;line-height:1}
+.swap{margin-bottom:12px}.swap select{margin-top:6px}.give{display:grid;grid-template-columns:auto minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.give .btn{padding:0}
+.total{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:12px;padding:10px 0;border-block:1px solid var(--line)}.total .meter{grid-column:1/-1}
+.lab{display:block;margin:2px 0 4px;font-weight:600}.seg.small{flex-wrap:wrap;margin-bottom:12px}.seg.small button{padding:0 12px}
+#gf-wish:not(:empty){margin:4px 0 12px}#gf-wish .btn{margin:0 8px 8px 0}
+@media(max-width:560px){.give{grid-template-columns:auto minmax(0,1fr) 44px}.give span:nth-of-type(3){grid-column:2;grid-row:2}}
+
+/* the scout report and the team of the season */
+.minip{position:relative;max-width:400px;aspect-ratio:7/8;margin:0 auto 12px;background:repeating-linear-gradient(var(--grass) 0 10%,var(--grass2) 10% 20%);box-shadow:inset 0 0 0 2px #ffffff80}
+.minip span{position:absolute;transform:translate(-50%,-50%);width:27%;font-size:14px;font-weight:600;line-height:1.15;color:#fff;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 2px #0b2a18}.minip i{display:block;width:30px;margin:0 auto 1px;font:700 18px/24px var(--display);background:var(--ink);border-radius:2px;text-shadow:none}
+.tots{max-width:560px;margin-inline:0}.tots small{display:block;font-size:13px}.tots .me i{background:#fff;color:var(--ink)}
+.stars{margin-bottom:12px}.stars :is(button,li:not(:has(button))){display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 0;border-top:1px solid var(--line)}.stars button:hover{background:var(--soft)}
+.help{display:block}.help dt{font-size:16px;font-weight:600;color:var(--ink)}.help dd{font-weight:500;color:var(--ink2)}
+.rates li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.rates span{line-height:1.25;overflow-wrap:anywhere}.rates small{display:block;color:var(--ink2)}.rates b{font:700 18px/1 var(--display)}
+@media(max-width:400px){.tots{aspect-ratio:3/4}.minip span{font-size:13px}}@media(max-width:350px){.tots{aspect-ratio:2/3}}
+
+/* the assistant, youth day */
+.tipsl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.tipsl small{display:block;color:var(--ink2);line-height:1.3}.signed{color:var(--yes)}.tipsl+p{margin-top:8px}.aide h3{margin-top:12px}
+.cond em{font-style:normal}.cond td{padding-inline:4px}.cond .stam{width:92px}.cond .stam small{white-space:nowrap}
+.boys li{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.boys small{display:block;color:var(--ink2);line-height:1.3}.boys .signed{display:grid;place-items:center;min-height:44px}
+@media(max-width:480px){.cond td{font-size:15px}.cond .stam{width:78px}.boys li{grid-template-columns:48px minmax(0,1fr) auto}.boys :is(.btn,.signed){grid-column:2/-1;justify-self:start}}
+@media(max-width:350px){.cond :is(td,th):first-child{display:none}.cond .stam{width:70px}}
+
+/* accounts */
+[data-acc]:empty{display:none}.kinds [data-acc]{display:block}
+.pill{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 10px;font-weight:600}.pill svg,.who0 svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pill span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.herobar [data-acc=pill]{max-width:260px}
+.acct .x{margin:0 0 -44px;background:none;color:#fff}.acct .x:focus-visible{outline-color:#fff}
+.band{display:flex;align-items:center;gap:16px;margin:calc(var(--y)*-1) calc(var(--x)*-1) 14px;padding:16px var(--x) 20px;background:var(--ink);color:#fff;box-shadow:inset 0 -4px 0 var(--c2);border-radius:4px 4px 0 0}.band>div{flex:1;min-height:52px;align-content:center}
+.card .band h2{min-height:33px;align-content:center;margin:0;padding-inline-end:40px;text-wrap:balance;overflow-wrap:anywhere}.card .band h2.long{font-size:20px}.band p{margin:4px 0 0;line-height:1.35;color:#c9d0d7;overflow-wrap:anywhere}
+.who0{display:grid;place-items:center;flex:none;width:52px;height:52px}.who0 svg{width:34px;height:34px}
+.acct .seg button{flex:1 1 auto;padding:0 8px;text-align:center}.field{margin-bottom:14px}.acct label{font-size:15px}.acct label span{font-weight:500}.acct .go,.acct>.btn{display:block;width:100%}
+.pw{position:relative}.pw input{padding-inline-end:82px}.pw button{position:absolute;inset:0 0 0 auto;min-width:72px;padding:0 14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+input[aria-invalid=true]{border:2px solid var(--red)}
+.oops{margin:0;color:var(--red);font-weight:600}.oops:not(:empty){position:relative;margin:7px 0 10px;padding-left:26px}.oops.sr:not(:empty){margin:0}.oops:not(:empty)::before{content:"!";position:absolute;left:0;top:1px;width:19px;height:19px;border-radius:2px;background:var(--red);color:#fff;font:600 14px/19px var(--body);text-align:center}
+.rules{margin-top:6px}.rules .good::before{content:"✓";font:600 15px/1.6 var(--body)}.rules .bad{color:var(--red);font-weight:600}.rules .bad::before{content:"!"}
+.hint,.when{font-size:14px;color:var(--ink2)}
+.sync{position:relative;padding-left:24px}.sync::before{content:"";position:absolute;left:2px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--draw)}.sync.good::before{background:var(--yes)}.sync.warn::before{background:#d98200;border-radius:1px}.sync.bad::before{background:var(--red);border-radius:1px}
+.account .sync{margin:0}.account .sync span{display:block;font-weight:600;font-size:17px}.account .when{margin:2px 0 0;padding-left:24px}.account .go{margin-top:14px}.account .hint{margin:16px 0 10px}
+.card.choice{width:min(640px,100%)}.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-bottom:14px}.side{display:flex;flex-direction:column;padding:14px;border:1px solid var(--edge)}
+.what{flex:1;display:flex;align-items:center;gap:14px;margin-bottom:14px}.side :is(b,span,small){display:block}.side b{font-size:17px;line-height:1.2;margin-bottom:3px}.what:last-child{margin:0}.side .tag{font-style:normal;width:fit-content;margin:6px 0 0}.fate{margin:0 0 14px}.fate.lost{font-weight:600;color:var(--red)}
+@media(max-width:700px){.card.acct{min-height:100%}.band{border-radius:0}}
+@media(max-width:350px){.herobar .pill svg{display:none}}
+@media(max-width:400px){.pill{gap:6px;padding:0 6px}.band{gap:12px}.card .band h2:not(.long){font-size:23px}}
