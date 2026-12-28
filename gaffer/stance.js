@@ -11,7 +11,9 @@
   }
   const DERBIES = [['Manchester City', 'Manchester United'], ['Liverpool', 'Manchester United'], ['Liverpool', 'Everton'], ['Arsenal', 'Tottenham'], ['Arsenal', 'Chelsea'], ['Chelsea', 'Tottenham'], ['Newcastle United', 'Sunderland'], ['Crystal Palace', 'Brighton'], ['Leeds United', 'Manchester United'],
     ['Barcelona', 'Real Madrid'], ['Real Madrid', 'Atlético Madrid'], ['Barcelona', 'Espanyol'], ['Sevilla', 'Real Betis'], ['Athletic Bilbao', 'Real Sociedad'], ['Valencia', 'Levante'], ['Inter', 'AC Milan'], ['Inter', 'Juventus'], ['Juventus', 'Torino'], ['Juventus', 'Napoli'], ['Roma', 'Lazio'],
-    ['Bayern Munich', 'Borussia Dortmund'], ['Borussia Dortmund', 'Schalke 04'], ['Hamburger SV', 'Werder Bremen'], ['Köln', 'Borussia Mönchengladbach'], ['Paris Saint-Germain', 'Marseille'], ['Lyon', 'Saint-Étienne'], ['Lille', 'Lens'], ['Nice', 'Monaco']];
+    ['Bayern Munich', 'Borussia Dortmund'], ['Borussia Dortmund', 'Schalke 04'], ['Hamburger SV', 'Werder Bremen'], ['Köln', 'Borussia Mönchengladbach'], ['Paris Saint-Germain', 'Marseille'], ['Lyon', 'Saint-Étienne'], ['Lille', 'Lens'], ['Nice', 'Monaco'],
+    ['Benfica', 'Porto'], ['Benfica', 'Sporting CP'], ['Porto', 'Sporting CP'], ['Braga', 'Vitória de Guimarães'], ['Ajax', 'Feyenoord'], ['Ajax', 'PSV'], ['Feyenoord', 'PSV'], ['Feyenoord', 'Sparta Rotterdam'], ['Anderlecht', 'Club Brugge'], ['Anderlecht', 'Standard Liège'], ['Club Brugge', 'Cercle Brugge'], ['Galatasaray', 'Fenerbahçe'], ['Galatasaray', 'Beşiktaş'], ['Fenerbahçe', 'Beşiktaş'],
+    ['Hà Nội', 'Công An Hà Nội'], ['Hà Nội', 'Thể Công Viettel'], ['Công An Hà Nội', 'Thể Công Viettel'], ['Hà Nội', 'Hải Phòng'], ['Sông Lam Nghệ An', 'Hồng Lĩnh Hà Tĩnh'], ['Sheffield United', 'Sheffield Wednesday'], ['Bristol City', 'Cardiff City'], ['Cardiff City', 'Swansea City']];
   const derby = (a, b) => DERBIES.some(([x, y]) => (x === a.n && y === b.n) || (x === b.n && y === a.n));
 
   // What is the same for every player of a club in one round is worked out once.

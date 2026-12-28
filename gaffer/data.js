@@ -1,6 +1,7 @@
-// Built 26 December 2026. Squads: Wikipedia club pages (CC BY-SA 4.0). Birth dates and market values: transfermarkt-datasets (CC0), values to June 2026.
+// Built 26 December 2026, second divisions, Portugal, the Netherlands, Belgium, Turkey and Vietnam added on the 28th. Squads: Wikipedia club pages (CC BY-SA 4.0). Birth dates and market values: transfermarkt-datasets (CC0), values to June 2026.
 // Player strengths are estimates made for this game, not official ratings.
-// clubs: name, country, tier, colours, ground, capacity, Europe (1 Champions League, 2 Europa League, -1 outside UEFA)
+// clubs: name, country, tier, colours, ground, capacity, Europe (1 Champions League, 2 Europa League, -1 outside UEFA), nothing, first team of a reserve side
+// The order never changes: careers know clubs and players by their place. New ones go to the end (see growth.js for careers that were there before).
 // players: name|born|age|nation|position|club|value (thousand euros)|contract|foot|height|on loan from|last season apps,goals,assists|8 strengths|potential|1 = value estimated|ability correction|potential correction
 // The two corrections (December 2026 review) are added to every strength and to the potential. Careers saved before the review get the same corrections.
 window.GafferData = {
@@ -167,36 +168,36 @@ window.GafferData = {
   ["Sochaux", "FRA", 2, "#fffe2a", "#0b1031", "Stade Auguste Bonal", 20005, 0],
   ["Laval", "FRA", 2, "#ff6000", "#ffffff", "Stade Francis Le Basser", 11107, 0],
   ["AEK Athens", "OTH", 3, "#000000", "#ffffff", "Agia Sophia Stadium", 31100, 1],
-  ["AZ", "OTH", 3, "#ff0000", "#ffffff", "AFAS Stadion", 19500, 2],
-  ["Ajax", "OTH", 3, "#ffffff", "#d2122e", "Johan Cruyff Arena", 55865, 0],
+  ["AZ", "NED", 1, "#d4021d", "#ffffff", "AFAS Stadion", 19500, 2],
+  ["Ajax", "NED", 1, "#ffffff", "#d2122e", "Johan Cruyff Arena", 55865, 0],
   ["Al Ahly", "OTH", 3, "#cc0000", "#ffffff", "Cairo International Stadium", 75000, -1],
   ["Al-Ahli", "OTH", 3, "#ffffff", "#111111", "King Abdullah Sports City  Prince Abdullah Al-Fais", 62345, -1],
   ["Al-Hilal", "OTH", 3, "#0000df", "#ffffff", "Kingdom Arena", 26000, -1],
   ["Al-Ittihad", "OTH", 3, "#ffdd00", "#000000", "King Abdullah Sports City Stadium  Prince Abdullah", 66345, -1],
   ["Al-Nassr", "OTH", 3, "#fdd116", "#1d4e9e", "Al-Awwal Park", 26004, -1],
   ["Al-Qadsiah", "OTH", 3, "#fc1c14", "#ffffff", "Aramco Stadium", 47000, -1],
-  ["Anderlecht", "OTH", 3, "#5c2195", "#ffffff", "Constant Vanden Stock – Lotto Park", 22500, 2],
+  ["Anderlecht", "BEL", 1, "#5c2195", "#ffffff", "Lotto Park", 22500, 2],
   ["Basel", "OTH", 3, "#0000ff", "#ffffff", "St. Jakob-Park", 38512, 0],
-  ["Benfica", "OTH", 3, "#e83030", "#ffffff", "Estádio da Luz", 68100, 2],
-  ["Beşiktaş", "OTH", 3, "#111111", "#ffffff", "Beşiktaş Stadıum, Beşiktaş, Istanbul", 42684, 2],
+  ["Benfica", "POR", 1, "#e83030", "#ffffff", "Estádio da Luz", 68100, 2],
+  ["Beşiktaş", "TUR", 1, "#111111", "#ffffff", "Beşiktaş Stadyumu", 42684, 2],
   ["Boca Juniors", "OTH", 3, "#1b4094", "#ffffff", "Estadio Alberto J. Armando", 57200, -1],
   ["Bodø/Glimt", "OTH", 3, "#ffdd00", "#111111", "Aspmyra Stadion,Bodø", 8270, 1],
   ["Botafogo", "OTH", 3, "#000000", "#ffffff", "Estádio Olímpico Nilton Santos", 46831, -1],
-  ["Braga", "OTH", 3, "#ff0000", "#ffffff", "Estádio Municipal de Braga", 30286, 0],
+  ["Braga", "POR", 1, "#d4021d", "#ffffff", "Estádio Municipal de Braga", 30286, 0],
   ["Celtic", "OTH", 3, "#018749", "#ffffff", "Celtic Park", 15000, 2],
   ["Chicago Fire", "OTH", 3, "#ff0000", "#ffffff", "Soldier FieldChicago, Illinois", 61500, -1],
   ["Club América", "OTH", 3, "#ffffff", "#111111", "Estadio Azteca", 87523, -1],
-  ["Club Brugge", "OTH", 3, "#000000", "#ffffff", "Jan Breydel Stadium", 29062, 1],
+  ["Club Brugge", "BEL", 1, "#0b4ea2", "#111111", "Jan Breydel Stadium", 29062, 1],
   ["Copenhagen", "OTH", 3, "#ffffff", "#111111", "Parken Stadium", 38065, 0],
   ["Corinthians", "OTH", 3, "#000000", "#fcfaf5", "Neo Química Arena", 48205, -1],
   ["Dinamo Zagreb", "OTH", 3, "#0000fe", "#ffffff", "Stadion Maksimir", 24851, 2],
   ["Dynamo Kyiv", "OTH", 3, "#176fc1", "#ffffff", "Olimpiyskiy National Sports ComplexValeriy Lobanov", 70050, 0],
-  ["Fenerbahçe", "OTH", 3, "#ffed00", "#163962", "Şükrü Saracoğlu Stadium", 47911, 1],
+  ["Fenerbahçe", "TUR", 1, "#ffed00", "#163962", "Şükrü Saracoğlu Stadyumu", 47911, 1],
   ["Ferencváros", "OTH", 3, "#ffffff", "#111111", "Ferencváros Stadion", 23700, 2],
-  ["Feyenoord", "OTH", 3, "#000000", "#ffffff", "De Kuip", 47500, 1],
+  ["Feyenoord", "NED", 1, "#d4021d", "#ffffff", "De Kuip", 47500, 1],
   ["Flamengo", "OTH", 3, "#ff0000", "#000000", "Maracanã", 78838, -1],
   ["Fluminense", "OTH", 3, "#800000", "#ffffff", "Maracanã", 78838, -1],
-  ["Galatasaray", "OTH", 3, "#fdb912", "#a90432", "Rams Park", 53387, 1],
+  ["Galatasaray", "TUR", 1, "#fdb912", "#a90432", "Rams Park", 53387, 1],
   ["Hapoel Be'er Sheva", "OTH", 3, "#ff0000", "#ffffff", "Turner Stadium, Be'er Sheva", 16126, 2],
   ["Hearts", "OTH", 3, "#601f2e", "#ffffff", "Tynecastle Park, Edinburgh", 15000, 0],
   ["Inter Miami", "OTH", 3, "#f7b5cd", "#111111", "Nu StadiumMiami, Florida", 26700, -1],
@@ -205,15 +206,15 @@ window.GafferData = {
   ["LASK", "OTH", 3, "#ffdd00", "#111111", "Raiffeisen Arena", 19080, 1],
   ["Lech Poznań", "OTH", 3, "#0000ff", "#ffffff", "Poznań Stadium", 42837, 2],
   ["Midtjylland", "OTH", 3, "#000000", "#ffffff", "MCH Arena", 12055, 0],
-  ["NEC Nijmegen", "OTH", 3, "#ff0000", "#000000", "Goffertstadion", 12650, 2],
+  ["NEC Nijmegen", "NED", 1, "#d4021d", "#00843d", "Goffertstadion", 12650, 2],
   ["New York City", "OTH", 3, "#abcae9", "#111111", "Yankee Stadium The Bronx, New YorkCiti Field Queen", 15000, -1],
   ["Olympiacos", "OTH", 3, "#ff0000", "#ffffff", "Georgios Karaiskakis Stadium", 33334, 2],
   ["Omonia", "OTH", 3, "#ffffff", "#111111", "GSP Stadium", 22859, 2],
   ["PAOK", "OTH", 3, "#ffffff", "#111111", "Toumba Stadium", 28703, 0],
-  ["PSV", "OTH", 3, "#ffffff", "#111111", "Philips Stadion", 35000, 1],
+  ["PSV", "NED", 1, "#ed1c24", "#ffffff", "Philips Stadion", 35000, 1],
   ["Palmeiras", "OTH", 3, "#035f30", "#ffffff", "Nubank Parque", 43713, -1],
   ["Panathinaikos", "OTH", 3, "#1b6a64", "#ffffff", "Athens Olympic Stadium", 69618, 0],
-  ["Porto", "OTH", 3, "#00428c", "#ffffff", "", 50033, 1],
+  ["Porto", "POR", 1, "#00428c", "#ffffff", "Estádio do Dragão", 50033, 1],
   ["Qarabağ", "OTH", 3, "#000000", "#ffffff", "Azersun Arena", 5800, 0],
   ["RB Salzburg", "OTH", 3, "#ffffff", "#111111", "Red Bull Arena", 30188, 2],
   ["Rangers", "OTH", 3, "#0000ff", "#ffffff", "Ibrox Stadium", 51700, 0],
@@ -225,15 +226,149 @@ window.GafferData = {
   ["Slavia Prague", "OTH", 3, "#ffffff", "#111111", "Fortuna Arena", 19370, 1],
   ["Slovan Bratislava", "OTH", 3, "#1b4094", "#ffffff", "Tehelné pole", 22500, 1],
   ["Sparta Prague", "OTH", 3, "#8a1014", "#ffffff", "epet ARENA", 18349, 2],
-  ["Sporting CP", "OTH", 3, "#008057", "#ffffff", "Estádio José Alvalade", 52707, 1],
+  ["Sporting CP", "POR", 1, "#008057", "#ffffff", "Estádio José Alvalade", 52707, 1],
   ["Sturm Graz", "OTH", 3, "#000000", "#ffffff", "Merkur Arena", 16364, 2],
   ["Thun", "OTH", 3, "#ff0000", "#ffffff", "Stockhorn Arena", 10000, 0],
-  ["Trabzonspor", "OTH", 3, "#7a1f3d", "#61b6e4", "Papara Park", 41131, 0],
-  ["Twente", "OTH", 3, "#ff0000", "#ffffff", "De Grolsch Veste", 30205, 0],
-  ["Union SG", "OTH", 3, "#ffe000", "#000055", "Joseph Marien Stadium", 9400, 2],
+  ["Trabzonspor", "TUR", 1, "#7a1f3d", "#61b6e4", "Papara Park", 41131, 0],
+  ["Twente", "NED", 1, "#d4021d", "#ffffff", "De Grolsch Veste", 30205, 0],
+  ["Union SG", "BEL", 1, "#ffe000", "#0b2a7a", "Joseph Marien Stadium", 9400, 2],
   ["Viking", "OTH", 3, "#061528", "#ffffff", "Viking Stadion, Stavanger", 15900, 1],
   ["Vissel Kobe", "OTH", 3, "#5f0101", "#ffffff", "Noevir Stadium KobeHyōgo-ku, Kōbe, Hyōgo", 30134, -1],
-  ["Young Boys", "OTH", 3, "#ffee00", "#000000", "Wankdorf Stadium", 32000, 0]
+  ["Young Boys", "OTH", 3, "#ffee00", "#000000", "Wankdorf Stadium", 32000, 0],
+  ["Blackburn Rovers", "ENG", 2, "#0a5cb8", "#ffffff", "Ewood Park", 31367, 0],
+  ["Bolton Wanderers", "ENG", 2, "#ffffff", "#1b2a5b", "Toughsheet Community Stadium", 28723, 0],
+  ["Bristol City", "ENG", 2, "#e21c38", "#ffffff", "Ashton Gate", 26462, 0],
+  ["Cardiff City", "ENG", 2, "#0070b5", "#ffffff", "Cardiff City Stadium", 33280, 0],
+  ["Charlton Athletic", "ENG", 2, "#d4021d", "#ffffff", "The Valley", 27111, 0],
+  ["Lincoln City", "ENG", 2, "#c8102e", "#111111", "Sincil Bank", 11400, 0],
+  ["Millwall", "ENG", 2, "#001d5e", "#ffffff", "The Den", 20146, 0],
+  ["Portsmouth", "ENG", 2, "#1d3f94", "#ffffff", "Fratton Park", 20867, 0],
+  ["Preston North End", "ENG", 2, "#ffffff", "#14234b", "Deepdale", 23408, 0],
+  ["Queens Park Rangers", "ENG", 2, "#1d5ba4", "#ffffff", "Loftus Road", 18439, 0],
+  ["Sheffield United", "ENG", 2, "#ec2227", "#111111", "Bramall Lane", 32050, 0],
+  ["Wrexham", "ENG", 2, "#d2122e", "#ffffff", "Racecourse Ground", 10771, 0],
+  ["Leicester City", "ENG", 3, "#0053a0", "#ffffff", "King Power Stadium", 32259, 0],
+  ["Sheffield Wednesday", "ENG", 3, "#1d5ba4", "#ffffff", "Hillsborough", 39732, 0],
+  ["Oxford United", "ENG", 3, "#ffd800", "#14234b", "Kassam Stadium", 12500, 0],
+  ["Andorra", "ESP", 2, "#1d3f94", "#f4c400", "Nou Estadi Encamp", 5000, 0],
+  ["Castellón", "ESP", 2, "#ffffff", "#111111", "Castalia", 15500, 0],
+  ["Celta Fortuna", "ESP", 2, "#8ac3ee", "#ffffff", "Balaídos", 24870, 0, null, "Celta Vigo"],
+  ["Ceuta", "ESP", 2, "#ffffff", "#111111", "Alfonso Murube", 6500, 0],
+  ["Córdoba", "ESP", 2, "#00873e", "#ffffff", "Nuevo Arcángel", 20989, 0],
+  ["Eldense", "ESP", 2, "#b5122b", "#1d3f94", "Pepico Amat", 5776, 0],
+  ["Granada", "ESP", 2, "#c8102e", "#ffffff", "Nuevo Los Cármenes", 19336, 0],
+  ["Real Sociedad B", "ESP", 2, "#0067b1", "#ffffff", "Zubieta", 2500, 0, null, "Real Sociedad"],
+  ["Sabadell", "ESP", 2, "#2a5caa", "#ffffff", "Nova Creu Alta", 11908, 0],
+  ["Tenerife", "ESP", 2, "#ffffff", "#0a3a8a", "Heliodoro Rodríguez López", 22824, 0],
+  ["Real Zaragoza", "ESP", 3, "#ffffff", "#1d3f94", "La Romareda", 33608, 0],
+  ["Huesca", "ESP", 3, "#1d3f94", "#a61b2b", "El Alcoraz", 9100, 0],
+  ["Mirandés", "ESP", 3, "#d4021d", "#111111", "Anduva", 5759, 0],
+  ["Cultural Leonesa", "ESP", 3, "#ffffff", "#a61b2b", "Reino de León", 13346, 0],
+  ["Arezzo", "ITA", 2, "#7b1733", "#ffffff", "Stadio Città di Arezzo", 13128, 0],
+  ["Benevento", "ITA", 2, "#f4c300", "#d4021d", "Stadio Ciro Vigorito", 16867, 0],
+  ["Carrarese", "ITA", 2, "#6ab2e7", "#ffd200", "Stadio dei Marmi", 4194, 0],
+  ["Juve Stabia", "ITA", 2, "#ffd800", "#123a8c", "Stadio Romeo Menti", 7642, 0],
+  ["Mantova", "ITA", 2, "#ffffff", "#d4021d", "Stadio Danilo Martelli", 14884, 0],
+  ["Südtirol", "ITA", 2, "#ffffff", "#c8102e", "Stadio Druso", 5539, 0],
+  ["Vicenza", "ITA", 2, "#d4021d", "#ffffff", "Stadio Romeo Menti", 12000, 0],
+  ["Virtus Entella", "ITA", 2, "#7ab6e8", "#ffffff", "Stadio Comunale", 5535, 0],
+  ["Bari", "ITA", 3, "#ffffff", "#d4021d", "Stadio San Nicola", 58270, 0],
+  ["Spezia", "ITA", 3, "#ffffff", "#111111", "Stadio Alberto Picco", 11466, 0],
+  ["Reggiana", "ITA", 3, "#7b1733", "#ffffff", "Mapei Stadium", 21525, 0],
+  ["Arminia Bielefeld", "GER", 2, "#004e95", "#ffffff", "SchücoArena", 27332, 0],
+  ["Energie Cottbus", "GER", 2, "#e30613", "#ffffff", "LEAG Energie Stadion", 22528, 0],
+  ["Karlsruhe", "GER", 2, "#005ca9", "#ffffff", "BBBank Wildpark", 34302, 0],
+  ["Osnabrück", "GER", 2, "#5a2d82", "#ffffff", "Bremer Brücke", 15741, 0],
+  ["Düsseldorf", "GER", 3, "#d4021d", "#ffffff", "Merkur Spiel-Arena", 54600, 0],
+  ["Münster", "GER", 3, "#006f45", "#ffffff", "Preußenstadion", 12794, 0],
+  ["Annecy", "FRA", 2, "#d4021d", "#ffffff", "Parc des Sports", 15660, 0],
+  ["Boulogne", "FRA", 2, "#d4021d", "#111111", "Stade de la Libération", 9534, 0],
+  ["Guingamp", "FRA", 2, "#c8102e", "#111111", "Stade de Roudourou", 18378, 0],
+  ["Rodez", "FRA", 2, "#b5122b", "#ffd800", "Stade Paul-Lignon", 6761, 0],
+  ["Bastia", "FRA", 3, "#0b4ea2", "#ffffff", "Stade Armand-Cesari", 16048, 0],
+  ["Amiens", "FRA", 3, "#ffffff", "#111111", "Stade de la Licorne", 12097, 0],
+  ["Académico de Viseu", "POR", 1, "#111111", "#ffffff", "Estádio do Fontelo", 6912, 0],
+  ["Alverca", "POR", 1, "#d4021d", "#123a8c", "Complexo Desportivo de Alverca", 6932, 0],
+  ["Arouca", "POR", 1, "#ffd800", "#123a8c", "Estádio Municipal de Arouca", 5000, 0],
+  ["Casa Pia", "POR", 1, "#111111", "#ffffff", "Estádio Municipal de Rio Maior", 7000, 0],
+  ["Estoril", "POR", 1, "#ffd800", "#123a8c", "Estádio António Coimbra da Mota", 5094, 0],
+  ["Estrela da Amadora", "POR", 1, "#c8102e", "#00843d", "Estádio José Gomes", 9288, 0],
+  ["Famalicão", "POR", 1, "#ffffff", "#123a8c", "Estádio Municipal de Famalicão", 5186, 0],
+  ["Gil Vicente", "POR", 1, "#d4021d", "#123a8c", "Estádio Cidade de Barcelos", 12046, 0],
+  ["Marítimo", "POR", 1, "#00843d", "#d4021d", "Estádio do Marítimo", 10600, 0],
+  ["Moreirense", "POR", 1, "#00843d", "#ffffff", "Parque Joaquim de Almeida Freitas", 6150, 0],
+  ["Nacional", "POR", 1, "#ffffff", "#111111", "Estádio da Madeira", 5200, 0],
+  ["Rio Ave", "POR", 1, "#00843d", "#ffffff", "Estádio dos Arcos", 5300, 0],
+  ["Santa Clara", "POR", 1, "#d4021d", "#ffffff", "Estádio de São Miguel", 12500, 0],
+  ["Vitória de Guimarães", "POR", 1, "#ffffff", "#111111", "Estádio D. Afonso Henriques", 30029, 0],
+  ["Tondela", "POR", 2, "#00843d", "#ffd800", "Estádio João Cardoso", 5000, 0],
+  ["AVS", "POR", 2, "#d4021d", "#ffffff", "Estádio do CD Aves", 6230, 0],
+  ["Torreense", "POR", 2, "#1d3f94", "#a61b2b", "Estádio Manuel Marques", 2431, 2],
+  ["ADO Den Haag", "NED", 1, "#00843d", "#ffd800", "Werktalent Stadion", 15000, 0],
+  ["Cambuur", "NED", 1, "#ffd800", "#123a8c", "Kooi Stadion", 15000, 0],
+  ["Excelsior", "NED", 1, "#d4021d", "#111111", "Van Donge & De Roo Stadion", 4500, 0],
+  ["Fortuna Sittard", "NED", 1, "#ffd800", "#00843d", "Fortuna Sittard Stadion", 12000, 0],
+  ["Go Ahead Eagles", "NED", 1, "#d4021d", "#ffd800", "De Adelaarshorst", 10000, 0],
+  ["Groningen", "NED", 1, "#ffffff", "#00843d", "Euroborg", 22550, 0],
+  ["Heerenveen", "NED", 1, "#1d5ba4", "#ffffff", "Abe Lenstra Stadion", 26100, 0],
+  ["PEC Zwolle", "NED", 1, "#1d5ba4", "#ffffff", "MAC³PARK stadion", 14000, 0],
+  ["Sparta Rotterdam", "NED", 1, "#d4021d", "#ffffff", "Het Kasteel", 11026, 0],
+  ["Telstar", "NED", 1, "#ffffff", "#111111", "BUKO Stadion", 5338, 0],
+  ["Utrecht", "NED", 1, "#d4021d", "#ffffff", "Stadion Galgenwaard", 23750, 0],
+  ["Willem II", "NED", 1, "#123a8c", "#d4021d", "Koning Willem II Stadion", 15220, 0],
+  ["Heracles", "NED", 2, "#111111", "#ffffff", "Asito Stadion", 12080, 0],
+  ["NAC Breda", "NED", 2, "#ffd800", "#111111", "Rat Verlegh Stadion", 19000, 0],
+  ["Volendam", "NED", 2, "#f37021", "#111111", "Kras Stadion", 7384, 0],
+  ["Antwerp", "BEL", 1, "#d4021d", "#ffffff", "Bosuilstadion", 21000, 0],
+  ["Beveren", "BEL", 1, "#ffd800", "#1d5ba4", "Freethiel Stadion", 8190, 0],
+  ["Cercle Brugge", "BEL", 1, "#00843d", "#111111", "Jan Breydel Stadium", 29042, 0],
+  ["Charleroi", "BEL", 1, "#111111", "#ffffff", "Stade du Pays de Charleroi", 14000, 0],
+  ["Genk", "BEL", 1, "#1d5ba4", "#ffffff", "Cegeka Arena", 24956, 0],
+  ["Gent", "BEL", 1, "#0b4ea2", "#ffffff", "Planet Group Arena", 20000, 0],
+  ["Kortrijk", "BEL", 1, "#d4021d", "#ffffff", "Guldensporen Stadion", 9399, 0],
+  ["La Louvière", "BEL", 1, "#00843d", "#ffffff", "Easi Arena", 8050, 0],
+  ["Lommel", "BEL", 1, "#00843d", "#ffffff", "Soevereinstadion", 8000, 0],
+  ["Mechelen", "BEL", 1, "#ffd800", "#d4021d", "AFAS-stadion", 16700, 0],
+  ["OH Leuven", "BEL", 1, "#ffffff", "#111111", "Den Dreef", 10000, 0],
+  ["Sint-Truiden", "BEL", 1, "#ffd800", "#123a8c", "Stayen", 14600, 0],
+  ["Standard Liège", "BEL", 1, "#d4021d", "#ffffff", "Stade Maurice Dufrasne", 30023, 0],
+  ["Westerlo", "BEL", 1, "#ffd800", "#123a8c", "Het Kuipje", 8035, 0],
+  ["Zulte Waregem", "BEL", 1, "#00843d", "#c8102e", "Regenboogstadion", 12500, 0],
+  ["Dender", "BEL", 2, "#123a8c", "#ffffff", "Dender Football Complex", 6429, 0],
+  ["Beerschot", "BEL", 2, "#5a2d82", "#ffffff", "Olympisch Stadion", 12771, 0],
+  ["Alanyaspor", "TUR", 1, "#f37021", "#00843d", "Alanya Oba Stadyumu", 9789, 0],
+  ["Amed", "TUR", 1, "#00843d", "#d4021d", "Diyarbakır Stadyumu", 30480, 0],
+  ["Başakşehir", "TUR", 1, "#f37021", "#14234b", "Fatih Terim Stadyumu", 17067, 0],
+  ["Çorum", "TUR", 1, "#d4021d", "#111111", "Çorum Şehir Stadyumu", 13119, 0],
+  ["Erzurumspor", "TUR", 1, "#1d5ba4", "#ffffff", "Kazım Karabekir Stadyumu", 20347, 0],
+  ["Eyüpspor", "TUR", 1, "#6b2c91", "#ffd800", "Necmi Kadıoğlu Stadyumu", 4274, 0],
+  ["Gaziantep", "TUR", 1, "#d4021d", "#111111", "Gaziantep Stadyumu", 30320, 0],
+  ["Gençlerbirliği", "TUR", 1, "#d4021d", "#111111", "Eryaman Stadyumu", 20672, 0],
+  ["Göztepe", "TUR", 1, "#ffd800", "#d4021d", "Gürsel Aksel Stadyumu", 23376, 0],
+  ["Kasımpaşa", "TUR", 1, "#123a8c", "#ffffff", "Recep Tayyip Erdoğan Stadyumu", 13797, 0],
+  ["Kocaelispor", "TUR", 1, "#00843d", "#111111", "Kocaeli Stadyumu", 34829, 0],
+  ["Konyaspor", "TUR", 1, "#00843d", "#ffffff", "Konya Büyükşehir Stadyumu", 41135, 0],
+  ["Rizespor", "TUR", 1, "#00843d", "#1d5ba4", "Rize Şehir Stadyumu", 14879, 0],
+  ["Samsunspor", "TUR", 1, "#d4021d", "#ffffff", "Samsun 19 Mayıs Stadyumu", 34346, 0],
+  ["Antalyaspor", "TUR", 2, "#d4021d", "#ffffff", "Antalya Stadyumu", 32537, 0],
+  ["Kayserispor", "TUR", 2, "#ffd800", "#d4021d", "Kadir Has Stadyumu", 32864, 0],
+  ["Fatih Karagümrük", "TUR", 2, "#d4021d", "#111111", "Atatürk Olimpiyat Stadyumu", 74753, 0],
+  ["Hà Nội", "VIE", 1, "#6b2c91", "#ffffff", "Sân Hàng Đẫy", 22500, -1],
+  ["Công An Hà Nội", "VIE", 1, "#c8102e", "#ffd800", "Sân Hàng Đẫy", 22500, -1],
+  ["Thể Công Viettel", "VIE", 1, "#d4021d", "#ffffff", "Sân Mỹ Đình", 40200, -1],
+  ["Công An TP.HCM", "VIE", 1, "#e4002b", "#14234b", "Sân Thống Nhất", 14450, -1],
+  ["Nam Định", "VIE", 1, "#ffffff", "#1d5ba4", "Sân Thiên Trường", 30000, -1],
+  ["Ninh Bình", "VIE", 1, "#ffd800", "#00843d", "Sân Ninh Bình", 25000, -1],
+  ["Hoàng Anh Gia Lai", "VIE", 1, "#f4b400", "#d4021d", "Sân Pleiku", 12000, -1],
+  ["Sông Lam Nghệ An", "VIE", 1, "#ffd800", "#1d5ba4", "Sân Vinh", 18000, -1],
+  ["SHB Đà Nẵng", "VIE", 1, "#f37021", "#ffffff", "Sân Chi Lăng", 20500, -1],
+  ["Hải Phòng", "VIE", 1, "#d4021d", "#ffffff", "Sân Lạch Tray", 30000, -1],
+  ["Đông Á Thanh Hóa", "VIE", 1, "#ffd800", "#1d3f94", "Sân Thanh Hóa", 12000, -1],
+  ["Hồng Lĩnh Hà Tĩnh", "VIE", 1, "#c8102e", "#ffffff", "Sân Hà Tĩnh", 20000, -1],
+  ["Đồng Nai", "VIE", 1, "#1d5ba4", "#ffffff", "Sân Bình Phước", 10000, -1],
+  ["Bắc Ninh", "VIE", 1, "#00843d", "#ffffff", "Sân Bắc Ninh", 7000, -1],
+  ["Becamex TP.HCM", "VIE", 2, "#6b2c91", "#ffffff", "Sân Gò Đậu", 18250, -1],
+  ["PVF-CAND", "VIE", 2, "#d4021d", "#ffffff", "Sân PVF", 4600, -1],
  ],
  players: `
 David Raya|1995-09-15|31|ESP|GK|0|30000|2027|right|186||50,0,0|90,88,90,81,83,86,82,65|88|0|-0.8|-1
@@ -6263,5 +6398,3361 @@ Stefan Bukinac|2005-07-08|21|SRB|LB|227|3500|2029|left|183|||75,48,69,73,73,68,6
 Edin Etoski|2007-04-02|19|SUI|RW|227|100|2029|left|183|||61,50,50,56,26,39,39,56|62|0|-4.1|5
 Dario Marzino|1996-09-19|30|SUI|GK|227|100|2026|right|184|||59,66,61,54,56,55,55,40|60|0|3.9|4
 Samuel Essende|1998-01-23|28|COD|ST|227|2500|2028|right|193||17,2,0|71,71,60,65,36,78,81,66|71|0|0.1|0
+Aynsley Pears|1998-04-23|28|ENG|GK|228|1200|2028|right|185|||78,69,68,66,63,73,67,56|71|1|0|0
+Ryan Alebiosu|2001-12-17|25|NGA|RB|228|1500|2027|right|188|||72,47,67,71,72,56,65,71|70|0|0|0
+Harry Pickering|1998-12-29|27|ENG|LB|228|800|2026|left|173|||78,48,71,65,64,52,56,76|68|1|0|0
+Yuri Ribeiro|1997-01-24|29|POR|LB|228|1000|2026|left|180|||74,59,74,70,62,59,62,77|69|0|0|0
+Tom Atcheson|2006-09-22|20|NIR|CB|228|4800|2026|left|188|||57,28,56,52,69,72,65,63|77|1|0|0
+Augustus Kargbo|1999-08-24|27|SLE|ST|228|1600|2028|right|172|||78,71,60,74,32,54,68,66|70|1|0|0
+Sam Morsy|1991-09-10|35|EGY|CM|228|400|2028|right|175|||61,68,72,71,65,50,64,72|69|0|0|0
+Andri Guðjohnsen|2002-01-29|24|ISL|LW|228|1600|2028|left|188|||73,66,71,67,28,52,62,67|71|1|0|0
+Todd Cantwell|1998-02-27|28|ENG|AM|228|1200|2028|right|177|||72,64,70,72,35,54,58,65|69|1|0|0
+Jayden Fevrier|2003-04-14|23|ENG|RW|228|4800|2029|right|176|||75,66,62,78,35,46,62,75|76|1|0|0
+Sean McLoughlin|1996-11-13|30|IRL|CB|228|950|2026|left|191|||64,42,65,58,72,74,66,68|70|1|0|0
+Scott Wharton|1997-10-03|29|ENG|CB|228|1450|2028|right|187|||66,35,53,54,79,64,74,68|71|1|0|0
+Hayden Carter|1999-12-17|27|ENG|CB|228|2000|2028|right|188|||54,45,66,55,78,66,73,59|71|1|0|0
+Dapo Afolayan|1997-09-11|29|ENG|RW|228|1000|2026|right|180|||73,58,70,74,32,47,53,68|69|0|0|0
+Balázs Tóth|1997-09-04|29|HUN|GK|228|1000|2026|right|191|||68,70,72,61,71,72,59,54|69|0|0|0
+Yūki Ōhashi|1996-07-27|30|JPN|ST|228|1700|2026|right|181|||73,74,67,65,25,70,78,66|72|0|0|0
+Moussa Baradji|2000-11-20|26|FRA|CM|228|2400|2029|right|182|||63,62,67,75,71,64,79,82|71|1|0|0
+Ryōya Morishita|1997-04-11|29|JPN|AM|228|2000|2027|right|168|||76,67,78,72,41,60,54,66|72|0|0|0
+Gady Beyuku|2005-11-23|21|FRA|RB|228|7200|2029|right|188|||73,51,60,68,74,66,65,67|76|1|0|0
+Adam Forshaw|1991-10-08|35|ENG|CM|228|650|2027|right|174|||61,67,80,75,66,55,59,63|71|1|0|0
+Mathias Jørgensen|2000-09-20|26|DEN|RW|228|2500|2028|right|185|||74,67,65,76,34,52,66,67|71|0|0|0
+Jake Garrett|2003-03-10|23|ENG|DM|228|3200|2026|right|188|||56,56,65,66,72,70,82,68|72|1|0|0
+Kristi Montgomery|2004-05-31|22|SCO|DM|228|4800|2026|right|184|||56,61,71,63,68,68,76,76|78|1|0|0
+Jack Barrett|2002-06-04|24|ENG|GK|228|1600|2026|right|191|||68,72,71,57,72,73,65,54|72|1|0|0
+Matty Litherland|2005-10-31|21|ENG|CB|228|8000|2028|right|185|||62,36,60,55,72,72,77,65|83|1|0|0
+Harvey Higgins|2009-01-12|17|ENG|ST|228|4000|2026|right|182|||72,68,54,59,25,54,56,63|85|1|0|0
+Jack Bonham|1993-09-14|33|IRL|GK|229|150|2028|right|192|||66,73,66,62,66,67,64,51|67|1|0|0
+Chris Forino-Joseph|2000-04-26|26|LCA|LB|229|800|2029|left|191|||65,46,65,63,72,71,68,78|68|1|0|0
+Xavier Simons|2003-02-20|23|ENG|DM|229|4000|2026|right|183|||56,46,73,56,73,73,78,73|76|1|0|0
+Lewis Brunt|2000-11-06|26|ENG|DM|229|1600|2028|right|187|||64,56,73,60,68,75,79,76|70|1|0|0
+Ben Davies|1995-08-11|31|ENG|CB|229|1800|2028|left|185|||64,45,67,68,73,78,76,69|73|0|0|0
+Kyliane Dong|2004-09-27|22|FRA|LW|229|600|2026|right|178|96||65,56,48,61,18,42,42,62|66|0|0|0
+Josh Sheehan|1995-03-30|31|WAL|CM|229|400|2027|right|172|||64,61,67,77,65,49,56,71|67|0|0|0
+Theo Bair|1999-08-27|27|CAN|ST|229|1500|2027|right|191|129||63,73,57,70,22,68,65,74|69|0|0|0
+Sam Dalby|1999-12-07|27|ENG|ST|229|900|2028|left|190|||62,74,61,60,28,72,72,70|68|0|0|0
+Thierry Gale|2002-05-01|24|BRB|LW|229|2400|2028|right|168|||76,69,69,71,34,41,50,69|74|1|0|0
+David Watson|2005-02-12|21|SCO|CM|229|2000|2028|right|178|||61,51,73,59,53,49,46,61|76|0|0|0
+Akin Famewo|1998-11-09|28|ENG|CB|229|950|2027|left|187|||55,33,60,53,70,72,72,64|68|1|0|0
+Samuel Iling-Junior|2003-10-04|23|ENG|LW|229|6500|2028|left|182|1||76,59,70,79,39,50,60,70|77|0|0|0
+Atsuki Itō|1998-08-11|28|JPN|CM|229|2500|2027|right|185|||63,68,71,77,72,64,74,75|72|0|0|0
+Eoin Toal|1999-02-15|27|NIR|CB|229|800|2026|right|191|||59,35,62,53,69,72,72,56|68|0|0|0
+Rúben Rodrigues|1996-08-02|30|POR|AM|229|650|2026|right|181|||76,73,66,71,42,51,54,64|69|1|0|0
+Ethan Erhahon|2001-05-09|25|SCO|CM|229|400|2026|left|173|||65,57,66,71,64,49,58,70|65|1|0|0
+Gaizka Larrazabal|1997-12-17|29|ESP|RB|229|4000|2026|right|181|||76,51,67,77,75,71,68,71|73|0|0|0
+David Harrington|2000-07-01|26|IRL|GK|229|800|2028|right|184|||76,65,73,68,67,58,64,45|70|1|0|0
+Max Conway|2003-09-05|23|ENG|LB|229|4000|2027|left|182|||69,51,68,69,70,64,71,76|74|1|0|0
+Jayden Nelson|2002-09-26|24|CAN|LW|229|2000|2028|right|170|||82,58,67,72,37,37,46,67|75|0|0|0
+Luca Stephenson|2003-09-17|23|ENG|RB|229|1000|2029|right|178|||67,35,63,63,63,59,57,62|70|0|0|0
+Gavin Bazunu|2002-02-20|24|IRL|GK|229|8000|2026|right|189|||82,78,73,70,69,69,78,52|79|0|0|0
+Ryan Hardie|1997-03-17|29|SCO|ST|229|400|2029|right|188|239||65,70,57,64,29,62,67,61|66|1|0|0
+John McAtee|1999-07-23|27|ENG|ST|229|800|2026|right|180|||72,69,58,66,27,69,64,67|68|1|0|0
+Richard Taylor|2000-10-02|26|ENG|CB|229|375|2027|left|189|||49,30,58,48,68,68,63,67|64|0|0|0
+Sam Tickle|2002-03-31|24|ENG|GK|230|1450|2028|right|188|||72,70,67,59,69,66,65,52|69|1|0|0
+Cameron Pring|1998-01-22|28|ENG|LB|230|1600|2028|left|185|||85,49,65,63,65,70,64,74|70|1|0|0
+Adam Randell|2000-10-01|26|ENG|CM|230|2400|2026|right|174|||71,62,71,76,66,59,58,81|71|1|0|0
+Robert Atkinson|1998-07-13|28|ENG|RB|230|1600|2028|right|193|||68,46,61,67,73,77,79,77|70|1|0|0
+Brian De Keersmaecker|2000-05-06|26|BEL|DM|230|3000|2029|right|182|242||60,55,73,62,74,64,73,75|71|0|0|0
+Yū Hirakawa|2001-01-03|25|JPN|RW|230|1000|2029|right|172|||71,67,61,68,28,43,53,60|66|0|0|0
+Joe Williams|1996-12-08|30|ENG|CM|230|650|2028|right|178|||67,65,69,76,63,51,64,76|69|1|0|0
+Lorent Tolaj|2001-10-23|25|SUI|LW|230|1600|2027|right|183|||72,73,66,69,37,52,63,71|70|1|0|0
+Scott Twine|1999-07-14|27|ENG|AM|230|2000|2027|right|174|||79,62,70,77,39,47,58,73|71|1|0|0
+Sam Bell|2002-05-23|24|ENG|LW|230|4000|2026|right|178|||79,69,71,73,37,51,58,70|74|1|0|0
+Jason Knight|2001-02-13|25|IRL|CM|230|7000|2026|right|173|||66,69,79,82,71,67,70,74|75|0|0|0
+Tomi Horvat|1999-03-24|27|SVN|RW|230|1600|2029|left|175|||76,65,69,72,39,51,58,69|70|1|0|0
+Luke McNally|1999-09-20|27|IRL|CB|230|1600|2029|right|193|||58,40,68,47,73,72,76,64|70|1|0|0
+Rob Dickie|1996-03-03|30|ENG|RB|230|2400|2029|right|193|||72,50,70,77,75,79,77,75|74|1|0|0
+Jed Wallace|1994-03-26|32|ENG|RW|230|1600|2027|right|179|||83,65,72,77,48,47,61,68|74|1|0|0
+George Tanner|1999-11-16|27|ENG|LB|230|1600|2027|left|181|||69,48,66,76,69,69,73,72|70|1|0|0
+Sam Greenwood|2002-01-26|24|ENG|AM|230|2000|2029|right|180|||66,61,69,73,37,47,52,70|68|0|0|0
+Dom Ballard|2005-04-01|21|ENG|ST|230|12000|2026|right|178|||72,72,63,71,30,68,71,63|82|1|0|0
+Seb Naylor|2005-09-10|21|ENG|CB|230|8000|2027|right|191|||53,32,54,59,74,73,79,64|79|1|0|0
+Leo Pecover|2008-04-09|18|ENG|CM|230|8000|2026|left|182|||59,57,76,73,58,58,64,70|89|1|0|0
+Elijah Morrison|2006-03-18|20|ENG|RB|230|6400|2027|right|183|||65,51,73,70,64,60,67,68|81|1|0|0
+Lewis Thomas|1997-09-20|29|WAL|GK|230|475|2028|right|190|||68,67,73,70,69,69,68,52|69|1|0|0
+Noah Eile|1999-06-08|27|SWE|CB|230|2000|2029|left|195|||59,35,71,66,73,66,81,69|71|1|0|0
+Bradley Collins|1997-02-18|29|ENG|GK|230|950|2029|right|184|||71,76,75,59,65,68,62,47|71|1|0|0
+Daniel Ezendu|2001-03-12|25|ITA|DM|230|1600|2026|right|186|||60,61,65,61,72,70,76,83|70|1|0|0
+Elijah Adebayo|1998-01-07|28|ENG|ST|230|2800|2027|right|193|||76,71,56,69,30,78,81,69|72|1|0|0
+Nathan Trott|1998-11-21|28|ENG|GK|231|1000|2028|left|188|||69,75,74,61,68,69,71,49|71|0|0|0
+Will Fish|2003-02-17|23|ENG|CB|231|4800|2027|right|185|||71,45,68,56,70,75,75,71|77|1|0|0
+Joel Bagan|2001-09-03|25|IRL|LB|231|1600|2027|left|183|||73,55,69,60,73,66,67,76|70|1|0|0
+Gabriel Osho|1998-08-14|28|NGA|CB|231|3000|2028|right|185|||61,38,67,60,78,66,71,58|71|0|0|0
+Krystian Bielik|1998-01-04|28|POL|DM|231|1600|2028|right|189|||60,55,67,64,71,71,88,73|70|1|0|0
+Jack Moylan|2001-09-01|25|IRL|AM|231|2000|2028|right|186|||65,68,77,72,38,53,58,70|71|1|0|0
+Yousef Salech|2002-01-17|24|DEN|ST|231|1800|2029|right|195|||68,64,60,66,33,75,78,66|68|0|0|0
+Rubin Colwill|2002-04-27|24|WAL|AM|231|2000|2029|right|190|||64,61,64,80,32,55,68,65|70|0|0|0
+Ollie Tanner|2002-05-13|24|ENG|RW|231|3200|2026|right|185|||69,73,62,78,29,51,66,67|72|1|0|0
+Calum Chambers|1995-01-20|31|ENG|CB|231|800|2026|right|182|||63,39,64,58,79,70,63,58|71|1|0|0
+David Turnbull|1999-07-10|27|SCO|CM|231|1600|2026|right|185|||57,61,73,71,71,68,70,78|70|1|0|0
+Chris Willock|1998-01-31|28|ENG|LW|231|950|2026|right|178|||78,59,57,74,38,41,51,72|68|1|0|0
+Alex Robertson|2003-04-17|23|AUS|CM|231|4000|2028|right|182|||63,59,77,69,63,62,68,79|75|1|0|0
+Calum Scanlon|2005-02-14|21|ENG|LB|231|5600|2026|left|171|13||69,53,63,70,70,53,67,73|84|1|0|0
+Harry Tyrer|2001-12-06|25|ENG|GK|231|350|2028|right|194|||70,63,66,60,70,65,60,46|67|1|0|0
+Rob Tankiewicz|2009-06-12|17|WAL|DM|231|3200|2029|right|190|||45,49,64,52,57,65,73,73|86|1|0|0
+Perry Ng|1996-06-24|30|SGP|RB|231|600|2026|left|180|||75,47,63,74,69,51,54,69|68|1|0|0
+Isaak Davies|2001-09-25|25|WAL|LW|231|1000|2028|right|175|||74,63,59,73,32,41,49,66|68|0|0|0
+Noah Anyadike|2011-05-19|15|WAL|CB|231|7200|2026|right|196|||56,33,54,49,64,77,76,62|87|1|0|0
+Matthew Turner|2002-03-27|24|WAL|GK|231|1600|2027|right|191|||76,75,68,61,73,64,68,52|73|1|0|0
+Cian Ashford|2004-09-24|22|WAL|CM|231|6000|2027|right|179|||71,67,72,73,62,55,74,75|80|1|0|0
+Callum Robinson|1995-02-02|31|IRL|ST|231|800|2027|right|178|||73,70,63,76,32,72,65,65|71|1|0|0
+Dylan Lawlor|2006-01-01|20|WAL|CB|231|1800|2027|right|188|||45,24,57,54,62,59,66,49|79|0|0|0
+Troy Perrett|2006-10-28|20|WAL|CM|231|4000|2026|left|179|||57,51,67,67,63,56,66,70|78|1|0|0
+Jake Davies|2001-03-07|25|WAL|DM|231|1600|2028|left|189|||54,63,72,67,71,71,76,69|70|1|0|0
+Jac Thomas|2004-09-01|22|WAL|CB|231|4000|2026|right|190|||54,36,50,57,74,70,70,68|75|1|0|0
+Kayne Ramsay|2000-10-10|26|ENG|RB|232|1200|2028|right|179|||72,54,63,71,71,59,67,68|69|1|0|0
+Josh Edwards|2000-05-27|26|SCO|LB|232|2800|2028|left|183|||76,58,73,70,71,72,74,74|72|1|0|0
+Reece Burke|1996-09-02|30|ENG|CB|232|650|2026|right|189|||57,43,63,58,75,68,69,59|69|1|0|0
+Lloyd Jones|1995-10-07|31|ENG|CB|232|650|2026|right|191|||57,37,64,59,71,75,78,60|70|1|0|0
+Conor Coventry|2000-03-25|26|IRL|DM|232|2000|2026|right|177|||62,59,66,75,76,66,69,68|70|0|0|0
+Harvey Knibbs|1999-04-26|27|ENG|AM|232|1200|2028|right|174|||70,65,72,69,42,51,57,70|69|1|0|0
+Karlan Grant|1997-09-18|29|ENG|ST|232|650|2026|right|183|||67,71,56,69,32,66,69,58|68|1|0|0
+Miles Leaburn|2003-11-28|23|ENG|RW|232|4000|2027|right|198|||76,63,77,69,32,53,58,59|70|1|0|0
+Arthur Okonkwo|2001-09-09|25|NGA|GK|232|1200|2026|right|199|239||69,70,73,65,75,68,60,41|71|1|0|0
+Sonny Carey|2001-01-20|25|ENG|CM|232|1600|2026|right|184|||67,64,76,68,65,60,67,70|70|1|0|0
+Nathaniel Chalobah|1994-12-12|32|ENG|DM|232|650|2028|right|187|||59,57,75,64,68,72,76,75|70|1|0|0
+Amari'i Bell|1994-05-05|32|JAM|CB|232|800|2026|left|180|||53,40,71,60,78,68,67,61|71|0|0|0
+Millenic Alli|2000-02-06|26|IRL|LW|232|1200|2026|right|176|||67,63,68,76,35,43,59,68|69|1|0|0
+Danny McNamara|1998-12-27|27|IRL|LB|232|2000|2026|left|180|||74,55,66,69,71,64,73,77|71|1|0|0
+Tiernan Brooks|2002-06-17|24|IRL|GK|232|550|2026|right|191|||70,69,66,66,66,61,65,46|70|1|0|0
+Charlie Kelman|2001-11-02|25|USA|ST|232|950|2027|right|175|||74,73,52,64,29,59,62,60|68|1|0|0
+Matt Godden|1991-07-29|35|ENG|ST|232|250|2027|right|178|||68,73,60,68,23,63,64,57|68|1|0|0
+Will Mannion|1998-05-05|28|ENG|GK|232|725|2026|right|193|||70,70,70,62,75,72,70,50|70|1|0|0
+Joe Rankin-Costello|1999-07-26|27|ENG|RB|232|1600|2027|left|183|||73,50,75,73,64,70,69,77|70|1|0|0
+Collins Sichenje|2003-09-19|23|KEN|CB|232|3200|2028|right|189|||63,35,65,57,70,69,78,68|78|1|0|0
+Rob Apter|2003-04-23|23|SCO|RW|232|3200|2027|right|175|||73,64,67,73,27,45,50,73|76|1|0|0
+Alan Mwamba|2006-09-15|20|ENG|CM|232|4800|2027|right|185|||64,61,66,72,59,63,65,73|80|1|0|0
+Micah Mbick|2006-11-08|20|ENG|ST|232|4000|2028|left|192|||67,64,54,58,23,65,78,61|78|1|0|0
+Oliver Skipp|2000-09-16|26|ENG|DM|232|7000|2028|right|175|240||59,60,79,66,72,72,82,79|74|0|0|0
+Junior Nkeng|2007-08-04|19|ESP|LB|232|6400|2027|left|178|||66,51,62,66,66,61,62,71|76|1|0|0
+Tyler Bindon|2005-01-27|21|NZL|CB|232|3500|2027|right|190|17||60,34,60,52,68,65,67,64|80|0|0|0
+George Wickens|2001-11-08|25|ENG|GK|233|350|2027|right|195|||64,66,68,61,63,72,65,47|67|1|0|0
+Tendayi Darikwa|1991-12-13|35|ZIM|RB|233|250|2026|right|173|||58,47,71,78,74,53,57,64|68|1|0|0
+Adam Reach|1993-02-03|33|ENG|LW|233|250|2026|left|185|||69,72,65,63,31,49,67,66|66|1|0|0
+Andrei Coubiș|2003-09-29|23|ROU|CB|233|1200|2028|right|195|||53,31,62,50,61,73,71,61|69|0|0|0
+Ryley Towler|2002-05-06|24|ENG|CB|233|1600|2027|left|186|||55,36,66,51,70,67,73,68|73|1|0|0
+Reeco Hackett|1998-01-09|28|LCA|LW|233|1200|2027|right|191|||73,60,69,73,32,63,57,71|69|1|0|0
+Tom Bayliss|1999-04-06|27|ENG|AM|233|800|2027|right|183|||68,66,65,72,39,61,60,69|68|1|0|0
+Mason Melia|2007-09-22|19|IRL|RW|233|4000|2026|right|170|19||75,63,60,62,24,33,37,60|78|1|0|0
+Mikkel Ladefoged|2003-06-09|23|DEN|ST|233|500|2028|right|202|||51,64,57,59,14,63,65,47|70|0|0|0
+Conor McGrandles|1995-09-24|31|SCO|CM|233|550|2027|right|185|||62,55,74,67,69,55,73,73|69|1|0|0
+Sonny Bradley|1991-09-13|35|ENG|CB|233|200|2027|right|196|||49,39,62,56,68,78,72,59|67|1|0|0
+Dom Jefferies|2002-05-22|24|WAL|CM|233|1600|2028|right|179|||69,59,68,70,65,59,70,76|76|1|0|0
+Rob Street|2001-09-26|25|ENG|ST|233|650|2027|right|189|||62,70,54,67,20,74,67,64|67|1|0|0
+Ben House|1999-07-05|27|SCO|ST|233|650|2028|right|175|||70,71,56,59,16,67,67,62|67|1|0|0
+Tanto Olaofe|1999-11-21|27|ENG|ST|233|1200|2029|right|181|232||74,73,63,62,31,63,65,63|69|1|0|0
+Callum Elder|1995-01-27|31|AUS|LB|233|400|2027|left|180|||66,50,66,67,66,60,75,71|67|0|0|0
+Jamie Pardington|2000-07-20|26|ENG|GK|233|800|2028|right|196|||72,66,69,59,74,71,69,48|69|1|0|0
+Tom Hamer|1999-10-01|27|ENG|RB|233|800|2029|right|187|||66,44,71,71,66,70,69,71|68|1|0|0
+Josh Honohan|2001-03-28|25|IRL|LB|233|250|2029|right|178|||62,53,61,68,64,61,60,74|64|0|0|0
+Deji Elerewe|2003-09-14|23|ENG|CB|233|1200|2026|right|195|||52,33,59,49,69,67,67,56|73|1|0|0
+Yunus Konak|2006-01-10|20|TUR|DM|233|3500|2028|right|181|3||50,52,57,52,68,64,68,61|78|0|0|0
+Chiedozie Ogbene|1997-05-01|29|IRL|RW|233|4000|2027|right|181|11||76,72,72,73,32,46,56,71|72|0|0|0
+Daniel Oyegoke|2003-01-03|23|ENG|RB|233|1000|2027|right|188|||66,48,58,61,65,66,58,64|68|0|0|0
+Freddie Draper|2004-07-28|22|ENG|RW|233|2400|2026|right|188|||70,61,66,66,34,56,61,67|80|1|0|0
+Charlie Parks|2001-04-16|25|ENG|CB|233|475|2027|right|191|||61,34,52,51,70,72,66,59|66|1|0|0
+Joe Gauci|2000-07-04|26|AUS|GK|233|1200|2029|right|194|1||73,69,72,60,77,67,67,54|71|0|0|0
+Lukas Jensen|1999-03-18|27|DEN|GK|234|1200|2029|right|198|||76,68,71,62,71,70,64,48|71|1|0|0
+Jordi Osei-Tutu|1998-10-02|28|ENG|RB|234|1600|2027|right|176|||76,49,56,69,73,59,64,79|70|1|0|0
+Zak Sturge|2004-06-15|22|ENG|LB|234|6000|2027|left|188|||66,50,69,67,75,74,69,73|84|1|0|0
+Tristan Crama|2001-11-08|25|FRA|CB|234|1200|2027|right|192|||57,37,59,54,70,69,82,61|69|1|0|0
+Jake Cooper|1995-02-03|31|ENG|CB|234|650|2027|right|199|||59,41,63,58,75,73,68,68|70|1|0|0
+Caleb Taylor|2003-01-14|23|ENG|CB|234|8000|2026|right|196|||60,43,73,62,72,81,78,70|76|1|0|0
+Taïryk Arconte|2003-11-12|23|GLP|RW|234|4800|2027|right|181|||82,64,64,74,37,43,60,73|76|1|0|0
+Mathis Servais|2004-11-23|22|BEL|AM|234|4000|2030|left|183|||74,64,67,73,39,49,54,70|79|0|0|0
+Camiel Neghli|2001-11-06|25|ALG|RW|234|800|2026|left|179|||72,65,58,68,30,40,53,68|66|0|0|0
+Romain Esse|2005-05-13|21|ENG|RW|234|10000|2029|left|175|7||74,67,58,73,26,42,52,69|80|0|0|0
+Elkan Baggott|2002-10-23|24|IDN|CB|234|4000|2026|right|196|||61,39,65,67,74,77,73,69|75|1|0|0
+Lyndon Dykes|1995-10-07|31|SCO|ST|234|800|2027|right|188|||63,72,65,74,22,68,71,58|69|0|0|0
+Max Crocombe|1993-08-12|33|NZL|GK|234|1000|2027|right|194|||72,67,77,70,79,77,67,52|73|0|0|0
+Daniel Kelly|2005-10-03|21|SCO|CM|234|7200|2026|right|180|||71,57,75,69,60,58,60,74|77|1|0|0
+Mark Sykes|1997-08-04|29|IRL|RW|234|1800|2029|right|182|||78,73,67,72,38,54,59,73|72|0|0|0
+Ryan Leonard|1992-05-24|34|ENG|RB|234|950|2027|left|185|||66,59,73,77,77,73,70,71|73|1|0|0
+Josh Coburn|2002-12-06|24|ENG|ST|234|2000|2027|right|190|||67,67,58,66,24,79,82,77|73|1|0|0
+Massimo Luongo|1992-09-25|34|AUS|CM|234|350|2026|right|176|||57,64,77,70,58,48,61,71|68|0|0|0
+Kyrell Lisbie|2003-12-01|23|ENG|LW|234|6400|2028|right|180|||80,57,74,78,30,50,61,71|78|1|0|0
+Danny Batth|1990-09-21|36|ENG|CB|234|275|2029|left|190|||54,33,64,59,75,61,68,60|68|1|0|0
+Casper De Norre|1997-02-07|29|BEL|CM|234|2000|2027|right|175|||77,63,73,77,69,64,75,72|72|1|0|0
+Luke Cundle|2002-04-26|24|ENG|CM|234|3200|2028|right|170|||65,67,72,76,62,47,66,77|72|0|0|0
+Zak Lovelace|2006-01-23|20|ENG|LW|234|500|2026|right|182|||63,50,57,54,27,40,50,55|72|0|0|0
+George Evans|2005-05-16|21|ENG|GK|234|2400|2026|left|187|||74,73,67,67,70,71,67,59|78|1|0|0
+Alfie Doughty|1999-12-21|27|ENG|LW|234|2000|2027|left|183|||76,58,71,75,37,63,68,68|71|1|0|0
+Derek Mazou-Sacko|2004-10-06|22|FRA|CM|234|8000|2028|right|186|||63,56,78,72,63,63,79,75|75|1|0|0
+Nicolas Schmid|1997-02-22|29|AUT|GK|235|2000|2028|right|195|||75,68,75,63,71,80,73,49|73|0|0|0
+Connor Ogilvie|1996-02-14|30|ENG|LB|235|600|2028|left|184|||71,46,72,70,68,59,71,64|68|1|0|0
+Regan Poole|1998-06-18|28|WAL|RB|235|1200|2028|right|180|||74,50,62,70,75,51,62,68|69|1|0|0
+Conor Shaughnessy|1996-06-30|30|IRL|CB|235|1200|2026|right|191|||59,38,55,56,76,73,76,59|71|1|0|0
+Marlon Pack|1991-03-25|35|ENG|CM|235|800|2027|right|188|||63,63,85,66,64,61,76,66|72|1|0|0
+John Swift|1995-06-23|31|ENG|CM|235|400|2028|right|182|||64,63,74,68,58,58,69,73|68|1|0|0
+Colby Bishop|1996-11-04|30|ENG|LW|235|950|2027|left|180|||74,69,65,71,35,46,58,70|70|1|0|0
+Adrian Segečić|2004-06-01|22|CRO|RW|235|4500|2027|left|173|||74,56,61,76,28,40,47,74|78|0|0|0
+Abu Kamara|2003-07-21|23|ENG|RW|235|2500|2027|left|183|||73,65,61,68,31,48,56,61|73|0|0|0
+Franco Umeh|2005-02-26|21|IRL|LW|235|12000|2028|left|176|||74,71,67,77,32,51,51,65|83|1|0|0
+Tyrese Shade|2000-06-09|26|SKN|LW|235|800|2027|right|183|||65,70,66,70,29,48,64,70|68|1|0|0
+Márk Kosznovszky|2002-04-17|24|HUN|CM|235|3200|2028|right|179|||66,70,71,74,63,58,71,82|74|1|0|0
+Rocco Shein|2003-07-14|23|EST|CM|235|2300|2028|right|185|||57,62,69,73,58,60,73,68|72|0|0|0
+Thomas Waddingham|2005-04-05|21|AUS|ST|235|4800|2027|left|181|||66,74,56,67,25,52,64,68|81|1|0|0
+Keshi Anderson|1995-04-06|31|ENG|LW|235|1200|2027|right|175|||82,66,71,72,33,49,59,73|72|1|0|0
+Zak Swanson|2000-09-28|26|ENG|RB|235|2400|2028|right|189|||70,51,64,74,73,67,63,77|71|1|0|0
+Terry Devlin|2003-11-06|23|NIR|RB|235|4000|2027|right|180|||70,46,66,70,71,70,68,76|74|0|0|0
+Ryan Kavuma-McQueen|2009-01-01|17|ENG|RW|235|3200|2027|left|179|5||73,62,52,60,20,37,46,63|86|1|0|0
+Odin Bailey|1999-12-08|27|ENG|AM|235|1600|2027|left|178|||74,68,69,71,35,56,60,72|70|1|0|0
+Marezi|2003-08-04|23|SRB|ST|235|2500|2027|right|194|||71,67,58,65,29,65,71,65|71|0|0|0
+Ben Killip|1995-11-24|31|ENG|GK|235|525|2027|right|188|||71,74,74,66,66,69,67,59|71|1|0|0
+Daniel Bielica|1999-04-30|27|POL|GK|235|800|2026|right|191|||68,70,68,71,73,69,59,52|69|0|0|0
+Eoin Kenny|2005-12-30|20|NIR|RW|235|4000|2027|right|178|||78,58,53,65,29,41,42,63|77|1|0|0
+Harvey Blair|2003-09-14|23|ENG|RW|235|2000|2027|right|178|||69,63,69,69,36,49,57,68|73|1|0|0
+Ebou Adams|1996-01-15|30|GAM|DM|235|650|2029|right|178|||61,57,63,62,75,69,76,72|69|1|0|0
+Madiodio Dia|2004-01-15|22|SEN|CB|235|6000|2027|right|192|||60,38,68,59,67,78,81,63|81|1|0|0
+Daniel Iversen|1997-07-19|29|DEN|GK|236|2500|2028|right|193|||75,66,77,68,76,76,69,53|73|0|0|0
+Pol Valentín|1997-02-21|29|ESP|RB|236|1200|2027|right|181|||67,58,70,69,72,63,72,75|70|1|0|0
+Andrija Vukčević|1996-10-11|30|MNE|LB|236|500|2027|left|180|||75,51,67,74,61,66,65,72|68|0|0|0
+Harry Clarke|2001-03-02|25|ENG|RB|236|4000|2027|right|180|||77,54,67,70,77,60,66,76|73|0|0|0
+Greg Docherty|1996-09-10|30|SCO|CM|236|1200|2027|right|177|||74,68,75,73,67,55,66,71|71|1|0|0
+Liam Lindsay|1995-10-12|31|SCO|CB|236|400|2029|right|193|||58,33,60,58,71,66,77,67|68|1|0|0
+Alfie Devine|2004-08-01|22|ENG|AM|236|4500|2028|right|182|||71,70,71,67,41,60,55,64|77|0|0|0
+Ali McCann|1999-12-04|27|NIR|CM|236|2200|2028|right|176|||62,60,76,73,68,61,64,74|71|0|0|0
+Jusef Erabi|2003-06-08|23|SWE|ST|236|2000|2028|right|183|316||66,70,59,60,26,67,59,57|75|0|0|0
+Callum Lang|1998-09-08|28|ENG|RW|236|1200|2027|right|180|||75,63,63,74,42,45,61,71|69|1|0|0
+Thierry Small|2004-08-01|22|ENG|LB|236|6000|2028|left|177|||76,55,71,74,66,64,63,72|74|1|0|0
+Caleb Wiley|2004-12-22|22|USA|LB|236|8000|2029|left|180|5||72,58,65,71,71,63,67,72|80|0|0|0
+Jordan Storey|1997-09-02|29|ENG|CB|236|800|2026|right|188|||62,33,60,61,72,72,73,58|69|1|0|0
+Jordan Thompson|1997-01-03|29|NIR|CM|236|700|2026|left|175|||67,58,74,73,55,56,62,68|67|0|0|0
+Andrew Hughes|1992-06-05|34|WAL|RB|236|475|2029|right|183|||65,56,69,74,74,72,70,65|70|1|0|0
+Stanley Mills|2003-10-25|23|ENG|RW|236|4000|2028|left|180|||77,64,56,79,40,48,56,69|76|1|0|0
+Lewis Gibson|2000-07-19|26|ENG|CB|236|1600|2026|left|185|||63,41,56,60,75,66,74,64|70|1|0|0
+Liam Gibbs|2002-12-16|24|ENG|CM|236|2000|2027|right|178|30||72,56,75,71,60,52,63,77|76|1|0|0
+Lee Nicholls|1992-10-05|34|ENG|GK|236|325|2026|right|196|||71,70,69,69,68,68,58,43|70|1|0|0
+Andrew Moran|2003-10-15|23|IRL|AM|236|1500|2028|right|177|||67,61,67,69,29,45,54,60|72|0|0|0
+Odel Offiah|2002-10-26|24|ENG|CB|236|1800|2028|right|187|||55,36,63,52,70,75,70,69|70|0|0|0
+Léo Leroy|2000-02-14|26|FRA|CM|236|2500|2027|right|187|||61,65,72,72,63,61,75,74|69|0|0|0
+George Gryba|2002-03-06|24|ENG|LW|236|950|2027|left|173|||75,66,60,67,36,43,45,56|69|1|0|0
+Delano Burgzorg|1998-11-07|28|NED|LW|236|1600|2027|right|186|24||75,64,74,71,34,48,56,68|70|1|0|0
+Cathal O'Sullivan|2007-03-05|19|IRL|LW|236|6400|2029|right|174|||71,57,62,69,28,43,37,66|79|1|0|0
+Brad Potts|1994-07-03|32|ENG|DM|236|475|2028|right|188|||63,58,67,73,69,65,74,76|69|1|0|0
+Kealey Adamson|2003-03-09|23|AUS|RB|237|2000|2028|right|185|||72,55,59,67,68,68,66,71|72|1|0|0
+Jimmy Dunne|1997-10-19|29|IRL|RB|237|5000|2027|right|183|||80,63,71,69,77,64,78,78|75|0|0|0
+Liam Morrison|2003-04-07|23|SCO|CB|237|1000|2027|right|183|||51,37,55,49,66,70,61,57|73|0|0|0
+Ronnie Edwards|2003-03-28|23|ENG|CB|237|3800|2026|right|180|||59,32,64,56,70,70,72,58|73|0|0|0
+Jake Clarke-Salter|1997-09-22|29|ENG|CB|237|800|2027|left|188|||59,34,63,59,73,66,71,75|69|1|0|0
+Karamoko Dembélé|2003-02-22|23|ENG|AM|237|2400|2028|left|168|||70,67,69,72,40,37,49,62|79|1|0|0
+Ilias Chair|1997-10-30|29|MAR|AM|237|800|2026|right|164|||73,69,72,68,34,42,57,68|69|1|0|0
+Paul Smyth|1997-09-10|29|NIR|RW|237|800|2027|right|173|||81,63,62,66,32,54,53,65|68|0|0|0
+Boy Kemper|1999-06-21|27|NED|LB|237|1000|2026|left|185|||69,50,71,75,64,64,65,68|68|0|0|0
+Calum Ward|2000-10-17|26|ENG|GK|237|800|2026|right|188|||72,58,73,63,70,69,56,49|68|0|0|0
+Kōki Saitō|2001-08-10|25|JPN|LW|237|3200|2026|right|170|||75,68,68,78,40,49,46,69|72|0|0|0
+Alfie Lloyd|2003-04-30|23|ENG|LW|237|4000|2029|right|180|||76,62,66,74,33,55,55,66|77|1|0|0
+Rumarn Burrell|2000-12-16|26|JAM|ST|237|6000|2029|right|180|||78,75,66,74,47,70,80,73|75|0|0|0
+Kwame Poku|2001-08-11|25|GHA|DM|237|950|2028|left|179|||69,54,71,62,67,63,69,76|68|1|0|0
+Glen Kamara|1995-10-28|31|FIN|CM|237|2000|2027|right|181|||66,65,80,75,68,63,69,78|74|0|0|0
+Dennis Cirkin|2002-04-06|24|LAT|LB|237|6000|2026|left|182|||79,58,68,76,70,63,71,78|76|0|0|0
+Harvey Vale|2003-09-11|23|IRL|RW|237|1500|2027|left|180|||70,58,69,67,37,49,52,62|73|0|0|0
+Richard Kone|2003-07-15|23|CIV|ST|237|3200|2028|right|185|||77,68,61,68,32,68,69,66|76|1|0|0
+Nicolas Madsen|2000-03-17|26|DEN|CM|237|3500|2028|right|194|||71,63,78,75,71,65,69,74|73|0|0|0
+Justin Obikwu|2004-02-08|22|TRI|ST|237|8000|2027|right|194|||73,74,64,61,30,69,83,62|79|1|0|0
+Rayan Kolli|2005-02-10|21|ALG|ST|237|7200|2026|right|180|||69,72,60,72,25,60,64,71|79|1|0|0
+Amadou Mbengue|1998-11-03|28|SEN|CB|237|1600|2027|right|180|||62,42,67,61,77,64,67,61|70|1|0|0
+Matteo Salamon|2007-04-22|19|ENG|GK|237|725|2027|right|0|||63,67,64,60,59,63,63,34|78|1|0|0
+Jonathan Varane|2001-09-09|25|MTQ|CM|237|1200|2027|right|190|||60,54,74,67,66,62,67,77|69|1|0|0
+Tariq Lamptey|2000-09-30|26|GHA|RB|237|3000|2026|right|163|||80,52,63,72,71,60,60,73|71|0|0|0
+Michael Cooper|1999-10-08|27|ENG|GK|238|2400|2026|left|185|||74,77,73,70,67,78,72,54|73|1|0|0
+Matt Doherty|1992-01-16|34|IRL|RB|238|1000|2029|right|186|||72,53,69,72,69,64,69,77|70|0|0|0
+Sam McCallum|2000-09-02|26|ENG|LB|238|2800|2027|left|177|||76,57,71,77,70,69,72,73|72|1|0|0
+Ollie Arblaster|2004-01-08|22|ENG|CM|238|8000|2027|right|175|||66,63,75,78,65,48,68,74|81|1|0|0
+Japhet Tanganga|1999-03-31|27|ENG|CB|238|2000|2026|right|184|||55,38,61,46,78,69,73,69|71|1|0|0
+Joe Rothwell|1995-01-11|31|ENG|CM|238|2500|2026|right|185|||68,70,73,79,64,73,74,82|73|0|0|0
+Hamza Choudhury|1997-10-01|29|BAN|DM|238|4000|2026|right|178|||62,62,77,71,74,85,79,75|75|0|0|0
+Tom Cannon|2002-12-28|23|IRL|ST|238|8000|2028|right|180|||78,72,56,74,24,64,70,65|79|0|0|0
+Jordan Ayew|1991-09-11|35|GHA|ST|238|1800|2028|right|182|||76,76,70,73,30,74,75,64|75|0|0|0
+Harrison Burrows|2002-01-12|24|ENG|LB|238|5600|2027|left|180|||75,50,73,72,73,73,67,78|75|1|0|0
+Liam Kitching|1999-09-25|27|IRL|CB|238|4800|2028|right|191|6||59,40,66,58,78,74,83,69|74|1|0|0
+Jamie Shackleton|1999-10-08|27|ENG|CM|238|2800|2026|right|175|||70,69,73,75,68,51,66,80|72|1|0|0
+Adam Davies|1992-07-17|34|WAL|GK|238|200|2026|right|191|||72,68,66,68,72,74,67,53|70|0|0|0
+Tahith Chong|1999-12-04|27|CUW|AM|238|6000|2028|left|185|||75,75,74,73,49,54,65,73|73|0|0|0
+Ben Brereton Díaz|1999-04-18|27|CHI|ST|238|5000|2027|right|185|23||71,78,60,72,26,71,73,69|73|0|0|0
+Tyrese Campbell|1999-12-28|26|ENG|ST|238|2400|2027|left|183|||72,71,71,73,26,68,74,73|71|1|0|0
+Ryan Oné|2006-06-26|20|SCO|ST|238|9600|2028|right|187|||72,68,52,76,30,68,75,63|81|1|0|0
+Rhys Norrington-Davies|1999-04-22|27|WAL|LB|238|2500|2026|left|181|||71,44,67,67,75,60,58,71|70|0|0|0
+Jamal Baptiste|2003-11-11|23|ENG|CB|238|6400|2026|right|185|||64,40,60,62,75,75,73,63|76|1|0|0
+Femi Seriki|2002-04-28|24|ENG|RB|238|4000|2026|right|183|||74,57,69,66,75,63,63,77|76|1|0|0
+Sydie Peck|2004-09-13|22|ENG|CM|238|12000|2027|right|173|||67,64,79,80,67,60,59,71|82|1|0|0
+Jaïro Riedewald|1996-09-09|30|NED|DM|238|1200|2027|left|182|||59,57,73,65,69,75,72,67|69|0|0|0
+Patrick Bamford|1993-09-05|33|ENG|ST|238|600|2026|left|185|||72,73,65,68,35,72,75,65|71|1|0|0
+Billy Blacker|2006-05-25|20|ENG|LW|238|9600|2028|right|169|||71,65,67,73,30,39,47,68|75|1|0|0
+Benjamin Grainger|2001-09-27|25|ENG|GK|238|400|2027|right|184|||70,71,70,61,59,60,59,56|67|1|0|0
+Dovydas Sasnauskas|2007-02-16|19|LTU|CB|238|9600|2026|right|195|||52,32,60,51,71,75,77,57|84|1|0|0
+Jacques Ekomié|2003-08-19|23|GAB|LB|239|9000|2026|left|179|||70,51,80,75,68,62,72,80|77|0|0|0
+Max Cleworth|2002-08-09|24|ENG|CB|239|2400|2028|left|191|||58,37,53,60,72,73,80,67|73|1|0|0
+Dominic Hyam|1995-12-20|31|SCO|CB|239|400|2026|left|188|||49,37,63,60,68,70,86,65|68|1|0|0
+Joe Worrall|1997-01-10|29|ENG|CB|239|2000|2027|right|193|||53,33,68,56,74,78,73,66|71|0|0|0
+Ben Whiteman|1996-06-17|30|ENG|DM|239|1200|2027|right|185|||65,66,67,73,68,66,80,81|71|1|0|0
+Josh Windass|1994-01-09|32|ENG|AM|239|475|2026|right|176|||65,66,72,73,38,44,64,62|69|1|0|0
+Issa Kaboré|2001-05-12|25|BFA|RB|239|4000|2027|right|180|||76,51,69,72,77,67,64,78|74|0|0|0
+Liberato Cacace|2000-09-27|26|NZL|LB|239|2500|2027|left|183|||69,57,74,71,69,66,66,79|71|0|0|0
+George Thomason|2001-01-12|25|ENG|CM|239|950|2028|right|177|||65,64,71,62,70,53,58,80|68|1|0|0
+George Dobson|1997-11-15|29|ENG|DM|239|800|2027|right|185|||60,52,69,61,70,72,78,71|69|1|0|0
+Callum O'Hare|1998-05-01|28|ENG|AM|239|1600|2026|right|176|||70,62,71,77,40,48,55,67|70|1|0|0
+Ben Sheaf|1998-02-05|28|ENG|DM|239|1600|2028|right|185|||57,56,74,71,68,65,70,74|70|1|0|0
+Kieffer Moore|1992-08-08|34|WAL|ST|239|1300|2027|right|196|||68,78,63,66,35,77,77,65|73|0|0|0
+Oliver Rathbone|1996-10-10|30|ENG|CM|239|950|2026|right|170|||63,60,73,76,63,54,71,78|70|1|0|0
+Danny Ward|1993-06-22|33|WAL|GK|239|600|2026|right|191|||72,76,73,69,73,70,63,52|73|0|0|0
+Anthony Patterson|2000-05-10|26|ENG|GK|239|550|2027|right|189|||65,74,70,63,64,68,62,49|68|1|0|0
+Sebastian Revan|2003-07-14|23|ENG|LB|239|3200|2026|left|181|||66,51,67,70,69,65,69,77|76|1|0|0
+Callum Burton|1996-08-15|30|ENG|GK|239|400|2028|right|188|||70,70,68,67,78,71,58,47|70|1|0|0
+Zak Vyner|1997-05-14|29|KEN|CB|239|650|2028|right|187|||55,39,60,55,72,71,71,65|68|1|0|0
+Lewis O'Brien|1998-10-14|28|ENG|CM|239|4000|2027|left|173|||72,66,74,75,70,59,61,81|73|0|0|0
+Sam Smith|1998-03-08|28|ENG|RW|239|1600|2028|right|185|||72,74,71,68,39,50,57,74|70|1|0|0
+Danny Imray|2003-07-27|23|ENG|RB|239|2000|2027|right|178|||75,60,65,60,65,56,66,75|71|1|0|0
+Nathan Broadhead|1998-04-05|28|WAL|LW|239|7000|2028|right|178|||79,70,72,75,38,45,55,76|74|0|0|0
+Aaron James|2005-06-30|21|ENG|CB|239|8000|2026|left|187|||61,40,62,57,70,76,75,71|77|1|0|0
+Matty James|1991-07-22|35|ENG|CM|239|650|2026|right|181|||64,69,73,84,65,60,66,68|71|1|0|0
+Ryan Longman|2000-11-06|26|ENG|RW|239|1600|2027|right|180|||75,68,63,73,41,56,54,68|70|1|0|0
+Jakub Stolarczyk|2000-12-19|26|POL|GK|240|300|2026|right|194|||69,59,70,57,67,59,61,56|65|0|0|0
+Jayden Joseph|2006-04-29|20|ENG|LB|240|1200|2026|left|185|||58,42,64,50,57,62,53,63|75|1|0|0
+Caleb Okoli|2001-07-13|25|ITA|CB|240|8000|2028|right|191|||61,42,69,60,74,79,83,74|74|0|0|0
+John Lundstram|1994-02-18|32|ENG|DM|240|2000|2027|right|181|||60,63,87,70,68,61,83,77|74|0|0|0
+Wes Burns|1994-11-23|32|WAL|RW|240|1200|2028|right|173|||73,71,72,74,38,44,54,64|71|0|0|0
+Conor Chaplin|1997-02-16|29|ENG|ST|240|4000|2028|left|168|||74,77,78,76,35,70,71,74|75|0|0|0
+Liam Cullen|1999-04-23|27|WAL|AM|240|3200|2027|left|178|||71,75,74,76,33,51,57,60|73|0|0|0
+Will Smallbone|2000-02-21|26|IRL|CM|240|3500|2026|right|183|||71,64,76,74,67,64,74,76|73|0|0|0
+Bobby De Cordova-Reid|1993-02-02|33|JAM|AM|240|700|2026|right|170|||62,63,76,79,40,52,47,62|71|0|0|0
+Harry Souttar|1998-10-22|28|AUS|CB|240|6000|2027|right|200|||63,45,66,57,72,93,76,68|74|0|0|0
+Warren O'Hora|1999-04-19|27|IRL|CB|240|550|2026|right|183|||50,33,56,52,67,72,65,61|64|0|0|0
+Christian McFarlane|2007-01-25|19|ENG|LB|240|2250|2027|left|172|14||72,44,50,62,59,44,47,62|78|1|0|0
+Franco Ravizzoli|1997-07-09|29|ARG|GK|240|75|2029|right|188|||68,62,60,52,54,62,53,37|61|1|0|0
+Tommy Watson|2006-04-08|20|ENG|LW|240|7000|2028|right|190|4||65,66,64,71,35,59,70,67|78|0|0|0
+Ilari Kangasniemi|2007-04-22|19|FIN|CB|240|950|2027|right|199|||41,29,51,39,53,78,68,44|70|1|0|0
+Louis Page|2008-07-10|18|ENG|CM|240|650|2027|right|183|||51,52,59,51,53,41,55,60|80|1|0|0
+Woyo Coulibaly|1999-05-26|27|MLI|RB|240|2000|2028|right|185|||73,46,63,67,73,71,68,76|70|0|0|0
+Kamari Doyle|2005-08-01|21|ENG|AM|240|1600|2028|right|182|4||58,60,71,58,28,48,55,58|77|1|0|0
+Alex McCarthy|1989-12-03|37|ENG|GK|240|300|2029|right|193|||71,77,67,61,70,70,66,54|70|0|0|0
+Olabade Aluko|2006-10-01|20|ENG|RB|240|950|2029|right|182|||60,42,56,54,62,51,56,61|74|1|0|0
+Luke Thomas|2001-06-10|25|ENG|LB|240|6000|2028|left|181|||78,52,69,79,69,62,69,79|73|0|0|0
+Will Alves|2005-05-04|21|ENG|AM|240|1600|2027|right|169|||65,60,67,63,34,35,45,55|71|1|0|0
+Joe Lumley|1995-02-15|31|ENG|GK|241|450|2026|right|190|||68,73,70,58,71,70,58,50|69|0|0|0
+Liam Palmer|1991-09-19|35|SCO|RB|241|200|2028|left|188|||66,52,69,65,66,66,69,74|67|1|0|0
+Ricardo Santos|1995-06-18|31|CPV|CB|241|325|2026|right|196|||63,38,56,59,67,75,71,71|67|1|0|0
+Di'Shon Bernard|2000-10-14|26|JAM|CB|241|800|2028|right|189|||58,29,65,51,68,74,73,59|68|1|0|0
+Yan Valery|1999-02-22|27|TUN|RB|241|1500|2026|right|185|||77,50,71,68,67,66,63,72|70|0|0|0
+Callum Slattery|1999-02-08|27|ENG|CM|241|700|2028|right|180|||58,58,72,69,69,50,61,78|68|0|0|0
+Jamal Lowe|1994-07-21|32|JAM|ST|241|475|2029|right|183|||67,72,70,73,37,63,66,56|69|1|0|0
+Louie Barry|2003-06-21|23|ENG|LW|241|2000|2028|right|174|||71,67,60,70,35,47,52,64|72|1|0|0
+Ashley Maynard-Brewer|1999-06-25|27|AUS|GK|241|300|2028|right|187|||67,64,67,55,57,65,55,44|64|0|0|0
+Sean Fusire|2005-05-31|21|ZIM|RB|241|5600|2029|right|181|||69,39,70,67,71,54,64,70|79|1|0|0
+Billy Mitchell|2001-04-07|25|ENG|DM|241|950|2027|right|178|||61,53,63,70,76,60,62,67|68|1|0|0
+Jaden Heskey|2005-12-17|21|ENG|CM|241|4800|2026|left|180|14||65,56,73,72,60,42,54,72|76|1|0|0
+Will Grainger|2008-11-20|18|WAL|ST|241|2400|2026|right|173|||69,60,52,65,19,44,48,52|83|1|0|0
+Kieran Morrison|2006-11-09|20|NIR|RW|241|4000|2026|left|173|13||65,59,64,69,29,39,49,63|77|1|0|0
+Gabriel Otegbayo|2005-02-11|21|IRL|CB|241|4800|2029|right|188|||58,34,48,55,71,69,73,68|79|1|0|0
+Jordi Liongola|2000-05-17|26|BDI|RW|241|1500|2028|right|185|||80,63,60,70,34,52,61,62|69|0|0|0
+Connal Trueman|1996-03-26|30|ENG|GK|241|200|2027|right|186|||63,67,70,68,60,66,64,39|66|1|0|0
+George Brown|2006-05-28|20|ENG|ST|241|3200|2027|left|0|||65,64,53,63,21,65,59,58|77|1|0|0
+Reece James|1993-11-07|33|ENG|LB|241|400|2027|left|182|||63,53,73,69,70,58,72,72|69|1|0|0
+Jarvis Thornton|2006-01-10|20|ENG|CM|241|4800|2026|right|177|||64,58,67,68,63,48,59,68|75|1|0|0
+Devlan Moses|2005-09-26|21|NIR|ST|241|5600|2028|right|180|||63,73,59,70,15,66,64,69|82|1|0|0
+Davis Keillor-Dunn|1997-11-02|29|ENG|AM|241|550|2027|right|180|239||66,64,71,67,34,53,55,69|67|1|0|0
+Jamie Cumming|1999-09-04|27|ENG|GK|242|400|2026|right|189|||71,61,69,60,71,63,66,52|67|1|0|0
+Ciaron Brown|1998-01-14|28|NIR|CB|242|1500|2026|left|185|||65,38,62,55,71,74,75,66|70|0|0|0
+Frankie Kent|1995-11-21|31|ENG|CB|242|400|2027|right|188|||57,36,55,56,74,70,62,57|67|0|0|0
+Michał Helik|1995-09-09|31|POL|CB|242|275|2027|right|191|||56,37,62,55,69,69,69,57|66|1|0|0
+Jeon Jin-woo|1999-09-09|27|KOR|RW|242|700|2028|right|182|||74,62,71,67,35,39,44,62|67|0|0|0
+Cameron Brannagan|1996-05-09|30|ENG|CM|242|950|2026|right|180|||59,55,77,75,70,59,67,66|70|1|0|0
+Mark Harris|1998-12-29|27|WAL|ST|242|600|2026|right|182|||61,68,64,69,32,65,68,67|66|0|0|0
+Aidomo Emakhu|2003-10-26|23|IRL|ST|242|1600|2027|right|180|||69,70,55,67,25,56,65,61|75|1|0|0
+Tyler Goodrham|2003-08-07|23|IRL|AM|242|2400|2027|right|180|||70,61,67,74,38,53,66,69|77|1|0|0
+Ruben Roosken|2000-03-02|26|NED|LB|242|700|2027|left|183|||71,52,65,61,69,59,69,66|67|0|0|0
+Simon Eastwood|1989-06-26|37|ENG|GK|242|125|2026|right|188|||69,63,70,64,66,67,67,51|67|1|0|0
+Brodie Spencer|2004-05-06|22|NIR|RB|242|1500|2027|right|182|||65,37,56,66,64,62,63,71|71|0|0|0
+Gatlin O'Donkor|2004-10-14|22|ENG|RW|242|4800|2026|right|183|||71,67,77,67,32,50,53,66|77|1|0|0
+Luka Lynch|2007-01-11|19|ENG|LW|242|3200|2027|right|176|1||67,51,64,67,33,47,48,65|74|1|0|0
+Greg Leigh|1994-09-30|32|JAM|LB|242|150|2026|left|180|||73,52,63,67,62,64,65,70|66|0|0|0
+Siriki Dembélé|1996-09-07|30|CIV|LW|242|950|2029|right|173|||73,66,72,69,39,54,61,72|70|1|0|0
+James Golding|2004-08-10|22|IRL|CB|242|3200|2027|right|188|||64,38,56,55,70,67,67,66|70|1|0|0
+Jack Currie|2002-10-25|24|ENG|CB|242|2000|2028|right|175|||61,33,59,52,75,61,77,62|70|1|0|0
+Peter Kioso|1999-08-15|27|COD|LB|242|1200|2027|left|183|||74,56,69,65,68,67,72,70|69|1|0|0
+Louie Sibley|2001-09-13|25|ENG|DM|242|650|2027|right|180|||57,53,60,67,75,59,71,70|67|1|0|0
+Monty Marriott|2003-06-18|23|ENG|GK|242|1125|2027|left|0|||63,72,66,61,68,64,64,43|73|1|0|0
+Mo Missanga|2004-11-17|22|ENG|ST|242|3200|2028|right|190|||69,69,55,63,19,64,72,63|77|1|0|0
+Nico Ratti|1993-09-18|33|ARG|GK|243|150|2029|right|178|||69,69,68,61,60,65,62,48|67|1|0|0
+Juan Sebastián|2002-02-07|24|ESP|RB|243|950|2029|right|187|||67,49,64,62,68,67,69,71|73|1|0|0
+Lautaro Spatz|2001-10-19|25|ARG|CB|243|650|2028|right|185|||60,28,56,54,72,61,73,59|67|1|0|0
+Gael Alonso|2002-07-22|24|ESP|CB|243|800|2028|right|182|||62,34,54,52,69,66,67,57|70|1|0|0
+Marc Bombardó|2005-11-23|21|ESP|CB|243|2800|2029|right|182|||62,33,63,57,67,62,65,65|74|1|0|0
+Álex Calvo|2004-02-20|22|ESP|RW|243|1200|2028|right|170|||70,53,52,71,30,35,50,60|71|1|0|0
+Efe Akman|2006-03-20|20|TUR|DM|243|500|2028|right|175|||36,39,59,54,57,50,61,56|76|0|0|0
+Marc Domènech|2002-11-01|24|ESP|CM|243|950|2028|right|174|||63,59,69,71,61,59,60,68|66|1|0|0
+Lautaro de León|2001-02-09|25|URU|ST|243|475|2026|right|185|||75,67,58,58,16,63,64,65|66|1|0|0
+Enes Sali|2006-02-23|20|ROU|LW|243|900|2027|right|168|||62,51,47,64,20,31,29,60|72|0|0|0
+Pau López|1994-12-13|32|ESP|GK|243|2500|2027|left|189|||78,78,74,67,77,84,75,60|76|0|0|0
+Sergio Molina|1996-02-18|30|ESP|DM|243|275|2026|right|177|||53,55,57,68,73,54,67,70|65|1|0|0
+Jordi Cano|1995-04-01|31|ESP|RW|243|275|2027|right|170|||67,60,63,73,29,34,50,59|66|1|0|0
+Randy Schneider|2001-08-27|25|PHI|AM|243|400|2027|right|170|||63,66,65,72,37,33,51,64|66|0|0|0
+Thomas Carrique|1999-02-26|27|FRA|RB|243|400|2027|right|173|||65,45,62,59,69,59,58,69|65|1|0|0
+Andoni López|1996-04-05|30|ESP|LB|243|400|2028|left|187|||65,45,75,65,66,59,62,73|67|1|0|0
+Nacho Quintana|2001-06-07|25|ESP|AM|243|400|2027|right|178|||65,62,70,66,34,49,46,63|65|1|0|0
+Martí Vilà|1999-05-26|27|ESP|LB|243|550|2028|left|166|||78,48,59,69,62,57,59,71|66|1|0|0
+Moró Sidibe|2001-12-24|25|ESP|ST|243|325|2028|right|192|||60,70,54,62,20,55,68,57|64|1|0|0
+Diego Díaz|2005-05-31|21|ESP|AM|243|4800|2028|left|173|||64,61,73,71,38,49,55,60|80|1|0|0
+Diego Alende|1997-08-25|29|ESP|CB|243|400|2027|right|183|||53,29,59,45,71,65,73,54|66|1|0|0
+Théo Le Normand|2000-08-08|26|FRA|CM|243|550|2026|right|180|||61,54,69,67,65,51,62,74|66|1|0|0
+Jesús Owono|2001-03-01|25|EQG|GK|243|1000|2026|right|183|||68,76,69,65,60,70,65,51|69|0|0|0
+Stefan Golubović|2006-07-17|20|SRB|ST|243|1600|2026|right|190|||59,61,63,52,18,70,60,56|78|1|0|0
+Tiago Olmedo|2008-08-23|18|ESP|LB|243|2400|2029|left|0|||66,34,58,64,57,50,48,57|83|1|0|0
+Hugo López|2007-03-04|19|ESP|LW|243|1000|2026|right|185|51||60,50,54,59,18,44,42,55|73|0|0|0
+Amir Saipi|2000-07-08|26|KOS|GK|244|1800|2026|right|194|||67,78,71,63,75,72,70,41|71|0|0|0
+Juanjo Nieto|1994-10-03|32|ESP|RB|244|350|2029|right|172|||60,56,72,74,67,60,60,78|68|1|0|0
+Fabrizio Brignani|1998-01-13|28|ITA|CB|244|475|2028|right|193|||54,40,53,53,73,64,68,64|66|1|0|0
+Agustín Sienra|1999-07-14|27|ARG|CB|244|1200|2027|left|185|||58,33,63,61,72,68,77,65|69|1|0|0
+Alberto Jiménez|1992-11-15|34|ESP|CB|244|225|2027|right|186|||60,41,69,58,70,67,66,64|67|1|0|0
+Matías Orozco|2007-12-01|19|COL|DM|244|1400|2028|right|174|4||51,40,53,56,59,42,52,61|71|0|0|0
+Raúl Sánchez|1997-11-08|29|ESP|LW|244|650|2027|left|188|||77,58,65,69,33,61,57,74|68|1|0|0
+Diego Barri|1995-09-19|31|ESP|CM|244|275|2027|right|188|||52,60,74,60,66,57,70,68|66|1|0|0
+Ousmane Camara|2001-02-20|25|GUI|ST|244|475|2029|right|176|||69,68,52,74,26,54,68,65|66|1|0|0
+Israel Suero|1994-04-12|32|ESP|AM|244|350|2026|right|172|||68,67,70,71,35,47,47,69|68|1|0|0
+Federico Ceccherini|1992-05-11|34|ITA|CB|244|400|2026|right|187|||50,34,65,56,78,68,68,59|70|0|0|0
+Lucas Alcázar|2002-07-11|24|ESP|LB|244|2000|2027|left|182|||74,51,66,80,63,63,67,73|75|1|0|0
+Romain Matthys|1998-07-10|28|BEL|GK|244|475|2026|right|183|||69,64,72,64,66,71,65,40|68|1|0|0
+Iñigo Córdoba|1997-03-13|29|ESP|LW|244|650|2029|left|178|||74,66,59,70,39,46,55,73|68|1|0|0
+Adam Jakobsen|1999-04-07|27|DEN|ST|244|250|2029|right|185|||62,63,55,67,22,60,72,58|63|0|0|0
+Fran Castillo|1997-01-30|29|ESP|DM|244|800|2026|right|173|||65,57,64,72,73,63,73,66|69|1|0|0
+Pablo Santiago|2000-09-27|26|ESP|LW|244|800|2026|left|173|||74,65,70,67,36,44,54,68|68|1|0|0
+Álvaro Martín|2001-01-15|25|ESP|AM|244|1200|2026|right|173|||73,69,76,64,41,44,55,66|69|1|0|0
+Jérémy Mellot|1994-03-28|32|FRA|RB|244|275|2026|right|178|||64,46,60,61,72,60,59,73|66|1|0|0
+Álvaro García|1999-10-28|27|ESP|ST|244|650|2026|left|192|||65,68,55,65,28,70,76,68|67|1|0|0
+David Nzanza|2003-09-28|23|ANG|ST|244|3200|2028|right|183|||73,69,62,65,28,68,70,70|72|1|0|0
+Jari Vlak|1998-08-15|28|NED|CM|244|475|2026|right|191|||59,62,70,69,61,59,68,68|66|1|0|0
+Rodrigo Rêgo|2005-01-03|21|POR|RW|244|5600|2030|left|173|4||71,57,62,77,37,41,50,75|78|1|0|0
+Antonio Gala|2004-06-07|22|ITA|CM|244|3200|2029|right|175|||69,63,71,71,55,47,60,72|73|1|0|0
+Michał Willmann|2004-07-22|22|POL|RB|244|3200|2029|right|170|||68,51,67,70,65,58,58,77|76|1|0|0
+Sergi Torner|2001-12-10|25|ESP|GK|244|400|2028|right|185|||69,68,68,59,63,65,64,43|67|1|0|0
+Coke Carrillo|2002-01-07|24|ESP|GK|245|200|2028|right|188|||64,66,62,51,55,61,59,44|68|0|0|0
+Pablo Gavián|2006-03-02|20|ESP|RB|245|3200|2028|left|178|||63,47,61,61,64,60,62,68|81|1|0|0
+Quique Ribes|2004-01-16|22|ESP|CB|245|2400|2028|right|185|||63,34,54,52,70,62,71,60|79|1|0|0
+Seyni Mbaye Ndiaye|2005-01-05|21|SEN|CB|245|50|2028|right|190|||38,22,44,37,54,53,61,42|68|0|0|0
+Hugo Burcio|2006-10-31|20|ESP|CM|245|3200|2026|right|187|||61,57,64,65,55,53,63,73|81|1|0|0
+Pablo Meixús|2003-05-21|23|ESP|CB|245|1600|2028|right|194|||55,26,57,59,68,67,72,63|75|1|0|0
+Bernard Somuah|2006-02-10|20|GHA|RW|245|2000|2026|right|178|||68,55,62,62,30,43,49,56|71|1|0|0
+Andrés Antañón|2007-01-22|19|ESP|CM|245|6400|2026|right|183|||55,49,75,64,57,65,66,68|79|1|0|0
+Álvaro Marín|2003-05-01|23|ESP|ST|245|2000|2026|right|187|||74,68,63,61,33,69,62,63|73|1|0|0
+Óscar Marcos|2006-02-19|20|ESP|AM|245|3200|2026|right|181|||65,59,66,67,31,49,50,59|82|1|0|0
+Ángel Arcos|2006-04-18|20|ESP|LW|245|1600|2026|right|184|||66,58,50,64,25,42,46,64|73|1|0|0
+Caio Barone|2006-05-04|20|BRA|GK|245|725|2026|right|196|||64,67,59,62,66,58,58,45|78|1|0|0
+Jan Oliveras|2004-07-07|22|ESP|LB|245|150|2028|left|172|||64,36,45,52,52,37,47,62|63|0|0|0
+Aldrine Kibet|2007-06-13|19|KEN|AM|245|4000|2026|right|178|||65,59,64,69,32,54,52,69|81|1|0|0
+Adrià Capdevila|2004-01-12|22|ESP|DM|245|3200|2029|left|170|||60,53,65,69,71,61,65,73|73|1|0|0
+Hugo Cuenca|2005-01-08|21|PAR|AM|245|5600|2027|left|183|||67,66,74,66,41,56,55,64|76|1|0|0
+Joel López|2002-03-31|24|ESP|LB|245|950|2026|left|179|||73,49,64,64,66,51,60,68|67|1|0|0
+Ángel Davila|2007-03-16|19|ESP|ST|245|4000|2027|right|180|||69,65,55,62,25,61,63,64|80|1|0|0
+Anxo Rodríguez|2007-03-10|19|ESP|CB|245|2250|2028|right|185|||57,32,53,48,65,60,55,51|76|1|0|0
+Alexis Olmedo|2006-01-02|20|ESP|CB|245|3200|2026|right|187|||61,39,55,64,63,64,69,57|75|1|0|0
+Stefan Bajcetic|2004-10-22|22|ESP|DM|245|4000|2026|right|185|||63,58,68,69,72,62,65,62|76|0|0|0
+Germain Milla|2006-05-24|20|CMR|RB|245|1600|2028|left|180|||60,38,68,60,60,60,57,57|77|1|0|0
+Marcos González|2006-01-10|20|ESP|GK|245|400|2029|right|188|||64,61,61,60,65,57,60,39|74|1|0|0
+Anthony Khayat|2007-02-13|19|UAE|CB|245|2250|2026|right|173|||60,27,55,49,64,58,59,55|76|1|0|0
+Pedro López|1995-01-21|31|ESP|GK|246|200|2028|right|187|||67,68,66,54,70,63,60,48|66|1|0|0
+José Matos|1995-05-06|31|ESP|LB|246|400|2027|left|168|||64,55,71,73,65,53,74,74|68|1|0|0
+Carlos Hernández|1990-09-15|36|ESP|CB|246|150|2026|right|185|||46,35,65,57,74,59,63,49|66|1|0|0
+Álex Camacho|1998-01-31|28|ESP|LW|246|725|2029|right|178|||76,68,62,65,30,39,55,58|67|1|0|0
+Kuki Zalazar|1998-05-05|28|ESP|RW|246|725|2028|left|176|||72,59,58,74,29,45,52,64|67|1|0|0
+Jordi Escobar|2002-02-10|24|ESP|ST|246|1200|2026|right|189|||65,69,62,65,21,65,73,56|74|1|0|0
+Cedric Teguia|2001-10-01|25|ESP|LW|246|800|2027|left|180|||74,63,67,67,33,44,61,67|67|0|0|0
+Guillermo Vallejo|1995-04-22|31|ESP|GK|246|125|2026|right|182|||59,63,70,62,70,66,60,46|65|1|0|0
+Yann Bodiger|1995-02-09|31|FRA|CM|246|400|2027|left|188|||55,52,75,65,65,61,64,76|68|1|0|0
+Joaquín González|2000-10-14|26|ESP|DM|246|725|2026|right|185|63||61,46,62,70,69,71,74,73|67|1|0|0
+Redru|1997-06-23|29|ESP|LB|246|325|2029|left|183|||71,49,60,69,63,49,59,73|65|1|0|0
+Mawuli Mensah|2003-11-15|23|GHA|CM|246|1600|2026|right|172|||73,59,71,70,52,54,57,70|74|1|0|0
+Edgar Sevikyan|2001-08-08|25|ARM|RW|246|1000|2027|left|175|186||76,64,69,67,32,49,52,74|68|0|0|0
+Ale Meléndez|1999-03-13|27|ESP|AM|246|550|2027|right|178|||62,60,71,66,31,49,57,71|66|1|0|0
+Kenneth Mamah|1998-05-05|28|NGA|LW|246|475|2026|left|182|||68,66,60,68,37,43,56,69|66|1|0|0
+Kialy Abdoul Kone|1997-04-08|29|CIV|LW|246|400|2026|right|182|||74,61,73,62,31,44,59,62|66|1|0|0
+Anuar Tuhami|1995-01-15|31|MAR|RW|246|800|2026|right|174|||76,66,63,72,33,57,57,71|70|0|0|0
+Arick Betancourt|2004-05-31|22|VEN|AM|246|3200|2026|right|178|||73,64,64,74,33,44,45,63|76|1|0|0
+Umaru Konare|2004-08-10|22|ESP|ST|246|3200|2027|right|181|38||73,67,56,66,25,66,62,65|78|1|0|0
+Abraham Bueno|2006-01-04|20|ESP|RW|246|3200|2027|right|170|||69,61,58,67,24,31,39,63|78|1|0|0
+Omar Sadik|2004-03-22|22|MAR|ST|246|2400|2029|left|185|39||64,68,58,66,27,65,64,64|74|1|0|0
+Adrián Romero|2006-02-27|20|ESP|CM|246|2000|2027|left|180|||58,49,68,63,53,55,54,68|78|1|0|0
+Gabriel Okoro|2006-12-26|20|NGA|CM|246|1600|2029|right|180|||51,53,63,63,53,58,57,65|80|1|0|0
+Daniel Mas|2005-08-15|21|ESP|CB|246|2800|2027|right|184|||56,25,59,51,69,63,66,67|74|1|0|0
+Josemi|1996-07-27|30|ESP|CB|246|350|2028|left|186|||63,34,58,50,70,67,66,57|66|1|0|0
+Ayoub Akabou|2007-05-25|19|FRA|GK|246|400|2027|right|194|||60,59,63,60,69,63,61,43|78|1|0|0
+Iker Álvarez|2001-07-25|25|AND|GK|247|800|2026|right|190|||72,68,65,57,64,67,58,46|67|0|0|0
+Dani Tasende|2000-07-06|26|ESP|LB|247|550|2027|left|172|||66,48,62,69,69,52,63,66|66|1|0|0
+Álex Martín|1998-01-25|28|ESP|CB|247|475|2028|right|182|||63,33,67,53,68,62,68,60|66|1|0|0
+Juan Gutiérrez|2000-01-28|26|ESP|CB|247|550|2028|right|185|||59,35,57,48,72,66,66,61|66|1|0|0
+Damián Cáceres|2003-05-31|23|ESP|CM|247|950|2027|right|181|||63,56,67,63,61,51,65,72|69|1|0|0
+Théo Zidane|2002-05-18|24|FRA|CM|247|2000|2026|right|196|||59,57,73,68,64,71,70,77|72|1|0|0
+Isma Ruiz|2001-02-14|25|ESP|CM|247|650|2026|right|180|||68,67,69,66,64,63,63,70|67|1|0|0
+Diego Percan|2001-11-13|25|ESP|ST|247|325|2026|right|179|||70,60,65,67,32,62,72,61|64|1|0|0
+Kevin Medina|2001-02-26|25|ESP|RW|247|475|2028|left|173|||76,60,61,69,29,39,48,60|66|1|0|0
+Diego Bri|2002-09-12|24|ESP|ST|247|950|2026|right|177|||75,64,57,67,16,60,68,69|74|1|0|0
+Franck Fomeyem|1999-10-17|27|CMR|CB|247|550|2028|right|181|||52,40,64,55,72,66,62,64|66|1|0|0
+Guilherme Fernandes|2001-03-28|25|POR|GK|247|150|2027|right|191|||64,64,60,57,63,59,49,41|63|0|0|0
+Adnane Ghailan|2000-10-17|26|MAR|LW|247|400|2027|left|187|||61,60,61,75,34,62,67,62|65|1|0|0
+Víctor Sánchez|2002-05-21|24|ESP|RW|247|1600|2028|right|190|||74,66,63,68,32,57,63,69|72|1|0|0
+Rubén Alves|1994-09-07|32|ESP|CB|247|325|2028|left|184|||60,34,61,60,70,63,71,54|67|1|0|0
+Adilson|1997-03-21|29|POR|LW|247|400|2026|right|169|||70,61,69,68,28,29,40,62|66|1|0|0
+Enol Rodríguez|2001-07-28|25|ESP|ST|247|650|2027|right|186|||64,69,60,67,22,67,68,63|67|1|0|0
+Ibai Sanz|2003-08-13|23|ESP|ST|247|2400|2027|right|183|33||73,70,61,65,15,63,70,64|70|1|0|0
+Nélson Monte|1995-07-30|31|POR|LB|247|275|2028|left|187|54||69,47,61,67,62,58,66,71|65|1|0|0
+Carlos Albarrán|1994-01-15|32|ESP|RB|247|250|2026|right|185|||63,48,66,61,66,61,68,71|65|1|0|0
+Yussi Diarra|1998-09-13|28|MLI|DM|247|950|2028|right|174|63||61,58,64,64,72,61,65,75|68|1|0|0
+Cristian Carracedo|1995-11-30|31|ESP|RW|247|275|2026|right|179|||75,60,66,63,31,42,54,66|65|1|0|0
+Salim El Jebari|2004-02-05|22|MAR|LW|247|2400|2028|right|178|||76,60,63,66,36,39,62,59|74|1|0|0
+Eder García|2004-01-04|22|ESP|CM|247|3200|2026|right|181|33||54,64,70,68,62,59,73,74|70|1|0|0
+Jacobo Martí|2004-09-24|22|ESP|RB|247|1600|2026|right|182|||63,51,63,64,63,58,70,71|73|1|0|0
+Dani Budesca|2006-05-27|20|ESP|RB|247|2400|2026|right|185|51||60,53,59,62,65,56,52,70|79|1|0|0
+Ramon Vila|2002-02-18|24|ESP|GK|248|475|2027|left|191|247||68,62,68,55,70,66,57,42|71|1|0|0
+Iker Recio|2001-06-17|25|ESP|CB|248|475|2028|left|184|||51,34,63,57,72,61,66,59|66|1|0|0
+Juan Larios|2004-01-12|22|ESP|LB|248|2000|2028|left|170|||70,43,65,66,61,47,53,60|70|0|0|0
+Floris Smand|2003-01-20|23|NED|CB|248|2000|2026|right|187|||60,34,60,54,70,72,68,60|76|1|0|0
+Álex Serra|2002-08-14|24|ESP|CB|248|1200|2029|right|189|||61,39,59,54,66,76,70,61|71|1|0|0
+Borja Calvo|2002-01-29|24|ESP|CM|248|800|2027|right|177|||61,62,69,66,61,43,63,69|69|1|0|0
+Jorge Rastrojo|2000-04-01|26|ESP|RW|248|550|2028|right|179|||70,57,66,70,37,44,56,64|66|1|0|0
+Marcos Bustillo|2001-01-12|25|ESP|DM|248|950|2026|right|184|||52,49,72,62,71,65,69,69|68|1|0|0
+Mariano Carmona|2001-06-20|25|ESP|LW|248|400|2027|right|185|247||66,58,61,73,22,51,54,58|65|1|0|0
+Fidel Chaves|1989-10-27|37|ESP|LW|248|150|2027|left|180|||71,57,70,65,29,50,56,66|65|1|0|0
+Manu Nieto|1998-03-29|28|ESP|ST|248|325|2028|right|182|||59,74,54,63,24,52,59,57|64|1|0|0
+Roberto López|2000-04-24|26|ESP|AM|248|1000|2026|left|179|||65,67,68,71,38,62,69,67|68|0|0|0
+Juan Palomares|2000-07-25|26|ESP|GK|248|325|2028|right|187|||68,69,70,59,60,59,58,48|66|1|0|0
+Carlos Guirao|2003-04-27|23|ESP|DM|248|300|2028|right|175|55||48,48,59,55,57,51,58,59|63|0|0|0
+Pau Cabanes|2005-02-17|21|ESP|ST|248|800|2027|right|179|||62,58,55,55,19,60,54,59|69|0|0|0
+Jesús Clemente|2000-09-08|26|ESP|RB|248|725|2027|left|185|||71,44,62,64,68,69,64,76|67|1|0|0
+Guille Macho|2003-01-03|23|ESP|CM|248|3200|2027|right|175|||67,62,70,74,65,61,70,73|77|1|0|0
+Alejandro Ibarrondo|2001-05-16|25|ESP|RB|248|400|2029|right|183|||67,42,66,66,65,58,60,70|65|1|0|0
+Waldo Rubio|1995-08-17|31|ESP|LW|248|275|2028|right|181|||66,68,62,70,26,46,55,62|66|1|0|0
+David Ruiz|2003-04-17|23|ESP|LB|248|2000|2027|left|182|||73,54,66,65,65,60,68,70|75|1|0|0
+Julien Yanda|2007-08-22|19|GAB|LB|248|3200|2027|left|183|110||63,46,61,64,63,61,57,65|80|1|0|0
+Jordi Martín|2001-01-05|25|ESP|LB|248|475|2026|left|176|||70,46,69,67,67,52,61,64|66|1|0|0
+Javi Martínez|1999-12-22|27|ESP|AM|248|800|2026|right|180|||71,69,60,71,40,45,59,64|66|0|0|0
+Dinis Rodrigues|2005-07-14|21|POR|ST|248|5600|2027|left|185|77||75,64,64,72,31,65,73,65|79|1|0|0
+Aingeru Olabarrieta|2005-11-14|21|ESP|RW|248|500|2029|left|181|33||62,53,54,56,18,31,45,57|73|0|0|0
+Javier Olaizola|2007-03-15|19|ESP|CB|248|2250|2027|left|190|53||50,33,56,52,63,58,64,56|80|1|0|0
+Alberto Flores|2003-11-10|23|ESP|GK|249|300|2026|left|186|||67,57,63,56,58,59,55,48|67|0|0|0
+Pau Casadesús|2003-10-30|23|ESP|RB|249|4000|2027|right|183|||73,54,67,67,70,69,63,77|75|1|0|0
+Diego Hormigo|2003-04-16|23|ESP|LB|249|300|2027|left|182|||59,40,59,53,58,49,59,59|66|0|0|0
+Rubén Alcaraz|1991-05-01|35|ESP|CM|249|250|2026|right|180|||51,64,78,69,59,59,72,64|68|1|0|0
+Manu Lama|2001-02-12|25|ESP|CB|249|1200|2026|right|192|||53,39,54,53,73,76,74,62|69|1|0|0
+Gerard Gumbau|1994-12-18|32|ESP|DM|249|1200|2026|left|187|||61,60,68,64,77,78,78,76|73|0|0|0
+Sergio Rodelas|2004-12-01|22|ESP|LW|249|4000|2027|left|168|||80,62,63,70,26,39,43,66|73|1|0|0
+Pedro Alemañ|2002-03-21|24|ESP|CM|249|150|2027|left|182|||52,55,64,52,55,49,57,66|67|0|0|0
+Alejandro Marqués|2000-08-04|26|VEN|ST|249|1500|2027|right|189|||62,72,62,65,28,80,74,60|69|0|0|0
+Jorge Pascual|2003-04-09|23|ESP|ST|249|2400|2028|left|187|||71,70,52,58,29,70,83,63|77|1|0|0
+José Arnáiz|1995-04-15|31|ESP|LW|249|900|2026|right|175|||71,66,69,74,29,45,48,72|70|0|0|0
+Raúl Lizoain|1991-01-27|35|ESP|GK|249|150|2028|left|188|||70,60,75,69,61,69,66,52|68|1|0|0
+Diego Pampín|2000-03-15|26|ESP|LB|249|1000|2027|left|175|||71,47,68,69,66,56,71,70|68|0|0|0
+Kader Bamba|1994-04-25|32|FRA|RW|249|250|2026|right|177|||66,69,68,62,34,47,52,67|65|1|0|0
+Sergio López|1999-04-08|27|ESP|RB|249|800|2028|right|179|||73,42,68,67,68,62,71,69|68|1|0|0
+Chinaza Okonyia|2005-04-10|21|NGA|RW|249|2800|2027|right|188|||73,61,63,66,31,45,51,61|77|1|0|0
+Baïla Diallo|2001-06-24|25|SEN|LB|249|950|2028|left|176|||82,51,65,66,67,56,64,64|68|1|0|0
+Benedikt Gimber|1997-02-19|29|GER|CB|249|1500|2027|left|185|||63,46,60,58,74,67,71,68|69|0|0|0
+Mario Gambín|2007-02-13|19|ESP|AM|249|4000|2028|right|173|||61,61,63,73,30,34,45,59|82|1|0|0
+Juanjo Flores|2007-01-28|19|ESP|CB|249|6400|2027|right|188|||63,29,61,56,68,57,69,62|78|1|0|0
+Dylan Rodríguez|2007-07-23|19|ESP|DM|249|4000|2028|right|190|||55,50,64,51,65,65,78,65|82|1|0|0
+Angelo García|2006-01-27|20|ESP|LB|249|3200|2027|left|190|||65,47,64,56,63,67,69,65|74|1|0|0
+Bourama Dembelé|2008-04-25|18|MLI|CB|249|3200|2028|right|195|||57,25,51,46,63,72,65,57|83|1|0|0
+Owen Emeka|2009-04-18|17|ESP|LW|249|3200|2026|right|190|||66,63,53,60,29,48,62,60|83|1|0|0
+Aitor Fraga|2003-03-09|23|ESP|GK|250|500|2028|right|194|||63,63,65,48,61,56,60,37|66|0|0|0
+Jon Garro|2005-06-10|21|ESP|RB|250|4000|2027|right|185|||73,46,62,67,65,60,65,69|75|1|0|0
+Jon Balda|2002-04-20|24|ESP|LB|250|600|2027|left|174|||69,41,58,64,65,43,55,69|67|0|0|0
+Luken Beitia|2004-06-30|22|ESP|CB|250|300|2028|right|191|||55,34,47,52,57,57,58,48|69|0|0|0
+Kazunari Kita|2005-09-16|21|JPN|CB|250|4800|2029|left|189|||60,34,54,60,71,69,69,61|78|1|0|0
+Alex Lebarbier|2004-08-23|22|FRA|CM|250|3200|2027|right|184|||57,62,68,69,62,70,74,73|79|1|0|0
+Dani Díaz|2006-06-22|20|ESP|RW|250|400|2028|left|167|||59,51,55,58,15,29,36,56|70|0|0|0
+Ibai Aguirre|2007-01-10|19|ESP|CM|250|3200|2030|left|185|||54,53,64,71,53,53,57,66|76|1|0|0
+Ekain Orobengoa|2004-06-17|22|ESP|ST|250|200|2027|right|184|||53,57,52,52,15,58,54,46|68|0|0|0
+Arkaitz Mariezkurrena|2005-04-05|21|ESP|LW|250|800|2028|left|181|||70,55,49,57,22,43,41,54|67|0|0|0
+Alex Marchal|2007-09-17|19|ESP|LW|250|800|2028|right|180|||63,51,49,56,21,31,40,58|75|0|0|0
+Joan Oleaga|2006-03-07|20|ESP|DM|250|3200|2028|right|180|||57,51,63,58,64,54,69,66|79|1|0|0
+Theo Folgado|2005-01-27|21|FRA|GK|250|1200|2026|right|194|||60,66,69,59,74,69,66,48|75|1|0|0
+Tomy Carbonell|2005-02-23|21|ESP|CM|250|4000|2027|right|183|||63,58,69,65,66,63,68,68|80|1|0|0
+Iker Calderón|2006-03-27|20|ESP|CB|250|2000|2027|right|194|||57,30,45,56,66,61,64,48|76|1|0|0
+Gorka Gorosabel|2006-05-13|20|ESP|AM|250|2400|2026|right|178|||61,60,62,67,33,40,44,65|78|1|0|0
+Lander Astiazaran|2006-04-07|20|ESP|RW|250|3200|2026|right|178|||72,60,56,64,29,33,48,68|75|1|0|0
+Gorka Carrera|2005-05-15|21|ESP|ST|250|4800|2029|left|178|||71,67,50,70,19,66,69,61|80|1|0|0
+Javier Soroeta|2005-02-16|21|ESP|ST|250|4800|2027|right|185|||71,68,58,67,25,61,67,68|78|1|0|0
+Sydney Osazuwa|2007-04-21|19|ESP|ST|250|6400|2026|left|193|||64,67,52,62,23,74,70,67|81|1|0|0
+Jon Eceizabarrena|2005-03-23|21|ESP|DM|250|4000|2026|right|179|||61,54,72,62,61,61,68,73|72|1|0|0
+Unax Agote|2003-03-28|23|ESP|LB|250|2400|2026|left|180|||78,48,62,70,68,55,64,68|68|1|0|0
+Unax Ayo|2006-10-22|20|ESP|CB|250|3200|2026|right|188|||52,32,58,56,66,59,71,59|79|1|0|0
+Iker Ropero|2006-06-01|20|ESP|CB|250|4000|2026|right|186|||60,34,60,52,63,70,69,59|77|1|0|0
+Lander Olasagasti|2004-03-26|22|ESP|GK|250|1125|2027|right|185|||68,69,64,53,62,58,60,40|77|1|0|0
+Andrews Adjabeng|2006-03-04|20|GHA|LW|250|2400|2028|right|175|||72,57,58,63,20,40,37,62|79|1|0|0
+Diego Fuoli|1997-10-20|29|ESP|GK|251|325|2027|right|188|||68,64,77,58,61,68,65,45|68|1|0|0
+Pipa|1998-01-26|28|ESP|RB|251|950|2028|right|175|||70,53,62,75,67,62,52,75|68|1|0|0
+Genar Fornés|2000-01-17|26|ESP|LB|251|400|2029|left|180|||65,45,63,65,65,69,70,71|65|1|0|0
+Miki Codina|2002-03-16|24|ESP|CB|251|650|2028|right|185|||55,32,56,55,71,63,57,60|64|1|0|0
+Arthur Bonaldo|1996-02-18|30|BRA|CB|251|600|2027|right|181|||69,33,62,60,74,61,63,59|68|1|0|0
+Edgar González|1997-04-01|29|ESP|CB|251|3000|2027|right|193|54||61,42,66,55,74,79,84,65|73|0|0|0
+Ton Ripoll|1998-05-27|28|ESP|RB|251|475|2027|right|178|||65,43,57,65,69,67,61,80|66|1|0|0
+Pere Pons|1993-02-20|33|ESP|DM|251|250|2026|right|177|||55,57,66,66,68,62,71,63|66|1|0|0
+Nikolay Obolskiy|1997-01-14|29|RUS|ST|251|550|2026|left|186|||71,64,61,70,28,67,73,69|67|1|0|0
+Ángel Baena|2000-10-13|26|ESP|RW|251|500|2026|right|175|||72,60,64,66,30,40,55,70|65|0|0|0
+Javi López-Pinto|2001-05-05|25|ESP|LW|251|325|2028|right|183|||70,61,61,65,26,51,62,64|64|1|0|0
+Gastón Valles|2001-05-10|25|URU|LW|251|400|2029|right|192|||64,61,59,72,35,40,57,72|65|1|0|0
+José Ortega|1991-11-25|35|ESP|GK|251|50|2029|left|185|||71,64,63,60,55,63,54,42|64|1|0|0
+Óscar Sanz|2000-03-08|26|ESP|CM|251|800|2027|right|183|||61,68,72,69,64,63,68,65|68|1|0|0
+Kaiser|1996-04-04|30|ESP|CB|251|350|2026|right|187|||50,32,49,53,73,69,67,57|66|1|0|0
+Nicholas Gioacchini|2000-07-25|26|USA|ST|251|800|2026|right|183|||62,71,53,62,24,70,67,57|66|0|0|0
+Yussif Owusu|2006-02-14|20|GHA|AM|251|2400|2029|right|189|||71,54,63,65,34,51,57,66|75|1|0|0
+Yanis Rahmani|1995-05-13|31|FRA|LW|251|275|2028|left|178|||69,62,63,71,24,52,55,63|66|1|0|0
+Urri|1997-12-02|29|ESP|CM|251|275|2028|left|170|||59,61,65,69,58,56,57,73|64|1|0|0
+Alain Ribeiro|1997-07-08|29|ESP|DM|251|550|2026|right|188|||54,56,64,62,66,69,81,71|67|1|0|0
+Quadri Liameed|2002-04-08|24|NGA|AM|251|950|2028|right|174|||65,58,67,72,38,48,55,66|70|1|0|0
+Joel Priego|1999-04-01|27|ESP|RW|251|400|2026|right|173|||74,55,63,67,28,48,52,59|65|1|0|0
+Eneko Aguilar|2000-04-21|26|ESP|CM|251|325|2028|right|178|||64,55,63,66,62,51,56,75|64|1|0|0
+Marc Vidal|2000-02-14|26|ESP|GK|251|300|2026|right|185|||73,62,69,65,53,55,54,42|66|0|0|0
+José Luis Catalá|2004-08-16|22|ESP|CB|251|1600|2026|right|188|||48,35,54,48,67,70,72,60|73|1|0|0
+Patrick Nuamah|2005-12-31|20|ITA|CM|251|1600|2026|right|179|80||56,50,61,65,57,56,58,65|76|1|0|0
+Dani Martín|1998-07-08|28|ESP|GK|252|250|2027|right|187|||68,63,73,58,56,59,57,48|65|1|0|0
+David Rodríguez|2000-06-26|26|ESP|RB|252|400|2026|right|175|||76,45,60,66,65,48,57,65|65|1|0|0
+Roko Jureškin|2000-09-29|26|CRO|LB|252|550|2029|left|188|||72,44,62,60,67,65,63,69|66|1|0|0
+José León|1995-02-03|31|ESP|CB|252|225|2027|left|181|||53,33,67,47,67,60,61,56|63|1|0|0
+Jorge Moreno|2001-07-25|25|ESP|CB|252|475|2029|right|184|||71,34,60,54,70,60,66,59|66|1|0|0
+Juanjo Sánchez|2000-03-22|26|ESP|CM|252|400|2027|right|174|||70,62,66,68,62,45,53,66|65|1|0|0
+Martin Pečar|2002-07-05|24|SVN|LW|252|1200|2027|right|175|||75,58,62,72,31,36,46,62|71|1|0|0
+Víctor Moreno|2005-09-30|21|ESP|LW|252|2800|2026|left|174|||70,59,64,70,30,31,47,67|77|1|0|0
+Nacho Gil|1995-09-09|31|ESP|LW|252|400|2026|right|168|||73,67,55,71,28,44,50,64|67|0|0|0
+Noel López|2003-03-17|23|ESP|ST|252|950|2028|right|182|||62,66,54,63,14,62,69,57|70|1|0|0
+Anthony Landázuri|1997-04-19|29|ECU|RB|252|275|2027|right|178|||59,44,65,58,70,57,60,73|64|1|0|0
+Gerard Valentín|1993-07-28|33|ESP|RW|252|200|2027|right|177|||64,61,65,69,31,43,52,67|65|1|0|0
+Fabricio|1998-01-27|28|BRA|AM|252|725|2026|right|170|||69,60,68,72,42,40,53,70|67|1|0|0
+Jesús Álvarez|1999-11-17|27|ESP|DM|252|800|2026|right|180|||52,56,71,65,69,65,69,71|68|1|0|0
+Christian Gomis|2000-08-09|26|SEN|ST|252|400|2028|right|185|112||63,71,56,60,25,68,58,60|65|1|0|0
+Enric Gallego|1986-09-12|40|ESP|ST|252|150|2029|left|189|||60,67,63,68,22,73,62,61|66|1|0|0
+César Álvarez|2003-04-15|23|ESP|RB|252|1600|2026|right|173|||72,46,57,70,67,54,61,70|71|1|0|0
+Mauro Pittón|1994-08-08|32|ARG|DM|252|2300|2026|right|181|||53,60,74,68,77,69,76,78|73|0|0|0
+Marc Mateu|1990-06-16|36|ESP|LB|252|150|2026|left|180|||59,45,67,64,76,55,56,59|65|1|0|0
+Grant-Leon Ranos|2003-07-20|23|ARM|ST|252|600|2026|right|180|||64,62,54,64,24,63,54,54|65|0|0|0
+Anes Krdžalić|2004-08-28|22|BIH|DM|252|2000|2028|right|180|||55,50,61,63,72,56,63,67|73|1|0|0
+Iván Chapela|1999-05-21|27|ESP|RW|252|800|2027|right|170|||76,68,67,66,28,40,47,61|68|1|0|0
+Baba Diocou|2005-06-10|21|ESP|RW|252|4000|2028|right|174|||72,59,68,67,31,46,52,64|76|1|0|0
+Neal Viereck|2004-05-03|22|NED|CB|252|1600|2026|right|195|307||58,39,61,54,59,72,78,64|68|1|0|0
+Dani Fernández|2008-01-26|18|ESP|CM|252|3200|2028|right|181|||60,53,61,70,55,56,64,68|79|1|0|0
+Gabri De Vuyst|2004-07-06|22|ESP|GK|252|1600|2027|right|187|||71,63,69,64,64,71,63,55|72|1|0|0
+Sem Westerveld|2002-07-18|24|NED|GK|253|400|2026|right|193|||66,60,67,64,58,57,63,34|63|0|0|0
+Jokin Gabilondo|1999-04-09|27|ESP|RB|253|550|2028|left|176|||70,45,63,69,62,59,65,73|66|1|0|0
+Raúl Pereira|2005-05-10|21|ESP|LB|253|2400|2027|left|178|||72,49,62,60,64,64,63,62|79|1|0|0
+Hugo Barrachina|2006-08-30|20|ESP|CB|253|3200|2027|left|185|||57,28,52,51,67,61,66,48|79|1|0|0
+Tachi|1997-09-10|29|ESP|DM|253|550|2027|right|184|||51,50,66,57,72,78,68,68|67|1|0|0
+Peter Ademo|2003-01-11|23|NGA|DM|253|2400|2029|left|184|||56,55,65,66,71,69,68,75|73|1|0|0
+Marcos Cuenca|2002-11-07|24|ESP|ST|253|1600|2026|right|184|||71,73,58,68,27,54,61,70|70|1|0|0
+Ander Herrera|1989-08-14|37|ESP|CM|253|400|2026|right|182|||48,67,77,72,62,65,72,65|69|0|0|0
+Pau Sans|2004-11-24|22|ESP|LW|253|1500|2028|right|177|||70,60,64,62,27,39,44,64|69|0|0|0
+Hugo Pinilla|2006-04-28|20|ESP|RW|253|4800|2029|left|185|||70,56,61,70,28,47,55,65|80|1|0|0
+Jaume Jardí|2002-04-07|24|ESP|ST|253|650|2028|right|175|||64,66,58,66,19,60,65,61|66|1|0|0
+Anartz Peña|1996-02-08|30|ESP|GK|253|150|2026|right|194|||64,63,64,65,73,67,60,47|65|1|0|0
+Rubén Iranzo|2003-03-14|23|ESP|RB|253|300|2026|right|182|||59,44,52,53,64,57,61,62|65|0|0|0
+Yussif Saidu|2005-06-14|21|GHA|DM|253|4000|2027|right|184|||57,56,72,69,62,60,71,65|79|1|0|0
+Lucas Terrer|2005-06-07|21|ESP|AM|253|5600|2026|right|178|||73,66,69,72,36,41,61,61|79|1|0|0
+Iker Vadillo|1999-04-08|27|ESP|ST|253|650|2028|right|190|||65,72,59,64,27,64,68,60|67|1|0|0
+Sergio Escudero|1989-09-02|37|ESP|LB|253|150|2028|left|176|||71,42,60,66,65,52,61,68|65|1|0|0
+Rubén Díez|1993-08-18|33|ESP|CM|253|250|2029|right|166|||65,60,73,69,58,48,54,72|67|1|0|0
+Joaquín Delgado|2002-01-15|24|ESP|RW|253|1600|2027|left|187|||73,63,63,71,31,57,62,67|70|1|0|0
+Diego González|1999-05-07|27|ESP|CB|253|550|2028|right|179|||54,32,59,54,73,58,65,66|66|1|0|0
+Edu Espiau|1994-12-19|32|ESP|ST|253|200|2028|right|185|||69,68,56,65,21,70,71,57|67|0|0|0
+Marco Sangalli|1992-02-07|34|ESP|RW|253|325|2027|right|179|||70,62,68,75,27,46,56,67|69|1|0|0
+Gianfranco Gazzaniga|1993-11-22|33|ARG|GK|254|75|2027|right|185|||65,65,65,56,60,66,64,42|64|1|0|0
+Mohammed Djetei|1994-08-18|32|CMR|CB|254|325|2028|right|185|||52,40,52,51,75,65,69,53|67|1|0|0
+Iván Rodríguez|2006-06-07|20|AND|LB|254|950|2026|left|171|243||68,41,55,65,56,41,51,62|73|1|0|0
+Yann Kembo|2002-03-20|24|FRA|CB|254|650|2029|left|196|||54,32,54,43,67,67,73,59|67|1|0|0
+Quique Fornos|1997-01-01|29|ESP|CB|254|225|2028|right|181|||66,36,58,56,66,60,62,62|63|1|0|0
+Jimmy Suárez|1996-12-31|29|ESP|CM|254|275|2028|right|170|||57,58,65,67,61,50,64,74|64|1|0|0
+Rafa Tresaco|2000-08-24|26|ESP|RW|254|725|2026|right|184|||72,69,62,66,32,37,58,65|67|1|0|0
+Douglas Aurélio|1999-03-27|27|BRA|AM|254|550|2029|left|183|244||59,70,64,70,39,61,58,63|66|1|0|0
+Sergi Enrich|1990-02-26|36|ESP|ST|254|150|2029|right|181|||57,70,57,66,23,67,60,57|65|1|0|0
+Pascu|2000-04-02|26|ESP|AM|254|550|2028|right|184|||63,65,70,64,31,49,56,67|66|1|0|0
+Luismi Redondo|1998-02-04|28|ESP|AM|254|400|2027|left|172|||71,65,65,65,35,46,54,65|65|1|0|0
+Álvaro Killane|1996-05-25|30|ARG|GK|254|75|2028|right|193|||70,56,64,57,64,57,57,39|63|1|0|0
+Mario García|1998-10-15|28|ESP|DM|254|400|2027|right|185|||60,54,64,61,68,67,72,60|65|1|0|0
+Salva Ruiz|1995-05-17|31|ESP|LB|254|550|2028|left|175|||66,58,75,71,70,61,62,68|69|1|0|0
+Diego Collado|2001-01-09|25|ESP|LW|254|400|2026|right|180|||67,56,63,69,25,45,54,60|64|0|0|0
+Agustín Juárez|2005-05-24|21|ARG|RW|254|2400|2027|right|177|||78,51,53,71,31,42,41,64|74|1|0|0
+Cristian Herrera|1991-03-13|35|ESP|ST|254|250|2026|right|181|||58,73,61,70,25,68,64,62|68|1|0|0
+Marc Aznar|2006-01-10|20|ESP|CB|254|2000|2026|right|188|||56,33,62,53,61,60,65,55|79|1|0|0
+Diego Gómez|2004-07-31|22|ESP|LW|254|1600|2027|right|177|||70,62,59,66,25,40,49,64|74|1|0|0
+Ander Gorostidi|1996-02-23|30|ESP|CM|254|275|2028|right|185|||57,62,64,71,63,59,68,64|64|1|0|0
+Víctor García|1994-06-11|32|VEN|RB|254|200|2027|right|178|||62,50,62,67,64,63,64,72|64|1|0|0
+Diego Aznar|2003-09-20|23|ESP|ST|254|950|2028|left|190|||54,69,54,64,30,65,65,66|69|1|0|0
+Jesús Ruiz|1997-01-20|29|ESP|GK|255|250|2026|right|185|||67,66,71,63,56,63,63,41|66|1|0|0
+Hodei Arrillaga|2004-05-21|22|ESP|LB|255|1600|2026|left|175|||58,46,58,64,67,63,70,71|74|1|0|0
+Carlos Navarro|2004-01-30|22|ESP|CB|255|1600|2028|right|191|58||52,34,59,49,64,70,74,59|74|1|0|0
+David de la Iglesia|1999-10-27|27|ESP|DM|255|400|2027|right|182|||56,59,61,65,67,65,66,72|65|1|0|0
+Raúl Martínez|2003-03-05|23|ESP|CB|255|1000|2028|right|185|||48,35,59,49,70,62,65,59|72|0|0|0
+Iker Unzueta|1998-08-04|28|ESP|ST|255|325|2026|right|181|||71,62,62,71,21,55,64,61|64|1|0|0
+Nico Espinosa|1999-11-11|27|ESP|AM|255|650|2028|right|177|||74,63,73,64,39,47,57,71|67|1|0|0
+Aitor Uzkudun|2000-12-13|26|ESP|LW|255|325|2026|right|183|243||71,63,67,59,31,43,52,66|64|1|0|0
+Jorge González|2001-08-28|25|ESP|CM|255|325|2028|right|0|||62,60,66,72,54,53,61,69|64|1|0|0
+Edgar Badia|1992-02-12|34|ESP|GK|255|75|2029|right|180|||61,64,67,53,66,63,64,48|63|1|0|0
+Iker Pedernales|2007-07-04|19|ESP|RB|255|3200|2029|right|186|||66,41,61,63,59,60,60,66|79|1|0|0
+Markel Lozano|1996-05-03|30|ESP|AM|255|275|2026|left|189|||64,64,65,68,41,49,54,63|65|1|0|0
+Pablo Pérez|2001-08-18|25|ESP|LB|255|400|2026|left|174|||64,44,66,67,68,58,60,61|65|1|0|0
+Rodri Val|2001-01-05|25|ESP|LW|255|250|2028|right|178|||68,61,61,64,32,45,49,61|63|1|0|0
+Riki de Morais|1996-11-06|30|BRA|CM|255|275|2027|right|0|57||62,63,68,68,58,50,55,73|65|1|0|0
+Aron Rodrigo|2004-07-10|22|AND|RW|255|1600|2026|right|178|243||74,55,55,70,34,40,41,65|74|1|0|0
+Aritz Arambarri|1998-01-31|28|ESP|CB|255|600|2026|right|186|||57,31,57,62,67,71,69,62|66|0|0|0
+Martín Aguirregabiria|1996-05-10|30|ESP|RB|255|350|2027|right|178|||69,42,68,61,65,65,58,70|66|1|0|0
+Josué Dorrio|1994-03-03|32|ESP|RW|255|250|2028|right|170|||71,70,64,61,32,46,51,64|65|1|0|0
+Joaquín Fernández|1996-05-31|30|ESP|CB|255|1500|2028|right|190|||58,42,63,62,77,74,67,64|71|0|0|0
+Julen Martínez|2005-04-20|21|ESP|ST|255|2400|2028|left|181|||69,67,60,61,25,58,59,69|75|1|0|0
+Adrián Zango|2006-08-02|20|ESP|GK|255|400|2026|right|192|||64,57,60,54,67,60,59,33|78|1|0|0
+Miquel Parera|1996-05-18|30|ESP|GK|256|75|2027|right|182|||69,61,64,57,61,57,65,43|63|1|0|0
+Guzmán Ortega|2004-01-12|22|ESP|RB|256|2400|2027|right|174|||76,46,69,63,63,57,56,70|74|1|0|0
+Jaime Vázquez|2006-02-01|20|ESP|CB|256|1600|2027|right|184|||54,32,59,50,65,53,58,60|76|1|0|0
+Rodri|2002-11-14|24|ESP|CB|256|650|2026|right|186|||53,33,58,47,66,71,65,56|68|1|0|0
+Róber Pier|1995-02-16|31|ESP|CB|256|800|2026|right|182|||63,36,63,57,74,72,67,60|70|0|0|0
+Sergi Maestre|1990-11-18|36|ESP|DM|256|200|2026|left|187|||51,48,64,57,75,70,67,70|67|1|0|0
+Pedro Benito|2000-03-27|26|ESP|ST|256|325|2028|right|182|||65,66,53,63,25,66,66,62|64|1|0|0
+Assane Ndiaye|1999-10-10|27|ESP|CM|256|400|2026|right|177|||57,56,69,76,56,52,56,65|65|1|0|0
+Jorge Delgado|2002-11-09|24|ESP|RW|256|650|2029|right|185|||67,64,63,64,36,39,58,63|67|1|0|0
+Álex Cardero|2003-08-25|23|ESP|AM|256|650|2027|right|174|56||69,55,63,67,31,40,47,59|71|1|0|0
+Hugo García|2005-09-08|21|ESP|LW|256|2400|2028|left|175|||72,51,60,69,26,40,50,64|78|1|0|0
+Miguel San Román|1997-07-14|29|ESP|GK|256|150|2027|right|189|||66,65,63,66,59,65,56,34|64|1|0|0
+Bicho|1996-02-20|30|ESP|AM|256|275|2026|left|173|||68,60,66,66,41,52,56,67|64|1|0|0
+Antxón Jaso|1997-09-23|29|ESP|CB|256|325|2027|right|187|||64,37,58,57,69,65,62,59|65|1|0|0
+Oier López|2002-04-28|24|ESP|LB|256|800|2026|left|180|||70,52,64,65,64,57,61,66|69|1|0|0
+Carlos Pomares|1992-12-05|34|ESP|LB|256|150|2028|left|182|||65,49,56,63,67,63,71,72|65|1|0|0
+João Fersura|2005-04-20|21|BRA|LW|256|2400|2027|left|180|46||71,54,69,64,28,40,52,61|78|1|0|0
+Antón Escobar|1998-06-16|28|ESP|ST|256|400|2029|left|179|||68,66,59,64,29,62,66,63|65|1|0|0
+Iago López|1999-04-06|27|ESP|RB|256|400|2028|right|177|||67,56,66,64,67,61,62,64|65|1|0|0
+Dani Queipo|2002-05-22|24|ESP|RW|256|475|2026|right|168|||74,56,60,66,27,26,35,58|67|1|0|0
+Ángel Algobia|1999-06-23|27|ESP|DM|256|500|2026|right|180|||54,45,66,59,69,55,68,65|65|0|0|0
+Bogdan Țîru|1994-03-15|32|ROU|CB|256|200|2026|right|185|||63,42,62,50,69,66,66,61|66|0|0|0
+Luca Trombini|2003-04-02|23|ITA|GK|257|1600|2027|right|193|||70,65,64,65,74,69,66,45|69|1|0|0
+Julián Illanes|1997-03-10|29|ARG|CB|257|275|2026|right|188|||49,29,62,60,68,64,65,57|64|1|0|0
+Alessandro Renzi|2006-11-10|20|ITA|AM|257|2400|2027|right|172|||75,61,59,66,27,36,42,63|76|1|0|0
+Kevin Leone|2001-05-24|25|ITA|DM|257|400|2026|right|190|80||51,54,70,59,65,67,71,63|65|1|0|0
+Shaka Mawuli|1998-05-16|28|GHA|CM|257|725|2026|right|185|||58,55,71,68,60,64,72,75|67|1|0|0
+Alberto Cerri|1996-04-16|30|ITA|ST|257|600|2028|right|194|||71,70,53,59,29,73,71,73|68|0|0|0
+Emiliano Pattarello|1999-07-30|27|ITA|RW|257|550|2027|right|178|||73,65,65,66,27,42,57,61|66|1|0|0
+Matteo Gilli|1999-04-10|27|ITA|LB|257|550|2028|left|168|||75,47,62,70,63,49,52,70|66|1|0|0
+Alessandro Nunziante|2007-03-14|19|ITA|GK|257|1800|2026|right|193|82||64,65,61,52,60,62,63,41|79|0|0|0
+Mattia Sala|2003-06-01|23|ITA|AM|257|1600|2029|left|182|||66,57,71,69,32,56,59,62|72|1|0|0
+Artur Ioniță|1990-08-17|36|MDA|CM|257|200|2026|right|182|||52,60,75,71,61,59,79,71|69|0|0|0
+Marco Chiosa|1993-11-19|33|ITA|CB|257|200|2029|left|181|||62,34,58,55,67,64,60,68|64|1|0|0
+Camillo Tavernelli|1999-07-10|27|ITA|CM|257|250|2029|right|171|||62,58,66,64,58,52,60,70|63|1|0|0
+Francesco Șerban|2006-07-25|20|ROU|GK|257|950|2028|right|205|||66,59,65,56,74,61,62,39|77|1|0|0
+Mattia Viviani|2000-09-04|26|ITA|DM|257|725|2027|right|187|||55,54,72,72,64,67,68,72|67|1|0|0
+Luca Chierico|2001-09-26|25|ITA|CM|257|250|2027|right|176|||56,59,69,69,61,48,56,56|63|1|0|0
+Filippo De Col|1993-10-28|33|ITA|RB|257|200|2027|right|184|||63,53,61,64,67,58,67,65|64|1|0|0
+Alessandro Arena|1999-08-08|27|ITA|RW|257|550|2026|right|181|||78,58,71,60,36,49,56,68|66|1|0|0
+Andrea Cagnano|1998-06-17|28|ITA|LB|257|725|2026|left|182|||72,47,61,68,69,54,63,72|67|1|0|0
+Davide Mancini|2005-02-04|21|ITA|CB|257|2400|2029|right|193|||55,27,62,56,59,75,77,62|75|1|0|0
+Samuele Righetti|2001-10-10|25|ITA|CB|257|475|2026|right|182|||63,34,58,51,74,59,64,60|66|1|0|0
+Aleandro Manes|2003-03-12|23|ITA|DM|257|800|2028|right|174|||51,47,62,70,68,50,59,68|71|1|0|0
+Gian Marco Ferrari|1992-05-15|34|ITA|CB|257|225|2029|left|189|||54,34,58,55,73,65,66,60|67|1|0|0
+Pietro Cianci|1996-02-02|30|ITA|ST|257|275|2027|left|195|||68,65,51,64,22,69,67,64|65|1|0|0
+Gennaro Iaccarino|2005-03-16|21|ITA|AM|257|4800|2026|right|180|||65,61,73,69,35,44,58,66|78|1|0|0
+Marco Olivieri|1999-06-30|27|ITA|LW|257|400|2026|right|177|90||69,63,66,66,29,40,43,63|65|1|0|0
+Antonio Prisco|2006-09-26|20|ITA|CM|258|3200|2027|right|184|||57,61,64,64,56,52,63,73|79|1|0|0
+Luca Caldirola|1991-02-01|35|ITA|CB|258|400|2026|left|186|||58,37,71,55,74,70,66,70|70|0|0|0
+Antonis Siatounis|2002-08-26|24|GRE|DM|258|650|2028|left|186|||56,50,66,62,63,63,71,68|69|1|0|0
+Mattia Maita|1994-07-29|32|ITA|CM|258|200|2027|right|182|||64,57,71,68,57,44,55,62|64|1|0|0
+Francesco Salvemini|1997-05-08|29|ITA|RW|258|275|2029|right|176|||72,57,57,68,28,42,52,68|64|1|0|0
+Luigi Cherubini|2004-01-15|22|ITA|LW|258|1600|2026|right|175|||74,58,65,63,26,36,45,70|74|1|0|0
+Davide Lamesta|2000-04-19|26|ITA|LW|258|400|2028|left|173|||69,65,64,67,37,43,48,58|65|1|0|0
+Stefano Scognamillo|1994-05-04|32|ITA|CB|258|275|2029|right|183|||53,27,57,57,70,61,73,62|66|1|0|0
+Mattia Mannini|2006-07-08|20|ITA|RB|258|3200|2028|right|170|||73,47,56,71,58,40,47,75|77|1|0|0
+Leonardo Sernicola|1997-07-30|29|ITA|LB|258|2000|2027|right|188|||77,51,68,69,69,68,76,73|71|0|0|0
+Vincenzo Battista|2001-02-14|25|ITA|RW|258|400|2027|right|180|||68,69,59,64,39,47,49,67|65|1|0|0
+Pietro Beruatto|1998-12-21|28|ITA|LB|258|400|2028|left|190|||70,42,55,65,67,66,63,71|65|1|0|0
+Manuel Esposito|2001-01-17|25|ITA|GK|258|400|2028|right|196|||64,61,73,67,71,65,63,46|67|1|0|0
+Pietro Saio|2003-06-17|23|ITA|RB|258|1200|2028|right|170|||68,48,59,65,66,49,57,76|73|1|0|0
+Raffaele Romano|2003-06-13|23|ITA|CB|258|800|2026|right|194|||52,35,56,41,64,74,67,59|69|1|0|0
+Gianmarco Vannucchi|1995-07-30|31|ITA|GK|258|75|2028|right|184|||64,67,65,58,55,63,65,43|63|1|0|0
+Christian Kouan|1999-12-20|27|CIV|AM|258|325|2028|left|178|||66,61,63,70,30,42,51,61|64|1|0|0
+David Okereke|1997-08-29|29|NGA|ST|258|1400|2026|right|182|||71,75,56,64,29,68,75,64|70|0|0|0
+Logan|1996-02-10|30|BRA|ST|258|275|2028|right|0|||62,66,59,66,22,60,65,57|64|1|0|0
+Guglielmo Mignani|2004-11-03|22|ITA|RW|258|1200|2028|right|179|||64,61,65,65,32,42,48,62|75|1|0|0
+Angelo Talia|2003-03-10|23|ITA|CM|258|1200|2028|right|175|||68,55,72,66,59,47,53,70|71|1|0|0
+Matteo Donatiello|2007-04-12|19|ITA|CM|258|3200|2026|right|175|||63,53,68,65,48,48,59,65|79|1|0|0
+Matteo Del Gaudio|2004-07-17|22|ITA|DM|258|2000|2027|left|180|||54,52,65,57,72,61,59,64|74|1|0|0
+Simone Verdi|1992-07-12|34|ITA|AM|258|500|2028|right|174|||64,69,72,79,44,53,60,62|71|0|0|0
+Marco Tumminello|1998-11-06|28|ITA|ST|258|400|2027|left|186|||67,66,54,64,29,67,67,57|65|1|0|0
+Alioune Sylla|1996-08-18|30|SEN|GK|258|100|2028|right|194|||64,62,63,50,60,58,57,40|61|1|0|0
+Semuel Pizzignacco|2001-09-01|25|ITA|GK|259|750|2026|right|185|76||72,66,69,58,65,68,63,53|68|0|0|0
+Colin Dagba|1998-09-09|28|FRA|RB|259|2500|2027|right|170|||77,52,64,61,73,58,62,76|70|0|0|0
+David Vujević|2006-10-20|20|CRO|CB|259|1200|2029|right|193|||50,28,54,44,59,54,64,47|78|0|0|0
+Tommaso Macchioni|2006-04-04|20|ITA|CB|259|1600|2028|right|0|80||49,37,48,54,67,56,59,58|73|1|0|0
+Filippo Oliana|1999-06-30|27|ITA|CB|259|800|2028|right|183|||58,34,60,54,75,68,60,58|68|1|0|0
+Niccolò Belloni|1994-07-10|32|ITA|RW|259|250|2026|left|176|||72,59,58,68,39,46,53,67|65|1|0|0
+Yanis Khafi|2006-04-23|20|MAR|CM|259|2000|2029|right|180|||50,47,66,62,62,53,55,69|75|1|0|0
+Fabio Abiuso|2003-02-02|23|ITA|LW|259|1200|2029|right|185|||67,67,60,66,41,48,59,72|71|1|0|0
+Fabio Andrea Ruggeri|1997-05-20|29|ITA|LB|259|275|2027|left|188|||62,52,61,62,69,63,64,67|64|1|0|0
+Luka Topalović|2006-02-23|20|SVN|CM|259|2500|2028|right|187|||47,58,64,65,59,55,62,65|76|0|0|0
+Nicolás Schiavi|1995-02-01|31|ARG|DM|259|275|2028|right|173|||67,52,64,72,64,61,64,81|66|1|0|0
+Nicholas Bonfanti|2002-03-28|24|ITA|ST|259|800|2026|right|178|85||67,66,51,65,23,63,71,61|73|1|0|0
+Matthias Braunöder|2002-03-27|24|AUT|CM|259|1200|2026|right|172|||58,57,73,72,56,53,55,72|70|0|0|0
+Giulio Cianti|2007-01-05|19|ITA|CB|259|3200|2028|left|193|||55,22,53,50,62,66,66,62|81|1|0|0
+Jacopo Martini|2004-12-28|21|ITA|AM|259|2400|2028|left|186|||59,59,68,69,28,44,56,61|76|1|0|0
+Nicola Ravaglia|1988-12-12|38|ITA|GK|259|50|2028|right|184|||66,62,71,55,53,70,60,48|64|1|0|0
+Mattia Finotto|1992-12-28|33|ITA|ST|259|250|2028|right|183|||64,68,58,69,25,71,67,66|67|1|0|0
+Filippo Reale|2007-01-15|19|ITA|CB|259|3200|2027|right|193|||51,28,52,46,64,69,63,60|76|1|0|0
+Lorenzo Romani|2001-01-10|25|ITA|CB|259|400|2028|right|0|68||52,31,59,47,70,60,73,60|65|1|0|0
+Pietro Pinelli|2006-02-18|20|ITA|DM|259|2400|2026|left|183|||58,54,61,51,65,57,61,66|79|1|0|0
+Nicolò Cudrig|2002-08-07|24|ITA|CM|259|650|2027|right|185|72||56,59,71,60,57,59,69,70|69|1|0|0
+Giulio Baroncelli|2000-01-17|26|ITA|DM|259|550|2027|left|174|||60,49,64,72,67,59,70,72|66|1|0|0
+Jonas Rouhi|2004-01-07|22|SWE|LB|259|2000|2027|left|184|72||72,50,60,70,65,57,61,59|74|0|0|0
+Gabriele Parlanti|2004-01-28|22|ITA|AM|259|4000|2028|right|180|||69,60,71,73,43,48,56,62|76|1|0|0
+Stefano Mazzini|1998-12-06|28|ITA|GK|259|400|2027|right|191|||71,60,70,59,68,66,68,44|67|1|0|0
+Giacomo Marconi|2002-10-15|24|ITA|RW|259|1200|2028|left|176|||70,68,60,71,30,46,53,59|75|1|0|0
+Ante Vuković|2004-08-10|22|CRO|GK|260|800|2027|right|192|85||69,63,66,59,59,60,59,48|70|1|0|0
+Manuel Ricciardi|2000-04-17|26|ITA|RB|260|550|2026|right|184|||71,47,69,61,65,55,64,71|66|1|0|0
+Matteo Baldi|2002-10-18|24|ITA|CB|260|800|2026|left|196|||52,32,60,44,66,72,71,65|69|1|0|0
+Thomas Battistella|2001-07-29|25|ITA|CM|260|325|2027|right|172|||58,57,70,67,56,47,62,66|64|1|0|0
+Marco Bellich|1999-05-05|27|ITA|CB|260|550|2027|right|188|||52,41,55,59,69,70,68,59|66|1|0|0
+Nicola Patanè|2005-05-22|21|ITA|RW|260|2800|2026|right|178|||69,62,62,69,26,42,49,64|73|1|0|0
+Davide Buglio|1998-02-26|28|ITA|CM|260|400|2028|left|178|||58,57,70,70,55,49,60,69|65|1|0|0
+Antonio Di Nardo|1998-09-30|28|ITA|ST|260|475|2028|right|183|||67,67,62,72,31,62,62,68|66|1|0|0
+Christian Pierobon|2005-12-03|21|ITA|DM|260|4000|2027|left|178|||57,44,69,59,69,60,65,69|74|1|0|0
+Daniel Perin|2005-06-24|21|ITA|DM|260|4800|2027|right|183|||56,52,64,61,70,69,74,72|74|1|0|0
+Nicola Pietrangeli|2000-12-05|26|ITA|RB|260|725|2027|left|178|||66,48,66,62,71,64,63,68|67|1|0|0
+Luigi Caccavo|2003-11-10|23|ITA|RW|260|1200|2028|right|181|65||73,60,60,65,31,51,55,69|69|1|0|0
+Pietro Boer|2002-05-12|24|ITA|GK|260|475|2026|right|195|||65,67,64,55,77,65,57,44|67|1|0|0
+Justin Kumi|2004-07-16|22|ITA|CM|260|1600|2026|right|182|80||63,56,68,67,55,59,64,71|75|1|0|0
+Terrence Douglas|2001-09-14|25|NED|LB|260|400|2029|left|186|||70,44,60,64,67,67,58,69|65|1|0|0
+Leonardo Candellone|1997-09-15|29|ITA|ST|260|400|2028|right|186|||69,69,54,62,22,67,63,68|66|1|0|0
+Romeo Sandrucci|1999-12-14|27|ITA|LW|260|400|2028|left|185|81||71,63,65,64,28,44,55,63|65|1|0|0
+Giuseppe Sibilli|1996-08-07|30|ITA|AM|260|350|2027|left|180|||66,65,66,70,31,55,53,61|66|1|0|0
+Fabio Maistro|1998-04-05|28|ITA|CM|260|725|2028|right|180|||62,53,75,66,66,52,64,70|67|1|0|0
+Giulio Scuderi|1998-01-06|28|ITA|LB|260|950|2026|left|178|68||67,54,63,75,69,62,63,75|68|1|0|0
+Federico Artioli|2005-01-01|21|ITA|DM|260|4800|2027|right|191|||52,50,68,58,67,78,70,75|77|1|0|0
+Davide Bettella|2000-04-07|26|ITA|CB|260|300|2027|right|185|||50,27,50,51,71,62,66,58|64|0|0|0
+Francesco Gallea|2000-06-13|26|MLI|CB|260|550|2027|right|191|66||56,37,62,56,68,69,70,60|66|1|0|0
+Paolo Vismara|2003-09-05|23|ITA|GK|260|1050|2027|left|191|||68,68,70,55,64,64,60,44|74|1|0|0
+Tommaso Maggioni|1998-02-20|28|ITA|CB|260|475|2027|right|0|||64,39,60,57,65,68,75,59|66|1|0|0
+Alessio Sorace|2001-04-19|25|ITA|RW|260|475|2028|right|185|||73,63,64,66,34,52,54,67|66|1|0|0
+Luca Gemello|2000-07-03|26|ITA|GK|261|325|2026|right|190|||66,72,70,59,57,61,69,49|66|1|0|0
+Bodin Tomašević|2006-05-12|20|MNE|CB|261|3200|2026|right|193|65||50,23,56,47,65,70,68,59|78|1|0|0
+Jean-Pierre Longonda|1996-11-23|30|BEL|DM|261|350|2029|right|192|||53,48,61,59,68,74,83,70|66|1|0|0
+Rareș Ilie|2003-04-19|23|ROU|AM|261|1800|2028|right|186|||60,66,64,70,30,52,54,68|69|0|0|0
+Ettore Gliozzi|1995-09-23|31|ITA|ST|261|325|2026|right|180|||76,66,67,72,27,55,62,76|67|1|0|0
+David Wieser|2002-02-13|24|ITA|DM|261|950|2026|right|182|||54,53,66,66,68,62,69,65|70|1|0|0
+Ismael Cajazzo|2003-03-15|23|CAN|AM|261|2000|2029|right|180|||61,67,70,69,32,46,55,64|74|1|0|0
+Manuel Gasparini|2002-05-19|24|ITA|GK|261|350|2027|right|186|||71,68,64,54,55,66,60,37|66|1|0|0
+Andrea Meroni|1997-01-09|29|ITA|RB|261|400|2026|right|188|||76,43,60,68,64,53,59,72|66|1|0|0
+Nicolò Radaelli|1999-03-06|27|ITA|RB|261|550|2028|right|172|||70,45,62,71,62,56,60,77|66|1|0|0
+Sambaly Keïta|2004-10-01|22|FRA|CM|261|2400|2028|right|185|||61,55,72,64,60,64,64,69|77|1|0|0
+Francesco Ruocco|2004-02-03|22|ITA|RW|261|1600|2029|left|173|||65,56,61,73,27,34,51,68|73|1|0|0
+Flavio Paoletti|2003-01-16|23|ITA|CM|261|800|2026|right|182|||55,61,68,65,64,53,55,61|74|1|0|0
+Simone Trimboli|2002-04-19|24|ITA|CM|261|800|2026|right|176|||68,55,69,68,65,50,55,60|75|1|0|0
+Francesco Bardi|1992-01-18|34|ITA|GK|261|150|2027|right|188|||73,70,64,62,64,67,67,49|68|1|0|0
+Lorenzo Ignacchiti|2004-01-03|22|ITA|CM|261|2000|2026|right|186|||56,60,69,70,61,59,63,64|74|1|0|0
+Alessio Castellini|2006-12-11|20|ITA|LB|261|2000|2028|left|174|||66,44,61,54,64,56,54,60|72|1|0|0
+Stefano Cella|2002-03-17|24|ITA|CB|261|800|2027|right|196|||56,34,54,45,67,68,74,63|67|1|0|0
+Davide Bragantini|2007-12-02|19|ITA|LW|261|3200|2027|left|180|||66,63,52,63,28,44,53,60|75|1|0|0
+Cristian Marai|2005-04-21|21|ITA|CB|261|4800|2026|left|185|||55,38,56,55,72,64,72,61|75|1|0|0
+Jonathan Silva|2001-02-27|25|BRA|DM|261|650|2026|right|187|81||54,54,65,69,70,66,69,66|67|1|0|0
+Yassin Banna|2005-09-09|21|ITA|AM|261|2800|2026|right|181|||62,57,69,70,39,51,51,61|76|1|0|0
+Federico Chinetti|2004-03-04|22|ITA|RW|261|2000|2027|left|173|67||63,61,66,70,28,39,49,69|75|1|0|0
+Filippo Vesentini|1996-10-23|30|ITA|CM|261|350|2027|right|176|||57,61,68,71,58,53,63,78|66|1|0|0
+Rachid Kouda|2002-07-25|24|BFA|DM|261|950|2029|right|188|||55,56,63,60,69,62,66,77|68|1|0|0
+Vanja Vlahović|2004-03-23|22|SRB|ST|261|5000|2028|right|184|64||72,70,53,68,20,66,67,58|76|0|0|0
+Davide Veroli|2003-01-29|23|ITA|CB|262|1200|2028|right|188|66||61,37,58,49,68,71,63,61|71|1|0|0
+Riccardo Stivanello|2004-04-24|22|ITA|CB|262|2400|2028|right|188|65||53,29,60,56,70,65,69,67|75|1|0|0
+Simone Tronchin|2002-10-17|24|ITA|AM|262|800|2027|right|183|||60,61,61,76,36,51,64,63|70|1|0|0
+Niklas Pyyhtiä|2003-09-25|23|FIN|CM|262|1200|2028|left|188|65||60,61,63,60,62,63,66,74|73|0|0|0
+Rareș Burnete|2004-01-31|22|ROU|ST|262|600|2028|right|185|||65,60,50,49,14,55,63,56|68|0|0|0
+Fabio Rispoli|2004-08-07|22|ITA|DM|262|2000|2027|right|169|67||46,47,68,66,66,58,63,72|71|1|0|0
+Vasco Lopes|1999-09-02|27|CPV|RW|262|400|2027|left|185|||74,61,64,58,35,46,59,68|64|0|0|0
+Rok Vadjunec|2004-01-11|22|SVN|GK|262|1200|2029|right|191|||69,67,61,62,73,67,63,46|73|1|0|0
+Marco Varnier|1998-06-08|28|ITA|CB|262|325|2028|right|190|||55,34,54,47,66,69,70,57|64|1|0|0
+Aljoša Vasić|2002-04-21|24|SRB|AM|262|800|2026|right|188|87||64,65,66,67,34,47,58,61|71|1|0|0
+Lorenzo Anghelè|2005-02-26|21|ITA|ST|262|2400|2027|right|185|72||72,62,53,71,25,61,62,62|73|1|0|0
+Kevin Zeroli|2005-01-11|21|ITA|CM|262|2000|2027|right|187|||57,56,61,64,52,54,60,78|77|0|0|0
+Mattia Pellini|2007-02-23|19|ITA|CB|262|3200|2028|right|192|81||49,30,51,44,63,69,69,58|76|1|0|0
+Bjarki Bjarkason|2000-05-11|26|ISL|LW|262|700|2026|right|180|||69,63,58,73,37,41,53,62|66|0|0|0
+Fabian Tait|1993-02-10|33|ITA|CM|262|250|2027|right|186|||64,54,72,64,63,61,64,74|67|1|0|0
+Alessandro Plizzari|2000-03-12|26|ITA|GK|262|400|2028|right|191|83||70,63,67,61,71,66,67,50|67|1|0|0
+Federico Davi|2006-05-27|20|ITA|RB|262|4000|2028|right|182|||64,45,60,61,67,62,63,65|77|1|0|0
+Simone Davi|1999-09-16|27|ITA|LB|262|550|2029|left|176|||72,45,61,67,67,50,55,74|66|1|0|0
+Kenny Mixtur|2003-10-09|23|GLP|LW|262|1200|2027|right|185|||69,68,57,68,28,46,54,60|72|1|0|0
+Giacomo Stabile|2005-04-12|21|ITA|CB|262|4800|2027|left|187|||55,37,58,54,72,64,73,63|80|1|0|0
+Dhirar Brik|2007-10-13|19|TUN|DM|262|4000|2027|right|183|||51,50,65,59,65,59,66,66|78|1|0|0
+Andrea Giorgini|2003-02-15|23|ITA|LB|262|2000|2026|left|180|||71,48,64,72,63,60,58,74|72|1|0|0
+Salvatore Molina|1992-01-01|34|ITA|RW|262|325|2029|right|177|||70,61,72,72,37,34,46,65|68|1|0|0
+Elias Schrott|2005-05-07|21|ITA|CM|262|7200|2028|right|174|||72,63,73,72,60,51,61,76|78|1|0|0
+Alvin Okoro|2005-03-26|21|ITA|ST|262|4000|2026|right|182|83||70,69,59,65,24,64,59,60|78|1|0|0
+Hamza El Kaouakibi|1998-05-22|28|MAR|RB|262|400|2027|right|185|||63,56,66,64,65,57,72,71|65|1|0|0
+Fabrizio Bagheria|2001-04-05|25|ITA|GK|263|1200|2028|right|185|||72,68,72,62,63,69,68,48|69|1|0|0
+Marco Carraro|1998-01-09|28|ITA|DM|263|400|2028|left|190|||56,53,68,65,62,68,72,67|65|1|0|0
+Riccardo Marchizza|1998-03-26|28|ITA|LB|263|475|2026|left|185|||69,48,64,72,64,65,66,68|66|1|0|0
+Maxime Leverbe|1997-02-15|29|FRA|CB|263|225|2028|right|188|||52,26,50,48,71,61,63,62|63|1|0|0
+Nicola Rauti|2000-04-17|26|ITA|ST|263|725|2028|right|180|||69,70,59,67,23,64,64,57|67|1|0|0
+Alessandro Bellemo|1995-08-07|31|ITA|CM|263|275|2026|right|184|||58,63,70,61,61,64,65,71|65|1|0|0
+Claudio Morra|1995-01-22|31|ITA|ST|263|275|2027|right|185|||69,69,61,66,27,62,62,60|66|1|0|0
+Mattia Valoti|1993-09-06|33|ITA|CM|263|600|2029|right|187|||53,58,80,69,65,58,71,71|70|0|0|0
+Gabriele Moncini|1996-04-26|30|ITA|ST|263|350|2028|right|184|||67,68,65,68,24,58,67,67|66|1|0|0
+Giuseppe Cuomo|1998-02-02|28|ITA|CB|263|475|2026|right|190|||64,36,61,55,70,67,62,50|66|1|0|0
+Riccardo Gagno|1997-07-26|29|ITA|GK|263|325|2028|left|179|||75,59,68,64,66,62,56,51|67|1|0|0
+Tommaso Corazza|2004-06-29|22|ITA|LW|263|1500|2026|right|174|65||66,59,52,67,32,39,51,62|70|0|0|0
+Nicolò Brighenti|1989-08-01|37|ITA|CB|263|150|2028|right|178|||50,30,62,57,67,66,70,59|65|1|0|0
+Filippo Alessio|2004-12-24|22|ITA|ST|263|3200|2026|right|189|||64,66,55,69,29,72,75,63|76|1|0|0
+Giulio Pellizzari|2002-03-02|24|ITA|AM|263|1200|2028|right|178|||67,59,71,72,37,42,61,57|70|1|0|0
+Thomas Sandon|2006-02-16|20|ITA|LB|263|6400|2026|left|185|||69,43,65,65,68,65,65,68|79|1|0|0
+Lorenzo Caferri|1996-11-25|30|ITA|RB|263|275|2029|right|180|||61,52,61,65,64,70,67,74|64|1|0|0
+Loris Zonta|1997-05-22|29|ITA|CM|263|325|2026|right|178|||63,51,67,72,64,57,60,68|65|1|0|0
+Matteo Vescovi|1996-04-02|30|ITA|RB|263|350|2028|right|172|||72,45,64,70,63,58,59,67|66|1|0|0
+Filippo Costa|1995-05-21|31|ITA|LB|263|275|2027|left|175|||72,47,65,61,61,53,64,76|65|1|0|0
+Silvio Merkaj|1997-12-04|29|ALB|ST|263|400|2028|left|188|||71,68,59,61,27,63,68,58|66|1|0|0
+Raul Talarico|1999-02-03|27|ITA|DM|263|550|2026|right|186|||49,53,67,56,70,66,73,66|66|1|0|0
+Andrea Papetti|2002-07-03|24|ITA|CB|263|1200|2029|right|191|||57,34,56,53,69,76,67,62|68|1|0|0
+Elia Tantalocchi|1996-11-12|30|ITA|GK|263|125|2027|left|190|||68,60,62,63,64,68,64,48|64|1|0|0
+Frank Tsadjout|1999-07-28|27|ITA|ST|263|400|2027|left|190|||66,65,58,63,28,69,75,56|65|1|0|0
+Armand Rada|2004-03-04|22|ALB|AM|263|1600|2026|right|184|||66,60,66,67,31,52,46,60|74|1|0|0
+Nicolas Previtali|1996-11-14|30|ITA|CB|264|400|2028|right|182|||64,40,56,55,74,62,64,62|67|1|0|0
+Niccolò Squizzato|2002-01-07|24|ITA|CM|264|800|2027|right|186|||56,55,72,68,54,60,67,67|69|1|0|0
+Andrea Tiritiello|1995-03-28|31|ITA|CB|264|250|2026|right|188|||53,27,59,48,69,64,66,54|64|1|0|0
+Davide Bariti|1991-07-07|35|ITA|AM|264|150|2027|right|173|||64,64,69,66,36,41,47,61|65|1|0|0
+Luca Vignali|1996-01-11|30|ITA|RB|264|275|2026|right|183|||66,52,60,62,68,60,62,68|65|1|0|0
+Giacomo Corona|2004-02-24|22|ITA|ST|264|1600|2027|right|195|87||70,61,62,66,26,61,66,64|74|1|0|0
+Luigi Cuppone|1997-08-06|29|ITA|RW|264|325|2026|right|178|||71,60,57,69,31,46,57,63|65|1|0|0
+Bernat Guiu|2000-09-20|26|ESP|LW|264|725|2028|right|179|||70,57,65,76,41,51,57,60|67|1|0|0
+Edoardo Torrielli|1999-08-04|27|ITA|GK|264|250|2029|left|192|||68,61,67,58,72,58,51,53|65|1|0|0
+Ivan Marconi|1989-10-25|37|ITA|CB|264|150|2027|left|182|||47,28,56,55,75,64,65,50|66|1|0|0
+Mattia Tirelli|2002-06-30|24|ITA|RW|264|1200|2027|right|183|||73,60,62,70,35,57,55,65|73|1|0|0
+Tommaso Annoni|2006-10-06|20|ITA|DM|264|950|2028|right|185|||53,45,51,50,64,63,76,61|72|1|0|0
+Federico Del Frate|1999-12-23|27|ITA|GK|264|400|2027|right|185|||71,68,65,58,66,61,65,49|67|1|0|0
+Luca Parodi|1995-04-06|31|ITA|RB|264|400|2027|right|169|||69,55,60,64,75,56,61,70|68|1|0|0
+Andrea Franzoni|1998-11-05|28|ITA|AM|264|400|2029|right|187|||61,63,68,66,36,56,58,63|65|1|0|0
+Stefano Di Mario|2004-05-24|22|ITA|CM|264|2400|2026|right|180|||62,62,74,63,57,54,63,72|77|1|0|0
+Mattia Alborghetti|1996-10-14|30|ITA|LB|264|275|2027|left|183|||69,44,67,64,63,70,63,68|65|1|0|0
+Mattia Valori|1996-04-15|30|ITA|CM|264|275|2027|left|0|||61,55,76,66,54,47,64,65|65|1|0|0
+Francesco Forte|1993-05-01|33|ITA|ST|264|200|2027|left|190|||58,70,62,64,20,60,63,57|65|1|0|0
+Mattia Motolese|1998-10-16|28|ITA|CB|264|1200|2029|right|189|||64,38,56,63,73,68,73,72|69|1|0|0
+Gabriele Costa|2006-05-17|20|ITA|DM|264|4000|2028|right|184|||57,48,65,60,65,64,67,63|78|1|0|0
+Lucas Felippe|2000-05-03|26|BRA|CM|264|550|2028|left|178|||61,55,70,70,63,55,60,73|66|1|0|0
+Marwane Kritta|2006-06-09|20|ITA|CB|264|3200|2026|left|185|||64,27,59,59,64,65,64,57|77|1|0|0
+Leonardo Benedetti|2000-06-06|26|ITA|DM|264|550|2026|right|182|||57,51,73,53,65,62,68,74|66|1|0|0
+Simone Colombi|1991-07-01|35|ITA|GK|264|75|2026|right|188|||68,68,65,59,64,63,64,48|66|1|0|0
+Francesco Mezzoni|2000-07-24|26|ITA|AM|264|400|2026|left|181|||65,59,69,67,37,55,57,63|65|1|0|0
+Jozef Vojtek|2005-11-06|21|HUN|GK|265|1600|2028|right|191|||67,74,68,68,64,67,66,50|73|1|0|0
+Valerio Mantovani|1996-07-18|30|ITA|CB|265|150|2027|right|180|||65,30,58,45,67,59,59,54|62|1|0|0
+Ebrima Darboe|2001-06-06|25|GAM|DM|265|325|2029|right|178|||64,42,61,57,63,63,75,72|64|1|0|0
+Vasile Mogoș|1992-10-31|34|ROU|CB|265|400|2027|right|186|||58,35,69,57,71,61,82,67|69|0|0|0
+Karlo Butić|1998-08-21|28|CRO|ST|265|400|2029|left|187|||65,66,53,64,22,70,66,60|65|1|0|0
+Lukas Grgić|1995-08-17|31|AUT|DM|265|600|2026|left|183|||66,56,70,74,68,68,75,70|69|0|0|0
+Guido Gómez|1994-05-19|32|ITA|RW|265|200|2026|right|185|||70,58,62,67,28,46,56,60|64|1|0|0
+Giacomo Manzari|2000-09-21|26|ITA|LW|265|325|2028|left|178|||74,66,63,59,33,46,47,62|64|1|0|0
+Alessio Tribuzzi|1998-11-19|28|ITA|AM|265|325|2027|left|183|91||64,63,64,69,27,47,54,62|64|1|0|0
+Moussa Mané|2004-07-08|22|ITA|RB|265|1600|2027|right|182|||70,45,56,61,66,63,59,66|74|1|0|0
+Francesco Falbo|2004-03-13|22|ITA|GK|265|400|2028|left|185|||64,64,71,57,53,58,63,42|73|1|0|0
+Francesco Vicari|1994-08-03|32|ITA|CB|265|325|2028|right|190|||50,39,57,48,74,70,62,57|67|1|0|0
+Giulio Maggiore|1998-03-12|28|ITA|CM|265|475|2029|right|187|||64,58,71,70,61,66,67,63|66|1|0|0
+Riccardo Burgio|2001-05-05|25|ITA|RB|265|400|2026|right|183|||59,43,62,70,68,63,60,70|65|1|0|0
+Michele Cerofolini|1999-01-04|27|ITA|GK|265|400|2026|right|191|||68,71,67,57,69,63,61,46|67|1|0|0
+Vincenzo Colangiuli|2001-07-12|25|ITA|CM|265|325|2028|left|181|||66,54,65,75,57,51,61,63|64|1|0|0
+Alessandro Celli|1994-01-28|32|ITA|LB|265|200|2027|left|182|||65,47,60,64,65,65,62,67|64|1|0|0
+Leonardo Mendicino|2006-06-25|20|ITA|DM|265|1600|2027|right|182|||52,50,57,58,60,64,75,58|73|1|0|0
+Nicolò Cocetta|2003-12-19|23|ITA|CB|265|1200|2028|left|184|||46,29,53,50,73,65,62,56|72|1|0|0
+Mirko Elia|2006-10-10|20|ITA|LB|265|2000|2027|left|174|68||70,49,61,54,62,53,50,58|78|1|0|0
+Flavio Bianchi|2000-01-24|26|ITA|ST|265|400|2028|right|178|||68,65,60,68,24,60,64,55|65|1|0|0
+Matteo Della Morte|1999-10-13|27|ITA|LW|265|650|2028|right|170|||73,61,69,69,31,37,48,69|67|1|0|0
+Alessandro Micai|1993-07-24|33|ITA|GK|266|500|2027|right|186|||72,76,71,72,69,66,67,45|72|0|0|0
+Damiano Cancellieri|2002-08-03|24|ITA|LB|266|650|2028|left|182|||68,40,64,59,67,55,60,65|68|1|0|0
+Joselito|2004-02-09|22|ESP|DM|266|3200|2028|right|184|||50,46,68,66,65,69,75,73|75|1|0|0
+Giuseppe Di Serio|2001-07-20|25|ITA|ST|266|475|2026|right|182|||73,70,58,56,20,60,65,56|66|1|0|0
+Aldo Florenzi|2002-04-02|24|ITA|AM|266|950|2029|right|183|||63,60,73,66,35,55,60,67|66|1|0|0
+Simone Mazzocchi|1998-08-17|28|ITA|ST|266|475|2026|right|180|||60,74,59,62,25,60,68,60|66|1|0|0
+Alessandro Cardinali|2006-03-02|20|ITA|LW|266|2000|2027|right|174|||67,56,48,69,27,38,34,61|81|1|0|0
+Motiejus Šapola|2001-09-03|25|LTU|CB|266|325|2027|right|183|85||63,37,59,54,68,61,64,67|64|1|0|0
+Simone Bastoni|1996-11-05|30|ITA|CM|266|350|2028|left|181|||65,55,71,65,59,55,63,71|66|1|0|0
+Pietro Candelari|2003-06-25|23|ITA|AM|266|1200|2026|right|171|||66,61,64,73,42,39,54,62|70|1|0|0
+Giuseppe Ciocci|2002-01-14|24|ITA|GK|266|275|2027|right|193|||57,67,67,62,69,63,59,47|64|1|0|0
+Sergio Kalaj|2000-01-28|26|ALB|CB|266|800|2026|right|193|||54,34,53,55,69,79,75,63|68|1|0|0
+Carmelo Limonelli|2007-09-12|19|ITA|CM|266|1200|2027|right|188|||53,47,66,61,55,57,53,62|76|1|0|0
+Massimo Zilli|2002-07-17|24|ITA|RW|266|800|2028|right|194|||64,62,64,69,38,45,59,73|70|1|0|0
+Jérémy Oyono|2007-11-11|19|GAB|RB|266|3200|2026|right|176|69||67,44,61,67,62,61,61,57|78|1|0|0
+Kevin Cannavò|2000-02-09|26|MLT|CM|266|400|2027|right|183|83||60,58,70,69,52,45,56,73|65|1|0|0
+Aleš Matějů|1996-06-03|30|CZE|RB|266|350|2027|right|184|||65,49,68,64,67,62,66,70|66|1|0|0
+Mattia Benvenuto|2004-03-21|22|ITA|LB|266|1200|2026|left|188|||61,39,59,62,65,58,66,62|74|1|0|0
+Simone Giorgeschi|2006-12-23|20|ITA|CB|266|950|2026|right|0|||51,25,51,47,65,61,55,48|76|1|0|0
+Samuele Capolupo|2003-01-01|23|ITA|CB|266|1600|2026|right|191|76||57,33,51,47,69,73,71,63|74|1|0|0
+Mert Durmush|2005-10-25|21|BUL|RW|266|2400|2026|left|183|85||67,61,60,67,26,50,55,63|74|1|0|0
+Denis Cazzadori|2004-10-10|22|ITA|ST|266|1200|2028|right|0|||63,66,58,59,18,59,61,66|78|1|0|0
+Jacopo Furlan|1993-02-22|33|ITA|GK|267|75|2026|right|191|||63,63,71,67,60,66,68,40|65|1|0|0
+Alessandro Tripaldelli|1999-02-09|27|ITA|LB|267|250|2028|left|182|||61,39,64,62,69,48,59,60|63|1|0|0
+Paolo Rozzio|1992-07-22|34|ITA|CB|267|150|2027|left|190|||49,37,57,48,66,69,72,50|64|1|0|0
+Lorenzo Crisetig|1993-01-20|33|ITA|DM|267|225|2028|left|184|||57,45,62,59,66,57,69,67|63|1|0|0
+Thomas Henry|1994-09-20|32|FRA|ST|267|500|2026|right|192|||70,69,52,67,23,71,74,60|68|0|0|0
+Francesco Borriello|2005-07-25|21|ITA|GK|267|950|2028|left|189|||62,68,70,58,57,62,66,45|72|1|0|0
+Matteo Battistini|1994-02-18|32|ITA|CB|267|150|2027|left|187|||54,34,54,51,66,62,64,66|62|1|0|0
+Danilo Quaranta|1997-03-23|29|ITA|RB|267|150|2027|right|192|||70,42,58,65,60,57,64,57|62|1|0|0
+Michele Cavion|1994-12-08|32|ITA|CM|267|200|2028|right|180|||56,55,69,66,59,52,58,66|64|1|0|0
+Lorenzo Libutti|1997-09-17|29|ITA|CB|267|225|2027|right|180|||51,30,59,54,68,62,64,56|63|1|0|0
+Damiano Basili|2002-10-04|24|ITA|AM|267|650|2026|left|180|||68,62,69,63,36,51,52,60|65|1|0|0
+Michele Castagnetti|1989-12-27|36|ITA|DM|267|700|2026|left|180|||57,52,77,73,70,63,80,73|72|0|0|0
+Francesco Vallarelli|2005-07-13|21|ITA|CM|267|1200|2026|right|0|||59,61,63,59,57,47,60,66|73|1|0|0
+Matteo Sorzi|2001-09-09|25|ITA|GK|267|150|2027|right|190|||60,61,62,56,55,59,56,39|61|1|0|0
+Matteo Rover|1999-02-20|27|ITA|ST|267|550|2026|right|186|||64,66,55,64,25,71,71,66|66|1|0|0
+Leon Šipoš|2000-02-28|26|CRO|RW|267|150|2026|right|193|||69,57,55,63,21,41,55,56|61|1|0|0
+Massimo Bertagnoli|1999-02-26|27|ITA|CM|267|250|2027|right|178|||57,55,68,62,63,49,62,64|63|1|0|0
+Fabio Ponsi|2001-02-12|25|ITA|LB|267|250|2027|right|186|||68,45,64,60,63,62,57,65|63|1|0|0
+Matteo Tessitori|2001-08-17|25|ITA|DM|267|450|2028|right|172|||53,48,63,63,66,55,53,61|61|1|0|0
+Natan Girma|2001-12-11|25|SUI|RW|267|325|2028|right|190|||68,54,57,67,31,42,48,61|62|1|0|0
+Manolo Portanova|2000-06-02|26|ITA|CM|267|150|2028|right|183|||62,56,63,74,50,51,64,64|62|1|0|0
+Tomas Lepri|2001-11-17|25|ITA|CB|267|325|2026|right|0|||55,28,50,44,64,69,66,48|62|1|0|0
+Jonas Kersken|2000-09-01|26|GER|GK|268|400|2027|right|190|||75,60,65,63,68,64,61,49|67|1|0|0
+Felix Hagmann|2004-01-29|22|GER|CB|268|2000|2027|right|178|||57,30,57,57,66,66,71,60|75|1|0|0
+Joel Felix|1998-01-13|28|DEN|CB|268|325|2026|left|190|||58,31,52,50,71,63,61,65|64|1|0|0
+Maximilian Bauer|2000-02-09|26|GER|CB|268|1500|2026|right|189|||63,30,61,52,72,70,70,61|69|0|0|0
+Marvin Mehlem|1997-09-11|29|GER|AM|268|800|2026|right|174|||71,65,71,73,36,45,49,66|69|1|0|0
+Henri Koudossou|1999-09-03|27|TOG|RB|268|1200|2026|right|180|||65,59,65,63,70,65,65,78|68|0|0|0
+Sam Schreck|1999-01-29|27|GER|CM|268|325|2026|right|180|||55,50,70,65,58,56,68,72|64|1|0|0
+David Min|1999-06-23|27|NED|ST|268|1500|2027|right|194|307||67,69,59,66,25,79,75,67|69|0|0|0
+Jannik Rochelt|1998-09-27|28|GER|AM|268|725|2027|right|183|||65,63,71,68,39,46,52,68|67|1|0|0
+Joel Grodowski|1997-11-30|29|GER|ST|268|275|2027|left|185|||60,71,55,58,19,60,69,59|64|1|0|0
+Thaddäus-Monju Momuluh|2002-02-18|24|GER|RW|268|1600|2029|right|181|||77,62,60,72,43,45,56,72|72|1|0|0
+Arne Sicker|1997-04-17|29|GER|LB|268|325|2029|left|184|||69,43,66,60,62,61,71,75|65|1|0|0
+Maximilian Großer|2001-07-23|25|GER|DM|268|475|2027|right|189|||48,51,72,60,66,66,70,66|66|1|0|0
+Stefano Russo|2000-06-29|26|GER|DM|268|550|2028|right|183|||52,57,64,65,69,67,68,66|66|1|0|0
+Leon Schneider|2000-06-19|26|GER|RB|268|400|2027|right|184|||68,48,66,64,61,66,68,69|65|1|0|0
+Benjamin Boakye|2005-03-07|21|GER|LW|268|1200|2028|right|180|||66,58,59,58,22,33,42,59|68|0|0|0
+Tim Handwerker|1998-05-19|28|GER|LB|268|475|2028|left|182|||64,51,67,68,65,62,62,73|66|1|0|0
+Isaiah Young|1998-03-30|28|USA|RW|268|725|2028|right|181|||75,59,66,68,34,47,48,65|67|1|0|0
+Leon Jensen|1997-05-19|29|GER|CM|268|325|2026|right|175|||59,54,72,68,58,51,67,65|65|1|0|0
+Marius Wörl|2004-04-05|22|GER|CM|268|3200|2027|right|178|||62,60,72,77,57,58,65,66|76|1|0|0
+Till Wegener|2005-10-25|21|GER|CM|268|2800|2027|right|180|||56,59,75,62,60,53,59,64|82|1|0|0
+Daniel Richter|2003-10-24|23|GER|DM|268|2000|2028|right|178|||63,53,70,65,65,68,63,74|74|1|0|0
+Eyyüb Yasar|1996-06-12|30|TUR|AM|268|650|2028|right|175|||63,66,69,76,39,47,65,63|69|1|0|0
+Philip Hildesheim|1998-12-01|28|GER|GK|268|550|2028|right|0|||75,65,70,58,68,61,64,44|69|1|0|0
+Mino Jäger|2000-11-13|26|GER|GK|268|325|2026|right|0|||61,74,66,55,70,64,60,45|66|1|0|0
+Marcel Lotka|2001-05-25|25|POL|GK|269|500|2027|right|190|||69,65,65,60,63,65,62,49|65|0|0|0
+King Manu|2007-07-01|19|GER|CB|269|1200|2028|right|198|||49,27,56,43,55,70,70,56|77|1|0|0
+Henry Rorig|2000-03-03|26|GER|RB|269|250|2029|left|181|||69,47,58,62,61,58,59,69|63|1|0|0
+Tim Campulka|1999-04-28|27|GER|CB|269|150|2026|right|186|||49,27,49,41,68,58,67,61|62|1|0|0
+Dominik Pelivan|1996-06-08|30|GER|CB|269|150|2026|right|185|||50,34,62,52,62,63,65,58|61|1|0|0
+Jonas Hofmann|1997-02-07|29|GER|DM|269|550|2028|right|174|||57,45,67,65,72,50,57,76|67|1|0|0
+Christian Kinsombi|1999-08-24|27|GER|LW|269|550|2028|right|177|||65,65,64,70,40,47,54,67|66|1|0|0
+Lukas Michelbrink|2005-04-15|21|LTU|CM|269|2000|2027|right|181|||46,62,65,72,54,49,58,67|76|1|0|0
+Lucas Copado|2004-01-10|22|GER|ST|269|2000|2026|right|181|||60,66,58,71,25,61,66,67|78|1|0|0
+Tolcay Ciğerci|1995-01-24|31|TUR|AM|269|225|2026|left|180|||72,59,63,66,36,49,53,59|63|1|0|0
+Moritz Hannemann|1996-05-28|30|GER|RW|269|400|2028|right|172|||78,64,64,66,31,36,53,64|67|1|0|0
+Dmytro Bohdanov|2007-03-06|19|UKR|ST|269|2250|2026|left|184|97||62,63,50,56,14,61,63,51|77|1|0|0
+Julian Guttau|1999-10-29|27|GER|DM|269|400|2027|right|180|||59,51,65,64,66,56,62,72|65|1|0|0
+Erik Engelhardt|1998-04-18|28|GER|RW|269|325|2026|right|179|||75,59,69,60,36,44,48,61|64|1|0|0
+Jannis Boziaris|2007-07-07|19|GER|AM|269|2250|2027|right|183|||58,56,62,64,36,45,52,62|79|1|0|0
+Axel Borgmann|1994-07-08|32|GER|LB|269|225|2027|left|178|||70,43,66,64,59,47,49,67|63|1|0|0
+Luca Erlein|2007-07-05|19|GER|RB|269|1300|2027|right|190|107||57,33,56,51,56,56,58,62|78|0|0|0
+Fousseny Doumbia|2005-02-23|21|MLI|CB|269|2800|2026|left|190|101||51,33,54,49,68,68,72,54|79|1|0|0
+Anderson Lucoqui|1997-07-06|29|ANG|LB|269|275|2026|left|181|||69,44,59,62,67,57,56,64|64|1|0|0
+Kevin Kratzsch|2002-06-15|24|GER|GK|269|350|2027|right|188|||67,62,66,61,64,65,64,42|66|1|0|0
+Max Böhnke|2005-02-03|21|GER|GK|269|1200|2027|right|193|||67,69,64,58,72,62,61,41|69|1|0|0
+Justin Butler|2001-03-23|25|USA|LW|269|325|2027|left|185|||58,56,64,71,25,41,55,57|62|1|0|0
+Leonardo Bittencourt|1993-12-19|33|GER|CM|269|900|2028|right|171|||67,63,83,72,62,57,68,61|71|0|0|0
+Jannis Zaydan|2005-08-19|21|GER|CB|269|2800|2026|right|184|||52,23,55,47,71,61,68,57|74|1|0|0
+Aaron Reschke|1998-12-15|28|GER|CM|269|250|2028|right|0|||55,53,68,65,60,57,63,68|63|1|0|0
+Joey Taubeneck|2006-01-02|20|GER|RB|269|950|2027|right|187|||52,45,58,62,62,60,64,64|77|1|0|0
+Hans Christian Bernat|2000-11-13|26|DEN|GK|270|225|2028|right|192|||64,60,70,59,63,63,61,47|64|1|0|0
+Sebastian Jung|1990-06-22|36|GER|RB|270|275|2029|right|179|||59,52,62,77,75,54,64,67|68|1|0|0
+Deniz Ofli|2007-03-29|19|TUR|LB|270|4000|2026|left|175|110||69,47,62,63,64,54,56,63|80|1|0|0
+Héliton|1995-11-13|31|BRA|CB|270|1000|2028|left|196|||50,33,58,51,74,78,83,62|71|0|0|0
+Kwon Hyeok-kyu|2001-03-13|25|KOR|DM|270|1000|2026|right|192|||57,54,63,60,70,73,79,68|67|0|0|0
+Santeri Väänänen|2002-01-01|24|FIN|DM|270|900|2026|right|177|||55,50,69,71,62,62,63,67|68|0|0|0
+Kevin Wiethaup|2005-02-18|21|GER|AM|270|2000|2027|right|175|||56,56,71,63,34,36,56,67|72|1|0|0
+Moritz Broschinski|2000-09-23|26|GER|ST|270|600|2026|right|190|170||66,64,53,71,25,64,72,67|65|0|0|0
+Marvin Wanitzek|1993-05-07|33|GER|CM|270|250|2026|right|179|||56,61,69,68,65,51,62,69|66|1|0|0
+Noel Eichinger|2001-08-02|25|GER|ST|270|475|2026|right|183|||71,65,52,66,27,73,70,60|66|1|0|0
+Shiō Fukuda|2004-04-08|22|JPN|ST|270|800|2026|right|178|||65,63,53,58,24,61,50,60|75|0|0|0
+Paul Scholl|2006-07-23|20|GER|CB|270|2000|2029|right|193|||51,35,52,52,66,62,62,58|80|1|0|0
+Eymen Laghrissi|2007-08-13|19|GER|RW|270|4000|2026|right|174|||68,56,61,67,32,38,41,66|78|1|0|0
+Ferdinand Gebert|1996-03-05|30|GER|GK|270|200|2028|right|188|||66,72,69,60,54,61,62,47|66|1|0|0
+Louey Ben Farhat|2006-07-19|20|GER|LW|270|1600|2029|right|175|102||72,50,59,63,20,30,41,55|75|1|0|0
+Christoph Kobald|1997-08-18|29|AUT|CB|270|225|2027|right|184|||48,39,54,54,66,65,66,60|63|1|0|0
+Tim Civeja|2002-01-04|24|ALB|CM|270|650|2026|right|180|||61,58,72,57,60,44,59,69|66|1|0|0
+Sandro Trémoulet|1999-11-18|27|MAD|CB|270|350|2026|left|190|||57,28,48,55,66,72,73,62|65|0|0|0
+Lilian Egloff|2002-08-20|24|GER|AM|270|1200|2026|right|182|||66,66,68,69,34,47,50,67|68|1|0|0
+Danyal Zor|2002-04-11|24|GER|CM|270|950|2026|right|190|||56,57,71,66,62,59,67,73|72|1|0|0
+John Davis Meyer|2000-10-11|26|GER|RW|270|400|2027|right|184|||71,63,64,65,32,50,63,60|65|1|0|0
+Marcel Franke|1993-04-05|33|GER|CB|270|400|2026|right|183|||54,37,68,58,73,70,69,59|69|1|0|0
+Robin Himmelmann|1989-02-05|37|GER|GK|270|75|2027|right|186|||69,72,62,61,59,63,65,46|66|1|0|0
+Viktor Bergh|1999-06-27|27|SWE|LB|270|400|2029|left|172|||72,44,64,67,62,49,50,73|65|1|0|0
+Rafael Pinto Pedrosa|2007-09-30|19|GER|RB|270|4000|2026|right|180|||66,43,62,61,64,61,69,69|80|1|0|0
+Jason Ponente-Ramirez|2003-12-28|22|ITA|LW|270|2000|2029|left|182|||71,60,64,66,27,45,52,74|74|1|0|0
+Niklas Sauter|2003-04-06|23|GER|GK|271|275|2029|right|186|||68,58,63,58,55,62,60,40|71|1|0|0
+Joel Abu Hanna|1998-01-22|28|ISR|CB|271|350|2029|left|184|||55,39,58,60,69,65,68,63|65|0|0|0
+Jonathan Wensing|2005-01-16|21|GER|LW|271|2800|2026|right|182|||69,70,58,64,31,49,59,61|74|1|0|0
+Bryan Henning|1995-03-16|31|GER|CM|271|225|2026|right|172|||56,54,71,67,58,49,55,57|63|1|0|0
+Daniel-Kofi Kyereh|1996-03-08|30|GHA|AM|271|100|2028|right|179|||61,60,69,71,35,39,46,61|65|0|0|0
+Leonhard Münst|2002-01-22|24|GER|ST|271|800|2027|left|183|||69,68,54,58,19,70,60,62|65|1|0|0
+Ismail Badjie|2001-12-08|25|GER|CM|271|475|2028|right|181|||60,55,69,68,63,58,64,74|66|1|0|0
+Robin Meißner|1999-10-08|27|GER|ST|271|325|2026|right|182|||72,66,57,57,24,62,59,59|64|1|0|0
+Bjarke Jacobsen|1993-08-21|33|DEN|DM|271|250|2027|right|190|||53,61,63,65,68,69,72,68|66|1|0|0
+Luca Raimund|2005-04-09|21|GER|RW|271|400|2027|left|188|||57,51,53,60,23,43,41,58|69|0|0|0
+Leon Flach|2001-02-28|25|USA|DM|271|1200|2026|left|178|||70,54,71,67,73,52,61,62|68|0|0|0
+Leon Opitz|2005-04-11|21|GER|AM|271|600|2026|left|183|98||47,52,61,61,25,42,54,49|67|0|0|0
+Theo Janotta|2006-09-07|20|GER|RB|271|950|2028|right|177|||69,39,55,50,59,45,53,64|71|1|0|0
+Adrian Beck|1997-06-09|29|GER|AM|271|1500|2027|right|186|116||69,61,75,79,43,58,63,66|71|0|0|0
+Bernd Riesselmann|1997-06-23|29|GER|RW|271|325|2027|right|176|||72,62,58,67,34,46,57,65|65|1|0|0
+Tony Lesueur|2000-08-19|26|FRA|LW|271|150|2026|right|177|||66,54,57,70,26,34,44,61|62|1|0|0
+Jannik Müller|1994-01-18|32|GER|CB|271|250|2027|right|187|||48,28,63,53,70,62,66,51|65|1|0|0
+Niklas Wiemann|2007-11-10|19|GER|RB|271|2250|2027|right|170|||69,40,54,69,58,43,46,59|76|1|0|0
+Fridolin Wagner|1997-09-23|29|GER|CM|271|275|2027|right|182|||59,52,65,65,63,52,69,71|64|1|0|0
+Robin Fabinski|1997-07-11|29|GER|LB|271|325|2027|left|188|||66,46,61,63,67,63,65,66|65|1|0|0
+Konrad Faber|1997-11-14|29|GER|CB|271|275|2029|right|179|||53,36,60,50,69,66,59,55|64|1|0|0
+Patrick Kammerbauer|1997-02-11|29|GER|DM|271|325|2026|right|174|||59,56,64,61,68,61,62,72|65|1|0|0
+Jonas Krumrey|2003-11-25|23|GER|GK|271|1200|2026|right|191|121||72,61,66,61,66,58,59,49|69|0|0|0
+Luca Böggemann|2001-10-25|25|GER|GK|271|200|2028|right|187|||63,64,65,56,65,60,64,43|64|1|0|0
+Elias Bakatukanda|2004-04-13|22|COD|CB|271|300|2027|right|193|105||45,23,51,44,59,57,59,45|68|0|0|0
+Jonathan Gómez|2003-09-01|23|USA|LB|271|800|2027|left|178|203||58,48,64,60,64,54,50,64|67|0|0|0
+Lasse Rieß|2001-07-27|25|GER|GK|272|500|2026|right|191|||70,71,63,57,61,66,61,48|67|0|0|0
+Steven van der Sloot|2002-07-06|24|NED|RB|272|1200|2027|right|175|||74,53,65,64,66,61,54,73|76|1|0|0
+Dominique Heintz|1993-08-15|33|GER|CB|272|600|2027|left|188|||53,42,63,56,73,77,76,64|71|0|0|0
+Lukas Bornschein|2006-07-24|20|GER|CB|272|2000|2027|right|198|271||50,32,51,50,59,77,68,59|73|1|0|0
+Andreas Müller|2000-07-20|26|GER|DM|272|325|2026|right|173|270||57,51,62,66,64,66,68,72|64|1|0|0
+Erik Wekesser|1997-07-03|29|GER|LB|272|650|2029|left|186|||66,51,72,70,65,61,66,75|68|1|0|0
+Jorrit Hendrix|1995-02-06|31|NED|DM|272|275|2026|left|182|||53,55,64,64,70,57,70,69|66|1|0|0
+Eric Hottmann|2000-02-08|26|GER|RW|272|800|2026|right|187|||69,66,69,68,35,60,56,70|68|1|0|0
+Philipp Förster|1995-02-04|31|GER|AM|272|325|2028|left|189|||60,64,68,71,29,46,59,69|67|1|0|0
+Lukas Eixler|2001-07-07|25|GER|LW|272|475|2028|right|183|||68,58,63,72,31,45,55,67|66|1|0|0
+Jomaine Consbruch|2002-01-26|24|GER|CM|272|950|2027|right|174|||65,58,72,70,60,42,51,67|71|1|0|0
+Tim Oberdorf|1996-08-16|30|GER|CB|272|225|2026|right|185|||51,30,56,55,64,68,65,61|63|1|0|0
+Marcel Benger|1998-07-02|28|GER|DM|272|475|2026|right|188|||57,52,68,68,62,65,76,74|66|1|0|0
+Louis Lord|2001-08-04|25|GER|GK|272|150|2027|left|190|||58,61,60,62,61,65,60,41|61|1|0|0
+Filimon Gerezgiher|2000-07-04|26|ERI|LW|272|800|2029|left|193|||69,68,67,69,26,59,63,67|68|1|0|0
+Fabian Schleusener|1991-10-24|35|GER|ST|272|250|2026|right|186|||64,73,59,68,26,59,67,62|68|1|0|0
+Matthias Zimmermann|1992-06-16|34|GER|RB|272|225|2029|right|177|||58,53,66,68,73,61,68,68|67|1|0|0
+Sascha Risch|2000-04-13|26|GER|LB|272|550|2029|left|175|||71,44,66,72,61,50,45,79|66|1|0|0
+Kilian Sauck|2006-11-18|20|GER|RW|272|3200|2027|right|175|||68,60,62,66,29,34,43,64|76|1|0|0
+Hamza Anhari|2004-01-30|22|MAR|AM|272|2000|2029|right|178|||73,63,62,70,32,42,55,65|76|1|0|0
+Milán Czakó|2006-01-25|20|HUN|GK|272|400|2026|right|192|||65,57,60,50,62,64,63,33|75|1|0|0
+Noah Egouli|2003-08-09|23|GER|CB|272|2000|2029|right|190|||56,40,59,51,70,72,70,58|71|1|0|0
+Morten Behrens|1997-04-01|29|GER|GK|273|225|2027|right|193|||67,62,67,56,69,64,58,47|65|1|0|0
+Tim Dietrich|2001-07-08|25|GER|RB|273|250|2028|right|182|||63,49,63,54,68,57,61,67|63|1|0|0
+Antonio Tikvić|2004-04-21|22|CRO|CB|273|700|2027|left|195|||53,37,52,46,60,67,59,54|70|0|0|0
+Wesley Adeh|2007-01-08|19|GER|DM|273|250|2026|right|187|98||48,42,56,46,55,54,49,57|72|0|0|0
+Joshua Mees|1996-04-15|30|GER|LW|273|150|2029|left|180|||59,58,64,69,29,38,49,58|62|1|0|0
+Marvin Schulz|1995-01-15|31|GER|RW|273|700|2028|right|186|||77,68,68,68,37,51,52,67|69|0|0|0
+Oscar Vilhelmsson|2003-10-02|23|SWE|ST|273|1200|2027|left|188|||70,64,51,67,32,68,68,69|71|1|0|0
+Charalambos Makridis|1996-07-05|30|GER|LW|273|275|2027|left|180|||69,61,66,65,33,45,51,62|65|1|0|0
+Simon Scherder|1993-04-02|33|GER|CB|273|200|2028|right|189|||51,28,64,50,69,64,64,51|64|1|0|0
+Torge Paetow|1995-08-14|31|GER|CB|273|250|2027|right|188|||65,36,51,49,69,60,68,66|64|1|0|0
+Mika Stuhlmacher|2001-02-14|25|GER|CM|273|325|2027|right|184|||49,48,74,67,53,50,66,66|64|1|0|0
+Mikail Demirhan|2004-12-27|21|GER|CM|273|1600|2026|right|176|||66,53,64,69,57,49,56,64|73|1|0|0
+Ryan Johansson|2001-02-15|25|IRL|RB|273|325|2026|right|186|||65,54,55,67,65,55,62,71|64|1|0|0
+Rico Preißinger|1996-07-21|30|GER|DM|273|350|2027|right|185|||56,55,62,60,65,74,78,73|66|1|0|0
+Malik Batmaz|2000-03-17|26|TUR|ST|273|325|2026|right|178|||64,65,57,68,27,62,63,58|64|1|0|0
+Luca Bolay|2003-09-03|23|GER|CB|273|800|2028|right|185|||55,33,63,57,67,60,63,59|69|1|0|0
+Felix Higl|1997-01-08|29|GER|ST|273|325|2027|right|194|||67,68,53,60,18,68,67,62|65|1|0|0
+Niklas Varelmann|2004-01-11|22|GER|RB|273|1200|2029|right|186|||62,40,59,62,62,62,61,68|67|1|0|0
+Matthis Harsman|1999-10-08|27|GER|GK|273|275|2027|right|190|||67,63,62,62,75,71,62,55|66|1|0|0
+Paul Ervens|2001-07-12|25|GER|GK|273|250|2029|right|185|||69,66,65,64,57,59,62,46|65|1|0|0
+Romario Rösch|1999-07-01|27|GER|AM|273|250|2026|right|182|||55,64,68,62,39,51,62,57|63|1|0|0
+Samuel Althaus|2005-05-16|21|GER|CM|273|4000|2027|right|169|||68,61,67,74,54,49,57,73|80|1|0|0
+Florian Escales|1996-02-03|30|FRA|GK|274|75|2027|right|184|||65,62,67,63,55,58,60,41|63|1|0|0
+Ahmed Kashi|1988-11-18|38|ALG|DM|274|150|2027|right|178|||62,51,69,64,66,54,67,74|66|1|0|0
+François Lajugie|1996-05-31|30|FRA|CB|274|275|2027|left|190|||50,37,51,50,71,66,64,58|64|1|0|0
+Alan Mondesir|2001-06-21|25|FRA|RW|274|250|2028|right|183|||72,62,56,63,27,42,52,58|63|1|0|0
+Alexis Casadei|2002-11-08|24|FRA|CM|274|475|2029|right|0|||56,63,64,69,58,49,62,68|64|1|0|0
+Thibault Rambaud|1997-04-19|29|FRA|RW|274|400|2028|right|192|||72,69,59,65,37,52,58,66|66|1|0|0
+Souleymane Fofana|2005-06-02|21|CIV|AM|274|2000|2027|right|177|||66,60,63,68,34,36,56,58|75|1|0|0
+Kadan Young|2006-01-19|20|ENG|LW|274|200|2026|right|176|1||58,51,48,57,15,33,36,50|69|0|0|0
+Mohamed Koné|2003-08-09|23|CIV|CM|274|475|2027|right|0|||57,55,69,57,52,46,58,67|70|1|0|0
+Pascal Mozie|2008-05-06|18|POL|DM|274|600|2026|left|186|||52,41,53,47,58,46,52,56|79|0|0|0
+Thomas Callens|1998-09-06|28|FRA|GK|274|150|2028|left|182|||66,69,65,61,58,55,59,46|64|1|0|0
+Zépiqueno Redmond|2006-06-22|20|NED|ST|274|2000|2029|right|184|1||68,58,55,62,20,56,67,55|73|1|0|0
+Kilyan Jusseron-Veniere|2004-01-25|22|FRA|AM|274|800|2027|left|174|||62,56,62,69,32,36,44,59|75|1|0|0
+Adam Yahi|2004-10-01|22|FRA|ST|274|1600|2028|right|189|||60,64,53,68,16,66,67,61|76|1|0|0
+Esteban Marre|2005-01-25|21|FRA|CB|274|2000|2027|right|197|||50,23,53,43,66,68,67,50|78|1|0|0
+Clément Billemaz|1998-09-22|28|FRA|LW|274|325|2026|left|175|||67,62,70,62,31,42,48,65|64|1|0|0
+Nolan Ferro|2001-06-17|25|FRA|CM|274|325|2028|right|0|||58,56,67,63,57,53,58,64|62|1|0|0
+Paul Venot|2001-05-20|25|FRA|CM|274|325|2028|right|0|||51,52,66,65,61,49,54,68|62|1|0|0
+Jonathan Do Marcolino|2006-05-10|20|GAB|LB|274|3200|2026|left|186|||62,45,59,65,67,65,58,66|77|1|0|0
+Julien Kouadio|1999-09-22|27|CTA|CB|274|550|2028|right|175|||61,32,63,51,69,59,73,61|66|1|0|0
+Antoine Larose|2001-06-26|25|FRA|ST|274|475|2026|right|184|||71,65,55,66,32,66,66,62|66|1|0|0
+Matéo Gonzalez|2007-09-14|19|FRA|GK|274|400|2029|right|195|||58,57,59,51,63,61,53,40|78|1|0|0
+David Oduro|2006-06-12|20|GHA|LB|274|3200|2028|left|174|||69,37,65,62,63,44,48,66|76|1|0|0
+Esteban Riou|2001-06-25|25|FRA|CB|274|325|2029|right|0|||59,37,53,41,70,60,67,67|64|1|0|0
+Thibault Delphis|2001-05-07|25|FRA|CB|274|400|2028|right|185|||55,33,53,49,73,58,66,55|65|1|0|0
+Moïse Sahi Dion|2001-12-20|25|CIV|ST|274|700|2028|left|175|||73,67,62,65,29,62,68,64|67|0|0|0
+Xavier Lenogue|1996-12-27|29|MTQ|GK|275|225|2026|right|194|||62,67,64,65,68,65,60,43|65|1|0|0
+Jonathan Kapenga|2001-03-02|25|FRA|CB|275|325|2028|right|0|||54,36,58,49,69,59,68,57|64|1|0|0
+Aymane Nassiri|2001-03-26|25|FRA|RW|275|450|2029|right|167|||69,57,54,63,20,29,38,66|61|1|0|0
+Jonas Martin|1990-04-09|36|FRA|DM|275|300|2028|right|184|||49,60,73,67,72,69,77,62|69|0|0|0
+Martin Lecolier|2005-02-16|21|FRA|ST|275|1600|2028|right|186|||60,67,47,63,20,54,62,59|78|1|0|0
+Abdel Hbouch|2001-10-21|25|FRA|CM|275|325|2028|left|179|||63,58,63,71,56,48,63,75|64|1|0|0
+Noah Fatar|2007-09-22|19|FRA|RW|275|4000|2026|left|170|||70,61,56,67,23,29,39,58|81|1|0|0
+Julien Boyer|1998-04-10|28|FRA|LB|275|950|2027|left|176|||66,49,71,68,68,56,60,73|68|1|0|0
+Ludéric Etonde|2000-08-30|26|FRA|ST|275|325|2027|right|190|||66,66,61,62,24,62,65,60|64|1|0|0
+Joffrey Bultel|2001-06-27|25|FRA|AM|275|325|2027|right|175|||64,55,67,63,34,49,47,64|62|1|0|0
+Adrien Pinot|2001-05-06|25|FRA|CB|275|400|2028|right|194|||50,36,58,47,67,72,72,60|65|1|0|0
+Ibrahim Koné|1989-12-05|37|GUI|GK|275|50|2028|left|190|||67,68,60,54,58,62,56,46|63|1|0|0
+Benjamin Bešić|2007-08-03|19|BIH|LW|275|1200|2029|right|180|||62,54,60,63,26,45,48,54|78|1|0|0
+Demba Thiam|1989-12-02|37|FRA|LB|275|150|2027|left|179|||66,51,66,67,62,68,59,73|65|1|0|0
+Nolan Binet|2001-03-05|25|FRA|CM|275|350|2026|left|0|||51,48,66,58,50,44,65,74|60|1|0|0
+Théo Brusco|2001-06-03|25|FRA|CB|275|450|2026|right|0|||49,33,54,47,66,61,63,51|61|1|0|0
+Aurélien Platret|2003-12-12|23|FRA|RB|275|800|2026|right|185|||57,42,64,60,65,51,67,73|66|1|0|0
+Sonny Duflos|2001-10-21|25|FRA|CB|275|325|2029|left|194|||58,34,61,50,62,70,73,63|64|1|0|0
+Louis Siliadin|2001-09-28|25|FRA|CB|275|450|2029|right|0|||53,42,49,47,65,62,64,57|61|1|0|0
+Antoine Kerriou|2001-02-21|25|FRA|CB|275|250|2026|right|189|||62,34,57,43,63,65,71,54|63|1|0|0
+Oscar Lenne|2006-09-09|20|FRA|LB|275|1200|2029|left|183|||59,40,56,55,65,55,51,52|76|1|0|0
+Sohan Paillard|2001-12-02|25|FRA|DM|275|450|2026|right|180|||54,42,63,64,63,52,64,58|61|1|0|0
+Mathieu Mion|2003-04-02|23|FRA|RB|275|800|2026|right|178|||61,38,61,66,65,59,53,66|71|1|0|0
+Théo Epailly|1999-02-10|27|FRA|LW|275|400|2026|right|178|||68,65,69,64,34,40,51,63|65|0|0|0
+Zoran Moco|2003-06-27|23|GLP|RB|275|475|2027|right|181|||58,37,61,59,62,57,63,73|67|1|0|0
+Blondy Nna Noukeu|2001-09-17|25|CMR|GK|275|200|2028|right|195|||68,60,65,52,65,57,59,52|64|1|0|0
+Teddy Bartouche|1997-11-12|29|GLP|GK|276|325|2026|left|178|||64,71,73,63,63,63,70,49|67|1|0|0
+Erwin Koffi|1995-01-10|31|FRA|RB|276|325|2026|right|175|||72,45,67,64,68,51,57,73|67|1|0|0
+Jérémie Matumona|2001-05-18|25|FRA|CB|276|250|2027|right|0|||57,36,58,54,64,65,68,62|63|1|0|0
+Dylan Louiserre|1995-02-02|31|FRA|DM|276|325|2029|right|172|||61,51,72,64,65,55,64,76|67|1|0|0
+Tuomas Ollila|2000-04-25|26|FIN|LB|276|400|2026|left|175|||60,45,62,68,69,50,63,63|64|0|0|0
+Darly Nlandu|2000-07-14|26|FRA|CM|276|200|2026|left|173|||59,57,69,68,61,49,57,61|64|0|0|0
+Donatien Gomis|1994-11-07|32|SEN|CB|276|275|2027|right|188|||46,30,59,47,72,69,67,52|66|1|0|0
+Florent Sanchez Da Silva|2003-04-02|23|FRA|CM|276|950|2026|right|178|||55,54,70,63,60,54,64,69|69|1|0|0
+Amine Hemia|1998-01-22|28|FRA|AM|276|325|2027|left|178|||67,62,69,65,33,46,52,55|64|1|0|0
+Teddy Averlant|1999-10-02|27|GAB|LW|276|400|2026|left|180|||74,59,58,68,35,42,61,65|65|1|0|0
+Adrián Ortolá|1993-08-20|33|ESP|GK|276|125|2028|left|187|||69,66,64,59,64,67,60,47|66|1|0|0
+Amadou Samoura|2003-11-21|23|FRA|ST|276|2400|2026|right|188|||62,70,60,65,27,72,77,65|73|1|0|0
+Stanislas Kielt|2002-06-03|24|FRA|RW|276|650|2026|right|171|||66,62,67,64,42,38,48,63|64|1|0|0
+Samir Ben Brahim|2003-01-22|23|FRA|DM|276|1200|2028|left|184|||50,54,70,59,65,64,64,67|73|1|0|0
+Tanguy Ahile|2001-05-13|25|FRA|AM|276|475|2028|right|180|||65,64,66,71,38,47,52,62|66|1|0|0
+Brandon Bokangu|2002-01-28|24|COD|ST|276|650|2028|left|184|||66,62,61,65,29,68,70,66|70|1|0|0
+Jasser Chamakh|2005-10-16|21|FRA|CM|276|2000|2026|right|190|||55,58,63,66,56,60,62,75|77|1|0|0
+Jeovanni Dianganga|2001-04-11|25|BEL|CB|276|475|2027|right|0|||55,33,56,58,72,64,65,64|66|1|0|0
+Tom Ducrocq|1999-08-25|27|FRA|CM|276|550|2026|right|176|||64,58,70,69,58,50,61,75|66|1|0|0
+Gautier Ott|2002-01-07|24|FRA|LW|276|800|2027|right|175|||68,58,62,71,24,37,43,62|70|1|0|0
+Joël Matondo|2001-11-19|25|FRA|DM|276|475|2027|right|189|||60,56,63,63,65,66,78,70|66|1|0|0
+Ibrahima Diakité|2001-10-01|25|FRA|RB|276|475|2028|right|180|||73,54,61,68,64,54,58,68|66|1|0|0
+Nathan Fondja|2002-08-24|24|FRA|LB|276|650|2027|left|175|||67,44,61,70,61,59,60,72|68|1|0|0
+Albin Demouchy|2001-05-01|25|FRA|CB|276|325|2027|right|183|||60,34,63,53,68,62,60,60|64|1|0|0
+Vimoj Muntu Wa Mungu|2001-09-18|25|FRA|CB|276|325|2026|right|0|||52,35,58,57,63,71,71,48|64|1|0|0
+Noah Marec|2007-08-19|19|FRA|GK|276|475|2026|right|0|||69,60,58,53,53,53,55,36|76|1|0|0
+Quentin Braat|1997-07-06|29|FRA|GK|277|150|2026|right|193|||66,56,68,61,66,67,62,42|64|1|0|0
+Raphaël Lipinski|2002-07-30|24|FRA|LB|277|800|2029|left|181|||70,48,63,68,63,62,63,64|72|1|0|0
+Mathis Magnin|2003-07-18|23|SUI|CB|277|800|2026|left|185|||57,36,61,56,67,58,64,52|70|1|0|0
+Mohamed Sylla|2006-09-03|20|FRA|RB|277|2000|2026|right|178|||63,39,53,63,63,46,55,68|78|1|0|0
+Jordan Mendes|2004-03-07|22|CPV|DM|277|1200|2027|right|180|||51,48,65,58,63,61,68,69|69|1|0|0
+Kenny Nagera|2002-02-21|24|FRA|ST|277|950|2029|right|177|||69,70,55,61,27,65,63,53|70|1|0|0
+Damjan Pavlović|2001-07-09|25|SRB|DM|277|350|2026|right|179|||58,49,62,59,66,57,61,69|63|0|0|0
+Nachon Nsingi|2001-04-24|25|BEL|ST|277|300|2026|right|176|||68,62,59,66,25,62,63,65|64|0|0|0
+Mathis Saka|2006-09-20|20|FRA|AM|277|150|2028|right|172|144||54,46,58,54,17,38,34,46|66|0|0|0
+Mathis Touho|2004-11-24|22|FRA|RW|277|1600|2027|right|185|||69,67,64,62,28,49,51,58|74|1|0|0
+Corentin Issanchou|2003-05-17|23|FRA|RW|277|650|2027|right|170|||69,58,62,62,27,39,41,66|72|1|0|0
+Jean Lambert Evans|1998-12-17|28|FRA|CB|277|400|2027|right|180|||59,35,58,55,72,60,62,63|65|1|0|0
+Lucas Margueron|2001-05-06|25|FRA|GK|277|200|2027|right|189|||65,62,58,54,66,62,62,46|63|1|0|0
+Dylan Vangi|2006-10-28|20|FRA|CB|277|950|2026|right|180|||63,29,58,40,61,58,59,54|77|1|0|0
+Hermann Tebily|2002-01-24|24|FRA|LW|277|800|2028|right|183|||67,58,58,73,30,42,52,69|72|1|0|0
+Ryan Ponti|1998-06-22|28|MAD|LB|277|250|2027|left|185|||68,44,61,57,62,63,60,69|63|1|0|0
+Kélian Nsona|2002-05-11|24|FRA|LW|277|600|2026|right|189|||69,59,62,69,32,39,53,60|69|0|0|0
+Octave Joly|2001-07-07|25|FRA|CM|277|325|2028|right|0|||58,57,68,66,53,47,61,63|62|1|0|0
+Cheick Doumbia|2001-10-17|25|MLI|RB|277|450|2029|right|178|||63,44,55,66,66,50,58,56|61|1|0|0
+Loni Laurent|2002-09-22|24|FRA|CB|277|600|2027|right|185|||48,37,54,51,66,62,63,62|62|1|0|0
+Marco Essimi|1999-02-18|27|FRA|LW|277|550|2029|left|182|||68,59,70,68,32,57,55,66|66|1|0|0
+Steven Luyambula|2001-04-14|25|FRA|CB|277|325|2028|left|185|||56,34,44,47,74,58,67,57|64|1|0|0
+Antonin Cartillier|2004-06-23|22|FRA|LB|277|2400|2026|left|176|||67,47,64,64,67,58,63,70|75|1|0|0
+Enzo Crombez|2002-09-05|24|FRA|GK|277|200|2029|left|187|||67,63,60,60,60,56,62,37|63|1|0|0
+Yanis Dahalani|2004-06-03|22|FRA|CM|277|1600|2026|right|181|||53,64,72,62,57,54,60,65|73|1|0|0
+Théo De Percin|2001-02-02|25|FRA|GK|278|400|2028|right|185|129||67,70,67,60,57,62,56,39|65|0|0|0
+Noah Zilliox|2001-06-01|25|FRA|CB|278|325|2026|right|0|||58,34,60,54,61,65,70,62|62|1|0|0
+Hamidou Makalou|2006-07-15|20|MLI|DM|278|1000|2028|right|164|||54,42,57,55,54,55,59,57|74|0|0|0
+Anthony Roncaglia|2000-08-30|26|FRA|CB|278|550|2027|left|180|||60,38,56,56,72,63,65,60|66|1|0|0
+Clément Rodrigues|2000-12-04|26|FRA|ST|278|325|2027|right|184|||58,67,55,62,23,66,68,63|64|1|0|0
+Félix Tomi|2000-08-31|26|FRA|AM|278|550|2026|right|181|||70,57,72,66,35,47,53,66|66|1|0|0
+Alexandre Zaouai|2004-05-14|22|CIV|CM|278|800|2026|right|183|||43,57,68,58,61,55,59,62|70|1|0|0
+Maxime Blé|2003-09-02|23|FRA|LW|278|800|2027|right|182|||63,62,66,64,33,44,50,54|67|1|0|0
+Lakhdar Belal|2006-04-12|20|FRA|AM|278|800|2026|right|181|||57,48,61,63,20,39,40,46|72|1|0|0
+Cléo Mélières|2005-08-14|21|FRA|RB|278|2000|2026|right|175|148||68,48,54,64,63,61,61,72|74|1|0|0
+Daouda Tamba|2003-02-27|23|SEN|ST|278|475|2026|right|190|||55,62,58,58,21,68,70,60|70|1|0|0
+Sacha Contena|2001-09-03|25|FRA|GK|278|200|2027|right|183|||62,61,63,53,61,59,59,42|62|1|0|0
+Joachim Eickmayer|1993-01-11|33|FRA|DM|278|200|2027|right|178|||57,56,61,65,67,54,68,63|64|1|0|0
+Ruben Beliandjou|2001-10-09|25|FRA|RW|278|400|2027|right|182|||70,63,57,69,30,41,55,56|65|1|0|0
+Gustave Akueson|1995-12-20|31|TOG|CB|278|325|2027|right|190|||53,29,59,46,71,73,70,58|67|1|0|0
+Nassim Douce Boumaza|2003-04-05|23|FRA|RB|278|650|2029|right|176|||65,36,69,62,60,53,55,64|68|1|0|0
+Isaac Monnier|2006-09-09|20|FRA|LB|278|1200|2028|left|184|135||59,42,54,56,62,55,51,63|76|1|0|0
+Erawan Garnier|2006-01-05|20|THA|RW|278|200|2026|right|182|||60,46,54,56,26,45,48,53|69|0|0|0
+Dramane Diarra|2002-07-19|24|MLI|CM|278|600|2027|right|184|||63,51,65,65,54,56,60,69|64|1|0|0
+Matteo Petrignani|2005-11-08|21|FRA|CM|278|1200|2028|right|191|||54,51,65,58,53,52,63,68|72|1|0|0
+Mohamed Boumaaoui|2001-06-02|25|FRA|LW|278|450|2027|left|182|||57,60,63,67,26,47,53,56|61|1|0|0
+Luca Pausé|2007-08-13|19|FRA|GK|278|475|2027|right|194|||63,64,58,54,62,55,55,40|76|1|0|0
+Victor Delins|2001-06-25|25|FRA|GK|279|200|2026|right|193|||59,67,61,56,61,60,57,37|62|1|0|0
+Adrien Julloux|2001-05-24|25|FRA|RB|279|325|2027|right|187|||65,41,63,62,60,55,63,69|62|1|0|0
+Keny Mbala|2001-05-10|25|FRA|CB|279|325|2027|right|190|||41,35,57,49,63,71,67,64|62|1|0|0
+Thomas Monconduit|1991-02-10|35|FRA|DM|279|150|2027|right|184|||53,52,59,63,65,64,67,68|63|1|0|0
+Gatien Foll|2002-01-17|24|FRA|AM|279|650|2026|right|184|||60,59,69,68,36,52,57,60|69|1|0|0
+Ćazim Suljić|1996-10-29|30|BIH|CM|279|350|2026|right|178|||56,55,74,65,63,51,56,70|66|1|0|0
+Anthony Ribelin|1996-04-08|30|FRA|RW|279|275|2027|right|177|||75,53,64,65,37,41,44,65|64|1|0|0
+Mathis Colin|2001-08-04|25|FRA|LW|279|250|2026|right|171|||68,54,63,68,25,30,46,67|63|1|0|0
+Calvin Obin|2003-08-12|23|FRA|GK|279|400|2028|right|191|||61,68,65,51,64,62,61,39|71|1|0|0
+Alexis Giacomini|2003-12-19|23|FRA|AM|279|650|2027|right|178|||61,60,61,68,30,42,54,58|71|1|0|0
+Messy Manitu|2005-10-07|21|COD|CM|279|1600|2027|right|175|||63,53,66,71,52,52,58,61|74|1|0|0
+Lucas Llort|2004-09-11|22|FRA|LB|279|650|2027|left|178|||59,42,61,59,65,51,53,61|69|1|0|0
+Rémy Boissier|1994-02-22|32|FRA|CB|279|200|2028|right|178|||49,33,66,52,66,63,68,54|64|1|0|0
+Nolan Hérissé|2001-10-01|25|FRA|CM|279|250|2028|right|174|||62,54,69,67,56,52,60,60|63|1|0|0
+Enzo Somon|2006-03-15|20|FRA|DM|279|650|2026|left|180|||44,43,56,52,58,52,64,61|72|1|0|0
+Enzo Genton|2006-03-31|20|FRA|CB|279|1600|2029|right|188|135||55,29,55,47,63,58,61,52|76|1|0|0
+Christ Letono|2001-07-13|25|CMR|RW|279|325|2027|right|171|||66,62,58,65,32,39,44,58|62|1|0|0
+Ely Julien|2001-08-09|25|FRA|LW|279|325|2029|left|171|||70,52,61,64,31,34,52,61|62|1|0|0
+Amine Chabane|2006-08-15|20|MAR|CB|279|2000|2027|right|191|||50,28,54,51,60,66,74,57|76|1|0|0
+Yannick Pandor|2001-05-01|25|COM|GK|279|400|2026|left|192|||68,65,66,56,75,60,59,46|67|0|0|0
+Nathan Talbot|2003-08-08|23|FRA|RB|279|1200|2028|right|175|||74,47,60,66,63,49,54,69|71|1|0|0
+Yanis Rafii|2005-01-28|21|FRA|ST|279|2000|2026|right|182|||64,65,58,63,24,60,60,59|74|1|0|0
+Marcos Lavín|1996-09-02|30|ESP|GK|280|275|2028|right|187|||64,75,70,63,69,66,64,55|68|1|0|0
+Nikos Michelis|2001-03-23|25|GRE|CB|280|400|2026|left|192|||60,19,56,55,66,71,71,58|65|1|0|0
+Miguel Ángel Brau|2001-12-27|24|ESP|LB|280|2400|2026|left|183|6||69,44,65,72,74,69,67,68|77|1|0|0
+Pedro Barcelos|1996-01-19|30|BRA|CB|280|400|2027|left|188|||57,37,62,56,70,66,72,64|67|1|0|0
+André Ceitil|1995-03-11|31|POR|DM|280|275|2026|right|184|||50,57,59,64,73,56,69,73|66|1|0|0
+Luís Silva|1992-09-29|34|POR|CM|280|75|2027|left|184|||42,57,78,67,56,54,62,63|65|0|0|0
+Cihan Kahraman|1998-10-08|28|TUR|AM|280|475|2029|right|175|||69,65,67,70,32,46,48,64|66|1|0|0
+Mohamed Bouldini|1995-11-27|31|MAR|ST|280|250|2026|right|187|||65,64,60,62,25,64,65,59|64|1|0|0
+Álvaro Zamora|2002-03-09|24|CRC|LW|280|1300|2029|right|180|||68,60,63,74,33,43,54,66|76|0|0|0
+Juan Soriano|1997-08-23|29|ESP|GK|280|1000|2026|right|185|||65,73,73,64,69,70,72,57|69|0|0|0
+Soufiane Messeguem|2001-02-05|25|GER|CM|280|400|2029|right|180|||66,64,67,70,54,51,56,72|65|1|0|0
+Valery Fernández|1999-11-23|27|ESP|RW|280|1000|2027|right|179|||74,64,64,69,38,46,59,74|68|0|0|0
+Cristian Ferreira|1999-09-12|27|ARG|CM|280|225|2027|right|172|||65,56,71,69,57,52,53,59|64|0|0|0
+Tomás Domingos|1999-05-01|27|POR|RB|280|325|2028|right|175|||72,48,61,65,65,45,53,65|64|1|0|0
+Nils Mortimer|2001-06-11|25|ESP|RW|280|400|2027|left|178|||77,63,55,66,30,43,55,55|65|1|0|0
+Andro Babić|2004-09-08|22|CRO|DM|280|1600|2029|right|181|||48,46,68,60,65,59,66,65|73|1|0|0
+João Guilherme|2000-10-30|26|BRA|LW|280|725|2026|left|180|||69,59,70,72,34,40,51,60|67|1|0|0
+André Clóvis|1997-11-21|29|BRA|ST|280|650|2027|right|186|||66,70,60,71,22,63,68,61|68|1|0|0
+Anthony Correia|1999-09-06|27|FRA|CB|280|650|2028|right|185|||60,35,60,52,74,61,66,69|67|1|0|0
+Rúben Pereira|1998-04-19|28|POR|CB|280|725|2027|right|193|||62,45,58,59,68,67,72,70|67|1|0|0
+Alejandro Mestanza|2004-12-07|22|ESP|AM|280|3200|2026|right|177|||64,65,71,70,33,53,53,62|74|1|0|0
+Gustavo Costa|2005-09-15|21|POR|LB|280|4000|2027|left|180|||67,52,61,69,67,57,65,72|82|1|0|0
+Igor Milioransa|1996-09-12|30|BRA|CB|280|275|2028|right|185|||61,39,59,55,69,63,68,58|65|1|0|0
+Robinho|1997-07-31|29|POR|RB|280|550|2027|right|171|||69,47,59,67,72,60,65,71|67|1|0|0
+Paulinho|1999-09-21|27|POR|ST|280|650|2027|right|186|||75,66,63,69,32,63,62,67|67|1|0|0
+Ewerton|1998-05-07|28|BRA|GK|280|250|2027|right|190|||63,72,66,63,68,60,68,47|66|1|0|0
+Nabil Touaizi|2001-02-01|25|MAR|RW|281|800|2027|right|183|||66,63,64,73,35,60,57,65|67|0|0|0
+Julián Martínez|2003-12-01|23|HON|CB|281|500|2028|left|185|||53,30,50,43,66,58,63,57|72|0|0|0
+Yaya Bojang|2004-09-10|22|GAM|CB|281|800|2026|right|192|||49,36,47,46,63,66,72,61|73|0|0|0
+Sabit Abdulai|1999-05-11|27|GHA|DM|281|700|2027|right|185|||58,63,68,69,69,62,74,61|67|0|0|0
+Davy Gui|2006-06-15|20|CIV|CM|281|600|2027|right|185|||53,48,61,59,51,52,63,53|71|0|0|0
+Vasco Moreira|2001-05-07|25|POR|DM|281|1000|2027|right|180|||67,49,64,61,68,65,82,69|67|0|0|0
+Vivaldo Semedo|2005-01-28|21|POR|ST|281|75|2029|left|192|29||53,47,44,46,14,52,57,49|60|1|0|0
+Chiquinho|2000-02-05|26|POR|LW|281|5000|2027|right|179|||79,72,70,74,42,53,68,73|74|0|0|0
+Cédric Nuozzi|2006-01-30|20|BEL|LW|281|800|2027|right|177|||61,48,47,66,21,30,37,48|74|0|0|0
+Isaac James|2004-08-28|22|NGA|LB|281|600|2026|left|175|||63,39,58,57,55,61,57,65|71|0|0|0
+Steven Baseya|2005-01-14|21|FRA|CB|281|400|2027|right|189|||46,20,50,45,59,55,60,50|72|0|0|0
+Zakaria Kassary|2006-01-25|20|MAR|CM|281|150|2028|right|178|||44,44,63,54,39,38,37,58|65|0|0|0
+Dawda Camara|2002-11-04|24|MTN|ST|281|1000|2026|right|190|||66,64,60,69,33,72,69,56|69|0|0|0
+Diogo Spencer|2004-04-17|22|POR|RB|281|900|2027|right|178|||65,37,53,61,66,42,58,62|71|0|0|0
+Sergi Gómez|1992-03-28|34|ESP|CB|281|300|2026|right|185|||52,37,62,58,73,69,65,55|67|0|0|0
+Figueiredo|2001-08-14|25|BRA|LW|281|4000|2027|right|178|||75,74,70,73,33,48,50,64|72|0|0|0
+André Paulo|1996-12-18|30|POR|GK|281|100|2026|right|188|||68,63,68,63,68,60,67,45|66|0|0|0
+Ian Luccas|2003-02-11|23|BRA|DM|281|75|2026|right|184|||39,38,56,57,53,53,51,58|61|1|0|0
+Matheus França|2004-04-01|22|BRA|AM|281|6000|2028|right|178|7||72,66,71,71,39,45,58,62|82|0|0|0
+Toni Tamarit|2005-11-22|21|ESP|RB|281|75|2029|right|187|||54,34,41,45,50,45,50,54|61|1|0|0
+Matheus Mendes|1999-03-10|27|BRA|GK|281|600|2027|right|194|||69,70,66,61,68,59,67,47|67|0|0|0
+Bastien Meupiyou|2006-03-19|20|FRA|CB|281|7000|2027|left|191|||55,35,61,55,74,63,65,61|78|0|0|0
+Rayan Lucas|2005-01-03|21|BRA|DM|281|50|2028|right|185|||36,34,44,47,59,42,57,57|63|1|0|0
+Francisco Chissumba|2005-05-29|21|POR|LB|281|5000|2027|left|180|176||68,49,64,70,65,49,56,73|75|0|0|0
+Jhonatan|1991-05-08|35|BRA|GK|281|200|2026|right|189|||69,72,68,62,69,69,71,46|69|0|0|0
+Zé Rafael|1993-06-16|33|BRA|CM|281|1500|2027|right|175|||65,69,85,78,62,61,60,73|74|0|0|0
+Jakub Vinarčík|2005-07-11|21|SVK|GK|282|300|2027|right|202|||50,62,56,56,63,56,54,40|64|0|0|0
+Leo Shahar|2007-03-18|19|ENG|RB|282|75|2029|right|178|16||52,24,46,46,47,47,39,44|63|1|0|0
+José Fontán|2000-02-11|26|ESP|CB|282|1800|2026|left|183|||60,34,62,62,73,77,68,61|70|0|0|0
+Diogo Monteiro|2005-01-28|21|POR|CB|282|300|2027|right|184|||50,21,45,47,56,56,58,47|67|0|0|0
+Boris Popović|2000-02-26|26|SRB|CB|282|1000|2027|right|189|||57,42,59,61,68,73,77,63|68|0|0|0
+Espen van Ee|2003-07-05|23|NED|CM|282|1200|2028|right|179|||49,54,70,72,57,55,56,63|70|0|0|0
+Naïs Djouahra|1999-11-23|27|FRA|LW|282|1500|2026|right|171|||76,68,70,67,30,42,61,66|69|0|0|0
+Taichi Fukui|2004-07-15|22|JPN|CM|282|5000|2027|right|177|||72,63,71,68,60,54,64,78|75|0|0|0
+Fally Mayulu|2002-07-15|24|FRA|ST|282|1500|2028|right|193|||68,70,56,57,22,61,80,65|70|0|0|0
+Pablo Gozálbez|2001-04-30|25|ESP|AM|282|700|2028|right|170|||69,65,69,69,42,47,55,62|67|0|0|0
+Miguel Puche|2001-04-30|25|ESP|LW|282|400|2027|right|179|||72,57,60,69,35,43,59,66|65|0|0|0
+Ignacio de Arruabarrena|1997-01-16|29|URU|GK|282|1000|2027|right|186|||64,76,76,69,65,68,67,53|70|0|0|0
+Lee Hyun-ju|2003-02-07|23|KOR|AM|282|2500|2027|right|172|||73,63,68,74,45,34,49,66|74|0|0|0
+Javi Sánchez|1997-03-14|29|ESP|CB|282|800|2026|right|189|||49,36,55,61,72,71,69,62|67|0|0|0
+Iván Barbero|1998-08-17|28|ESP|ST|282|1000|2026|right|187|||70,69,61,65,27,70,68,64|68|0|0|0
+Orest Lebedenko|1998-09-23|28|UKR|LB|282|500|2027|left|174|||67,43,66,66,67,50,64,69|66|0|0|0
+Alfonso Trezza|1999-06-22|27|URU|RW|282|1500|2026|right|166|||76,63,67,74,41,33,51,67|70|0|0|0
+Gabriel Rukavina|2004-01-16|22|CRO|LW|282|500|2027|right|180|||63,59,47,62,23,38,50,60|70|0|0|0
+Mateo Flores|2004-04-07|22|ESP|CM|282|1000|2028|left|178|||54,58,64,67,61,44,55,58|70|0|0|0
+Dylan Nandín|2002-02-28|24|URU|ST|282|1000|2027|right|181|||66,69,55,59,22,58,66,60|68|0|0|0
+Brian Mansilla|2002-05-14|24|URU|LW|282|800|2027|left|176|||71,62,64,65,38,32,50,63|70|0|0|0
+Tiago Esgaio|1995-08-01|31|POR|RB|282|1000|2026|right|175|||70,59,65,73,77,62,60,71|71|0|0|0
+Mario Climent|2002-01-30|24|ESP|LB|282|75|2028|left|176|||53,38,53,55,52,44,42,52|57|1|0|0
+Martim Duarte|2001-02-12|25|POR|GK|282|75|2029|right|0|||46,56,53,41,49,46,48,30|53|1|0|0
+Park Si-hoo|2001-04-12|25|KOR|RW|282|75|2028|left|183|||56,47,43,54,20,33,38,51|52|1|0|0
+Pedro Santos|2000-10-12|26|POR|CM|282|600|2027|right|183|||61,60,71,63,60,64,58,71|66|0|0|0
+Patrick Sequeira|1999-03-01|27|CRC|GK|283|3500|2026|right|190|||76,79,74,69,62,71,70,49|74|0|0|0
+Khaly|2003-11-27|23|ANG|CB|283|50|2026|right|192|||44,22,39,43,53,55,55,45|58|1|0|0
+João Goulart|2000-01-27|26|POR|CB|283|1500|2026|right|191|||56,30,51,50,76,73,66,58|69|0|0|0
+Abdu Conté|1998-03-24|28|POR|LB|283|700|2027|left|183|||76,51,65,64,68,59,64,66|68|0|0|0
+Gabi|2000-04-18|26|POR|AM|283|50|2028|left|181|||49,52,55,49,32,34,47,53|51|1|0|0
+Henrique Araújo|2002-01-19|24|POR|ST|283|1000|2026|right|182|||67,68,63,61,26,63,60,65|65|0|0|0
+Rochinha|1995-05-03|31|POR|LW|283|500|2026|right|169|||74,59,67,72,30,33,47,69|68|0|0|0
+Mo Salah|2004-05-27|22|BEL|LW|283|75|2027|right|180|||51,49,47,49,23,36,39,53|62|1|0|0
+Selvi Clua|2005-01-29|21|ESP|DM|283|300|2027|left|189|54||41,34,50,48,59,58,62,61|70|0|0|0
+Evans Maurin|2001-03-30|25|FRA|ST|283|75|2027|left|179|||50,54,47,52,16,48,55,47|54|1|0|0
+André Geraldes|1991-05-02|35|POR|RB|283|150|2026|right|180|||67,52,77,76,67,63,60,56|68|0|0|0
+Kevin Prieto|2003-06-27|23|URU|RW|283|500|2028|right|184|||67,60,62,58,27,47,43,66|70|0|0|0
+Alassana Jatta|1999-01-12|27|GAM|ST|283|50|2027|right|192|||54,55,40,45,14,52,50,47|51|1|0|0
+Daniel Azevedo|1998-02-12|28|POR|GK|283|100|2026|right|195|||59,65,65,51,69,55,58,44|62|0|0|0
+Seba Pérez|1993-03-29|33|COL|DM|283|500|2026|right|175|||44,60,69,66,72,60,84,68|69|0|0|0
+Kaique Rocha|2001-02-28|25|BRA|CB|283|1000|2027|right|195|||58,46,58,54,67,72,82,54|68|0|0|0
+Jérémy Livolant|1998-01-09|28|FRA|RW|283|2500|2026|right|175|||79,65,66,76,36,40,55,71|72|0|0|0
+André Gomes|2004-10-20|22|POR|GK|283|3000|2027|left|182|||70,65,64,71,68,64,61,51|74|0|0|0
+David Sousa|2001-07-04|25|BRA|CB|283|1000|2027|left|190|||52,31,55,49,72,75,71,67|68|0|0|0
+Lipe|2002-02-19|24|BRA|CB|283|75|2028|right|188|||53,21,49,40,55,45,56,44|61|1|0|0
+João Rego|2005-06-20|21|POR|AM|283|3000|2029|right|183|171||73,60,66,68,37,52,53,56|75|0|0|0
+Pedro Rosas|2000-11-28|26|POR|LB|283|450|2026|left|189|||69,44,67,60,64,56,74,69|65|0|0|0
+Benjamin Pauwels|2004-10-29|22|BEL|LW|283|800|2028|right|181|55||64,61,57,61,25,37,47,56|72|0|0|0
+Lawrence Ofori|1998-06-28|28|GHA|CM|283|1500|2026|right|181|||66,66,68,73,69,62,73,74|70|0|0|0
+Cassiano|1989-06-16|37|BRA|ST|283|150|2028|right|185|||53,75,58,66,29,67,67,44|67|0|0|0
+JP|2005-04-19|21|BRA|CM|283|2000|2027|right|176|||54,62,68,68,51,51,60,63|79|0|0|0
+Joel Robles|1990-06-17|36|ESP|GK|284|350|2027|right|197|||66,72,73,64,81,77,69,54|71|0|0|0
+Ricard Sánchez|2000-02-22|26|ESP|RB|284|3000|2026|right|175|||79,49,66,68,70,64,62,73|70|0|0|0
+Ferro|1997-03-26|29|POR|CB|284|1000|2026|right|191|||61,38,61,53,72,70,71,62|69|0|0|0
+Antef Tsoungui|2002-12-30|23|BEL|CB|284|1000|2028|right|185|||63,31,62,52,64,64,68,52|70|0|0|0
+Xavi Sintes|2001-08-05|25|ESP|CM|284|75|2026|right|191|||43,38,58,53,43,45,52,59|54|1|0|0
+André Lacximicant|2001-05-19|25|POR|LW|284|800|2027|left|188|||73,65,65,70,32,52,52,53|68|0|0|0
+Xeka|1994-11-10|32|POR|CM|284|800|2027|right|185|||57,61,82,72,61,61,68,66|70|0|0|0
+Axel Camblan|2003-08-30|23|FRA|RW|284|500|2026|right|169|||66,59,57,62,23,32,36,55|67|0|0|0
+Jordan Holsgrove|1999-09-10|27|SCO|DM|284|5000|2027|left|180|||66,61,69,70,75,71,71,77|72|0|0|0
+Nail Omerović|2002-10-20|24|BIH|LW|284|2000|2027|right|174|||74,77,60,67,37,45,58,59|73|0|0|0
+João Carvalho|1997-03-09|29|POR|AM|284|5000|2026|right|172|||76,77,77,70,47,53,65,75|74|0|0|0
+Yanis Begraoui|2001-07-04|25|MAR|ST|284|12000|2027|right|179|||81,77,66,82,36,67,70,71|76|0|0|0
+Ismael Sierra|2003-03-17|23|ESP|CB|284|200|2026|right|192|||50,27,48,47,58,65,56,57|62|0|0|0
+Martin Turk|2003-08-21|23|SVN|GK|284|300|2027|left|191|||60,56,68,53,61,60,48,43|64|0|0|0
+Peixinho|2004-05-23|22|POR|RW|284|200|2027|left|185|||58,54,56,54,19,42,44,58|66|0|0|0
+Tiago Parente|2004-01-14|22|POR|LB|284|500|2028|left|178|||64,44,53,60,61,50,49,58|71|0|0|0
+Roko Jurišić|2001-09-28|25|CRO|LB|284|650|2026|left|173|||72,45,65,72,61,50,49,76|66|0|0|0
+Pedro Carvalho|2003-02-14|23|POR|RB|284|800|2027|right|176|||62,46,62,64,62,44,55,69|72|0|0|0
+Diogo Dias|2003-06-17|23|POR|GK|284|200|2028|right|188|||62,63,59,53,53,61,56,41|65|0|0|0
+Stelios Andreou|2002-07-24|24|CYP|CB|284|2000|2028|right|188|||53,34,57,55,72,69,72,63|76|0|0|0
+Samuel Amissah|2007-03-07|19|ENG|CB|284|75|2028|right|184|9||42,14,42,36,49,47,45,45|60|1|0|0
+Israel Salazar|2003-05-10|23|ESP|ST|284|150|2027|right|177|||54,60,49,54,14,63,52,50|63|0|0|0
+Luís Gomes|2004-04-24|22|POR|AM|284|50|2027|right|172|||53,46,54,53,18,42,42,48|66|1|0|0
+Tiago Brito|2004-04-16|22|POR|DM|284|200|2028|right|190|||35,41,54,42,56,59,64,59|66|0|0|0
+Rafik Guitane|1999-05-26|27|ALG|RW|284|5000|2026|left|170|||83,63,72,75,41,46,53,73|73|0|0|0
+Khayon Edwards|2003-09-12|23|ENG|ST|284|400|2027|right|180|||70,63,45,59,23,56,50,50|68|0|0|0
+Lucas Mincarelli|2004-01-05|22|FRA|LB|285|1000|2026|left|180|||61,41,60,58,65,56,52,63|69|0|0|0
+Bernardo Schappo|1999-03-22|27|BRA|CB|285|750|2027|left|191|||59,36,54,47,72,67,74,65|67|0|0|0
+Stefan Leković|2004-01-09|22|SRB|CB|285|2500|2028|right|192|||49,39,62,50,69,62,70,59|77|0|0|0
+Kevin Höög Jansson|2000-09-29|26|SWE|DM|285|400|2027|left|190|||52,55,59,59,63,65,79,67|63|0|0|0
+Robinho|2002-08-07|24|BRA|CM|285|600|2027|right|180|||46,56,67,75,53,47,60,64|65|0|0|0
+Ianis Stoica|2002-12-08|24|ROU|LW|285|1500|2027|right|180|||69,61,69,72,33,38,55,61|68|0|0|0
+Rodrigo Dudok|2007-07-23|19|URU|LW|285|3200|2027|right|175|||67,56,64,64,30,39,50,59|76|1|0|0
+Lovro Zvonarek|2005-05-08|21|CRO|AM|285|1800|2026|right|180|||66,59,58,67,29,51,54,62|72|0|0|0
+Jefferson Encada|1998-04-17|28|GNB|RB|285|400|2027|right|188|||68,42,66,73,60,62,60,72|65|0|0|0
+Vuk Pavićević|2007-09-28|19|MNE|AM|285|3200|2028|right|183|||62,56,62,64,29,47,58,62|79|1|0|0
+Joan Jordán|1994-07-06|32|ESP|CM|285|1000|2026|right|183|||60,65,75,76,67,67,79,70|71|0|0|0
+David Grilo|1996-08-13|30|POR|GK|285|100|2027|right|184|||68,60,69,68,53,68,58,45|65|0|0|0
+Léo Linck|2001-03-03|25|BRA|GK|285|2500|2028|right|195|175||63,77,77,68,76,71,70,54|72|0|0|0
+Tom Moustier|2002-05-02|24|FRA|CM|285|400|2027|right|185|||57,53,66,72,56,57,64,70|66|0|0|0
+Jeremy Arévalo|2005-03-19|21|ECU|ST|285|7000|2030|left|182|113||72,70,55,68,20,69,70,74|75|0|0|0
+Luan Patrick|2002-01-20|24|BRA|CB|285|2000|2027|right|190|||58,39,59,56,69,71,74,68|68|0|0|0
+Yang Si-Woo|2002-01-13|24|KOR|RW|285|2000|2026|right|179|||69,67,70,71,34,42,49,71|69|1|0|0
+René Mitongo|2008-01-18|18|BEL|ST|285|1000|2027|right|187|222||59,54,49,53,15,54,60,49|77|0|0|0
+Diogo Pinto|2004-06-18|22|POR|GK|285|300|2027|right|195|||63,56,56,50,58,59,55,40|68|0|0|0
+Rafa Soares|1995-05-09|31|POR|LB|285|1000|2028|left|177|||69,49,70,74,72,63,64,77|71|0|0|0
+Emerson Vanga|2005-09-17|21|FRA|CM|285|4000|2026|right|190|||62,59,64,68,66,67,70,71|82|1|0|0
+Henrique Poniewas|2006-09-25|20|BRA|ST|285|4800|2027|right|193|||67,69,49,63,27,67,76,57|79|1|0|0
+Santiago Serra|2003-09-01|23|POR|DM|285|1200|2027|right|185|||54,51,70,60,63,66,69,68|76|1|0|0
+Atanas Chernev|2002-03-25|24|BUL|CB|285|700|2027|right|195|||59,30,52,46,65,67,69,53|64|0|0|0
+Bénito|2007-10-26|19|FRA|RW|285|4000|2027|left|175|||69,60,59,67,29,36,42,55|80|1|0|0
+Abraham Marcus|2000-01-02|26|NGA|RW|285|1000|2027|left|178|||71,70,71,64,31,43,53,61|67|0|0|0
+Ivan Zlobin|1997-03-07|29|RUS|GK|286|1000|2026|right|191|||72,74,70,63,64,68,65,51|70|0|0|0
+Gustavo Garcia|2002-01-04|24|BRA|RB|286|1500|2028|right|169|||72,41,66,60,70,52,56,71|69|0|0|0
+Leo Realpe|2001-02-26|25|ECU|CB|286|5000|2028|right|186|||68,37,67,63,75,71,76,69|72|0|0|0
+Finn van Breemen|2003-02-25|23|NED|CB|286|1000|2029|left|193|||55,33,50,49,67,61,65,60|68|0|0|0
+Leny Meyer|2004-07-01|22|SUI|LB|286|50|2028|left|182|||57,32,46,50,53,50,41,54|58|1|0|0
+Tom van de Looi|1999-07-02|27|NED|DM|286|5000|2026|right|186|||60,59,75,71,73,73,87,76|74|0|0|0
+Sorriso|2001-02-23|25|BRA|LW|286|5000|2028|right|176|||76,70,74,74,36,53,62,73|73|0|0|0
+Marcos Peña|2005-01-22|21|ESP|CM|286|1500|2028|right|180|||49,56,63,66,58,57,61,62|74|0|0|0
+Umar Abubakar|2006-02-15|20|NGA|ST|286|1000|2029|right|190|||60,57,55,48,17,55,59,56|72|0|0|0
+Pedro Santos|2003-02-10|23|POR|RW|286|600|2027|left|178|||67,53,54,70,27,34,41,57|69|0|0|0
+Óscar Aranda|2002-04-29|24|ESP|LW|286|3000|2028|right|181|||70,66,75,73,31,52,47,70|73|0|0|0
+Mathias De Amorim|2004-12-10|22|POR|CM|286|10000|2027|right|174|||67,65,74,77,71,54,68,70|80|0|0|0
+Víctor Rofino|2002-07-28|24|GNB|CB|286|75|2027|right|185|||46,24,40,44,51,53,56,46|54|1|0|0
+Rodrigo Pinheiro|2002-08-28|24|POR|RB|286|5000|2026|right|183|||72,62,77,75,68,66,77,71|79|0|0|0
+Roméo Beney|2005-01-19|21|SUI|LW|286|1500|2029|right|187|||66,46,55,70,31,50,55,64|77|0|0|0
+Paulo Moreira|2000-02-17|26|POR|CM|286|1500|2028|right|178|||64,61,70,74,67,53,62,78|69|0|0|0
+Tamás Szűcs|2005-01-16|21|HUN|DM|286|125|2026|right|177|||46,40,58,48,54,42,41,54|61|1|0|0
+Gabriel Cabral|2003-04-19|23|BRA|GK|286|75|2028|right|196|||43,51,49,35,47,43,48,16|51|1|0|0
+Gil Dias|1996-09-28|30|POR|RW|286|2000|2026|left|183|||69,68,73,78,39,53,64,74|72|0|0|0
+Mathis Jangéal|2008-06-24|18|FRA|AM|286|75|2030|right|180|||50,48,44,52,14,17,28,45|63|1|0|0
+Lazar Carević|1999-03-16|27|MNE|GK|286|5000|2027|right|195|||77,70,77,68,77,74,71,56|75|0|0|0
+Pedro Bondo|2004-11-16|22|ANG|LB|286|2000|2028|left|172|||68,45,55,66,69,40,55,62|78|0|0|0
+Vojin Serafimović|2005-10-14|21|SRB|CB|286|400|2030|left|190|||51,17,53,42,56,58,58,44|69|0|0|0
+Patricio Salas|2004-02-17|22|MEX|ST|286|4000|2026|left|180|179||63,75,56,65,21,59,62,63|77|0|0|0
+Matheus Mattara|2006-09-01|20|BRA|CB|286|75|2026|right|191|||40,17,44,31,47,49,49,47|62|1|0|0
+Georgios Koutsias|2004-02-08|22|GRE|ST|286|2000|2027|right|180|||73,64,53,63,18,56,61,61|71|0|0|0
+André Picornell|2004-04-03|22|SWE|GK|287|75|2028|left|191|||56,49,49,45,49,56,40,34|60|1|0|0
+José Silva|2005-08-20|21|POR|RB|287|500|2028|right|180|||58,40,59,56,55,49,49,57|67|0|0|0
+Antonio Espigares|2004-09-05|22|ESP|CB|287|500|2028|right|187|||51,31,38,43,63,60,63,51|71|0|0|0
+Marvin Elimbi|2003-02-20|23|FRA|CB|287|4000|2027|right|186|||63,33,62,59,75,67,69,65|71|0|0|0
+Zé Carlos|2001-10-30|25|POR|CM|287|800|2027|right|181|||59,59,76,67,58,61,64,69|67|0|0|0
+Tidjany Touré|2002-07-15|24|FRA|LW|287|500|2026|right|181|||63,60,63,66,29,50,49,64|68|0|0|0
+Mohamed Bamba|2004-10-08|22|CIV|DM|287|1500|2026|left|188|||51,43,65,58,60,63,72,68|75|0|0|0
+Walace França|2005-08-24|21|BRA|ST|287|75|2026|right|187|||49,50,46,52,14,52,44,45|67|1|0|0
+Santi García|2001-08-29|25|ESP|AM|287|4000|2027|right|184|||69,69,74,77,43,58,65,69|72|0|0|0
+Joelson Fernandes|2003-02-28|23|POR|LW|287|1000|2028|right|172|||66,56,61,70,30,29,40,67|74|0|0|0
+Sergio Bermejo|1997-08-17|29|ESP|RW|287|600|2026|left|170|||75,54,64,72,24,30,42,57|66|0|0|0
+Guilherme Gomes|2006-02-02|20|BRA|AM|287|75|2028|right|181|||47,48,50,48,15,21,36,44|60|1|0|0
+Gil Martins|2006-05-12|20|POR|AM|287|200|2027|right|180|||59,50,58,50,25,38,52,49|66|0|0|0
+Héctor Hernández|1995-09-14|31|ESP|ST|287|800|2026|right|180|||71,69,70,75,29,66,62,61|69|0|0|0
+Weverson|2000-07-05|26|BRA|LB|287|800|2027|left|185|||70,52,57,68,69,62,63,72|67|0|0|0
+Lucão|2001-02-26|25|BRA|GK|287|1200|2027|right|190|||66,69,73,67,71,67,59,51|69|0|0|0
+Martín Fernández|2003-06-23|23|URU|AM|287|450|2028|left|171|||65,56,65,62,35,39,40,45|65|0|0|0
+Jonathan Buatu|1993-09-27|33|ANG|CB|287|600|2027|right|187|||57,42,62,63,75,73,73,64|71|0|0|0
+David Moreira|2004-04-18|22|CPV|CB|287|800|2029|left|177|||67,25,59,53,63,57,55,59|70|0|0|0
+Ricardo Esgaio|1993-05-16|33|POR|RB|287|700|2027|right|173|||68,55,75,73,72,62,63,74|71|0|0|0
+Murilo Costa|1994-10-31|32|BRA|RW|287|800|2027|left|176|||74,65,71,69,30,43,62,68|69|0|0|0
+Gonçalo Maia|2005-11-30|21|POR|CM|287|100|2027|right|173|||48,48,58,53,42,36,42,56|63|0|0|0
+Diogo Prioste|2004-03-26|22|POR|CM|287|2000|2026|right|179|171||60,56,72,65,58,41,58,66|73|0|0|0
+Bassco Soyer|2006-10-17|20|PER|LW|287|250|2027|right|172|||68,45,49,57,22,29,35,54|73|0|0|0
+Samuel Portugal|1994-03-29|32|BRA|GK|287|800|2026|right|188|||74,76,73,72,67,69,64,58|73|0|0|0
+Arthur Tchaptchet|2006-05-10|20|FRA|CB|287|100|2026|right|190|||42,19,39,49,56,55,53,44|67|0|0|0
+Igor Julião|1994-08-23|32|BRA|RB|288|275|2028|right|173|||72,45,56,66,70,47,55,69|66|1|0|0
+Nathanael Ogbeta|2001-04-28|25|ENG|LB|288|1200|2027|left|184|||66,46,66,74,73,63,69,68|69|1|0|0
+Rafael Fernandes|2002-06-28|24|POR|CB|288|500|2026|right|191|||54,27,61,47,63,70,74,60|71|0|0|0
+Nilton Varela|2001-05-25|25|POR|LB|288|1200|2027|left|182|||74,56,68,66,69,56,61,73|69|0|0|0
+Rodrigo Andrade|2001-11-24|25|POR|DM|288|950|2028|right|180|||57,60,69,66,70,63,72,65|68|1|0|0
+Enrique Zauner|2000-03-04|26|VEN|LW|288|1200|2027|right|177|||75,59,70,72,39,43,60,70|69|1|0|0
+Maxime Dominguez|1996-02-01|30|SUI|AM|288|600|2029|left|173|||67,64,69,73,37,49,53,64|68|0|0|0
+José Melro|2004-05-26|22|POR|LW|288|3200|2026|left|177|||75,58,69,69,29,33,49,62|81|1|0|0
+Martín Tejón|2004-04-12|22|ESP|RW|288|1000|2026|right|165|||65,59,56,66,31,38,41,60|70|0|0|0
+Simo Bouzaidi|1999-11-16|27|MAR|LW|288|400|2027|right|171|||69,61,61,69,40,45,60,63|65|1|0|0
+Mons Bassouamina|1998-05-28|28|CGO|ST|288|475|2029|right|172|||78,70,56,61,26,53,55,59|66|1|0|0
+Alfonso Pastor|2000-10-04|26|ESP|GK|288|250|2027|right|189|||65,68,69,55,60,58,51,41|65|0|0|0
+Raphael Guzzo|1995-01-06|31|POR|CM|288|325|2028|right|177|||62,57,70,69,59,52,59,78|67|1|0|0
+Tomás Tavares|2001-03-07|25|POR|RB|288|300|2028|right|182|||60,41,64,59,68,56,62,73|64|0|0|0
+Adrián Butzke|1999-03-30|27|ESP|ST|288|300|2029|right|193|||64,64,59,57,28,62,61,60|62|0|0|0
+Vladan Danilović|1999-07-27|27|BIH|DM|288|400|2027|right|183|||53,57,68,68,65,61,71,64|65|1|0|0
+Francisco Gomes|2004-04-14|22|POR|RW|288|3200|2026|right|175|||72,69,61,68,23,44,54,70|79|1|0|0
+Gábor Szalai|2000-06-09|26|HUN|CB|288|1000|2026|left|191|186||56,36,57,54,70,70,75,61|67|0|0|0
+Paulo Henrique|1996-10-23|30|POR|LB|288|600|2026|right|182|||67,48,76,64,66,64,60,79|68|0|0|0
+Yellu Santiago|2004-05-25|22|ESP|CM|288|700|2027|right|192|86||56,49,57,68,55,56,71,62|69|0|0|0
+Fran Vieites|1999-05-07|27|ESP|GK|288|500|2026|left|196|||72,65,59,59,74,65,63,38|66|0|0|0
+Kimiss Zavala|2004-05-08|22|MOZ|GK|288|1600|2026|right|186|||67,65,72,65,71,61,65,42|78|1|0|0
+Bryan Limbombe|2001-05-14|25|BEL|RW|288|400|2026|right|172|||77,58,56,65,29,42,48,66|64|0|0|0
+Romain Correia|1999-09-06|27|POR|CB|288|550|2026|right|187|||59,27,55,54,71,66,67,59|66|1|0|0
+Nélio Batista|2001-10-28|25|POR|AM|288|950|2027|right|168|||72,68,70,68,38,39,49,67|68|1|0|0
+Maurice Boakye|2004-09-01|22|GER|ST|288|2400|2028|right|179|||71,66,56,68,30,62,65,58|73|1|0|0
+Aranha|2005-02-07|21|BRA|GK|289|650|2028|right|190|205||65,64,62,58,65,58,59,39|71|1|0|0
+Leandro|2005-09-28|21|POR|RB|289|1000|2029|right|181|||61,40,55,57,58,53,54,63|74|0|0|0
+Manuel Mendonça|2005-03-24|21|POR|AM|289|4800|2027|left|172|||62,64,67,75,35,44,46,68|79|1|0|0
+Mateja Stjepanović|2004-02-20|22|SRB|DM|289|3000|2028|right|185|||61,47,62,61,71,66,74,70|75|0|0|0
+Alexandre Parsemain|2003-05-27|23|MTQ|ST|289|1200|2029|right|185|||65,67,57,65,25,64,69,63|71|1|0|0
+Kiko Bondoso|1995-11-17|31|POR|LW|289|800|2026|right|169|||76,63,53,83,27,40,44,62|70|0|0|0
+Landerson|2006-12-12|20|BRA|LW|289|1000|2029|right|168|||62,48,57,63,25,28,43,47|75|0|0|0
+André Ferreira|1996-05-29|30|POR|GK|289|600|2027|right|193|||71,77,66,62,75,65,69,46|70|0|0|0
+Álvaro Martínez|2002-05-04|24|ESP|LB|289|400|2027|left|181|||62,48,57,68,62,58,58,65|65|0|0|0
+Tiago Andrade|2005-10-21|21|POR|LW|289|2800|2026|right|170|||70,62,66,67,29,36,49,62|75|1|0|0
+João Veloso|2005-06-26|21|POR|CM|289|1500|2027|right|186|171||54,54,65,60,61,47,58,62|74|0|0|0
+Rodri|2003-01-04|23|ESP|CM|289|2000|2027|right|172|||57,55,71,72,59,47,61,71|71|0|0|0
+Afonso Assis|2006-07-15|20|POR|DM|289|500|2029|left|183|||43,42,49,55,61,54,60,64|74|0|0|0
+Maracás|1994-04-27|32|BRA|CB|289|700|2026|right|184|||55,33,59,63,74,72,67,57|69|0|0|0
+Kiko|2002-04-16|24|POR|LB|289|1500|2028|left|180|||67,40,61,72,71,50,58,71|68|0|0|0
+Chipyoka Songa|2004-09-24|22|ZAM|RW|289|4000|2029|right|177|||73,62,59,75,32,43,49,66|76|1|0|0
+Pedro Jesus|2006-02-23|20|BRA|CB|289|2400|2028|right|193|||50,28,51,53,62,65,74,51|77|1|0|0
+Janderson|2005-08-31|21|BRA|CB|289|4800|2028|right|189|||61,37,58,62,70,68,71,63|78|1|0|0
+Michael Dacosta|2005-03-05|21|ESP|RW|289|5600|2026|left|186|||72,63,63,72,39,51,60,70|79|1|0|0
+Guilherme Liberato|2001-06-05|25|BRA|AM|289|400|2027|right|176|||70,65,62,70,38,44,45,62|65|1|0|0
+Gilberto Batista|2003-12-29|22|GNB|CB|289|1500|2026|right|187|||54,34,54,53,68,58,68,59|73|0|0|0
+Dinis Pinto|2000-08-24|26|POR|RB|289|3000|2026|right|178|||77,48,65,71,72,56,65,76|71|0|0|0
+Koby Mottoh|2006-08-31|20|ENG|ST|289|4000|2029|right|186|||69,63,58,63,19,65,72,56|81|1|0|0
+Leonardo Vonić|2003-07-10|23|CRO|ST|289|1200|2027|right|185|||66,67,57,64,28,68,64,58|68|1|0|0
+Afonso Vieira|2001-02-04|25|POR|RW|289|650|2026|right|166|||74,58,67,70,35,37,47,65|67|1|0|0
+Yan Maranhão|2002-09-13|24|BRA|ST|289|600|2028|right|184|||60,64,60,67,20,61,65,63|65|0|0|0
+Renato Marin|2006-07-10|20|ITA|GK|290|1000|2026|right|190|141||67,60,57,49,62,52,57,40|72|0|0|0
+Daniel de la Cruz|2004-03-06|22|ECU|LW|290|2400|2029|left|189|||67,60,62,73,32,53,65,68|75|1|0|0
+Ulisses|1999-09-28|27|BRA|CB|290|1000|2027|right|186|||59,37,64,55,71,65,65,67|67|0|0|0
+José Gomes|1996-07-20|30|POR|LB|290|1000|2026|left|185|||66,49,69,70,73,60,60,71|69|0|0|0
+Matheus Dias|2002-05-09|24|BRA|DM|290|1500|2029|right|187|||55,56,71,66,68,70,73,65|68|0|0|0
+Miguel Baeza|2000-03-27|26|ESP|AM|290|400|2028|left|177|||65,62,67,70,39,46,49,55|65|0|0|0
+Allen Obando|2006-06-13|20|ECU|ST|290|900|2026|right|189|193||69,57,52,53,15,56,60,55|71|0|0|0
+Daniel Júnior|2002-05-09|24|BRA|AM|290|2000|2029|right|177|||71,61,65,80,42,51,56,68|76|1|0|0
+Stavros Gavriil|2002-01-29|24|CYP|LW|290|2000|2027|right|178|||72,68,60,75,35,54,53,65|69|1|0|0
+Song Min-kyu|1999-09-12|27|KOR|LW|290|1000|2026|right|181|||72,56,64,76,33,49,56,70|68|0|0|0
+João Gonçalves|2000-11-05|26|POR|GK|290|500|2027|right|188|||70,69,63,63,68,59,62,47|66|0|0|0
+Ivanildo Fernandes|1996-03-26|30|CPV|CB|290|200|2026|left|193|||61,34,60,52,69,57,73,59|65|0|0|0
+Chiheb Labidi|2001-06-01|25|TUN|CM|290|500|2026|left|190|||52,51,65,67,61,58,64,76|64|0|0|0
+Fernando Nava|2004-06-08|22|BOL|RW|290|500|2026|right|184|||64,63,53,59,28,42,46,56|69|0|0|0
+Matchoi Djaló|2003-04-10|23|POR|AM|290|500|2026|right|180|||54,64,68,61,30,36,44,61|71|0|0|0
+William Kokolo|2000-06-09|26|FRA|LB|290|325|2027|left|180|125||67,39,63,62,63,68,62,67|64|1|0|0
+Filipe Soares|1999-05-20|27|POR|AM|290|700|2026|right|180|||71,68,66,68,31,50,56,62|67|0|0|0
+Joel Silva|2003-02-11|23|POR|CM|290|400|2028|left|185|||50,55,59,71,52,56,60,68|71|0|0|0
+Igor Liziero|1998-02-07|28|BRA|CM|290|1500|2027|left|175|||67,62,70,72,68,50,67,72|69|0|0|0
+Njoya Abdel|2005-06-05|21|CMR|ST|290|1600|2027|right|0|||57,65,53,58,17,63,67,61|71|1|0|0
+Danel Dongmo|2001-01-31|25|CMR|CM|290|450|2028|left|182|||58,58,72,65,54,57,59,73|65|0|0|0
+Léo Santos|1998-12-09|28|BRA|CB|290|1000|2026|right|186|||62,34,60,60,74,59,66,65|67|0|0|0
+Zé Vitor|2001-02-09|25|BRA|CB|290|2500|2026|left|189|||63,40,60,57,77,71,70,58|71|0|0|0
+Kevyn|2005-07-01|21|BRA|GK|290|200|2029|right|192|||58,55,49,44,58,52,51,44|66|0|0|0
+Wesley Gasolina|2000-03-13|26|BRA|RB|290|550|2026|right|170|||66,49,67,61,67,52,58,76|66|1|0|0
+Josué|2005-04-25|21|BRA|CM|290|2800|2027|right|170|||56,59,70,65,64,55,67,66|71|1|0|0
+Cezary Miszta|2001-10-30|25|POL|GK|291|5000|2026|right|193|||73,78,74,66,77,67,64,54|74|0|0|0
+Zé Carlos|1998-07-31|28|POR|RB|291|2000|2027|right|177|||76,46,71,66,74,62,59,71|71|0|0|0
+Simón García|2005-01-11|21|COL|CB|291|1400|2026|right|189|||50,34,53,53,60,63,65,50|74|0|0|0
+Andreas Ntoi|2003-02-02|23|GRE|CB|291|5000|2027|right|190|||64,32,62,66,75,69,71,55|73|0|0|0
+Nelson Abbey|2003-08-28|23|ENG|CB|291|1500|2027|left|187|||50,29,56,52,67,73,63,63|71|0|0|0
+Diogo Bezerra|2002-07-16|24|BRA|RW|291|1800|2029|right|186|||72,65,62,71,33,55,59,64|70|0|0|0
+Ryan Guilherme|2002-12-07|24|BRA|CM|291|900|2029|right|188|||51,60,70,72,60,54,66,62|70|0|0|0
+Tamble Monteiro|2000-11-15|26|GNB|ST|291|1000|2026|right|191|||67,69,54,70,31,72,61,65|67|0|0|0
+Brandon Aguilera|2003-06-28|23|CRC|CM|291|1500|2026|left|179|||57,54,72,73,57,51,62,65|77|0|0|0
+Jalen Blesa|2001-02-24|25|ESP|LW|291|50|2026|right|187|||58,43,49,53,15,45,40,52|53|1|0|0
+Julien Lomboto|2002-05-13|24|FRA|CB|291|300|2027|right|192|||54,29,50,51,59,67,73,57|65|0|0|0
+Jakub Brabec|1992-08-06|34|CZE|CB|291|400|2026|right|186|||54,38,66,47,76,66,71,68|70|0|0|0
+Marios Vrousai|1998-07-02|28|GRE|RB|291|3000|2026|right|183|||73,56,78,70,68,67,68,75|71|0|0|0
+Malik Sellouki|2000-03-21|26|FRA|RW|291|75|2028|right|177|||60,48,48,54,28,32,30,50|52|1|0|0
+João Tomé|2003-02-12|23|POR|RB|291|600|2026|right|185|||65,35,62,63,60,50,51,68|67|0|0|0
+Kevin Chamorro|2000-04-08|26|CRC|GK|291|300|2028|left|187|||66,62,67,51,59,70,60,37|64|0|0|0
+Francisco Petrasso|2002-01-28|24|ARG|CB|291|1200|2027|right|191|||59,32,56,55,67,73,71,64|70|0|0|0
+Pedro Amaral|1997-08-25|29|POR|LB|291|2000|2026|left|178|||72,52,68,73,71,66,69,75|71|0|0|0
+Roland Galčík|2001-07-13|25|SVK|LW|291|75|2026|right|173|||55,50,42,57,20,30,38,52|54|1|0|0
+Gustavo Mancha|2004-07-25|22|BRA|CB|291|1500|2026|left|188|201||61,31,56,50,64,67,70,62|76|0|0|0
+Tamás Nikitscher|1999-11-03|27|HUN|DM|291|800|2028|right|193|||52,53,69,68,67,74,81,68|68|0|0|0
+Georgios Liavas|2001-02-12|25|GRE|DM|291|700|2028|right|181|||73,52,72,65,65,61,64,78|68|0|0|0
+Dario Špikić|1999-03-22|27|CRO|RW|291|1000|2027|right|182|||76,60,60,70,31,53,55,70|67|0|0|0
+Sebastian Clemmensen|2003-09-01|23|TOG|ST|291|500|2028|left|183|||64,60,48,56,21,65,60,54|64|0|0|0
+Diogo Nascimento|2002-11-02|24|POR|CM|291|4000|2028|right|166|201||65,65,77,73,61,50,69,71|75|0|0|0
+Ennio van der Gouw|2000-02-14|26|NED|GK|291|400|2028|right|195|||70,60,73,63,64,60,71,46|67|0|0|0
+Lucas França|1996-01-19|30|BRA|GK|292|600|2029|right|194|||68,70,73,67,74,71,62,54|70|0|0|0
+Henrique Silva|2005-10-17|21|BRA|CB|292|500|2028|right|188|||60,30,45,46,60,56,58,59|70|0|0|0
+Pedro Pacheco|1997-01-27|29|POR|CB|292|400|2027|right|187|||58,41,59,52,66,70,67,59|65|0|0|0
+Guilherme Romão|1997-10-07|29|BRA|LB|292|400|2029|left|179|||68,53,61,67,64,67,62,74|66|0|0|0
+Pedro Ferreira|1998-01-05|28|POR|DM|292|3000|2027|right|183|||66,62,70,62,76,70,72,75|72|0|0|0
+Fernando|2005-04-12|21|BRA|RW|292|400|2028|right|175|||63,47,58,55,20,36,40,50|69|0|0|0
+Djé Tavares|2003-06-02|23|CPV|CM|292|800|2029|right|178|||47,58,67,72,53,51,52,59|67|0|0|0
+Gonçalo Paciência|1994-08-01|32|POR|ST|292|700|2027|right|184|||70,72,64,71,29,64,71,67|70|0|0|0
+Brenner Lucas|2002-01-02|24|BRA|RW|292|1300|2027|right|171|||73,61,65,65,34,42,49,54|68|0|0|0
+Welinton Torrão|1999-06-30|27|BRA|RW|292|400|2027|right|183|||67,62,63,68,31,44,55,65|65|0|0|0
+Neneca|2003-08-27|23|BRA|GK|292|400|2028|right|192|||63,62,56,61,61,65,60,46|67|0|0|0
+João Vasconcelos|2005-02-26|21|POR|AM|292|1500|2027|left|180|||55,52,65,67,34,45,52,65|74|0|0|0
+Afonso Duarte|2001-09-14|25|POR|LW|292|250|2028|left|168|||77,47,59,68,32,31,36,60|63|1|0|0
+Ythallo|2004-07-22|22|BRA|CB|292|300|2027|right|193|||49,25,54,49,55,65,61,47|67|0|0|0
+Tiago Ribeiro|2002-03-14|24|POR|CM|292|950|2027|left|185|||68,67,68,63,62,65,73,68|70|1|0|0
+Emanuel Moreira|2003-03-23|23|POR|CB|292|2000|2026|right|190|||58,33,59,48,71,72,62,60|77|1|0|0
+Vitinho|2004-02-18|22|BRA|CM|292|1200|2026|left|173|||62,53,65,58,64,50,61,71|72|1|0|0
+Fredy|2001-10-21|25|POR|AM|292|325|2027|right|173|||66,57,67,71,35,42,48,58|64|1|0|0
+MT|2001-03-01|25|BRA|CB|292|3500|2027|left|185|||64,38,64,56,79,67,71,67|72|0|0|0
+Dani Borges|2003-04-06|23|BRA|DM|292|500|2029|right|183|||57,48,61,62,60,59,70,59|69|0|0|0
+Lucas Soares|1998-05-04|28|BRA|RB|292|1500|2026|right|174|||76,53,65,67,73,52,55,73|70|0|0|0
+Vinícius Lopes|1999-05-07|27|BRA|RW|292|2500|2027|right|180|||80,62,64,74,34,50,58,67|70|0|0|0
+Léo Jacó|2005-04-06|21|BRA|ST|292|4000|2029|left|192|||69,67,60,59,22,70,70,63|78|1|0|0
+Kamika|2003-12-18|23|POR|RB|292|650|2027|right|185|||59,42,63,59,64,56,64,71|70|1|0|0
+Miguel Maga|2002-11-16|24|POR|RB|293|1500|2026|right|175|||73,46,61,72,69,58,49,66|71|0|0|0
+Óscar Rivas|2000-03-27|26|ESP|CB|293|1000|2027|right|190|||59,37,56,48,68,72,75,63|67|0|0|0
+Matija Mitrović|2004-12-12|22|SRB|CM|293|2000|2028|right|182|||55,61,69,72,51,56,59,68|71|0|0|0
+Oumar Camara|2007-05-11|19|FRA|LW|293|8000|2028|right|176|||75,56,64,70,31,36,41,63|80|0|0|0
+Gonçalo Nogueira|2003-12-28|22|POR|CM|293|4000|2027|right|185|||63,57,76,70,57,59,70,66|73|0|0|0
+Arnel Jakupović|1998-05-29|28|AUT|ST|293|800|2026|left|186|||74,68,60,67,25,60,66,61|67|0|0|0
+Alan|2000-03-08|26|BRA|AM|293|5000|2028|right|161|||78,70,68,87,40,44,51,73|74|0|0|0
+Gustavo Silva|1999-06-01|27|BRA|RW|293|4000|2027|right|180|||80,71,69,73,43,50,55,66|73|0|0|0
+João Mendes|2000-04-13|26|POR|LB|293|2500|2027|left|179|||76,47,71,70,68,67,69,73|71|0|0|0
+Yeimar Mosquera|2005-02-06|21|COL|CB|293|50|2028|right|190|||45,14,43,36,54,52,57,41|65|1|0|0
+Beni Mukendi|2002-05-21|24|ANG|CM|293|4000|2028|right|180|||63,56,77,73,64,65,64,73|72|0|0|0
+Miguel Nogueira|2005-02-27|21|POR|RW|293|1500|2028|left|182|||64,55,59,61,24,40,48,65|76|0|0|0
+Telmo Arcanjo|2001-06-21|25|CPV|RW|293|3000|2026|left|180|||76,67,72,72,38,55,58,64|71|0|0|0
+Victor Andersson|2004-10-22|22|SWE|LW|293|500|2027|right|174|||61,62,51,58,27,38,50,60|68|0|0|0
+Samu|1996-04-21|30|POR|AM|293|2500|2026|left|170|||66,77,72,79,42,51,59,67|73|0|0|0
+Toni Borevković|1997-06-18|29|CRO|CB|293|2000|2027|right|193|342||61,41,73,51,75,72,73,60|72|0|0|0
+Juan Castillo|2003-01-13|23|COL|GK|293|500|2028|right|192|||65,65,59,57,66,57,59,43|67|0|0|0
+Tony Strata|2004-09-07|22|ROU|RB|293|2000|2028|right|177|||70,42,61,66,63,59,61,67|74|0|0|0
+Alioune Ndoye|2001-10-05|25|SEN|ST|293|1000|2028|right|194|||65,68,56,62,19,78,77,60|67|0|0|0
+Thiago Balieiro|2003-02-23|23|BRA|CB|293|1000|2028|right|190|||54,31,56,49,68,70,61,61|73|0|0|0
+Fabio Blanco|2004-02-18|22|ESP|LW|293|800|2028|right|179|||59,60,55,64,32,42,50,54|72|0|0|0
+Lohann Doucet|2002-09-14|24|BFA|DM|293|700|2026|right|180|||54,47,70,62,66,57,70,63|67|0|0|0
+Marco Cruz|2004-02-23|22|POR|AM|293|450|2028|left|181|||66,51,58,62,30,28,47,51|70|0|0|0
+Oliwier Zych|2004-06-28|22|POL|GK|293|2000|2026|right|193|1||69,71,66,60,67,66,62,36|72|0|0|0
+Francisco Dias|2002-10-23|24|POR|LB|293|200|2028|left|178|||68,37,61,50,58,51,66,70|66|0|0|0
+Lucas Furtado|2005-03-09|21|BRA|GK|293|75|2027|right|197|||53,50,51,43,59,45,42,26|62|1|0|0
+Lucas Cañizares|2002-05-10|24|ESP|GK|294|400|2027|right|188|||67,62,60,60,66,61,54,39|63|0|0|0
+Bebeto|1990-01-01|36|BRA|RB|294|50|2026|right|174|||58,49,69,69,72,54,58,66|66|0|0|0
+Christian Marques|2003-01-15|23|POR|CB|294|2000|2028|right|188|||60,32,58,59,67,68,72,62|72|0|0|0
+João Afonso|1990-05-28|36|POR|CB|294|50|2026|right|188|||44,43,67,50,72,66,65,56|66|0|0|0
+Farru|2001-02-25|25|ESP|CB|294|325|2027|left|183|||61,27,53,45,65,48,62,55|59|1|0|0
+Cascavel|2005-01-23|21|POR|AM|294|650|2026|right|182|||58,58,61,56,29,54,45,57|72|1|0|0
+Hélder Tavares|1989-12-26|37|CPV|CM|294|50|2026|right|180|||56,63,76,67,64,53,62,62|67|0|0|0
+Henry Addo|2003-05-01|23|GHA|LW|294|500|2026|right|180|||70,61,54,59,27,48,48,60|69|0|0|0
+Zé Ricardo|1998-09-04|28|BRA|LB|294|350|2028|left|175|||62,52,62,62,65,58,68,78|65|0|0|0
+Yaya Sithole|1999-03-03|27|RSA|CM|294|600|2026|right|186|||51,58,75,69,55,58,61,68|66|0|0|0
+Xabi Huarte|2001-02-25|25|ESP|AM|294|200|2027|right|172|||64,62,64,62,33,49,54,58|62|0|0|0
+Carraça|1993-03-01|33|POR|RB|294|350|2026|right|177|||60,45,60,59,59,60,53,69|60|1|0|0
+Gastón Novero|1998-07-06|28|ARG|LW|294|150|2026|right|168|||69,53,58,56,23,32,36,57|58|1|0|0
+Tomané|1992-10-23|34|POR|ST|294|150|2028|right|182|||72,64,60,72,24,69,67,64|67|0|0|0
+Hugo Félix|2004-03-03|22|POR|AM|294|800|2028|right|170|||68,59,59,66,35,40,37,57|72|0|0|0
+Brayan Medina|2002-03-04|24|COL|CB|294|3000|2029|left|195|||67,33,66,58,66,76,77,67|70|0|0|0
+Ruly García|2001-06-23|25|ESP|GK|294|150|2026|right|189|||60,52,65,55,55,59,59,37|60|1|0|0
+Arjen van der Heide|2001-11-19|25|NED|RW|294|350|2026|left|174|||66,65,59,68,37,42,53,61|64|0|0|0
+Mateus Sarará|2002-06-29|24|BRA|DM|294|400|2027|right|181|||54,48,60,48,62,64,63,68|65|1|0|0
+Tiago Dias|1998-05-04|28|POR|LW|294|325|2026|left|175|||68,61,64,67,34,42,55,57|64|0|0|0
+Rodrigo da Silva|2002-02-15|24|POR|GK|294|250|2026|right|183|||66,62,58,59,52,51,46,36|63|1|0|0
+Cícero|1997-05-10|29|BRA|DM|294|500|2026|right|178|||51,56,66,61,69,67,67,67|66|0|0|0
+Dani Rebollo|1999-12-10|27|ESP|GK|295|125|2028|right|185|||66,65,66,60,52,61,66,39|63|1|0|0
+Lazar Rosić|1993-06-29|33|SRB|CB|295|275|2028|right|190|||59,37,51,56,73,67,70,54|67|0|0|0
+Davi Schuindt|2004-04-26|22|BRA|CB|295|250|2028|right|183|||48,29,53,48,57,53,59,53|66|0|0|0
+Carlos Ponck|1990-01-13|36|CPV|CB|295|200|2028|right|183|||52,38,61,59,67,74,73,49|67|1|0|0
+Guilherme Neiva|2001-03-15|25|BRA|LW|295|300|2026|right|177|||70,57,57,73,29,45,43,57|65|0|0|0
+Jorge Meireles|2004-04-04|22|POR|LW|295|600|2027|right|180|||67,57,60,58,31,38,46,52|68|0|0|0
+Rodrigo Pinho|1991-05-30|35|BRA|ST|295|150|2026|left|185|||57,72,62,69,31,66,71,50|67|0|0|0
+Abdoulaye Keita|2002-09-01|24|ESP|LW|295|200|2027|right|186|||57,62,51,67,21,46,58,51|63|0|0|0
+Daniel Rivas|2001-12-06|25|PAR|LB|295|500|2026|left|177|||67,46,63,68,68,55,62,72|66|0|0|0
+Régis N'do|2001-05-22|25|BFA|RW|295|475|2027|left|181|||71,64,68,65,33,40,54,65|66|1|0|0
+Rafael Lobato|2006-02-23|20|BRA|RW|295|800|2028|left|170|291||58,55,57,62,27,27,40,62|75|0|0|0
+Ruan Assis|2004-04-20|22|BRA|ST|295|800|2027|right|180|||62,57,57,63,25,65,72,52|72|1|0|0
+Diogo Brasido|2003-05-24|23|POR|RB|295|475|2027|right|179|||64,41,59,66,60,51,59,63|65|1|0|0
+Raul Steffens|1997-07-28|29|BRA|GK|295|400|2027|right|191|||67,61,69,69,75,68,64,46|67|0|0|0
+André Sousa|1998-02-26|28|POR|LB|295|150|2029|left|174|||65,42,66,60,60,45,60,65|62|1|0|0
+Deandre Kerr|2002-11-29|24|CAN|ST|295|1000|2026|right|180|||68,66,56,68,27,61,60,54|70|0|0|0
+Talles Wander|2003-10-24|23|BRA|ST|295|800|2029|right|176|||67,67,57,68,19,54,49,59|71|1|0|0
+Pedro Pimentel|2001-09-11|25|POR|CM|295|350|2029|right|0|||50,53,64,62,57,54,54,64|60|1|0|0
+Roni|1999-04-15|27|BRA|DM|295|1000|2027|right|174|||55,44,72,69,65,61,67,74|67|0|0|0
+Hiago|2003-09-10|23|BRA|CM|295|250|2029|right|0|292||64,47,65,55,54,45,54,61|64|1|0|0
+Fernando Almeida|2004-10-13|22|POR|DM|295|1600|2028|right|185|||52,47,64,60,64,63,71,71|69|1|0|0
+Mateus Pivô|1997-12-16|29|BRA|RB|295|300|2026|right|185|||69,49,63,65,63,52,59,70|64|0|0|0
+Lucas Paes|1997-12-07|29|BRA|GK|296|75|2027|right|193|||65,60,63,52,62,59,57,49|62|1|0|0
+Stopira|1988-05-20|38|CPV|CB|296|125|2028|left|180|||54,36,60,58,68,57,62,55|63|1|0|0
+Juan María Alcedo|2001-02-05|25|ESP|LB|296|325|2028|left|178|||72,51,62,66,62,59,58,64|64|1|0|0
+Volnei|2000-04-15|26|BRA|CB|296|450|2029|right|188|||59,35,54,50,70,62,66,62|65|0|0|0
+Mohamed Ali Diadié|2004-10-22|22|MTN|CB|296|1600|2027|right|189|||54,29,61,48,66,62,71,56|70|1|0|0
+Amine Oudrhiri|1992-11-04|34|MAR|DM|296|275|2026|right|184|||46,56,75,61,65,76,77,59|67|0|0|0
+Álex Alfaro|2002-06-15|24|ESP|CM|296|800|2027|right|183|||56,61,72,63,55,54,63,72|71|1|0|0
+Costinha|1992-08-25|34|POR|AM|296|225|2026|right|170|||71,58,65,66,37,38,43,64|63|1|0|0
+Manu Pozo|2001-12-12|25|ESP|RW|296|250|2027|left|168|||67,55,63,69,29,34,45,54|63|1|0|0
+Jorge Aguirre|2000-01-05|26|CUB|ST|296|600|2028|right|183|||68,69,59,63,17,58,66,57|66|0|0|0
+Lisandru Olmeta|2005-07-21|21|FRA|GK|296|200|2028|right|190|||53,53,55,57,55,52,50,32|66|0|0|0
+Carlos Reina|2005-05-24|21|ESP|CM|296|1600|2029|right|190|||51,57,63,67,56,65,65,71|72|1|0|0
+Nuha Jatta|2006-03-15|20|GER|AM|296|2000|2027|right|193|||66,52,57,69,32,49,53,68|77|1|0|0
+David Bruno|1992-02-14|34|POR|RB|296|150|2027|right|176|||63,45,63,59,66,60,60,70|64|1|0|0
+Javi Vázquez|2000-09-24|26|ESP|LB|296|325|2028|left|178|||66,43,65,69,63,48,61,64|64|1|0|0
+Malik Abubakari|2000-05-10|26|GHA|ST|296|400|2026|right|185|||56,70,52,65,26,65,59,62|64|0|0|0
+Hugo Pérez|2002-12-16|24|ESP|CB|296|650|2027|right|189|||54,32,62,55,66,66,69,55|65|1|0|0
+Luis Quintero|2004-10-12|22|COL|RW|296|1200|2027|right|178|||68,64,59,59,23,35,51,67|70|1|0|0
+Adriel|2001-01-14|25|BRA|GK|296|900|2026|right|195|||70,70,74,61,67,67,61,52|70|0|0|0
+João Marques|2002-02-13|24|POR|LW|296|1500|2028|right|179|176||70,65,63,70,31,41,56,65|73|0|0|0
+Brian Agbor|2001-06-14|25|CMR|CB|296|250|2028|right|180|||60,32,59,49,68,57,67,57|63|1|0|0
+Vando Félix|2002-09-03|24|GNB|LW|296|500|2028|right|179|||69,64,63,62,28,39,49,59|67|0|0|0
+Kilian Nikiema|2003-06-22|23|BFA|GK|297|1050|2026|right|187|||66,73,67,60,68,58,58,38|73|1|0|0
+Othniël Raterink|2006-04-07|20|NED|RB|297|1000|2029|right|189|66||58,35,52,60,57,61,59,65|77|0|0|0
+Matteo Waem|2000-06-21|26|BEL|CB|297|550|2028|right|189|||61,34,65,53,67,70,69,60|66|1|0|0
+Jonas Jensen-Abbew|2002-04-20|24|DEN|CB|297|750|2028|right|189|||51,35,50,50,71,68,69,58|65|0|0|0
+Daryl van Mieghem|1989-12-05|37|NED|RW|297|150|2027|left|175|||63,63,61,76,33,43,50,58|66|1|0|0
+Jan Žambůrek|2001-02-13|25|CZE|CM|297|400|2027|left|182|||62,56,70,65,59,60,62,76|66|0|0|0
+Jesse Bal|2006-10-01|20|NED|LW|297|4800|2026|right|196|||74,62,64,62,33,36,55,62|79|1|0|0
+Illaijh de Ruijter|2005-04-13|21|NED|ST|297|2400|2027|right|180|||76,63,57,65,24,58,54,62|78|1|0|0
+Evan Rottier|2002-02-11|24|NED|ST|297|1600|2027|right|173|||73,70,59,69,30,62,56,66|71|1|0|0
+Milan Hokke|2003-10-11|23|NED|RB|297|2400|2027|right|190|||68,44,67,64,69,69,73,69|72|1|0|0
+Finn de Bruin|2004-04-05|22|NED|DM|297|2000|2028|right|180|||53,50,68,68,67,64,62,66|78|1|0|0
+Jalen Hawkins|2001-01-24|25|USA|RW|297|650|2028|right|177|||76,56,70,66,42,51,47,70|67|1|0|0
+Sekou Sylla|1999-01-09|27|GUI|LB|297|800|2028|left|180|||70,54,68,68,67,60,63,75|68|1|0|0
+Luka Reischl|2004-02-10|22|AUT|ST|297|2400|2028|left|184|||75,67,57,64,24,57,73,59|75|1|0|0
+Caleb Kramer|2006-08-01|20|KEN|GK|297|950|2029|left|0|||66,68,64,53,63,59,67,45|78|1|0|0
+Cameron Peupion|2002-09-23|24|AUS|LW|297|350|2026|right|175|||58,60,58,67,32,45,52,60|66|0|0|0
+Lasse Wilhelm|2001-05-03|25|GER|LB|297|475|2026|left|182|||61,57,67,63,67,66,67,72|66|1|0|0
+Niclas Thiede|1999-04-14|27|GER|GK|297|525|2028|right|187|||72,68,68,57,64,65,66,52|68|1|0|0
+Álex Pozo|1999-02-22|27|ESP|RW|297|1500|2026|right|173|||78,66,62,72,33,37,56,74|70|0|0|0
+Juho Kilo|2002-06-23|24|FIN|DM|297|1600|2027|right|178|||63,58,66,65,70,65,66,74|73|1|0|0
+Nigel Thomas|2001-02-01|25|CUW|LW|297|300|2026|right|177|||68,61,64,67,38,34,41,57|64|0|0|0
+Dani van Loenen|2007-01-10|19|NED|RW|297|6400|2027|right|180|||73,58,70,67,29,41,53,70|80|1|0|0
+Matěj Šín|2004-06-02|22|CZE|AM|297|3000|2029|right|180|||74,59,67,70,39,46,59,66|75|0|0|0
+Sanyika Bergtop|2001-02-08|25|SUR|CB|297|325|2027|right|0|||58,39,65,57,64,67,67,57|64|1|0|0
+Yannick Eduardo|2006-01-23|20|CZE|ST|297|2500|2026|left|193|104||57,62,55,66,19,65,68,50|81|0|0|0
+Donát Bárány|2000-09-04|26|HUN|ST|297|800|2026|right|179|||66,71,64,69,14,66,68,64|68|1|0|0
+Thijs Jansen|2001-11-29|25|NED|GK|298|350|2028|right|192|||69,62,68,61,69,61,61,45|67|1|0|0
+Devid Eugene Bouah|2001-08-13|25|ITA|RB|298|650|2027|right|183|||70,51,66,71,65,63,69,67|67|1|0|0
+Jorn Berkhout|2002-03-18|24|NED|CB|298|250|2027|right|184|||50,36,62,46,63,58,63,58|68|0|0|0
+Ismaël Baouf|2006-09-17|20|MAR|CB|298|3200|2027|right|183|||59,34,56,56,64,63,69,52|79|1|0|0
+Jamal Amofa|1998-11-25|28|NED|CB|298|600|2026|right|185|||57,41,62,57,67,67,72,67|66|0|0|0
+Sami Bouhoudane|2008-01-13|18|MAR|ST|298|3200|2028|right|188|||64,66,47,57,15,63,63,56|84|1|0|0
+Nicky Souren|1999-12-18|27|CUW|CM|298|550|2027|right|173|||61,56,72,71,55,61,66,70|66|1|0|0
+Skye Vink|2006-07-01|20|NED|RW|298|3200|2026|right|187|||66,62,58,64,33,55,70,63|80|1|0|0
+Rafik El Arguioui|2005-07-31|21|MAR|AM|298|500|2028|right|178|307||64,54,59,55,28,46,43,47|70|0|0|0
+Ilyes Hamache|2003-02-11|23|FRA|LW|298|1600|2028|right|178|||68,62,69,69,35,45,56,62|71|1|0|0
+Nicolas Binder|2002-01-13|24|AUT|ST|298|800|2029|right|192|||62,66,57,70,23,63,71,59|65|1|0|0
+Billy van Duijl|2005-10-04|21|NED|CB|298|1500|2030|left|190|||53,29,49,46,63,67,65,57|76|0|0|0
+Fabian Kvam|2001-04-06|25|NOR|RW|298|475|2026|right|0|||69,64,67,65,35,46,60,70|66|1|0|0
+Rik Mulders|2000-08-06|26|NED|RB|298|725|2026|right|170|||70,47,59,76,64,56,52,79|67|1|0|0
+Ethan Apkakou|2005-07-24|21|FRA|CM|298|1600|2027|right|184|||61,60,62,62,60,54,60,71|77|1|0|0
+Wiebe van der Heide|2004-06-25|22|NED|DM|298|4000|2028|right|185|||56,58,70,67,70,72,69,68|75|1|0|0
+Danyello Look|2001-08-08|25|NED|LW|298|650|2028|left|168|||81,66,58,65,40,36,51,68|67|1|0|0
+Daan Visser|2001-02-20|25|NED|CM|298|400|2029|right|184|||63,66,67,60,65,60,61,71|65|1|0|0
+Jasper Meijster|2002-01-28|24|NED|GK|298|550|2027|right|191|||64,76,64,64,68,70,61,48|68|1|0|0
+Lucas Jetten|2007-06-07|19|NED|LB|298|700|2028|left|170|||54,35,61,62,53,48,52,52|73|0|0|0
+Matthijs Kalisvaart|1998-07-18|28|NED|GK|298|400|2028|right|0|||75,67,66,61,60,59,62,50|67|1|0|0
+Wiebe Kooistra|2006-07-23|20|NED|LW|298|8000|2026|right|176|||76,74,58,66,37,45,56,62|84|1|0|0
+Morgan Costarelli|2005-04-28|21|FRA|LB|298|2800|2028|left|170|||69,47,59,63,70,57,57,64|78|1|0|0
+Iwan Henstra|2006-10-10|20|NED|RW|298|4000|2026|left|187|||66,60,54,73,33,43,51,63|77|1|0|0
+Jason Ceka|1999-11-10|27|GER|LW|298|800|2028|right|169|100||75,65,62,72,29,35,50,62|68|1|0|0
+Mathieu Maertens|1995-03-27|31|BEL|AM|298|600|2028|right|182|||73,66,67,73,40,55,56,70|69|0|0|0
+Stijn van Gassel|1996-10-18|30|NED|GK|299|1000|2026|left|185|||72,72,75,63,67,69,65,45|71|0|0|0
+Eric da Silva Moreira|2006-05-03|20|GER|RB|299|800|2027|right|185|17||66,41,54,57,53,50,53,64|70|0|0|0
+Rick Meissen|2002-02-24|24|NED|CB|299|800|2026|right|193|||52,32,60,48,65,69,70,66|72|0|0|0
+Casper Widell|2003-05-05|23|SWE|CB|299|1500|2026|right|192|||51,31,65,56,67,63,74,53|72|0|0|0
+Daniël van Vianen|2001-06-17|25|NED|DM|299|950|2026|right|175|||58,58,67,64,71,67,67,70|68|1|0|0
+Aymen Sliti|2006-03-24|20|NED|LW|299|2000|2028|left|179|187||65,56,58,59,27,42,48,58|75|0|0|0
+Irakli Yegoian|2004-03-19|22|GEO|AM|299|1800|2027|right|168|||62,62,59,75,34,38,48,57|79|0|0|0
+Mario Domínguez|2004-02-10|22|ESP|ST|299|200|2027|right|175|50||45,59,50,52,14,57,60,50|65|0|0|0
+Noah Naujoks|2002-05-02|24|NED|AM|299|1500|2026|right|183|||65,62,60,75,36,55,69,72|72|0|0|0
+Alireza Jahanbakhsh|1993-08-11|33|IRN|RW|299|500|2026|right|180|||75,63,69,72,30,46,64,75|70|0|0|0
+Kasey Bos|2004-05-08|22|AUS|LB|299|450|2028|left|180|||57,43,51,55,60,49,50,64|67|0|0|0
+Jan Plug|2005-04-02|21|NED|CB|299|4000|2027|left|188|187||53,26,52,54,71,69,66,57|79|1|0|0
+Simon Janssen|2000-09-25|26|NED|LB|299|400|2026|left|179|||65,46,66,64,66,53,63,59|64|0|0|0
+Celton Biai|2000-08-13|26|GNB|GK|299|800|2027|right|188|||68,67,74,70,69,59,65,43|69|1|0|0
+Valentin Sulzbacher|2005-03-11|21|AUT|CM|299|1000|2026|right|192|||53,52,59,61,49,62,73,65|71|0|0|0
+David Garden|2005-01-20|21|SUR|RW|299|2000|2029|right|175|||70,60,54,68,28,41,44,61|76|1|0|0
+Lennard Hartjes|2003-04-07|23|NED|CM|299|800|2026|right|170|||56,57,65,63,55,49,55,69|68|0|0|0
+Ilano Silva Timas|2002-09-29|24|CPV|LW|299|2000|2026|left|183|||77,66,70,66,32,60,65,72|73|1|0|0
+Osman Turay|2001-06-18|25|GER|CB|299|475|2027|right|0|||58,31,59,52,71,56,72,67|66|1|0|0
+Yacqub Finey|2001-10-24|25|SWE|ST|299|400|2026|right|182|||64,70,53,61,21,62,65,62|65|1|0|0
+Guilliano Cairo|2006-03-18|20|NED|CB|299|2400|2026|right|181|||56,30,57,61,67,61,57,54|76|1|0|0
+Marlon van de Wetering|2007-11-26|19|JAM|RB|299|6400|2029|right|188|||70,50,64,57,65,61,64,69|80|1|0|0
+Nesto Groen|2004-07-22|22|NED|ST|299|100|2026|right|185|||50,58,47,57,19,47,52,46|62|0|0|0
+Ágúst Orri Þorsteinsson|2005-01-14|21|ISL|ST|299|12000|2028|left|193|||66,75,65,70,30,79,71,63|81|1|0|0
+Tijmen Holla|2006-07-25|20|NED|GK|299|75|2026|right|194|||55,54,56,43,54,47,52,33|70|0|0|0
+Luuk Koopmans|1993-11-18|33|NED|GK|300|200|2026|right|190|||71,69,67,63,69,70,65,48|69|0|0|0
+Siebe Wylin|2003-05-27|23|BEL|RB|300|400|2026|right|180|||58,40,57,63,60,57,54,65|67|0|0|0
+Rodrigo Guth|2000-11-10|26|BRA|CB|300|1200|2028|right|191|||58,41,64,51,71,72,67,66|68|0|0|0
+Yassin Oukili|2001-01-03|25|MAR|CM|300|700|2027|right|195|||52,59,70,70,62,60,69,67|66|0|0|0
+Syb van Ottele|2002-02-02|24|NED|CB|300|600|2026|right|185|||51,31,58,48,64,73,72,61|69|0|0|0
+Kristoffer Peterson|1994-11-28|32|SWE|LW|300|450|2027|right|185|||70,65,65,72,31,59,50,61|68|0|0|0
+Jasper Dahlhaus|2001-11-27|25|NED|LB|300|1400|2027|left|176|||76,54,70,66,65,61,65,71|68|0|0|0
+Anthony Descotte|2003-08-03|23|BEL|ST|300|600|2028|right|179|315||70,65,53,61,17,49,54,58|73|0|0|0
+Ole Romeny|2000-06-20|26|IDN|ST|300|800|2027|right|185|242||66,68,52,62,27,66,67,63|65|0|0|0
+Ivo Pinto|1990-01-07|36|POR|RB|300|250|2026|right|182|||68,49,71,74,65,61,67,74|68|0|0|0
+Sven Simons|2004-03-02|22|NED|CM|300|75|2026|left|0|||46,43,56,53,40,41,39,52|59|1|0|0
+Nick de Groot|2001-08-20|25|NED|CB|300|50|2028|left|173|||53,21,50,44,53,46,50,42|53|1|0|0
+Édouard Michut|2003-03-04|23|FRA|CM|300|1200|2026|right|178|||55,62,67,58,64,60,71,64|67|0|0|0
+Shiloh 't Zand|2003-05-14|23|SUR|AM|300|300|2027|right|177|187||60,51,62,59,33,35,51,60|66|0|0|0
+Philip Brittijn|2004-04-09|22|NED|CM|300|1600|2027|right|182|||63,59,65,68,63,45,60,65|70|0|0|0
+Daley Sinkgraven|1995-07-04|31|NED|LB|300|300|2027|left|179|||72,54,70,61,63,57,69,76|67|0|0|0
+Lequincio Zeefuik|2004-11-26|22|NED|ST|300|850|2026|right|197|||56,59,54,64,20,67,70,55|70|0|0|0
+Justin Hubner|2003-09-14|23|IDN|CB|300|1000|2027|left|187|||59,31,57,46,68,60,64,53|74|0|0|0
+Mattijs Branderhorst|1993-12-31|32|NED|GK|300|800|2028|right|192|||84,71,62,67,73,68,73,52|72|0|0|0
+Kaylen Reitmaier|1996-10-24|30|GER|GK|300|75|2028|left|191|||56,50,46,46,56,46,56,33|51|1|0|0
+Kevin van Burgsteden|2001-12-03|25|NED|CB|300|75|2026|right|0|||43,18,43,42,51,48,47,42|50|1|0|0
+Moussa Gbemou|2007-09-09|19|BEL|CM|300|75|2027|right|0|||50,35,49,52,40,31,35,50|63|1|0|0
+Gani Büyükhan|2009-10-07|17|BEL|AM|300|75|2029|right|182|||50,45,47,47,15,27,38,46|62|1|0|0
+Iván Márquez|1994-06-09|32|ESP|CB|300|450|2027|right|191|||48,42,55,56,73,71,73,64|68|0|0|0
+Mohamed Ihattaren|2002-02-12|24|MAR|AM|300|3000|2026|left|183|||64,72,74,67,40,55,63,69|73|0|0|0
+Kjetil Haug|1998-06-12|28|NOR|GK|301|400|2028|right|191|||65,66,71,67,72,61,67,52|67|0|0|0
+Alfons Sampsted|1998-04-06|28|ISL|RB|301|1500|2027|right|180|||75,51,67,68,66,62,64,81|69|0|0|0
+Gerrit Nauber|1992-04-13|34|GER|CB|301|300|2026|right|186|||51,35,66,55,70,70,70,55|67|0|0|0
+Joris Kramer|1996-08-02|30|NED|CB|301|1800|2027|left|187|||64,44,69,62,71,74,85,70|72|0|0|0
+Dean James|2000-04-30|26|IDN|LB|301|1700|2027|left|177|||69,52,70,83,65,53,57,67|68|0|0|0
+Tino Jukić|2001-10-10|25|CRO|CB|301|500|2026|right|193|||49,36,61,46,67,70,73,62|65|0|0|0
+Evert Linthorst|2000-03-03|26|NED|CM|301|1200|2027|right|187|||58,63,75,65,63,60,67,72|68|0|0|0
+Stefán Ingi Sigurðarson|2001-01-27|25|ISL|ST|301|2000|2029|left|194|||76,69,60,69,35,75,76,75|71|0|0|0
+Søren Tengstedt|2000-06-30|26|DEN|AM|301|700|2026|left|187|||58,65,69,69,36,51,53,60|66|0|0|0
+Oskar Sivertsen|2004-02-15|22|NOR|LW|301|450|2027|right|177|||62,59,49,61,29,48,43,53|66|0|0|0
+Robbin Weijenberg|2004-11-08|22|NED|CM|301|200|2026|right|180|||51,45,63,59,49,45,53,52|66|0|0|0
+Victor Edvardsen|1996-01-14|30|SWE|ST|301|800|2027|right|185|||68,70,64,63,33,70,73,62|68|0|0|0
+Mathis Suray|2001-07-26|25|BEL|LW|301|3500|2026|right|173|||75,66,69,82,30,42,46,74|73|0|0|0
+Richonell Margaret|2000-07-07|26|SUR|RW|301|75|2027|right|191|||63,44,51,56,24,32,42,45|53|1|0|0
+Eus Waayers|2006-04-08|20|NED|RB|301|350|2028|right|181|||52,34,62,56,51,48,48,62|68|0|0|0
+Melle Meulensteen|1999-07-04|27|NED|DM|301|2500|2028|right|188|||54,57,78,66,66,76,81,77|71|0|0|0
+Nick Marsman|1990-10-01|36|NED|GK|301|125|2026|right|188|||71,65,72,63,66,58,62,44|68|0|0|0
+Thibo Baeten|2002-06-04|24|BEL|ST|301|500|2028|left|182|||67,63,61,58,25,62,59,52|70|0|0|0
+Giovanni van Zwam|2004-01-02|22|NED|CB|301|300|2026|right|185|||45,33,57,54,58,51,61,65|64|0|0|0
+Julius Dirksen|2003-02-02|23|NED|CB|301|800|2028|left|185|||54,28,65,43,68,56,63,57|68|0|0|0
+Tomas Galvez|2005-01-28|21|FIN|LB|301|50|2026|left|176|||52,32,48,55,52,38,41,54|61|1|0|0
+Pim Saathof|2003-12-28|22|NED|CB|301|75|2026|right|177|||50,22,47,39,59,50,54,41|63|0|0|0
+Erik Flataker|2004-12-26|22|NOR|ST|301|600|2029|right|182|||62,59,51,55,18,58,59,52|69|0|0|0
+Ofosu Boakye|2007-07-10|19|GHA|ST|301|75|2028|right|181|||47,59,47,48,14,49,42,46|72|0|0|0
+Nando Verdoni|2003-07-09|23|NED|GK|301|25|2028|right|189|||57,60,50,43,62,54,50,37|63|0|0|0
+Yassir Salah Rahmouni|2006-06-13|20|NED|CM|301|450|2028|right|0|||46,52,57,56,47,41,47,64|71|0|0|0
+Etienne Vaessen|1995-07-26|31|SUR|GK|302|2500|2028|right|187|||83,70,81,61,71,70,68,59|76|0|0|0
+Wouter Prins|2004-02-06|22|NED|LB|302|450|2027|left|170|||66,26,54,60,57,45,45,61|69|0|0|0
+Thijmen Blokzijl|2005-02-25|21|NED|CB|302|4000|2026|right|190|||65,29,55,56,69,63,63,61|77|0|0|0
+Márk Csinger|2003-05-31|23|HUN|CB|302|800|2029|right|185|||55,30,58,54,67,67,58,57|68|1|0|0
+Marco Rente|1997-02-25|29|GER|RB|302|1300|2026|right|187|||66,49,69,74,68,68,68,76|69|0|0|0
+Travis Hernes|2005-11-04|21|NOR|CM|302|350|2029|right|179|||57,46,56,67,51,39,47,60|75|0|0|0
+Tika de Jonge|2003-03-11|23|NED|CM|302|1800|2027|right|173|||68,56,66,72,62,43,58,72|76|0|0|0
+Brynjólfur Willumsson|2000-08-12|26|ISL|ST|302|900|2026|right|185|||64,71,49,68,26,65,62,69|66|0|0|0
+Jacob Ondrejka|2002-09-02|24|SWE|LW|302|5500|2028|right|180|||80,70,69,74,36,52,64,64|74|0|0|0
+Nikolas Brandis|2005-05-06|21|SVK|LB|302|1600|2028|left|180|||65,45,60,57,67,51,61,60|72|1|0|0
+Lovro Štubljar|2004-08-09|22|SVN|GK|302|150|2028|left|191|||55,57,56,53,59,53,51,35|65|0|0|0
+Jorg Schreuders|2004-09-09|22|NED|LW|302|1700|2026|right|177|||63,52,59,72,27,50,50,61|74|0|0|0
+Elvis van der Laan|2008-02-29|18|SWE|CB|302|100|2027|right|0|||41,21,41,40,57,57,42,43|65|0|0|0
+Alvin Nordin|2007-12-24|19|SWE|DM|302|3200|2029|left|172|||64,52,60,60,64,49,61,63|76|1|0|0
+David van der Werff|2004-08-31|22|NED|RW|302|2000|2028|right|180|||61,63,59,69,33,47,53,64|74|0|0|0
+Tygo Land|2006-01-11|20|NED|CM|302|2500|2026|right|178|||62,57,64,63,53,50,54,61|75|0|0|0
+Oskar Zawada|1996-02-01|30|POL|ST|302|500|2027|right|192|||67,70,47,69,31,75,65,64|68|0|0|0
+Nils Eggens|2005-04-08|21|NED|ST|302|950|2028|right|186|||66,59,51,55,19,57,63,61|71|1|0|0
+Malcolm Jeng|2005-03-09|21|SWE|CB|302|2000|2028|left|190|||53,33,56,52,66,66,63,55|74|0|0|0
+Pelle Clement|1996-05-19|30|NED|CM|302|600|2027|right|177|||61,58,69,74,63,58,62,72|67|0|0|0
+Thom van Bergen|2004-01-06|22|NED|ST|302|3000|2027|right|180|||63,73,52,59,24,58,69,63|79|0|0|0
+Tyrique Mercera|2003-12-19|23|CUW|RB|302|600|2028|right|187|||61,45,63,68,59,56,59,69|71|0|0|0
+Pelle Boevink|1998-01-06|28|NED|GK|302|75|2026|right|190|||62,60,60,51,54,63,52,40|59|1|0|0
+Hans Hateboer|1994-01-09|32|NED|RB|302|1800|2026|right|187|||77,58,76,74,74,71,72,68|74|0|0|0
+Ryan Metu|2008-08-28|18|NED|LW|302|1600|2028|right|0|||63,54,57,56,23,35,39,55|75|1|0|0
+Jesper Mosselaar|2001-05-25|25|NED|CB|302|250|2028|right|190|||52,30,58,45,64,71,62,60|63|1|0|0
+Mees Hilgers|2001-05-13|25|IDN|CB|303|3000|2026|right|185|||67,34,66,65,75,71,78,65|73|0|0|0
+Maas Willemsen|2003-04-29|23|NED|CB|303|4500|2028|left|190|||55,38,62,54,73,76,78,68|74|0|0|0
+Sam Kersten|1998-01-30|28|NED|CB|303|2000|2026|right|191|||61,33,64,57,66,77,79,60|69|0|0|0
+Dirk Proper|2002-02-24|24|NED|DM|303|1500|2026|right|168|||63,52,68,71,66,62,64,67|69|0|0|0
+Maxence Rivera|2002-05-30|24|FRA|LW|303|3000|2027|right|171|||75,62,63,77,32,46,55,70|76|0|0|0
+Dylan Vente|1999-05-09|27|SUR|ST|303|2500|2028|right|181|||75,76,56,66,25,60,76,66|71|0|0|0
+Ringo Meerveld|2002-12-21|24|NED|AM|303|5000|2028|right|174|||65,71,71,75,44,57,64,76|75|0|0|0
+Luca Oyen|2003-03-14|23|BEL|LW|303|900|2028|right|172|||64,59,62,68,33,26,42,67|72|0|0|0
+Mats Egbring|2006-09-17|20|NED|RB|303|300|2027|right|183|||62,39,47,54,57,49,51,54|71|0|0|0
+Levi Smans|2003-03-25|23|NED|AM|303|1500|2027|right|175|||59,54,68,74,32,46,57,63|73|0|0|0
+Marcus Linday|2003-06-02|23|SWE|CM|303|5000|2028|right|189|||68,69,72,67,66,69,73,76|72|0|0|0
+Roberts Uldriķis|1998-04-03|28|LAT|ST|303|550|2026|right|198|||61,71,52,59,23,65,61,62|65|0|0|0
+Vasilios Zagaritis|2001-05-04|25|GRE|LB|303|3000|2027|left|178|||84,57,66,69,70,64,74,76|73|0|0|0
+Jacob Trenskow|2000-11-26|26|DEN|RW|303|7500|2027|left|178|||78,72,75,76,41,52,69,79|75|0|0|0
+Marko Farji|2004-03-16|22|IRQ|LW|303|1700|2029|right|184|||69,61,59,63,29,46,49,56|76|0|0|0
+Bernt Klaverboer|2005-09-26|21|NED|GK|303|3000|2026|right|190|||67,71,64,68,61,67,61,46|79|0|0|0
+Darling Bladi|2004-06-11|22|FRA|LB|303|75|2028|left|164|||53,38,53,51,51,45,51,60|62|1|0|0
+Hristiyan Petrov|2002-06-24|24|BUL|CB|303|500|2028|left|184|||52,28,62,47,66,62,67,62|66|0|0|0
+Lanroy Machine|2005-10-13|21|FRA|ST|303|1500|2027|right|183|128||58,66,50,64,19,56,51,53|76|0|0|0
+Timo Schreuder|2006-09-25|20|NED|GK|303|75|2026|right|195|||47,54,51,44,46,48,47,27|63|1|0|0
+Nolhan Courtens|2006-12-20|20|COD|AM|303|150|2026|right|174|||56,47,55,58,26,45,41,50|65|0|0|0
+Andries Noppert|1994-04-07|32|NED|GK|303|300|2026|left|203|||69,71,71,66,73,55,61,60|69|0|0|0
+Oliver Braude|2004-02-21|22|NOR|RB|303|5000|2026|right|174|||69,57,64,78,66,55,59,76|76|0|0|0
+Jasper Schendelaar|2000-09-02|26|NED|GK|304|1500|2026|right|186|||75,69,74,68,65,65,73,52|71|0|0|0
+Sherel Floranus|1998-08-23|28|CUW|LB|304|800|2026|right|185|||64,46,70,69,67,59,61,72|67|0|0|0
+Olivier Aertssen|2004-08-07|22|NED|RB|304|650|2026|right|183|||63,39,61,55,57,50,51,67|69|0|0|0
+Tijs Velthuis|2002-01-12|24|NED|CB|304|500|2028|left|190|||63,30,58,55,62,68,71,56|70|0|0|0
+Jan Bürger|2007-03-10|19|GER|RB|304|3000|2026|right|180|||68,46,56,59,62,50,43,61|78|0|0|0
+Younes Namli|1994-06-20|32|DEN|RW|304|1000|2027|left|180|||72,70,73,74,36,53,60,69|72|0|0|0
+Tobias Sommer|2001-11-27|25|DEN|DM|304|1500|2028|right|187|||57,54,72,66,70,71,69,66|68|0|0|0
+Elias Sørensen|1999-09-18|27|DEN|LW|304|1200|2028|right|189|||73,66,65,68,35,54,48,60|67|0|0|0
+Koen Kostons|1999-09-18|27|NED|ST|304|1500|2028|right|185|||70,72,63,68,30,67,68,62|69|0|0|0
+Dylan Mbayo|2001-10-11|25|BEL|RW|304|500|2026|left|175|||71,60,65,68,31,40,56,63|66|0|0|0
+Tom de Graaff|2004-12-10|22|NED|GK|304|1000|2029|left|193|||69,60,59,59,62,62,61,48|68|0|0|0
+Sydney van Hooijdonk|2000-02-06|26|NED|ST|304|1000|2027|right|190|285||66,68,55,70,28,66,77,64|67|0|0|0
+Odysseus Velanas|1998-06-05|28|NED|AM|304|550|2026|right|180|||66,60,69,69,40,55,53,61|66|0|0|0
+Gabriël Reiziger|2005-10-10|21|NED|AM|304|250|2027|right|177|||53,46,63,59,27,35,37,45|69|0|0|0
+Ibrahim Cissoko|2003-03-26|23|GUI|LW|304|50|2028|right|188|||54,49,47,52,20,35,45,53|61|1|0|0
+Nick Viergever|1989-08-03|37|NED|CB|304|300|2026|left|183|||56,28,70,56,73,63,72,59|69|0|0|0
+Thijs Oosting|2000-05-02|26|NED|AM|304|900|2028|left|176|||65,59,69,75,32,47,57,78|68|0|0|0
+Jadiel Pereira da Gama|2009-12-15|17|NED|DM|304|1500|2028|right|182|||54,40,57,51,59,46,46,56|74|0|0|0
+Simon Graves|1999-05-22|27|DEN|CB|304|1500|2027|right|191|||61,38,67,60,68,73,76,63|69|0|0|0
+Ryan Thomas|1994-12-20|32|NZL|DM|304|650|2027|right|174|||61,51,71,67,68,61,67,81|69|0|0|0
+Damian van der Haar|2004-01-16|22|NED|CB|304|400|2027|left|187|||50,22,54,42,63,47,60,49|67|0|0|0
+Nick Fichtinger|2004-04-06|22|NED|DM|304|350|2027|right|178|||49,46,57,49,56,54,61,63|68|0|0|0
+Gilles van der Wal|2008-06-24|18|NED|AM|304|75|2026|right|0|||48,37,48,51,18,37,30,45|66|1|0|0
+Givaro Rahajaän|2008-02-19|18|NED|CM|304|100|2028|left|170|||45,45,54,56,49,36,35,55|69|0|0|0
+Duke Verduin|2003-10-30|23|NED|GK|304|25|2027|right|195|||47,58,60,54,65,45,44,34|61|0|0|0
+Filip Krastev|2001-10-15|25|BUL|AM|304|3000|2026|right|179|320||70,70,74,72,48,57,63,74|72|0|0|0
+Filip Bednarek|1992-09-26|34|POL|GK|305|200|2026|right|188|||72,67,67,62,60,68,56,46|67|0|0|0
+Michael Brouwer|1993-01-21|33|NED|GK|305|250|2027|right|190|||67,71,69,69,69,71,60,46|69|0|0|0
+Pascal Kuiper|2004-03-17|22|NED|GK|305|75|2026|right|194|||61,59,47,45,56,52,51,33|58|0|0|0
+Bas Kuipers|1994-08-17|32|NED|LB|305|800|2027|left|180|||71,54,75,72,68,64,72,70|70|0|0|0
+Max de Ligt|2004-07-20|22|NED|CB|305|75|2026|right|189|||47,25,38,42,59,50,59,43|62|0|0|0
+Lushendry Martes|2008-05-06|18|NED|RB|305|3000|2029|right|180|||61,37,60,61,57,57,52,71|79|0|0|0
+Bruno Martins Indi|1992-02-08|34|NED|CB|305|300|2026|left|185|||56,35,68,53,71,71,66,62|68|0|0|0
+Teo Quintero|1999-03-02|27|VEN|CB|305|1300|2026|left|188|||63,39,57,56,75,64,74,64|69|0|0|0
+Boyd Reith|1999-05-05|27|NED|RB|305|350|2029|right|176|||70,47,66,65,64,55,54,65|65|0|0|0
+Nick Verschuren|2005-01-13|21|NED|CB|305|1000|2029|right|182|||49,30,46,50,66,53,53,55|74|0|0|0
+Giannino Vianello|2007-06-10|19|NED|LB|305|300|2028|left|0|||55,33,56,58,54,52,41,47|66|0|0|0
+Marvin Young|2005-10-02|21|NED|CB|305|5000|2028|right|182|||56,32,56,54,69,72,69,65|75|0|0|0
+Julian Baas|2002-04-16|24|NED|CM|305|700|2026|right|184|||59,63,68,61,65,54,70,64|70|0|0|0
+Isaac Babadi|2005-04-06|21|NED|AM|305|1500|2027|right|179|||58,49,63,69,27,46,55,63|73|0|0|0
+Robin van Cruijsen|2006-02-20|20|NED|AM|305|1200|2029|left|170|||70,57,60,57,31,38,42,51|77|0|0|0
+Cedric Hatenboer|2005-03-19|21|NED|DM|305|2000|2028|right|188|||51,45,64,54,61,57,64,68|77|0|0|0
+Shunsuke Mito|2002-09-28|24|JPN|LW|305|2000|2027|right|163|||72,71,55,70,35,42,48,64|71|0|0|0
+Alwande Roaldsøy|2004-06-09|22|NOR|CM|305|800|2029|right|193|||59,57,65,59,46,63,68,61|72|0|0|0
+Jens Toornstra|1989-04-04|37|NED|AM|305|200|2026|right|180|||70,58,69,71,37,58,62,70|67|0|0|0
+Mitchell van Bergen|1999-08-27|27|NED|RW|305|1500|2028|right|170|||79,64,63,71,27,40,51,61|69|0|0|0
+Joel Ideho|2003-03-17|23|NED|LW|305|2400|2027|left|175|||75,62,68,69,32,41,57,72|79|1|0|0
+Andrej Kostić|2007-01-16|19|MNE|ST|305|5000|2027|right|188|||65,68,44,57,20,59,63,50|75|0|0|0
+Casper Terho|2003-06-24|23|FIN|RW|305|1000|2029|left|184|||64,67,62,67,35,43,48,62|69|0|0|0
+Milan Zonneveld|2003-10-08|23|NED|ST|305|450|2028|right|198|||61,58,50,60,26,69,69,66|68|0|0|0
+Ronald Koeman Jr.|1995-05-23|31|NED|GK|306|700|2027|right|188|||72,72,68,67,67,77,65,54|70|0|0|0
+Jeff Hardeveld|1995-02-27|31|NED|LW|306|450|2027|left|184|||66,63,70,75,34,45,54,63|68|0|0|0
+Gerald Alders|2005-05-07|21|NED|RB|306|700|2026|right|179|||59,29,53,61,56,44,50,58|70|0|0|0
+Abdelnour Soualhia|2001-06-27|25|FRA|CB|306|1200|2028|right|194|||52,38,53,56,71,77,75,76|69|1|0|0
+Prince Aning|2004-04-23|22|NED|LB|306|2400|2028|left|176|||75,53,67,66,65,54,57,65|74|1|0|0
+Isaiah Ahmed|2005-12-28|20|CUW|CM|306|125|2026|right|186|||51,42,57,49,42,50,59,63|68|0|0|0
+Rui Mendes|1999-11-10|27|POR|RW|306|200|2027|right|180|||71,55,53,67,30,35,46,53|62|0|0|0
+Emirhan Demircan|2005-01-20|21|TUR|LW|306|450|2027|left|181|307||63,55,52,59,24,46,50,50|69|0|0|0
+Jelani Seedorf|2004-12-12|22|NED|ST|306|250|2027|right|179|||58,58,45,49,21,53,54,47|62|0|0|0
+Tyrone Owusu|1999-03-05|27|NED|CM|306|600|2026|right|181|||63,53,69,67,58,61,65,77|66|0|0|0
+Nökkvi Þeyr Þórisson|1999-08-13|27|ISL|RW|306|800|2026|right|188|305||76,65,66,68,41,50,60,66|68|1|0|0
+Finn Mulder|2008-02-01|18|NED|GK|306|475|2028|left|188|||59,63,62,58,60,60,50,38|79|1|0|0
+Harrie Kuster|2005-09-11|21|NED|CM|306|175|2026|right|183|||45,46,59,57,46,49,45,56|63|0|0|0
+Nigel Ogidi Nwankwo|1998-08-04|28|NED|LW|306|125|2026|left|183|||72,57,54,64,28,42,56,60|62|0|0|0
+Sem Valk|2002-02-16|24|NED|CB|306|3200|2027|right|195|||56,32,65,62,70,82,78,62|76|1|0|0
+Nils Rossen|2004-08-01|22|NED|DM|306|700|2026|right|181|||46,44,59,62,56,63,65,65|66|0|0|0
+Gabi Caschili|2003-07-14|23|NED|DM|306|1600|2028|right|171|||55,49,72,79,62,52,69,71|76|1|0|0
+Fabiano Rust|2005-01-16|21|NED|AM|306|4800|2028|right|178|||69,62,67,75,37,43,53,62|75|1|0|0
+Daan Reiziger|2001-06-18|25|NED|GK|306|100|2026|right|184|||65,58,55,58,61,58,54,31|61|0|0|0
+Fofin Turay|2004-06-07|22|NED|LW|306|100|2027|right|178|||55,52,53,57,18,38,37,50|62|0|0|0
+Noach Shenkman|2006-10-02|20|NED|DM|306|4800|2026|right|185|||50,47,62,59,70,67,69,67|84|1|0|0
+Patrick Brouwer|2001-03-19|25|NED|AM|306|750|2027|right|176|||76,62,70,69,41,41,59,59|67|0|0|0
+Rojendro Oudsten|2007-11-12|19|SUR|CM|306|100|2027|right|178|||54,44,56,49,42,41,41,60|71|0|0|0
+Ar'jany Martha|2003-09-04|23|CUW|RW|306|1200|2027|left|180|||63,67,65,63,32,45,50,67|69|0|0|0
+Marvin Peersman|1991-02-10|35|BEL|LB|306|250|2027|left|185|||63,47,68,71,71,60,74,69|68|0|0|0
+Vasilis Barkas|1994-05-30|32|GRE|GK|307|3000|2027|left|196|||82,79,78,68,74,81,71,48|78|0|0|0
+Siebe Horemans|1998-06-02|28|BEL|RB|307|3000|2027|right|186|||72,55,69,68,76,69,72,78|73|0|0|0
+Matisse Didden|2001-10-08|25|BEL|CB|307|3000|2027|right|198|||63,44,56,55,72,78,85,64|72|0|0|0
+Nikolas Panayiotou|2000-05-12|26|CYP|CB|307|1000|2026|left|183|||61,36,59,62,69,61,75,66|66|0|0|0
+Guus Offerhaus|2001-01-03|25|NED|CB|307|800|2028|right|188|||58,40,58,52,70,70,70,61|67|0|0|0
+Victor Jensen|2000-02-08|26|DEN|AM|307|2500|2026|right|175|||71,61,80,74,42,48,53,68|71|0|0|0
+Joris van Overeem|1994-06-01|32|NED|DM|307|1000|2026|right|181|||61,66,75,73,71,69,74,67|71|0|0|0
+Artem Stepanov|2007-08-10|19|UKR|ST|307|5000|2026|right|192|107||55,68,58,54,18,63,67,54|80|0|0|0
+Yoann Cathline|2002-07-22|24|FRA|LW|307|6000|2028|right|176|||75,66,65,77,24,56,57,71|75|0|0|0
+Ángel Alarcón|2004-05-15|22|ESP|LW|307|6000|2028|right|181|||73,68,59,77,33,48,47,68|80|0|0|0
+Adrian Blake|2005-07-15|21|ENG|LW|307|2000|2026|right|182|||68,60,56,66,35,46,55,62|71|0|0|0
+Sem van Duijn|2004-03-18|22|NED|ST|307|800|2026|right|181|||64,60,54,61,18,53,60,56|71|0|0|0
+Jakov Medić|1998-09-07|28|CRO|CB|307|2000|2027|right|191|30||59,33,60,60,73,75,72,64|70|0|0|0
+Dani de Wit|1998-01-28|28|NED|AM|307|3500|2027|right|184|||72,72,73,72,44,54,65,75|72|0|0|0
+Neville Ogidi Nwankwo|2002-10-08|24|SUR|CB|307|800|2026|right|189|||59,32,63,51,66,65,69,52|67|0|0|0
+Sergio Padt|1990-06-06|36|NED|GK|307|75|2028|right|196|||55,53,52,40,55,49,51,35|52|1|0|0
+Niklas Vesterlund|1999-06-06|27|DEN|RB|307|1500|2026|right|185|||75,54,64,63,70,71,68,77|70|0|0|0
+Miliano Jonathans|2004-04-05|22|IDN|RW|307|750|2027|left|178|||68,55,51,62,23,43,42,54|73|0|0|0
+Alonzo Engwanda|2003-01-27|23|BEL|DM|307|8000|2027|right|173|||62,62,73,68,71,62,74,79|81|0|0|0
+Noah Ohio|2003-01-16|23|NED|ST|307|1000|2026|left|183|||67,63,49,68,31,70,60,57|68|0|0|0
+Kevin Paredes|2003-05-07|23|USA|LW|307|2000|2026|left|175|||67,66,62,72,33,41,47,63|70|0|0|0
+Kevin Gadellaa|2003-04-08|23|NED|GK|307|250|2026|right|210|||65,57,58,49,65,50,58,33|64|0|0|0
+Davy van den Berg|2000-02-04|26|NED|CM|307|1500|2027|left|190|||62,57,75,67,66,65,66,71|68|0|0|0
+Nordin Amrabat|1987-03-31|39|MAR|RW|307|125|2029|right|179|||65,62,78,72,41,44,58,57|68|0|0|0
+Marius Broholm|2004-12-26|22|NOR|RW|307|5000|2029|left|173|||71,64,74,69,42,45,55,66|80|0|0|0
+Arthur Zagré|2001-10-04|25|BFA|LB|307|2000|2028|left|168|||75,55,70,72,70,57,57,74|70|0|0|0
+Thomas Didillon-Hödl|1995-11-28|31|FRA|GK|308|800|2028|left|193|||80,75,64,66,78,64,67,47|73|0|0|0
+Alessandro Ciranni|1996-06-28|30|BEL|RB|308|650|2028|right|172|||76,51,74,71,62,49,59,75|69|0|0|0
+Justin Hoogma|1998-06-11|28|NED|CB|308|500|2026|left|190|||54,34,64,55,62,77,70,64|65|0|0|0
+Hidde ter Avest|1997-05-20|29|NED|RB|308|550|2028|right|182|||70,47,61,61,71,61,59,73|67|1|0|0
+Calvin Twigt|2003-01-30|23|NED|DM|308|750|2027|right|183|||55,51,63,57,62,65,67,66|73|0|0|0
+Jaden Slory|2005-05-09|21|NED|RW|308|700|2026|right|175|187||64,51,54,59,20,34,30,57|70|0|0|0
+Kasper Boogaard|2006-01-29|20|NED|DM|308|2500|2028|right|187|||54,45,58,59,63,62,56,66|77|0|0|0
+Devin Haen|2004-06-18|22|NED|ST|308|2400|2028|right|173|||73,69,57,67,24,54,61,65|74|1|0|0
+Jari Schuurman|1997-02-22|29|NED|CM|308|400|2027|right|180|||64,54,70,68,63,54,62,68|66|1|0|0
+Armin Ćulum|2003-11-05|23|SWE|LW|308|1200|2028|right|175|||69,57,66,70,31,49,47,65|75|1|0|0
+Jens Mathijsen|2006-12-22|20|NED|LB|308|2400|2029|left|176|||73,41,60,59,60,45,55,64|76|1|0|0
+Amine Et-Taïbi|2003-02-05|23|MAR|RB|308|400|2027|right|186|||58,45,59,57,64,58,61,59|67|0|0|0
+Chido Obi|2007-11-29|19|DEN|ST|308|5000|2028|right|188|15||57,68,53,52,17,72,61,60|85|0|0|0
+Anass Zarrouk|2007-03-27|19|NED|AM|308|3200|2029|right|182|||65,62,59,65,21,50,43,62|76|1|0|0
+Uriël van Aalst|2001-06-04|25|NED|CM|308|250|2028|right|0|||54,54,71,63,62,51,61,60|63|1|0|0
+Thijs Muller|2006-09-08|20|NED|CM|308|1600|2026|right|0|||52,53,64,65,59,44,54,61|73|1|0|0
+Wouter van der Steen|1990-06-03|36|NED|GK|308|150|2028|right|187|||71,70,66,64,63,70,63,49|68|1|0|0
+Per van Loon|2006-05-06|20|NED|CB|308|1200|2026|right|0|||52,29,51,55,64,55,55,58|80|1|0|0
+Maxim Dekker|2004-04-21|22|NED|CB|308|650|2028|left|190|||47,27,48,40,59,67,66,52|68|0|0|0
+Nathan Tjoe-A-On|2001-12-22|25|IDN|LB|308|450|2026|left|182|||68,51,63,67,65,52,58,75|66|0|0|0
+Maxime Delanghe|2001-05-23|25|BEL|GK|308|1500|2027|right|189|314||73,64,73,66,77,59,69,49|70|0|0|0
+Thomas Verheydt|1992-01-24|34|NED|LW|308|200|2028|right|192|||67,58,64,73,31,47,53,58|66|1|0|0
+Vito van Crooij|1996-01-29|30|NED|AM|308|900|2026|right|179|||64,69,67,73,36,39,45,69|68|0|0|0
+Eser Gürbüz|2007-03-06|19|NED|RW|308|600|2028|left|178|303||62,48,53,60,25,29,44,55|74|0|0|0
+Tonny Vilhena|1995-01-03|31|NED|CM|308|500|2026|left|175|||68,59,73,70,63,53,66,71|68|0|0|0
+Mats Lemmens|2001-05-02|25|BEL|CB|308|250|2028|left|0|||53,30,59,48,67,65,64,53|63|1|0|0
+Fabian de Keijzer|2000-05-10|26|NED|GK|309|400|2026|right|193|||69,65,69,56,68,60,65,42|66|0|0|0
+Mimeirhel Benita|2003-11-17|23|NED|RB|309|500|2027|right|173|||68,51,57,68,61,40,47,61|64|0|0|0
+Mario Borac|2004-02-18|22|CRO|RB|309|650|2027|right|170|||66,47,54,67,61,40,46,59|71|1|0|0
+Damon Mirani|1996-05-13|30|NED|CB|309|450|2026|right|183|||63,39,57,54,73,65,67,65|67|0|0|0
+Djevencio van der Kust|2001-04-30|25|SUR|LB|309|350|2027|left|178|||65,45,68,68,64,60,60,69|65|0|0|0
+David Tomić|1998-02-09|28|GER|CM|309|475|2027|right|174|||63,56,67,73,57,53,61,75|66|1|0|0
+Mario Engels|1993-10-22|33|GER|LW|309|300|2026|right|185|||74,61,65,70,40,52,58,64|68|0|0|0
+Vincent Poppler|2006-02-20|20|SWE|ST|309|1600|2028|right|189|||51,63,58,59,14,66,60,56|75|1|0|0
+Thomas Bruns|1992-01-07|34|NED|AM|309|175|2026|right|177|||60,66,70,69,38,44,54,61|66|0|0|0
+Jeff Reine-Adélaïde|1998-01-17|28|FRA|AM|309|500|2026|right|183|||71,65,68,69,36,44,49,59|66|0|0|0
+Maurice Wrusch|2005-07-22|21|GER|CM|309|1600|2026|left|175|||52,49,73,66,54,45,57,62|77|1|0|0
+Timo Jansink|2003-03-16|23|NED|GK|309|400|2026|right|203|||55,63,68,67,69,63,59,45|68|1|0|0
+Rhys Bozinovski|2004-03-07|22|AUS|DM|309|1200|2026|right|173|||55,48,62,62,69,59,63,61|69|1|0|0
+Yvandro Borges Sanches|2004-05-24|22|LUX|LW|309|400|2027|right|175|||61,48,61,60,26,35,42,51|67|0|0|0
+Mike te Wierik|1992-06-08|34|NED|CB|309|200|2026|right|191|||50,33,62,64,72,67,72,52|68|0|0|0
+Manny Rodríguez|1998-05-23|28|DOM|CB|309|400|2026|right|181|||58,34,58,48,74,56,64,57|65|1|0|0
+Daniël van Kaam|2000-06-23|26|NED|DM|309|450|2026|left|175|||53,45,64,60,69,59,68,68|65|0|0|0
+Jean-Paul N'Djoli|2000-10-09|26|FRA|RW|309|150|2027|left|190|||65,53,65,64,34,48,56,65|62|1|0|0
+Sem Scheperman|2002-06-24|24|NED|DM|309|600|2028|left|188|||48,46,63,64,65,64,67,69|72|0|0|0
+Leco Zeevalkink|2005-09-14|21|NED|GK|309|400|2026|left|192|||61,54,71,53,60,54,57,43|76|1|0|0
+Stijn Bultman|2005-01-29|21|NED|CB|309|350|2028|right|187|||40,23,47,37,62,58,54,54|72|0|0|0
+Fodé Fofana|2002-10-26|24|NED|ST|309|600|2026|right|187|||66,64,51,62,21,58,62,52|65|1|0|0
+Michael Verrips|1996-12-03|30|NED|GK|310|450|2028|right|196|||74,70,63,66,68,68,60,43|69|0|0|0
+Boyd Lucassen|1998-07-01|28|NED|RB|310|350|2026|right|173|||67,45,68,65,66,53,56,61|64|0|0|0
+Leo Greiml|2001-07-03|25|AUT|CB|310|900|2026|right|187|||55,37,65,58,68,72,70,59|67|0|0|0
+Jayden Candelaria|2004-03-02|22|CUW|LB|310|150|2027|left|184|||57,34,51,56,55,43,48,55|66|0|0|0
+Max Balard|2000-11-20|26|AUS|DM|310|900|2026|right|178|||51,54,68,63,69,59,69,67|66|0|0|0
+Fredrik Oldrup Jensen|1993-05-18|33|NOR|DM|310|250|2026|right|185|||56,51,65,64,73,51,67,69|67|0|0|0
+Moussa Soumano|2005-07-09|21|FRA|ST|310|750|2028|right|185|||57,59,50,53,16,58,57,51|75|0|0|0
+Mohamed Nassoh|2003-01-26|23|MAR|AM|310|700|2028|right|188|||68,63,63,62,30,54,51,57|68|0|0|0
+Gabriel Misehouy|2005-07-18|21|NED|AM|310|900|2027|right|172|52||58,48,60,60,27,33,49,62|69|0|0|0
+Jan Van den Bergh|1994-10-02|32|BEL|CB|310|450|2026|left|190|||55,40,59,56,72,76,78,65|70|0|0|0
+Kamal Sowah|2000-01-09|26|GHA|CM|310|750|2026|left|179|||62,49,70,65,62,57,59,77|65|0|0|0
+Paul Gladon|1992-03-18|34|NED|ST|310|150|2027|right|188|||65,67,66,61,17,78,76,53|67|0|0|0
+Mats Seuntjens|1992-04-17|34|NED|AM|310|275|2029|right|187|||60,63,76,72,43,53,54,56|68|0|0|0
+Rio Hillen|2003-03-05|23|NED|CB|310|600|2028|left|187|||52,30,45,52,68,61,63,57|67|0|0|0
+Roy Kortsmit|1992-08-26|34|NED|GK|310|125|2026|right|190|||68,65,72,71,54,59,63,46|66|0|0|0
+Pepijn Reulen|2008-06-01|18|NED|ST|310|300|2027|right|186|||59,51,47,49,15,59,48,51|72|0|0|0
+Charles-Andreas Brym|1998-08-08|28|CAN|ST|310|350|2027|left|185|||65,65,58,59,28,72,64,63|64|0|0|0
+Kostas Lamprou|1991-09-18|35|GRE|GK|310|150|2026|right|178|||72,70,67,60,62,72,71,46|68|0|0|0
+Rayan van Aarst|2007-04-10|19|MAR|LB|310|75|2029|left|0|||54,30,45,45,42,43,36,57|68|1|0|0
+Imran Nazih|2006-01-25|20|MAR|CM|310|75|2027|left|178|||49,40,51,51,45,27,32,51|62|1|0|0
+Brahim Ghalidi|2005-01-31|21|MAR|LW|310|175|2027|right|174|||63,50,51,55,19,34,35,49|63|0|0|0
+Jannes Van Hecke|2002-01-15|24|BEL|CM|310|75|2026|right|175|||51,41,58,59,45,39,39,49|54|1|0|0
+Hidde Jurjus|1994-02-09|32|NED|GK|311|250|2026|right|187|||71,68,66,68,74,75,65,52|70|0|0|0
+Precious Ugwu|2006-02-08|20|NED|RB|311|500|2027|right|192|||57,36,53,57,56,49,55,56|74|0|0|0
+Mawouna Amevor|1991-12-16|35|TOG|CB|311|200|2026|right|191|||50,39,63,53,68,73,72,53|67|0|0|0
+Erik Schouten|1991-08-16|35|NED|CB|311|300|2028|right|182|||51,52,68,64,72,69,67,49|68|0|0|0
+Daan Bisschops|2005-03-30|21|NED|LB|311|1600|2027|left|178|||63,43,66,60,64,53,58,58|73|1|0|0
+Alex Plat|1998-02-04|28|NED|DM|311|300|2026|right|178|||57,56,67,60,66,55,61,72|65|0|0|0
+Nick Doodeman|1996-10-22|30|NED|RW|311|400|2028|right|173|||80,59,53,69,35,51,44,71|66|0|0|0
+Daan Huisman|2002-07-26|24|NED|AM|311|800|2027|right|189|||60,63,69,66,31,59,57,61|70|1|0|0
+Henk Veerman|1991-02-26|35|NED|ST|311|250|2026|right|201|||63,68,66,68,27,71,76,61|68|0|0|0
+Reuven Niemeijer|1995-03-27|31|NED|AM|311|400|2027|right|178|||70,65,69,72,37,45,52,64|68|0|0|0
+Kayden Wolff|2001-12-25|25|NED|LW|311|250|2028|right|184|||64,53,61,70,29,39,56,64|63|1|0|0
+Déron Payne|2002-09-25|24|TRI|RB|311|350|2027|right|182|||60,45,66,60,61,56,60,66|69|0|0|0
+Serigne Deme|1997-12-09|29|ITA|RW|311|400|2026|right|176|||71,62,67,68,33,39,42,61|66|1|0|0
+Mike Kleijn|2005-02-09|21|NED|LB|311|300|2027|left|175|305||54,30,48,49,59,43,47,64|68|0|0|0
+Roy Steur|2005-02-01|21|NED|GK|311|200|2027|right|192|||56,51,57,47,50,53,51,38|64|0|0|0
+Nordin Bukala|2005-09-18|21|NED|CM|311|600|2027|right|184|||50,57,64,49,53,58,56,63|69|0|0|0
+Younes Jaber el Meftahi|2007-10-11|19|NED|AM|311|950|2029|right|180|305||56,57,52,67,29,47,48,53|76|1|0|0
+Dion Vlak|2001-06-28|25|NED|GK|311|25|2027|right|188|||57,60,64,50,55,54,55,33|59|0|0|0
+Jahmani Gambier|2001-04-18|25|NED|LW|311|325|2029|right|181|||75,54,55,61,27,45,52,62|62|1|0|0
+Mohammed Belfqih|2001-01-20|25|MAR|CM|311|325|2029|right|0|||58,56,64,62,55,54,62,71|62|1|0|0
+Jaïr Haakmat|2001-02-07|25|NED|CB|311|325|2028|right|190|||44,30,60,53,62,66,70,57|62|1|0|0
+Frederik Ihler|2003-06-25|23|DEN|ST|311|1400|2029|right|178|||69,61,62,72,28,66,65,59|70|0|0|0
+Álvaro Cortés|2005-03-17|21|ESP|CB|312|50|2027|left|190|||41,19,45,37,54,50,54,45|61|1|0|0
+Yuto Tsunashima|2000-08-15|26|JPN|CB|312|1500|2027|right|188|||60,37,60,51,72,71,73,62|69|0|0|0
+Daam Foulon|1999-03-23|27|BEL|LB|312|2000|2027|left|180|||74,48,67,67,73,57,66,75|70|0|0|0
+Bahmed Deuff|2006-03-10|20|MTN|DM|312|1200|2028|right|194|146||45,49,61,55,57,59,70,60|74|0|0|0
+Ibrahim Salah|2001-08-30|25|MAR|LW|312|1800|2028|right|185|170||77,69,66,68,36,52,54,67|69|0|0|0
+Mauricio Benítez|2004-02-03|22|ARG|DM|312|2500|2028|right|185|||52,54,68,58,65,63,69,72|73|0|0|0
+Michael Frey|1994-07-19|32|SUI|ST|312|400|2027|right|188|||68,70,65,70,32,67,58,63|68|0|0|0
+Christopher Scott|2002-06-07|24|GER|LW|312|2200|2027|right|178|||72,63,63,75,33,40,58,68|74|0|0|0
+Youssef Hamdaoui|2008-03-20|18|MAR|CM|312|1500|2026|right|184|||52,48,55,61,52,48,63,55|74|0|0|0
+Xander Dierckx|2009-02-27|17|BEL|CM|312|3000|2026|left|0|||60,55,65,62,54,53,48,62|84|0|0|0
+Yannick Thoelen|1990-07-18|36|BEL|GK|312|200|2026|right|188|||68,69,69,67,75,73,69,53|70|0|0|0
+Louie Van Gelder|2009-01-30|17|BEL|CM|312|75|2028|right|180|||47,41,47,47,42,38,41,53|65|1|0|0
+Semm Renders|2007-12-17|19|BEL|RB|312|1200|2026|right|179|||59,36,50,51,64,58,48,53|76|0|0|0
+Mukhammadali Urinboev|2005-04-24|21|UZB|RW|312|400|2028|left|170|||67,52,54,51,15,18,23,52|66|0|0|0
+Rein Van Helden|2002-07-24|24|BEL|CB|312|3000|2029|right|187|||67,31,66,51,73,66,71,63|73|0|0|0
+Farouck Adekami|2006-08-07|20|CIV|AM|312|1800|2026|right|180|||56,60,55,64,31,44,51,58|73|0|0|0
+Koki Ando|2007-09-22|19|JPN|CM|312|300|2028|right|170|||58,43,55,60,45,34,43,58|71|0|0|0
+Thibo Somers|1999-03-16|27|BEL|RW|312|3000|2027|right|183|||73,68,72,76,42,55,58,65|72|0|0|0
+Eran Tuypens|2005-12-07|21|BEL|LB|312|300|2028|left|183|||60,39,50,56,51,51,53,64|65|0|0|0
+Jeff Godelaine|2007-04-26|19|BEL|ST|312|75|2028|left|185|||52,53,36,44,14,46,44,41|66|1|0|0
+Snayder Porozo|2005-10-28|21|ECU|ST|312|75|2027|right|185|||54,51,38,42,15,50,41,48|62|1|0|0
+Taishi Nozawa|2002-12-25|24|JPN|GK|312|3500|2028|right|193|||65,73,75,68,80,67,66,46|72|0|0|0
+Maxime Busi|1999-10-14|27|BEL|RB|312|800|2027|right|182|||74,51,60,68,63,62,69,72|67|0|0|0
+Arthur Vermeeren|2005-02-07|21|BEL|DM|312|20000|2028|right|180|106||58,63,76,67,74,67,72,79|81|0|0|0
+Niels Devalckeneer|2004-05-17|22|BEL|GK|312|150|2027|right|192|||52,58,55,55,55,53,47,27|65|0|0|0
+Oleksandr Zinchenko|1996-12-15|30|UKR|LB|312|8000|2029|left|175|||81,56,76,81,77,66,67,82|78|0|0|0
+Johannes Schenk|2003-01-13|23|GER|GK|313|1050|2026|right|191|273||71,62,67,55,71,68,64,45|72|1|0|0
+Dominic Thompson|2000-07-26|26|ENG|LB|313|400|2026|left|183|||64,40,64,60,67,60,65,68|64|0|0|0
+Viktor Boone|1998-01-25|28|BEL|CB|313|475|2027|right|191|||53,30,57,56,69,68,68,64|66|1|0|0
+Christophe Janssens|1998-03-09|28|BEL|LB|313|475|2027|left|181|||70,43,56,70,64,69,65,73|66|1|0|0
+Chris Lokesa|2004-11-07|22|BEL|LW|313|375|2027|right|175|||65,54,58,56,31,34,46,55|69|0|0|0
+Ilyes Najim|2002-09-10|24|FRA|RW|313|1200|2027|right|173|||78,57,66,68,31,39,50,68|69|1|0|0
+Ferre Slegers|2004-12-01|22|BEL|AM|313|2000|2026|left|182|||65,64,64,66,36,50,59,70|71|1|0|0
+Elohim Kaboré|2006-12-20|20|BFA|ST|313|700|2029|right|180|||64,53,48,62,18,49,51,52|71|0|0|0
+Guillaume De Schryver|1996-11-04|30|BEL|CM|313|275|2028|right|182|||54,49,70,61,57,54,68,74|64|1|0|0
+Junior Diouf|2003-03-11|23|SEN|ST|313|3200|2027|right|185|||73,69,70,66,28,61,75,66|72|1|0|0
+Léandre Kuavita|2004-05-31|22|BEL|CM|313|700|2026|left|180|||49,53,69,54,59,55,62,60|72|0|0|0
+Maxim Deman|2004-01-04|22|BEL|GK|313|800|2027|right|191|||63,66,67,58,63,64,68,37|71|1|0|0
+Jearl Margaritha|2000-04-10|26|CUW|LW|313|725|2027|right|181|||72,65,63,69,36,47,58,60|67|1|0|0
+Sieben Dewaele|1999-02-02|27|BEL|DM|313|325|2029|right|188|||50,46,67,59,67,67,67,63|64|1|0|0
+Laurent Jans|1992-08-05|34|LUX|RB|313|250|2026|right|178|||68,47,68,74,68,70,62,63|68|0|0|0
+Christian Brüls|1988-09-30|38|BEL|AM|313|150|2026|right|179|||64,67,68,66,40,49,58,69|66|1|0|0
+Arno Verschueren|1997-04-08|29|BEL|AM|313|700|2027|right|186|||56,72,71,63,30,59,65,66|67|0|0|0
+Cheick Oumar Konaté|2004-04-02|22|MLI|RB|313|1200|2026|right|173|||65,45,63,70,61,41,49,64|74|0|0|0
+Noah Mawete|2005-10-17|21|COD|CB|313|4800|2027|right|174|||56,36,54,62,75,62,63,62|76|1|0|0
+Bruno Godeau|1992-05-10|34|BEL|CB|313|350|2027|left|190|||55,34,67,54,71,68,69,63|68|0|0|0
+Victor Olatunji|1999-09-05|27|NGA|ST|313|2000|2027|right|191|||67,67,66,71,30,77,73,79|69|0|0|0
+Kurt Abrahams|1996-12-30|29|RSA|RW|313|400|2026|right|165|||72,62,63,70,33,37,38,60|66|1|0|0
+Cheick Condé|2000-07-26|26|GUI|DM|313|700|2026|right|185|||62,59,64,69,68,68,66,75|67|0|0|0
+Stephane Keller|2001-08-20|25|CMR|CB|313|400|2028|right|190|166||51,40,61,51,66,66,68,60|64|0|0|0
+Josua Lusamba|2001-03-27|25|COD|GK|313|250|2026|right|193|||70,63,62,60,66,69,64,42|65|1|0|0
+Lennart Mertens|1992-08-14|34|BEL|ST|313|150|2027|right|188|||64,65,50,66,21,66,66,61|64|1|0|0
+Gaëtan Coucke|1998-11-03|28|BEL|GK|314|2500|2026|right|187|||72,78,75,64,69,77,67,59|73|0|0|0
+Ibrahim Diakité|2003-10-31|23|GUI|RB|314|1000|2027|right|178|||67,44,65,61,67,59,54,65|74|0|0|0
+Yago Lincoln|2001-05-05|25|BRA|CB|314|325|2027|right|0|||61,30,59,49,66,67,65,69|64|1|0|0
+Emmanuel Kakou|2005-06-30|21|CIV|CB|314|2000|2026|right|179|||62,28,47,49,73,52,60,55|75|0|0|0
+Abdoul Kader Ouattara|2005-05-26|21|BFA|ST|314|400|2027|right|171|||63,57,43,55,17,58,53,49|68|0|0|0
+Erick Nunes|2004-02-29|22|BRA|RW|314|600|2028|right|180|||59,60,59,58,28,42,40,55|66|0|0|0
+Steve Ngoura|2005-02-22|21|FRA|ST|314|5000|2027|right|185|||69,71,54,61,25,61,69,60|76|0|0|0
+Lazare Amani|1998-03-07|28|CIV|CM|314|1000|2027|right|172|||71,58,67,63,68,50,61,73|66|0|0|0
+Charles Herrmann|2006-01-21|20|GER|RW|314|800|2028|left|180|||61,48,55,61,32,32,48,61|74|0|0|0
+Valy Konaté|2006-11-14|20|CIV|LB|314|1300|2026|left|182|138||57,44,50,55,60,52,63,60|72|0|0|0
+Dante Vanzeir|1998-04-16|28|BEL|ST|314|1800|2026|right|175|317||75,72,63,75,28,56,63,60|70|0|0|0
+Gary Magnée|1999-10-12|27|BEL|RB|314|2200|2027|right|173|||71,53,65,74,72,56,60,72|70|0|0|0
+Joel Ndala|2006-05-31|20|ENG|LW|314|2400|2027|right|178|||70,52,56,68,33,37,47,61|76|1|0|0
+Luke Le Roux|2000-03-10|26|RSA|CM|314|800|2027|right|184|||61,59,73,67,63,63,70,75|68|0|0|0
+Abdoulie Manneh|2004-09-29|22|GAM|LW|314|2500|2027|right|179|||72,55,63,70,22,42,61,66|76|0|0|0
+Yann Lienard|2003-03-16|23|FRA|GK|314|100|2026|right|194|138||54,61,56,56,56,51,52,40|63|0|0|0
+Lucas Michal|2005-06-22|21|FRA|LW|314|3500|2028|right|172|138||68,59,61,70,33,29,39,65|74|0|0|0
+Geoffrey Kondo|2002-05-02|24|FRA|CB|314|3000|2028|left|180|||66,41,66,61,71,67,69,71|74|0|0|0
+Hannes Van der Bruggen|1993-04-01|33|BEL|DM|314|400|2026|right|180|||62,51,72,73,70,62,74,67|69|0|0|0
+Tunde Akinsola|2003-03-10|23|NGA|LW|314|800|2026|right|175|||69,56,57,67,31,36,43,59|66|0|0|0
+Royer Caicedo|2006-05-05|20|COL|CB|314|1500|2028|left|195|||46,26,54,40,63,59,62,49|74|0|0|0
+Lukas Mondele|2004-03-29|22|BEL|DM|314|3200|2028|left|175|||54,53,64,63,72,60,70,69|74|1|0|0
+Tayo Adaramola|2003-11-14|23|IRL|LB|314|950|2029|left|177|||67,43,63,65,63,60,59,65|73|1|0|0
+Viggo Martens|2006-10-21|20|BEL|AM|314|2000|2029|right|180|||62,62,63,63,29,46,45,47|78|1|0|0
+Sebbe Gheerardyns|2005-01-11|21|BEL|CB|314|2000|2026|left|188|||53,33,57,53,63,64,73,55|72|1|0|0
+Tiemen De Bel|2001-05-26|25|BEL|GK|314|250|2027|right|0|||62,71,66,66,58,66,59,47|65|1|0|0
+Martin Delavallée|2004-03-18|22|BEL|GK|315|1500|2026|right|185|||67,68,71,53,60,61,66,41|78|0|0|0
+Triston Rowe|2006-10-02|20|ENG|RB|315|500|2029|right|183|1||60,38,54,55,57,53,50,58|71|0|0|0
+Kevin Van Den Kerkhof|1996-03-14|30|ALG|RB|315|1800|2027|right|190|||70,52,70,75,75,69,76,79|73|0|0|0
+Aiham Ousou|2000-01-09|26|SYR|CB|315|3000|2027|right|186|||64,38,65,59,75,70,74,64|71|0|0|0
+Amine Boukamir|2006-10-23|20|MAR|DM|315|500|2026|right|172|||46,41,57,58,55,49,55,59|72|0|0|0
+Jakob Romsaas|2004-05-16|22|NOR|AM|315|1200|2026|right|187|||58,52,64,65,33,46,51,63|69|0|0|0
+Adama Bojang|2004-05-28|22|GAM|ST|315|800|2027|right|183|||67,59,56,53,17,57,69,61|71|0|0|0
+Gaku Nawata|2006-07-29|20|JPN|ST|315|150|2029|right|171|||58,55,48,50,14,50,45,52|67|0|0|0
+Patrick Pflücke|1996-11-30|30|GER|RW|315|1800|2026|left|170|||80,64,71,77,39,41,64,71|73|0|0|0
+Arthur Cremer|2001-03-03|25|BEL|GK|315|200|2027|right|190|||65,67,58,60,60,57,60,48|63|1|0|0
+Antoine Bernier|1997-09-10|29|BEL|RW|315|1500|2027|right|171|||81,73,63,64,33,39,59,72|69|0|0|0
+Yassine Khalifi|2005-08-09|21|MAR|CM|315|1300|2026|right|175|||56,52,60,65,53,45,56,70|72|0|0|0
+Isaac Cissé|2003-02-07|23|CIV|CM|315|650|2027|right|0|||60,59,66,65,54,47,61,61|71|1|0|0
+Freddy Mbemba|2002-12-20|24|COD|LW|315|475|2029|right|175|||73,48,59,63,27,42,47,53|65|1|0|0
+Aurélien Scheidler|1998-06-04|28|FRA|ST|315|2000|2027|right|192|||72,73,58,63,36,77,73,66|71|0|0|0
+Boubakar Dembaga|2007-08-28|19|FRA|AM|315|1600|2026|right|175|||63,56,51,67,34,33,44,62|79|1|0|0
+Mardochee Nzita|2000-02-24|26|BEL|LB|315|1500|2027|left|178|||74,57,71,65,70,59,65,74|70|0|0|0
+Antoine Colassin|2001-02-26|25|BEL|ST|315|600|2027|right|188|||70,65,58,65,28,69,67,65|66|0|0|0
+Mohamed Koné|2002-03-07|24|CIV|GK|315|2000|2026|right|190|||70,68,72,62,68,68,62,49|72|0|0|0
+Noah Solheid|2001-07-22|25|BEL|LB|315|325|2026|left|169|||72,43,60,63,66,46,56,61|64|1|0|0
+Massamba Sow|2004-06-13|22|FRA|CB|315|400|2026|right|180|||47,30,53,43,61,57,55,49|67|0|0|0
+Mory Kera|2008-06-26|18|BEL|DM|315|150|2026|left|190|||40,38,50,51,53,61,54,51|69|0|0|0
+Naël Piron|2007-10-26|19|BEL|CB|315|1600|2026|left|0|||50,21,50,54,62,61,57,53|79|1|0|0
+Rafaël Teugels|2001-12-24|25|BEL|CB|315|450|2028|left|0|||51,31,55,52,64,66,60,59|61|1|0|0
+Cheick Keita|2003-04-02|23|MLI|CB|315|3500|2026|right|185|||66,33,60,53,70,72,71,64|70|0|0|0
+Tobe Leysen|2002-03-09|24|BEL|GK|316|5000|2026|left|189|||69,78,77,63,66,74,75,47|74|0|0|0
+Benjamin Tahirović|2003-03-03|23|BIH|CM|316|4500|2027|right|190|||56,68,75,75,61,61,68,69|77|0|0|0
+Christiaan Ravych|2002-07-30|24|BEL|CB|316|2500|2026|right|187|||57,40,55,55,75,63,75,66|71|0|0|0
+Matte Smets|2004-01-04|22|BEL|CB|316|10000|2029|right|184|||59,33,61,60,77,73,73,66|81|0|0|0
+Bryan Heynen|1997-02-06|29|BEL|CM|316|8000|2028|right|183|||70,67,80,75,68,68,78,86|76|0|0|0
+Junya Itō|1993-03-09|33|JPN|RW|316|3000|2027|right|176|||82,71,76,80,41,51,58,79|77|0|0|0
+Jeppe Erenbjerg|2000-04-29|26|DEN|AM|316|4000|2028|left|184|||66,72,75,73,33,60,61,70|72|0|0|0
+Rafiu Durosinmi|2003-01-01|23|NGA|ST|316|7000|2029|right|192|||67,68,65,74,29,82,74,63|74|0|0|0
+Joris Kayembe|1994-08-08|32|COD|LB|316|2000|2026|left|180|||71,62,79,80,72,70,78,80|75|0|0|0
+Yaimar Medina|2004-11-05|22|ECU|LB|316|4000|2028|left|177|||70,50,68,70,68,60,64,71|78|0|0|0
+Kevin Amaro|2004-03-03|22|URU|RB|316|2500|2028|right|177|||68,47,59,70,68,52,58,65|73|0|0|0
+Ibrahima Sory Bangoura|2004-01-05|22|GUI|DM|316|6000|2027|right|190|||55,57,67,63,71,80,80,72|81|0|0|0
+Aaron Bibout|2004-09-03|22|CMR|RW|316|75|2028|left|194|||47,46,47,55,21,29,41,47|59|1|0|0
+Nikolas Sattlberger|2004-01-18|22|AUT|DM|316|2200|2028|right|189|||52,53,60,67,66,69,69,73|70|0|0|0
+Milan Roganović|2005-10-28|21|MNE|RB|316|4000|2029|right|182|||64,54,61,63,70,54,61,66|76|0|0|0
+Tobias Lawal|2000-06-07|26|AUT|GK|316|2000|2028|right|195|||73,76,72,70,75,67,60,47|73|0|0|0
+Ken Nkuba|2002-01-21|24|BEL|RB|316|1500|2027|right|180|||70,52,61,67,65,58,64,75|66|0|0|0
+Lucca Brughmans|2008-06-27|18|BEL|GK|316|4000|2027|right|197|||72,61,62,63,65,62,63,37|79|0|0|0
+Ayumu Yokoyama|2003-03-04|23|JPN|LW|316|1500|2028|right|170|||73,66,57,67,35,41,47,58|73|0|0|0
+Noah Adedeji-Sternberg|2005-06-19|21|BEL|LW|316|4000|2027|right|182|||72,64,65,63,27,48,53,73|75|0|0|0
+Jerry Afriyie|2006-12-10|20|GHA|ST|316|1200|2027|right|180|||59,61,49,50,17,59,54,63|72|0|0|0
+Adrián Palacios|2004-06-07|22|VEN|CB|316|800|2027|left|187|||52,37,50,49,65,60,64,59|76|0|0|0
+Daan Heymans|1999-06-15|27|BEL|AM|316|6000|2028|right|186|||72,74,82,71,45,54,61,72|74|0|0|0
+Josue Kongolo|2006-04-13|20|BEL|CB|316|3500|2027|right|184|||56,28,53,60,69,59,55,53|78|0|0|0
+August De Wannemacker|2008-12-25|18|BEL|CM|316|2000|2027|right|181|||51,51,62,60,50,49,46,61|77|0|0|0
+Christian Akpan|2005-01-29|21|NGA|LB|316|350|2029|right|176|||60,33,55,54,53,49,48,50|66|0|0|0
+Maksim Paskotši|2003-01-19|23|EST|CB|317|3500|2028|right|188|||59,37,60,59,71,75,78,71|75|0|0|0
+El Bachir Ngom|2000-05-12|26|SEN|CB|317|800|2028|right|183|||60,30,50,55,73,68,66,62|67|0|0|0
+Michel-Ange Balikwisha|2001-05-10|25|COD|LW|317|3000|2029|right|178|177||76,65,74,71,29,45,60,71|71|0|0|0
+László Bénes|1997-09-09|29|SVK|CM|317|2500|2029|left|181|||77,65,75,77,62,61,75,77|73|0|0|0
+Aimé Omgba|2002-10-22|24|NED|AM|317|1000|2028|right|190|||65,64,73,65,33,46,52,66|69|0|0|0
+Momodou Sonko|2005-01-31|21|SWE|LW|317|1700|2027|right|173|||65,60,57,59,31,35,42,65|75|0|0|0
+Kyrell Wilson|2004-12-01|22|ENG|RW|317|250|2027|right|180|||63,51,51,56,19,33,45,58|66|0|0|0
+Christian Burgess|1991-10-07|35|ENG|CB|317|1800|2027|right|196|||44,48,71,64,77,80,80,58|74|0|0|0
+Mathias Delorge|2004-07-31|22|BEL|CM|317|7000|2027|left|189|||64,65,75,76,60,66,72,70|77|0|0|0
+Matisse Samoise|2001-11-21|25|BEL|RW|317|2500|2027|right|180|||76,66,72,71,38,62,62,70|71|0|0|0
+Tiago Araújo|2001-03-27|25|POR|LB|317|2500|2027|left|183|||76,45,62,76,72,61,73,75|71|0|0|0
+Max Dean|2004-02-21|22|ENG|ST|317|2500|2027|right|178|||68,66,58,68,19,56,69,51|80|0|0|0
+Leonardo Lopes|1998-11-30|28|POR|CM|317|2500|2027|right|176|||70,56,76,71,60,54,68,76|70|0|0|0
+Tom Vandenberghe|1992-08-17|34|BEL|GK|317|250|2026|right|190|||68,66,73,71,72,68,66,50|70|0|0|0
+Tibe De Vlieger|2005-11-05|21|BEL|CM|317|3000|2029|right|182|||61,60,67,64,62,52,63,67|74|0|0|0
+Mohammed El Âdfaoui|2008-02-28|18|BEL|DM|317|2000|2027|left|182|||42,44,54,55,65,55,64,56|80|0|0|0
+Kjell Peersman|2004-05-21|22|BEL|GK|317|400|2027|right|194|||55,59,60,50,63,60,50,34|64|0|0|0
+Davy Roef|1994-02-06|32|BEL|GK|317|2500|2028|right|187|||76,82,75,76,70,75,70,55|76|0|0|0
+Gilles De Meyer|2006-09-17|20|BEL|RB|317|500|2027|right|179|||55,43,52,52,59,41,47,58|73|0|0|0
+Abdelkahar Kadri|2000-06-24|26|ALG|AM|317|2500|2028|right|178|||67,69,76,71,41,52,57,66|71|0|0|0
+Abdoul Ayinde|2005-07-17|21|BFA|LB|317|600|2026|left|183|||49,38,50,52,61,54,60,62|66|0|0|0
+Siebe Van der Heyden|1998-05-30|28|BEL|CB|317|3000|2027|left|185|||61,39,66,58,77,70,73,70|72|0|0|0
+Hyllarion Goore|2005-08-24|21|CIV|ST|317|4000|2028|right|183|||62,68,55,60,29,57,69,59|76|0|0|0
+Josué Vergara|2007-07-25|19|PAN|ST|317|75|2026|left|196|||56,48,42,49,14,44,39,42|68|1|0|0
+Matties Volckaert|2002-10-12|24|BEL|CB|317|2000|2028|right|186|||61,36,64,59,69,67,71,64|70|0|0|0
+Ibrahima Cissé|2007-09-24|19|SEN|ST|317|900|2027|right|197|||53,55,44,52,15,66,68,48|73|0|0|0
+Patrik Gunnarsson|2000-11-15|26|ISL|GK|318|1000|2027|right|190|||71,69,74,58,67,70,57,49|70|0|0|0
+Matthew Anderson|2007-06-11|19|SCO|LB|318|950|2027|left|182|||59,37,58,50,57,45,46,63|75|1|0|0
+Harrison Murray-Campbell|2006-08-04|20|ENG|CB|318|500|2026|right|189|5||42,26,39,41,60,54,57,56|70|0|0|0
+James Ndjeungoue|2003-04-04|23|CMR|CB|318|700|2027|left|186|||53,31,47,48,66,64,65,58|65|0|0|0
+Liam De Smet|2004-04-12|22|BEL|CM|318|1200|2026|right|175|||63,49,68,68,59,48,53,62|74|1|0|0
+Suf Podgoreanu|2005-11-16|21|ISR|RW|318|2400|2026|left|193|||64,68,58,67,32,52,54,64|76|1|0|0
+Nayel Mehssatou|2002-08-08|24|CHI|RB|318|475|2029|right|172|||72,47,57,66,58,43,53,61|61|1|0|0
+Goduine Koyalipou|2000-02-15|26|CAF|ST|318|2500|2027|right|184|||74,71,63,67,22,65,69,64|69|0|0|0
+Shandre Campbell|2005-07-15|21|RSA|LW|318|1000|2026|left|178|||64,58,58,58,18,35,45,61|75|0|0|0
+Ebbe De Vlaeminck|2004-08-06|22|BEL|GK|318|400|2027|left|0|||65,57,62,56,63,59,54,41|73|1|0|0
+Lenn De Smet|2004-04-12|22|BEL|RW|318|1600|2027|right|174|||69,61,65,66,21,36,41,63|74|1|0|0
+Mohamed Fofana|2007-05-11|19|CIV|LB|318|950|2029|left|175|||63,36,45,56,59,43,41,62|73|1|0|0
+Rok Štorman|2004-09-04|22|SVN|AM|318|1000|2027|right|185|||68,59,59,67,34,49,56,63|72|0|0|0
+Jellert Van Landschoot|1997-08-27|29|BEL|LW|318|275|2028|right|176|||71,58,62,67,30,40,45,63|64|1|0|0
+Brecht Dejaegere|1991-05-29|35|BEL|CM|318|1200|2026|right|173|||57,64,83,74,63,58,67,77|73|0|0|0
+Gilles Dewaele|1996-02-13|30|BEL|RB|318|250|2026|right|182|||59,53,69,60,68,53,63,70|65|0|0|0
+Axel Drouhin|2003-09-17|23|FRA|CB|318|650|2028|right|191|||54,32,49,51,65,69,64,60|67|1|0|0
+Gilles Ruyssen|1994-06-18|32|BEL|CB|318|600|2026|right|186|||59,34,61,54,70,72,74,70|68|0|0|0
+Jamie Roche|2001-04-05|25|SWE|DM|318|3500|2026|left|191|||63,59,77,66,68,76,86,78|73|0|0|0
+Basile Vroninks|2006-11-20|20|BEL|RB|318|1600|2026|right|187|||59,50,57,57,60,67,60,65|75|1|0|0
+Marko Ilić|1998-02-03|28|SRB|GK|318|1200|2028|right|191|||72,71,73,67,71,71,63,50|71|0|0|0
+Boris Lambert|2000-04-10|26|BEL|DM|318|700|2028|right|187|||50,56,68,65,66,69,74,68|66|0|0|0
+Rudy Kohon|2001-02-20|25|FRA|CB|318|450|2028|right|0|||56,37,59,54,60,66,65,52|61|1|0|0
+Thierry Ambrose|1997-03-28|29|GLP|ST|318|1000|2026|right|178|||74,71,62,72,23,60,56,67|69|0|0|0
+Anthony Philips|2001-05-23|25|BEL|ST|318|450|2028|right|185|||60,65,52,59,14,60,60,58|61|1|0|0
+Sixtus Ogbuehi|2003-03-15|23|NGA|ST|318|200|2027|right|192|||62,56,50,51,18,63,65,56|64|0|0|0
+Nolan Gillot|2002-10-31|24|FRA|LB|319|500|2027|left|183|||68,40,61,59,59,62,63,63|65|0|0|0
+Wagane Faye|1993-11-20|33|SEN|CB|319|400|2026|right|180|||64,39,65,61,74,58,69,67|68|0|0|0
+Thierry Lutonda|2000-10-27|26|BEL|LB|319|600|2026|left|167|||76,54,63,57,68,54,57,61|65|0|0|0
+Mátyás Kovács|2004-10-17|22|HUN|DM|319|2000|2026|left|190|||52,59,65,60,64,75,75,66|80|1|0|0
+Elias Filet|2002-03-06|24|FRA|ST|319|950|2026|left|186|||72,66,52,68,25,63,65,56|71|1|0|0
+Mame Wade|2001-05-03|25|SEN|CM|319|475|2028|right|186|||65,63,68,63,64,61,67,72|66|1|0|0
+Mustapha Isah|2004-07-23|22|NGA|ST|319|700|2028|right|175|||63,61,62,60,21,59,62,58|71|0|0|0
+Mouhamed Belkheir|1999-01-02|27|ALG|ST|319|500|2027|left|185|||66,66,59,67,28,67,67,60|66|0|0|0
+Tiago Pereira Cardoso|2006-04-07|20|LUX|GK|319|1500|2026|right|190|109||65,60,63,46,63,56,61,43|70|0|0|0
+Shaquil Delos|1999-06-16|27|FRA|RB|319|1200|2027|right|179|||74,51,70,69,68,57,62,73|69|1|0|0
+Timéo Kerckhofs|2005-10-12|21|BEL|CM|319|4000|2028|right|177|||63,61,73,64,60,48,60,72|81|1|0|0
+Noah Makembo-Ntemo|2007-03-14|19|BEL|AM|319|100|2026|right|178|||51,53,49,55,21,26,42,50|70|0|0|0
+Marcos Peano|1998-10-15|28|ARG|GK|319|2000|2027|right|185|||70,70,79,64,67,68,70,53|71|0|0|0
+Siad Gourville|2007-06-06|19|FRA|RB|319|3200|2026|right|182|||69,40,56,63,62,61,61,59|81|1|0|0
+Joël Ito|1998-03-27|28|BEL|AM|319|900|2027|right|166|||64,67,71,72,34,43,51,67|68|0|0|0
+Djibril Lamego|2003-08-03|23|FRA|CB|319|2400|2027|right|183|||59,41,60,53,76,58,69,65|76|1|0|0
+Bryan Soumaré|1999-02-11|27|FRA|AM|319|200|2026|left|180|||62,63,60,69,31,44,55,59|63|0|0|0
+Marius Courcoul|2007-01-01|19|FRA|DM|319|2500|2026|right|182|128||49,49,60,54,66,63,57,61|74|0|0|0
+Zsombor Gruber|2004-09-07|22|HUN|ST|319|1500|2027|left|180|||59,73,54,57,24,52,57,63|67|0|0|0
+Patrick Nkoa|2001-09-20|25|GER|CB|319|475|2026|right|0|||66,38,51,54,68,66,73,60|66|1|0|0
+Mehdi Boukamir|2004-01-26|22|MAR|CB|319|500|2026|right|188|315||50,25,55,51,59,63,61,57|65|0|0|0
+Ismaila Coulibaly|2000-12-25|26|MLI|CM|319|700|2027|right|183|||64,57,74,65,61,48,57,74|67|0|0|0
+Lucas Monteiro|2005-08-04|21|POR|GK|319|100|2026|right|193|||56,54,57,54,53,61,49,35|70|0|0|0
+Anas Tajaouart|2005-09-07|21|MAR|CM|319|400|2028|right|166|169||55,46,62,53,44,28,42,63|67|0|0|0
+Léandro Rousseau|2001-11-06|25|BEL|LW|319|400|2027|right|176|||72,64,56,67,35,47,49,66|65|1|0|0
+Yllan Okou|2002-12-23|24|FRA|CB|319|2000|2027|left|189|||55,37,53,52,72,71,68,70|72|0|0|0
+Nikola Ivezić|2007-03-27|19|MNE|GK|320|475|2027|right|194|||57,58,66,57,61,58,54,42|76|1|0|0
+Jason van Duiven|2005-02-24|21|NED|ST|320|4000|2028|right|175|||71,65,63,66,23,64,62,57|79|1|0|0
+Timothy Eyoma|2000-01-29|26|ENG|RB|320|550|2029|right|183|||65,42,69,67,66,68,66,70|66|1|0|0
+Shawn Adewoye|2000-06-29|26|BEL|CB|320|900|2026|right|181|||60,33,59,51,72,62,67,60|66|0|0|0
+Dries Wouters|1997-01-28|29|BEL|DM|320|650|2026|left|191|||51,52,65,57,68,76,81,76|68|1|0|0
+Joey Pelupessy|1993-05-15|33|IDN|DM|320|250|2027|right|180|||56,58,69,73,68,63,71,72|68|0|0|0
+Juho Talvitie|2005-03-25|21|FIN|RW|320|700|2027|left|186|||63,53,57,57,26,32,44,53|71|0|0|0
+Nicolas Rommens|1994-12-17|32|BEL|CM|320|275|2029|right|183|||61,57,70,76,57,54,62,68|66|1|0|0
+Don-Angelo Konadu|2006-05-03|20|NED|ST|320|800|2027|right|173|162||65,57,47,56,16,52,56,56|72|0|0|0
+Tom Reyners|2000-04-20|26|BEL|RW|320|900|2027|right|170|||75,64,63,68,35,52,52,68|67|0|0|0
+Stredair Appuah|2004-06-27|22|FRA|LW|320|3200|2028|left|185|87||75,66,65,65,30,48,56,72|77|1|0|0
+Elijah Odede|2007-01-12|19|NGA|LW|320|4000|2027|left|175|145||74,56,61,67,30,35,47,67|79|1|0|0
+Jhon Banguera|2004-04-03|22|COL|CB|320|4800|2028|right|192|||61,38,61,57,71,74,73,68|79|1|0|0
+Jesper Tolinsson|2003-02-28|23|SWE|CB|320|2000|2029|right|190|||57,33,55,53,72,65,70,71|73|1|0|0
+Lucas Schoofs|1997-01-03|29|BEL|CM|320|400|2029|right|186|||62,57,69,67,62,63,73,70|66|1|0|0
+Emile Vandecraen|2001-04-20|25|BEL|LB|320|650|2028|left|168|||76,46,66,75,62,48,45,71|67|1|0|0
+Đorđe Gordić|2004-11-05|22|SRB|CM|320|2000|2029|right|188|||63,59,69,67,58,59,62,65|74|1|0|0
+Matthias Pieklak|2001-07-04|25|BEL|GK|320|250|2026|right|198|||64,66,66,56,72,67,56,47|65|1|0|0
+Josias Lama|2001-06-23|25|BEL|CB|320|650|2029|right|187|||57,26,53,49,73,69,66,57|67|1|0|0
+Ralf Seuntjens|1989-04-17|37|NED|ST|320|200|2028|right|194|||65,65,71,60,27,80,72,66|67|1|0|0
+Rik Vercauteren|2001-02-09|25|BEL|GK|320|250|2028|right|193|||65,62,70,51,68,59,58,37|65|1|0|0
+Niek Corthouts|2007-09-20|19|BEL|ST|320|3200|2026|right|196|||57,63,50,62,33,70,65,60|80|1|0|0
+Tristan Gooijer|2004-09-02|22|NED|RB|320|1500|2028|right|185|||61,48,66,57,65,60,65,64|70|0|0|0
+Lars Beirinckx|2001-08-02|25|BEL|RW|320|325|2026|right|171|||75,56,59,66,29,42,44,63|64|1|0|0
+Alexander Reumers|2001-11-22|25|BEL|LW|320|400|2026|left|173|||72,61,69,64,34,43,45,57|65|1|0|0
+Sam de Grand|2004-10-05|22|NED|LB|320|4800|2029|left|178|||68,47,66,71,69,66,71,77|78|1|0|0
+Ortwin De Wolf|1997-04-23|29|BEL|GK|321|500|2026|left|190|||71,61,70,70,62,71,65,51|68|0|0|0
+Luc Marijnissen|2003-01-09|23|NED|CB|321|1500|2027|right|190|||57,39,64,44,64,70,75,58|73|0|0|0
+José Marsà|2002-03-04|24|ESP|CB|321|3500|2026|left|183|||60,39,69,54,73,70,77,66|77|0|0|0
+Gora Diouf|2003-09-20|23|SEN|CB|321|1500|2027|left|185|||59,41,55,54,71,60,68,62|72|0|0|0
+Leo Hjelde|2003-08-26|23|NOR|CB|321|1500|2027|left|188|||52,33,58,49,67,70,70,59|72|0|0|0
+Fredrik Hammar|2001-02-26|25|SWE|DM|321|3000|2027|right|178|||64,55,66,71,69,69,85,79|71|0|0|0
+Thérence Koudou|2004-12-13|22|FRA|RB|321|4000|2028|right|178|||63,53,66,65,69,56,60,78|79|0|0|0
+Dikeni Salifou|2003-06-08|23|GER|CM|321|1000|2027|right|191|||51,56,62,63,64,47,57,73|66|0|0|0
+Myron van Brederode|2003-07-06|23|NED|LW|321|4500|2028|right|174|||75,69,64,69,36,50,58,72|75|0|0|0
+Maksim Kireev|2004-07-09|22|BLR|AM|321|700|2028|right|182|||65,54,60,67,22,47,51,60|75|0|0|0
+Bilal Bafdili|2004-08-03|22|BEL|AM|321|1000|2026|right|180|||63,60,62,66,31,36,48,52|71|0|0|0
+Nacho Miras|1997-07-19|29|ESP|GK|321|3500|2028|right|187|||78,79,70,69,69,73,70,46|74|0|0|0
+Benito Raman|1994-11-07|32|BEL|ST|321|800|2026|right|172|||71,72,60,74,26,66,63,56|70|0|0|0
+Tijn Van Ingelgom|2007-03-05|19|BEL|GK|321|100|2026|right|194|||55,54,50,43,55,46,46,37|66|0|0|0
+Ian Struyf|2007-08-22|19|BEL|CB|321|400|2027|left|191|||53,29,43,38,57,57,49,52|70|0|0|0
+Kobe Corbanie|2005-05-10|21|BEL|RB|321|700|2028|right|179|||67,37,51,59,61,47,47,57|68|0|0|0
+Halil Özdemir|2005-08-18|21|TUR|ST|321|400|2026|right|177|||67,59,49,56,14,38,47,56|64|0|0|0
+Simion Michez|2002-02-09|24|CMR|RW|321|600|2027|right|178|||67,58,59,67,27,42,51,62|66|0|0|0
+Dennis Praet|1994-05-14|32|BEL|CM|321|1500|2027|right|181|||70,65,76,74,72,62,65,80|73|0|0|0
+Keano Vanrafelghem|2003-08-02|23|BEL|ST|321|1500|2028|right|170|||68,68,59,62,21,61,60,59|76|0|0|0
+Bouke Boersma|2005-06-23|21|NED|ST|321|2500|2028|right|180|||67,60,70,64,21,71,62,66|77|0|0|0
+Bill Antonio|2002-09-03|24|ZIM|RW|321|1200|2026|right|177|||74,59,62,67,33,51,57,63|73|0|0|0
+Tommy St. Jago|2000-01-03|26|CUW|CB|321|2000|2027|right|189|||62,37,63,58,74,70,73,64|70|0|0|0
+Massimo Decoene|2004-02-11|22|BEL|DM|321|400|2026|right|184|||47,45,53,57,64,45,58,57|68|0|0|0
+Ryan Teague|2002-01-24|24|AUS|DM|321|600|2027|left|182|||50,50,69,56,60,62,70,70|68|0|0|0
+Mike Eerdhuijzen|2000-07-13|26|NED|CB|321|1300|2028|left|194|||59,30,56,55,71,78,73,69|69|0|0|0
+Dani van den Heuvel|2003-05-28|23|NED|GK|322|800|2028|right|189|||63,64,64,58,64,65,58,40|69|0|0|0
+Noë Dussenne|1992-04-07|34|BEL|CB|322|300|2027|right|191|||61,32,68,53,70,66,77,65|69|0|0|0
+Birger Verstraete|1994-04-16|32|BEL|DM|322|900|2026|right|174|||59,61,72,66,71,64,80,78|71|0|0|0
+Jamie Lawrence|2002-11-10|24|GER|CB|322|700|2028|right|201|||47,35,60,47,64,73,68,62|68|0|0|0
+Wouter George|2002-03-03|24|BEL|CM|322|700|2027|right|173|||62,52,70,68,64,43,56,59|65|0|0|0
+Siebe Schrijvers|1996-07-18|30|BEL|CM|322|1500|2026|right|181|||77,65,71,74,68,55,73,77|71|0|0|0
+Abdoul Karim Traoré|2007-01-12|19|GUI|ST|322|1000|2027|right|178|||63,55,51,57,17,49,53,53|78|0|0|0
+Thibaud Verlinden|1999-07-09|27|BEL|LW|322|1200|2027|right|173|||66,68,63,77,40,34,44,72|69|0|0|0
+Henok Teklab|1998-11-16|28|GER|LW|322|800|2026|right|174|||76,66,67,65,30,44,56,64|68|0|0|0
+Kiany Vroman|2004-01-21|22|BEL|GK|322|75|2026|right|189|||55,51,49,52,58,53,50,31|61|1|0|0
+Viktor Damjanić|2005-11-03|21|CRO|CB|322|300|2027|left|195|||46,24,53,32,54,55,69,47|71|0|0|0
+Kyan Vaesen|2001-04-13|25|BEL|ST|322|700|2028|right|190|||67,66,57,62,27,76,73,70|67|0|0|0
+Robin Mirisola|2006-12-08|20|BEL|ST|322|4000|2029|right|184|316||66,62,60,63,24,62,67,61|75|0|0|0
+Shin Yamada|2000-05-30|26|JPN|ST|322|800|2028|right|175|177||61,73,57,64,25,59,69,59|66|0|0|0
+William Balikwisha|1999-05-12|27|COD|AM|322|300|2027|right|174|||62,61,64,70,27,44,62,55|64|0|0|0
+Łukasz Łakomy|2001-01-18|25|POL|DM|322|2000|2028|left|181|||61,63,71,67,71,60,77,74|70|0|0|0
+Takuya Ogiwara|1999-11-23|27|JPN|LB|322|600|2027|left|175|||70,50,63,67,61,57,64,79|66|0|0|0
+Óscar Gil|1998-04-26|28|ESP|RB|322|800|2027|right|175|||71,56,69,63,66,60,59,73|67|0|0|0
+Ewoud Pletinckx|2000-10-10|26|BEL|CB|322|1800|2028|right|190|||63,41,66,56,69,73,74,62|69|0|0|0
+Alessandro Fontanarosa|2003-02-07|23|ITA|CB|322|1200|2027|left|189|91||54,28,51,40,70,62,65,56|65|0|0|0
+Roggerio Nyakossi|2004-01-13|22|SUI|CB|322|5000|2026|right|194|||59,36,59,52,72,69,74,65|79|0|0|0
+Bryang Kayo|2002-07-27|24|USA|CM|322|300|2027|right|185|||58,54,64,65,49,55,59,68|62|0|0|0
+Owen Jochmans|2003-01-28|23|BEL|GK|322|150|2026|right|185|||55,55,64,51,65,61,49,42|65|0|0|0
+Christ Souanga|2006-10-23|20|BEL|CB|322|300|2026|right|185|||46,15,43,40,56,59,58,47|70|0|0|0
+Thibault Vlietinck|1997-08-19|29|BEL|RB|322|450|2027|right|178|||63,47,67,68,67,63,61,69|66|0|0|0
+Davis Opoku|2007-10-29|19|BEL|RB|322|800|2027|right|180|||65,34,57,50,52,43,49,59|72|0|0|0
+Taiga Hata|2002-01-20|24|JPN|LB|323|2500|2027|right|175|||74,48,65,68,71,64,59,72|75|0|0|0
+Shōgo Taniguchi|1991-07-15|35|JPN|CB|323|750|2029|right|183|||50,37,71,64,75,75,80,56|72|0|0|0
+Arbnor Muja|1998-11-29|28|ALB|RW|323|2500|2026|right|179|||80,63,63,72,39,52,59,76|70|0|0|0
+Abdoulaye Sissako|1998-05-26|28|UGA|DM|323|2000|2027|right|181|||59,59,68,69,69,67,74,77|69|0|0|0
+Samed Baždar|2004-01-31|22|BIH|ST|323|1500|2028|right|186|||63,68,50,59,14,66,60,62|78|0|0|0
+Ilias Sebaoui|2001-10-04|25|MAR|LW|323|3500|2027|right|180|||75,69,67,79,32,45,60,69|73|0|0|0
+Nathanaël Mbuku|2002-03-16|24|COD|LW|323|2000|2027|left|170|96||69,61,63,77,28,42,55,58|73|0|0|0
+Ryan Merlen|2002-05-11|24|FRA|CM|323|1000|2028|right|188|||62,65,70,60,67,59,64,67|67|0|0|0
+Leo Kokubo|2001-01-23|25|JPN|GK|323|5000|2026|right|193|||75,72,80,76,73,70,78,57|75|0|0|0
+Nelson Ishiwatari|2005-05-10|21|JPN|CM|323|750|2026|right|185|||50,51,64,64,51,58,52,64|74|0|0|0
+Frédéric Soèllé Soèllé|2007-01-28|19|BEL|RW|323|75|2026|right|178|||54,41,39,50,16,18,21,51|64|1|0|0
+Matt Lendfers|2006-03-10|20|BEL|GK|323|200|2026|right|190|||58,51,53,48,50,52,53,40|66|0|0|0
+Wolke Janssens|1995-01-11|31|BEL|CB|323|300|2027|right|185|||60,39,60,62,73,65,68,59|68|0|0|0
+Joedrick Pupe|1997-06-04|29|BEL|CB|323|1300|2028|left|190|||58,38,71,59,70,72,75,62|70|0|0|0
+Ahmad Abu Rasen|2003-11-02|23|KSA|GK|323|25|2027|right|190|||59,57,58,46,43,49,51,31|60|0|0|0
+Visar Musliu|1994-11-13|32|MKD|CB|323|1000|2026|left|187|||52,43,69,59,73,78,81,61|72|0|0|0
+Jeremy Mbambi|2008-05-04|18|BEL|CB|323|75|2027|left|192|85||45,18,47,25,47,49,45,49|65|1|0|0
+Illyès Benachour|2007-01-09|19|MAR|AM|323|100|2028|left|175|||57,52,46,60,23,25,32,50|73|0|0|0
+Alouis Diriken|2004-04-01|22|BEL|DM|323|300|2028|right|186|||43,38,53,59,58,58,63,61|66|0|0|0
+Kaito Matsuzawa|2001-02-05|25|JPN|LW|323|800|2026|left|176|||71,59,64,71,33,41,51,66|66|0|0|0
+Rune Verheyden|2001-02-02|25|BEL|RB|323|75|2028|right|189|||53,37,48,40,50,49,48,50|51|1|0|0
+Robert-Jan Vanwesemael|2002-05-11|24|BEL|RB|323|75|2027|right|176|||51,31,51,51,45,40,40,63|55|1|0|0
+Ryōtarō Araki|2002-01-29|24|JPN|AM|323|850|2028|right|170|||68,65,67,68,40,43,45,63|68|0|0|0
+Oumar Diouf|2003-03-15|23|SEN|ST|323|50|2028|right|180|||66,45,49,55,18,53,43,45|59|1|0|0
+Shion Shinkawa|2007-08-06|19|JPN|ST|323|800|2028|right|171|||63,58,46,59,14,43,42,48|72|0|0|0
+Matthieu Epolo|2005-01-15|21|COD|GK|324|8000|2028|right|183|||71,72,70,68,70,76,67,55|80|0|0|0
+Gustav Mortensen|2004-03-19|22|DEN|LB|324|3000|2029|left|175|||67,43,67,70,67,53,54,69|76|0|0|0
+Dimitri Lavalée|1997-01-13|29|BEL|CB|324|1500|2027|left|187|||69,38,59,59,75,67,71,70|70|0|0|0
+Tobias Mohr|1995-08-24|31|GER|LW|324|800|2027|left|182|||77,62,63,74,40,45,57,73|70|0|0|0
+Andi Zeqiri|1999-06-22|27|SUI|ST|324|2000|2028|left|185|||65,71,63,65,17,73,72,59|69|0|0|0
+Dennis Eckert|1997-01-09|29|IRN|ST|324|2000|2027|right|182|||77,74,58,72,28,66,68,62|71|0|0|0
+Adnane Abid|2003-08-23|23|BEL|RW|324|2500|2028|right|167|||72,65,60,67,35,42,59,69|71|0|0|0
+Marlon Fossey|1998-09-09|28|USA|RB|324|3500|2026|right|179|||75,57,71,80,67,57,74,75|72|0|0|0
+Salieu Drammeh|2003-03-28|23|GAM|LW|324|1000|2027|right|175|||68,59,55,69,32,30,49,62|65|0|0|0
+Bernard Nguene|2006-08-04|20|CMR|ST|324|1000|2027|right|178|||55,60,46,54,17,55,49,48|73|0|0|0
+Henry Lawrence|2001-09-21|25|ENG|RB|324|4000|2028|right|171|||71,52,74,77,73,65,69,81|73|0|0|0
+Sylvester Jasper|2001-09-13|25|BUL|LW|324|1800|2026|right|180|||70,68,59,78,40,43,56,66|69|0|0|0
+Ibrahim Karamoko|2001-07-23|25|FRA|CB|324|3000|2029|right|187|||64,43,68,69,72,70,75,73|71|0|0|0
+Lucas Pirard|1995-03-10|31|BEL|GK|324|350|2027|right|191|||69,67,71,72,69,67,67,46|69|0|0|0
+Alexis Trouillet|2000-12-23|26|FRA|CM|324|50|2026|right|175|||41,41,55,50,35,38,36,52|47|1|0|0
+Marco Ilaimaharitra|1995-07-26|31|MAD|DM|324|800|2026|right|177|||57,60,74,65,72,63,69,67|69|0|0|0
+Josué Homawoo|1997-11-12|29|TOG|CB|324|2000|2026|left|191|||61,42,64,52,76,70,79,64|72|0|0|0
+Ibe Hautekiet|2002-04-13|24|BEL|CB|324|4000|2028|right|187|||65,35,60,55,75,72,80,73|78|0|0|0
+Mohamed El Hankouri|1997-07-01|29|MAR|AM|324|1200|2026|right|176|||79,69,68,73,41,53,57,67|70|0|0|0
+Daan Dierckx|2003-02-24|23|BEL|CB|324|1500|2027|right|192|||62,28,56,60,63,69,77,65|72|0|0|0
+Noah Sy|2007-03-25|19|BEL|CB|324|75|2026|right|0|||41,15,25,33,54,49,39,35|60|1|0|0
+Belmin Dizdarević|2001-08-09|25|BIH|GK|324|100|2026|right|189|||62,58,60,55,56,67,66,40|61|0|0|0
+Bruny Nsimba|2000-04-05|26|BEL|ST|324|2500|2028|right|181|||80,72,65,65,33,67,69,69|71|0|0|0
+Ryan Fosso|2002-06-17|24|CMR|DM|324|2000|2026|right|182|||53,54,74,66,72,64,66,75|74|0|0|0
+Rayan Touzghar|2003-10-27|23|MAR|CM|324|75|2028|right|182|||47,48,50,58,47,39,47,62|57|1|0|0
+Casper Nielsen|1994-04-29|32|DEN|CM|324|1500|2027|right|182|||59,68,80,73,61,67,72,71|72|0|0|0
+Bill Lathouwers|1999-09-18|27|BEL|GK|325|125|2026|left|192|||61,60,63,62,74,60,57,46|63|1|0|0
+Lasse Flø|2005-10-15|21|DEN|RB|325|750|2028|right|187|||62,37,59,61,55,54,59,57|74|0|0|0
+Amando Lapage|2004-11-08|22|BEL|CB|325|800|2028|right|187|||49,24,58,49,67,52,60,53|75|0|0|0
+Seiji Kimura|2001-08-24|25|JPN|CB|325|1500|2028|right|186|||62,36,67,65,70,71,76,59|70|0|0|0
+Reno Münz|2005-10-02|21|GER|CB|325|1600|2029|left|188|||51,27,43,50,67,69,63,57|74|1|0|0
+Shunsuke Saito|2005-04-26|21|JPN|RW|325|1300|2028|right|174|||67,54,56,65,31,44,43,57|72|0|0|0
+Serhiy Sydorchuk|1991-05-02|35|UKR|DM|325|250|2026|right|189|||53,54,70,64,68,74,72,69|68|0|0|0
+Norman Bassette|2004-11-09|22|BEL|ST|325|800|2027|left|186|6||67,58,57,64,25,57,67,62|68|1|0|0
+Nikola Storm|1994-09-30|32|BEL|LW|325|1200|2026|right|178|||80,66,63,78,41,41,53,68|72|0|0|0
+Reda Laalaoui|2005-05-11|21|MAR|CM|325|500|2028|right|190|||51,53,52,63,55,50,53,60|68|0|0|0
+Isa Sakamoto|2003-08-26|23|JPN|AM|325|4000|2027|right|174|||78,61,72,71,40,44,60,66|79|0|0|0
+Cisse Sandra|2003-12-16|23|BEL|AM|325|2000|2026|left|184|||67,65,66,67,31,49,54,68|75|0|0|0
+David Amegnaglo|2005-01-28|21|FRA|LW|325|2400|2027|right|186|||68,55,67,66,29,48,58,65|75|1|0|0
+Cameron Congreve|2004-01-24|22|WAL|RW|325|450|2027|right|180|||60,60,52,60,27,36,49,60|69|0|0|0
+Jahnilo Wiegel-Triebel|2006-09-23|20|SUR|GK|325|400|2027|right|189|||52,54,62,54,60,60,49,42|72|1|0|0
+Emmanuel Tsimba|2006-06-22|20|SUI|ST|325|600|2028|right|188|||61,54,49,57,14,54,56,46|75|0|0|0
+Lucas Mbamba|2006-08-12|20|BEL|RB|325|1000|2028|right|180|||61,44,56,52,54,49,57,69|72|0|0|0
+Abdoulaye Koné|2006-02-01|20|CIV|ST|325|1200|2028|right|194|||67,60,52,47,22,54,58,60|71|1|0|0
+Pape Diong|2006-06-15|20|SEN|DM|325|1000|2029|right|190|||49,49,58,45,54,56,59,65|70|0|0|0
+Dylan Ourega|2004-10-06|22|FRA|LB|325|1000|2029|left|183|||63,47,63,55,60,59,59,58|70|0|0|0
+Doğucan Haspolat|2000-02-11|26|TUR|DM|325|5000|2026|right|177|||62,57,73,65,77,67,71,82|73|0|0|0
+Thomas Van den Keybus|2001-04-25|25|BEL|CM|325|700|2026|right|181|||65,56,68,66,63,55,61,75|66|0|0|0
+Botond Balogh|2002-06-06|24|HUN|CB|325|2500|2026|right|189|||58,34,64,53,69,75,72,61|69|0|0|0
+Ibrahim Fofana|2003-10-02|23|CIV|CM|325|950|2027|left|187|||55,59,70,62,63,58,66,65|71|1|0|0
+Fabio Ferraro|2002-09-03|24|BEL|LB|325|1200|2026|left|180|||75,53,65,66,63,55,61,63|74|0|0|0
+Andreas Jungdal|2002-02-22|24|DEN|GK|325|3500|2027|right|195|||68,74,78,64,71,70,73,54|73|0|0|0
+Louis Bostyn|1993-10-04|33|BEL|GK|326|150|2026|right|195|||68,68,68,62,68,67,61,45|67|0|0|0
+Laurent Lemoine|1998-04-24|28|BEL|CB|326|800|2026|right|186|||50,40,60,60,71,68,67,60|66|0|0|0
+Jakob Kiilerich|2000-05-10|26|DEN|CB|326|1000|2026|left|190|||60,40,51,52,71,71,68,64|67|0|0|0
+Enrique Lofolomo|2000-04-14|26|GER|DM|326|1000|2026|right|185|||59,54,72,65,69,65,74,67|69|0|0|0
+Nikola Mituljikić|2003-01-20|23|SRB|AM|326|950|2026|left|180|||61,63,64,68,31,44,57,66|72|1|0|0
+Thomas Claes|2004-03-26|22|BEL|CM|326|1500|2027|right|181|||61,53,63,73,60,59,64,65|75|0|0|0
+Malick Mbaye|2004-04-06|22|SEN|RW|326|400|2028|right|173|||60,55,60,56,19,31,38,58|69|0|0|0
+Marley Aké|2001-01-05|25|FRA|LW|326|2500|2027|right|177|||74,67,74,75,40,57,53,64|72|0|0|0
+Wilguens Paugain|2001-08-24|25|HAI|RB|326|800|2027|right|180|||68,47,61,65,71,59,62,69|67|0|0|0
+Brent Gabriël|1999-01-27|27|BEL|GK|326|1000|2027|right|188|||77,63,77,63,58,71,63,50|70|0|0|0
+Youssoupha Mbodji|2004-01-09|22|SEN|LB|326|1200|2029|left|190|216||67,45,60,60,60,58,56,65|71|0|0|0
+Anosike Ementa|2002-05-03|24|DEN|ST|326|2500|2027|right|202|||67,70,61,63,25,73,74,67|74|0|0|0
+Niko Horvat|2003-08-04|23|CRO|DM|326|1200|2028|right|175|109||54,54,67,58,70,53,63,65|70|1|0|0
+Tobias Hedl|2003-01-15|23|AUT|ST|326|400|2026|right|185|||58,60,50,60,22,61,59,60|65|0|0|0
+Zalán Átrok|2005-12-06|21|HUN|CM|326|2400|2027|right|184|||62,57,70,60,58,57,65,68|72|1|0|0
+Ousseynou Niang|2001-10-12|25|SEN|LW|326|6000|2027|right|168|||73,72,71,77,40,49,51,62|72|0|0|0
+Salim Diakité|2000-06-03|26|MLI|CB|326|325|2028|right|187|87||60,30,60,53,65,65,66,61|64|1|0|0
+Tristan Panduro|2008-01-10|18|DEN|CM|326|100|2027|right|172|||55,37,53,55,47,45,47,57|74|0|0|0
+Serxho Ujka|1998-08-27|28|ALB|AM|326|400|2026|right|190|||60,62,67,67,38,59,62,64|65|0|0|0
+Dirk Asare|2004-07-04|22|BEL|CM|326|1000|2028|right|173|||60,56,66,70,52,44,50,58|73|0|0|0
+Florian Van Bever|2005-03-11|21|BEL|GK|326|950|2029|left|198|||63,59,66,61,68,67,52,43|74|1|0|0
+Benoit De Jaegere|2004-04-12|22|BEL|CB|326|500|2028|right|189|||45,27,45,48,61,60,61,60|65|0|0|0
+Franz Tangala|2005-04-15|21|BEL|RB|326|1200|2027|right|182|||62,40,59,57,63,56,60,62|74|1|0|0
+Kewan Vemba|2005-07-23|21|NED|LW|326|1200|2026|left|188|||69,61,55,59,31,38,50,64|74|1|0|0
+Yannick Cappelle|2003-07-07|23|BEL|LB|326|650|2027|left|180|||65,45,59,67,59,61,57,61|68|0|0|0
+Hemsley Akpa-Chukwu|2006-12-15|20|BEL|RW|326|1600|2028|right|185|||69,56,55,62,31,43,45,53|77|1|0|0
+Christopher Jullien|1993-03-22|33|GLP|CB|327|2500|2028|right|196|||53,33,71,62,80,75,86,61|76|0|0|0
+Bo De Kerf|2003-11-21|23|BEL|CB|327|600|2028|right|191|||58,27,52,43,66,61,60,53|72|0|0|0
+Emmanuel Mballa Amougou|2001-11-05|25|CMR|RW|327|450|2027|right|183|||65,56,58,63,28,46,54,64|61|1|0|0
+Oskar Szulc|2001-03-22|25|POL|CM|327|325|2028|right|0|||50,55,63,61,53,50,54,66|59|1|0|0
+David Toshevski|2001-07-16|25|MKD|ST|327|600|2026|right|187|||64,66,63,65,26,64,67,61|65|0|0|0
+Kembo Diliwidi|2006-02-03|20|FRA|LW|327|300|2027|right|180|||60,47,51,58,25,41,45,54|70|0|0|0
+Pedro Gomes|2003-06-04|23|POR|CB|327|350|2028|right|185|||54,25,51,48,66,47,59,46|65|0|0|0
+Mattéo Nkurunziza|2004-06-02|22|BDI|GK|327|325|2029|right|195|||64,62,62,56,64,56,52,42|69|1|0|0
+Gerard Vandeplas|2006-02-25|20|BEL|ST|327|1000|2027|right|184|312||54,58,52,50,17,60,52,51|66|0|0|0
+Krzysztof Koton|2003-05-17|23|POL|DM|327|250|2027|right|172|||57,46,62,57,56,60,54,61|67|0|0|0
+Julien Devriendt|2001-01-02|25|BEL|GK|327|200|2029|right|190|||66,55,63,55,60,55,55,43|62|1|0|0
+Pjotr Kestens|2001-10-26|25|BEL|LW|327|250|2027|right|172|||71,56,62,65,29,35,46,57|63|1|0|0
+Nathan Rodes|1997-12-11|29|BEL|DM|327|600|2026|right|191|||49,51,71,63,67,68,70,68|67|0|0|0
+David Hrnčár|1997-12-10|29|SVK|RW|327|500|2026|right|186|||73,62,62,66,32,35,55,71|66|0|0|0
+Kobe Cools|1997-07-25|29|BEL|CB|327|600|2026|right|192|||57,29,58,50,66,79,75,67|67|0|0|0
+Ilias Breugelmans|2007-08-24|19|BEL|RB|327|950|2027|right|186|||58,36,52,57,59,63,55,60|73|1|0|0
+Martin Expérience|1999-03-09|27|HAI|LB|327|325|2027|left|178|||63,54,62,58,67,58,56,71|64|1|0|0
+Malcolm Viltard|2002-10-24|24|FRA|DM|327|1500|2026|right|175|||55,52,69,61,70,53,63,64|67|0|0|0
+Yannick Conde|2001-01-05|25|BEL|GK|327|150|2028|right|189|||65,61,61,56,56,52,54,47|61|1|0|0
+Adam Nhaili|2005-08-09|21|BEL|AM|327|150|2027|right|174|323||60,53,54,58,23,25,36,51|67|0|0|0
+Oumar Balde|2006-08-08|20|BEL|AM|327|800|2028|right|177|||58,50,60,60,24,35,39,54|69|1|0|0
+Marsoni Sambu|1996-06-03|30|ANG|RB|327|700|2026|right|181|||68,48,65,74,69,54,66,75|69|0|0|0
+Xavier Gies|2004-12-17|22|BEL|GK|328|325|2026|right|188|||63,63,59,59,53,56,59,40|69|1|0|0
+Milan Govaers|2006-03-11|20|BEL|LB|328|950|2026|left|178|||61,44,60,56,62,45,49,60|71|1|0|0
+Brian Plat|2000-04-05|26|NED|CB|328|500|2026|right|191|||51,36,51,46,67,70,67,69|64|0|0|0
+Toshio Lake|2001-03-26|25|NED|ST|328|200|2029|right|175|||71,61,54,66,26,48,55,64|61|0|0|0
+Lukas Van Eenoo|1991-02-06|35|BEL|CM|328|150|2028|left|175|||49,59,75,60,55,46,63,59|63|1|0|0
+Jelle Vossen|1989-03-22|37|BEL|ST|328|100|2026|right|180|||59,72,63,66,20,65,69,59|67|0|0|0
+Glenn Claes|1994-03-08|32|BEL|AM|328|275|2029|left|179|||63,57,69,72,30,42,55,67|66|1|0|0
+Emre Uzun|2005-06-20|21|TUR|AM|328|400|2026|left|179|||47,48,66,59,29,48,46,51|72|0|0|0
+William Popp|1994-10-21|32|JPN|GK|328|75|2026|right|191|||64,55,62,60,62,67,69,46|61|1|0|0
+Arnold Vula|2001-06-04|25|UGA|LW|328|400|2027|right|183|||69,58,63,70,27,41,50,59|65|1|0|0
+Axl Van Himbeeck|2001-08-24|25|BEL|CM|328|250|2028|right|0|||53,51,66,67,60,49,62,69|63|1|0|0
+Jordan Bustin|2001-07-12|25|BEL|LB|328|325|2027|left|180|||64,50,60,66,60,55,62,66|62|1|0|0
+Mats Rits|1993-07-18|33|BEL|DM|328|500|2027|right|178|||65,55,64,73,74,70,70,74|70|0|0|0
+Anas Haj Mohamed|2005-03-26|21|TUN|RW|328|800|2027|right|175|||65,53,50,62,26,25,48,52|76|0|0|0
+Edisson Jordanov|1993-06-08|33|BUL|RB|328|250|2028|right|172|||60,53,72,72,70,53,70,65|67|0|0|0
+Siviwe Magidigidi|2005-07-01|21|RSA|LW|328|1600|2026|left|182|||65,56,58,67,27,45,52,61|73|1|0|0
+Brent Stevens|2003-08-11|23|BEL|GK|328|100|2028|right|186|||58,57,54,44,58,56,49,43|62|0|0|0
+D'Margio Wright-Phillips|2001-09-24|25|GRN|RW|328|475|2027|right|170|||70,65,60,70,34,41,43,59|66|1|0|0
+Takatora Einaga|2001-07-02|25|JPN|DM|328|250|2027|right|174|||53,46,68,62,66,48,62,62|63|1|0|0
+Ensar Brahić|2004-04-09|22|SRB|ST|328|1600|2029|right|0|||71,63,51,61,25,65,68,58|73|1|0|0
+Dennis Gyamfi|2001-12-30|24|NED|RB|328|475|2029|right|173|||68,41,62,63,65,49,53,64|69|1|0|0
+Genki Haraguchi|1991-05-09|35|JPN|AM|328|150|2028|right|178|||62,62,59,68,29,45,54,54|62|1|0|0
+Mahmut Can Kara|2006-01-01|20|TUR|GK|329|150|2027|right|190|||56,60,51,51,56,49,47,41|72|1|0|0
+Nuno Lima|2001-03-16|25|POR|CB|329|2000|2028|right|185|||63,40,62,61,73,71,77,70|71|0|0|0
+Fidan Aliti|1993-10-03|33|KOS|CB|329|900|2027|left|181|||53,45,69,67,78,71,77,59|73|0|0|0
+İbrahim Kaya|2001-03-09|25|TUR|AM|329|1500|2028|right|184|||70,63,69,73,41,55,63,68|68|0|0|0
+Enes Keskin|2001-06-04|25|TUR|RW|329|350|2028|right|185|||70,67,66,61,20,49,59,59|65|0|0|0
+Omar Ben Ali|2005-12-21|21|TUN|ST|329|1200|2026|right|0|||65,60,49,60,19,61,55,53|73|1|0|0
+Ianis Hagi|1998-10-22|28|ROU|AM|329|1800|2026|right|182|||66,67,76,74,41,57,58,68|71|0|0|0
+Ruan|2005-05-03|21|BRA|LW|329|3000|2029|right|172|||72,65,57,64,24,35,53,65|76|0|0|0
+Meschak Elia|1997-08-06|29|COD|ST|329|1500|2027|right|173|||73,74,53,74,31,58,63,61|69|0|0|0
+Emre Demir|2004-01-15|22|TUR|AM|329|525|2026|left|175|||58,55,60,62,30,49,51,57|72|1|0|0
+Hwang Ui-jo|1992-08-28|34|KOR|AM|329|500|2026|right|185|||67,63,75,72,36,54,63,72|70|0|0|0
+Arda Usluoğlu|2006-10-12|20|TUR|ST|329|400|2026|right|189|||63,55,46,49,16,61,56,50|71|1|0|0
+Iván Cédric|2001-12-22|25|CMR|ST|329|325|2026|right|185|||64,61,53,61,23,64,74,58|62|1|0|0
+Fatih Aksoy|1997-11-06|29|TUR|CB|329|1000|2026|right|189|||55,34,62,61,71,69,71,63|68|0|0|0
+Paolo Fernandes|1998-08-19|28|ESP|LW|329|150|2028|left|167|160||74,49,57,64,24,30,37,61|61|1|0|0
+Mert Bayram|2001-04-18|25|TUR|GK|329|125|2027|right|189|||62,56,60,53,57,50,54,28|59|1|0|0
+İzzet Çelik|2004-06-20|22|TUR|CM|329|250|2028|right|166|||48,53,61,58,47,33,51,63|67|0|0|0
+Şahin Dik|2001-06-27|25|TUR|RW|329|250|2027|right|174|||63,55,54,61,26,40,46,60|59|1|0|0
+Arouna Soro|2001-03-13|25|CIV|CM|329|350|2028|right|187|||48,55,69,59,51,46,65,61|60|1|0|0
+Gaius Makouta|1997-07-25|29|CGO|DM|329|2000|2026|right|180|||64,53,66,64,79,74,74,68|71|0|0|0
+Bilal Demirağ|2001-01-04|25|TUR|RB|329|325|2027|right|171|||75,40,56,61,50,46,48,66|59|1|0|0
+Paulo Victor|1987-01-12|39|BRA|GK|329|50|2026|left|187|||70,74,61,62,60,63,64,51|66|0|0|0
+Baran Ali Gezek|2005-08-26|21|TUR|DM|329|1500|2027|right|182|||47,41,60,58,67,65,70,59|73|0|0|0
+Maestro|2003-08-04|23|ANG|DM|329|7000|2028|right|173|||66,63,73,67,75,56,66,75|77|0|0|0
+Yusuf Özdemir|2001-01-10|25|TUR|LW|329|2800|2027|left|177|||79,61,72,77,39,52,67,75|73|0|0|0
+Florent Hadergjonaj|1994-07-31|32|KOS|RW|329|1800|2026|right|182|||78,64,76,79,40,56,63,70|74|0|0|0
+Miraç Acer|2005-09-11|21|TUR|RB|330|2400|2026|left|180|||62,41,65,63,69,53,55,66|75|1|0|0
+David Bates|1996-10-05|30|SCO|CB|330|1800|2027|right|193|||53,39,63,56,73,84,79,72|72|0|0|0
+Lumbardh Dellova|1999-01-01|27|KOS|CB|330|1500|2026|right|187|||57,40,57,62,70,72,80,67|69|0|0|0
+Cem Üstündağ|2001-01-20|25|AUT|CM|330|650|2027|right|183|||65,61,72,66,60,59,61,72|67|1|0|0
+Ermal Krasniqi|1998-09-07|28|KOS|LW|330|1000|2027|right|188|||73,60,64,71,37,53,58,61|67|0|0|0
+Furkan Soyalp|1995-06-12|31|TUR|CM|330|400|2026|right|184|||59,53,76,73,63,63,67,68|68|0|0|0
+Samuel Ballet|2001-03-12|25|SUI|RW|330|2000|2026|right|180|||72,67,71,69,39,52,63,70|69|0|0|0
+Yira Sor|2000-07-24|26|NGA|LW|330|2500|2026|right|174|||69,69,66,79,34,45,56,59|71|0|0|0
+Umut Meraş|1995-12-20|31|TUR|LB|330|400|2028|left|178|||67,52,70,73,62,63,68,71|67|0|0|0
+Gökhan Gül|1998-07-17|28|GER|DM|330|1300|2026|right|180|||55,59,68,66,69,67,73,74|68|0|0|0
+Mehmet Yeşil|1998-05-31|28|TUR|CB|330|475|2027|right|188|||52,34,56,58,74,62,62,59|66|1|0|0
+Rayan Raveloson|1997-01-16|29|MAD|DM|330|1000|2027|right|182|||60,53,72,64,70,64,68,71|69|0|0|0
+Burak Bozan|2000-08-23|26|TUR|GK|330|600|2028|right|190|||69,68,64,62,73,65,64,45|67|0|0|0
+Amadou Cissé|2006-02-27|20|GUI|CB|330|2400|2028|right|183|||63,30,57,54,63,67,61,50|75|1|0|0
+Alban Lafont|1999-01-23|27|CIV|GK|330|3000|2026|right|196|||66,78,72,70,82,74,65,50|73|0|0|0
+Mbaye Diagne|1991-10-28|35|SEN|ST|330|150|2026|right|191|||73,63,55,65,21,70,61,61|65|1|0|0
+Kahraman Demirtaş|1994-05-01|32|TUR|CB|330|225|2027|left|184|||53,36,54,51,67,61,70,61|63|1|0|0
+Mohamed Khalil|2001-08-23|25|SYR|ST|330|325|2029|right|0|||66,64,51,67,25,64,64,63|64|1|0|0
+Dilhan Demir|2003-06-28|23|TUR|RW|330|1200|2027|left|183|||67,65,61,67,33,49,57,65|74|1|0|0
+Ali Turap Bülbül|2005-01-25|21|TUR|RB|330|250|2026|right|179|||61,37,53,56,55,48,52,56|67|0|0|0
+Dia Saba|1992-11-18|34|ISR|AM|330|225|2028|left|168|||62,65,64,76,33,44,47,65|67|1|0|0
+Rayan Lutin|2003-01-16|23|COM|AM|330|800|2026|left|170|||66,62,59,68,32,39,45,60|71|0|0|0
+Berk Kızıldemir|2001-04-28|25|TUR|CM|330|325|2026|right|0|||55,51,70,60,55,51,54,68|62|1|0|0
+Gift Orban|2002-07-17|24|NGA|ST|330|7000|2028|right|178|104||74,77,63,73,38,70,64,71|77|0|0|0
+Veysel Sapan|2001-05-16|25|TUR|GK|330|200|2029|right|190|||65,67,62,47,55,56,58,43|62|1|0|0
+Berat Perçin|2001-01-09|25|TUR|LB|330|325|2026|left|180|||62,43,60,73,57,54,64,69|62|1|0|0
+Volkan Babacan|1988-08-11|38|TUR|GK|331|50|2026|right|192|||63,71,72,71,61,63,61,56|67|0|0|0
+Jerome Opoku|1998-10-14|28|GHA|CB|331|5000|2026|left|197|||66,39,58,55,75,77,86,76|74|0|0|0
+Onur Ergün|1992-11-15|34|TUR|DM|331|150|2026|right|185|||48,51,67,55,68,67,75,70|66|0|0|0
+Onur Bulut|1994-04-16|32|TUR|RB|331|600|2026|right|181|||60,52,67,70,75,55,59,74|68|0|0|0
+Yusuf Sarı|1998-11-20|28|TUR|RW|331|4000|2027|left|170|||75,65,72,81,38,51,60,80|74|0|0|0
+Olivier Kemen|1996-07-20|30|CMR|CM|331|2500|2026|right|177|||65,62,80,75,65,57,67,81|73|0|0|0
+Davie Selke|1995-01-20|31|GER|ST|331|2800|2026|right|195|||80,75,73,65,32,73,78,76|74|0|0|0
+Edin Višća|1990-02-17|36|BIH|RW|331|100|2026|right|172|||67,62,63,74,32,40,58,63|67|0|0|0
+Abbosbek Fayzullaev|2003-10-03|23|UZB|RW|331|7000|2029|right|167|||81,69,61,75,30,38,45,68|80|0|0|0
+Eldor Shomurodov|1995-06-29|31|UZB|ST|331|7000|2027|right|190|||70,89,68,71,40,77,82,69|79|0|0|0
+Hamza Güreler|2006-04-10|20|TUR|CB|331|1800|2027|right|192|||51,23,58,45,61,61,67,48|70|0|0|0
+Muhammed Şengezer|1997-01-05|29|TUR|GK|331|3500|2027|right|192|||73,75,75,72,78,69,72,57|74|0|0|0
+Umut Bozok|1996-09-19|30|TUR|ST|331|1500|2028|right|178|||69,78,66,64,18,62,67,67|71|0|0|0
+Jakub Kałuziński|2002-10-31|24|POL|DM|331|2500|2028|left|184|||64,58,67,70,73,67,73,66|70|0|0|0
+Berkay Özcan|1998-02-15|28|TUR|CM|331|1200|2026|right|178|||58,55,72,70,66,67,66,72|68|0|0|0
+Umut Güneş|2000-03-16|26|GER|CM|331|3000|2027|left|177|||69,65,75,75,68,53,63,74|71|0|0|0
+Christopher Opéri|1997-04-29|29|CIV|LB|331|4000|2026|left|182|||77,61,74,77,70,59,69,78|73|0|0|0
+Emin Bayram|2003-04-02|23|TUR|CB|331|4000|2029|right|192|||53,33,63,55,71,71,75,67|80|0|0|0
+Ousseynou Ba|1995-11-11|31|SEN|CB|331|1200|2026|right|192|||51,39,66,52,75,76,77,63|71|0|0|0
+Saba Kharebashvili|2008-09-03|18|GEO|LB|331|2500|2028|left|184|||63,43,55,63,62,51,51,56|79|0|0|0
+Ömer Ali Şahiner|1992-01-02|34|TUR|RB|331|200|2027|right|175|||65,54,75,68,68,59,69,66|68|0|0|0
+Andreas Skov Olsen|1999-12-29|26|DEN|RW|331|6000|2028|left|187|114||78,71,73,74,37,58,67,73|74|0|0|0
+Ivan Brnić|2001-08-23|25|CRO|LW|331|2000|2027|right|175|||72,70,66,76,35,38,53,70|71|0|0|0
+Bertuğ Yıldırım|2002-07-12|24|TUR|ST|331|7000|2028|right|193|||69,74,60,75,36,75,80,67|77|0|0|0
+Deniz Dilmen|2005-06-05|21|TUR|GK|331|300|2026|left|200|||53,62,55,54,54,59,42,37|67|0|0|0
+Efe Arda Koyuncu|2005-07-08|21|TUR|CB|331|50|2027|right|182|||49,18,48,45,56,42,49,52|61|1|0|0
+Marcos Felipe|1996-04-13|30|BRA|GK|332|1500|2027|right|188|||72,75,75,61,76,70,67,57|73|0|0|0
+Çağlar Söyüncü|1996-05-23|30|TUR|CB|332|3500|2026|right|185|||63,46,68,63,78,78,72,70|74|0|0|0
+Berat Özdemir|1998-05-23|28|TUR|DM|332|2500|2026|right|187|||59,58,76,64,68,68,74,78|71|0|0|0
+Serdar Saatçı|2003-02-14|23|TUR|CB|332|5000|2028|right|190|||56,35,59,53,72,74,76,69|75|0|0|0
+Alexandre Penetra|2001-09-09|25|POR|CB|332|10000|2027|right|184|||72,37,70,59,81,70,75,67|75|0|0|0
+Cengiz Ünder|1997-07-14|29|TUR|RW|332|4000|2026|left|173|||80,74,66,78,39,48,57,72|74|0|0|0
+Markus Karlsbakk|2000-05-07|26|NOR|CM|332|1500|2028|right|180|||59,61,73,75,61,58,65,75|69|0|0|0
+Mame Thiam|1992-10-09|34|SEN|ST|332|1200|2026|right|187|||70,74,65,77,37,73,77,65|73|0|0|0
+Mohamed Diomande|2001-10-30|25|CIV|CM|332|7000|2027|left|183|||74,71,70,71,69,72,87,85|73|0|0|0
+Gökhan Sazdağı|1994-09-20|32|TUR|RB|332|1200|2027|right|179|||60,46,71,77,80,71,79,70|72|0|0|0
+Youssoufa Moukoko|2004-11-20|22|GER|ST|332|5000|2029|left|179|181||75,69,56,61,24,66,65,62|76|0|0|0
+Fredy|1990-03-27|36|ANG|CM|332|225|2026|right|170|||55,57,76,71,66,48,62,65|68|0|0|0
+Emircan Gürlük|2003-10-15|23|TUR|LW|332|1200|2027|right|180|||65,57,55,69,30,51,50,59|67|0|0|0
+Erhan Erentürk|1995-05-30|31|TUR|GK|332|200|2027|right|190|||68,67,66,62,76,67,61,44|68|0|0|0
+Jesús Ramírez|1998-05-04|28|VEN|ST|332|5000|2026|left|184|||76,80,64,64,37,68,66,67|73|0|0|0
+Ylber Ramadani|1996-04-12|30|ALB|DM|332|1800|2027|right|185|||55,52,73,64,70,69,85,74|71|0|0|0
+Göktan Gürpüz|2003-01-22|23|TUR|AM|332|2000|2027|right|175|222||75,60,71,65,36,48,51,60|72|0|0|0
+Hüseyin Bulut|2003-10-21|23|TUR|CB|332|50|2026|left|188|||38,18,45,33,49,51,51,36|56|1|0|0
+Andrei Borza|2005-11-12|21|ROU|LB|332|2500|2027|left|180|||71,42,61,64,60,53,59,68|77|0|0|0
+Ermin Mahmić|2005-03-14|21|BIH|AM|332|5000|2028|right|182|||70,60,74,62,40,46,49,64|76|0|0|0
+Ahmed Ildız|1996-11-28|30|TUR|CM|332|300|2026|right|181|||56,59,72,66,60,64,68,65|66|0|0|0
+Furkan Çetinkaya|2005-06-01|21|TUR|ST|332|75|2027|right|185|||57,53,40,45,16,47,43,43|64|1|0|0
+Arif Şimşir|2001-10-11|25|TUR|GK|332|75|2026|left|195|||41,55,52,40,49,46,46,19|51|1|0|0
+Cemali Sertel|2000-01-06|26|TUR|LB|332|600|2027|left|186|||64,44,66,67,67,60,64,65|65|0|0|0
+Alexandros Kyziridis|2000-09-16|26|GRE|LW|332|3500|2027|right|179|||79,62,64,81,39,45,50,70|72|0|0|0
+Atakan Akkaynak|1999-01-05|27|GER|CM|332|50|2028|right|180|||48,41,54,54,46,51,46,58|51|1|0|0
+Ertuğrul Taşkıran|1989-11-05|37|TUR|GK|333|100|2029|right|191|||68,60,74,62,66,63,62,44|67|0|0|0
+Festy Ebosele|2002-08-02|24|IRL|RB|333|2500|2027|right|180|331||73,53,59,66,69,60,63,78|71|0|0|0
+Yakup Kırtay|2003-07-16|23|TUR|CB|333|4000|2029|right|187|||63,33,59,60,74,69,72,68|76|1|0|0
+Amar Gërxhaliu|2002-04-26|24|KOS|CB|333|275|2029|right|193|||58,40,54,51,63,59,64,55|62|0|0|0
+Brandon Baiye|2000-12-27|25|BEL|DM|333|950|2026|right|177|||64,52,70,71,71,60,67,62|68|1|0|0
+Sefa Akgün|2000-06-30|26|TUR|CM|333|800|2027|left|174|||70,57,71,74,60,52,63,71|68|1|0|0
+Gyrano Kerk|1995-12-02|31|SUR|RW|333|3000|2028|right|184|||75,70,79,81,43,53,56,73|76|0|0|0
+Eren Tozlu|1990-12-27|35|TUR|ST|333|200|2027|right|175|||65,71,62,63,21,60,69,58|67|1|0|0
+Guram Giorbelidze|1996-02-25|30|GEO|LB|333|350|2026|left|175|||73,51,55,60,67,60,59,74|65|0|0|0
+Nihad Mujakić|1998-04-15|28|BIH|CB|333|1200|2026|left|189|||57,33,53,46,76,74,70,59|69|0|0|0
+Ibrahim Diabate|1999-11-17|27|CIV|ST|333|1500|2028|right|185|||77,70,64,63,17,68,66,63|69|0|0|0
+Miguel Cardoso|1994-06-19|32|POR|LW|333|1500|2026|right|176|||81,68,72,72,39,49,62,74|73|0|0|0
+Emirhan Acar|2002-12-19|24|TUR|AM|333|950|2026|left|182|||65,58,73,67,32,54,54,59|67|1|0|0
+Mustafa Yumlu|1987-09-25|39|TUR|CB|333|325|2027|right|191|||54,30,64,55,73,76,70,48|69|1|0|0
+Cengizhan Bayrak|2001-07-11|25|TUR|LB|333|325|2027|left|183|||66,41,58,68,64,68,64,68|64|1|0|0
+Ömer Arda Kara|2001-09-11|25|TUR|CB|333|475|2029|right|0|||58,36,60,61,69,65,67,57|66|1|0|0
+Matija Orbanić|2001-05-11|25|CRO|GK|333|250|2026|right|0|||65,69,65,61,62,64,56,42|65|1|0|0
+Elisha Owusu|1997-11-07|29|GHA|DM|333|4000|2026|right|182|||58,62,73,66,77,78,77,76|74|0|0|0
+Orhan Ovacıklı|1988-11-23|38|TUR|RB|333|200|2026|right|179|||65,49,63,65,69,60,69,73|67|1|0|0
+Martín Rodríguez|1994-08-05|32|CHI|LW|333|275|2028|right|171|||66,62,64,71,33,40,50,65|66|1|0|0
+Lawrence Agyekum|2003-11-23|23|GHA|CM|333|1500|2028|right|174|314||62,56,73,68,60,46,53,66|75|0|0|0
+Nariman Akhundzade|2004-04-23|22|AZE|RW|333|2400|2027|right|185|||78,62,58,65,24,44,57,65|76|1|0|0
+Mustafa Fettahoğlu|2001-01-02|25|TUR|ST|333|475|2029|right|179|||68,67,57,72,23,59,63,64|66|1|0|0
+Şerefhan Sağlık|2001-07-16|25|TUR|GK|333|250|2027|left|0|||68,65,65,58,62,66,62,43|65|1|0|0
+Emre Erdem|2001-09-02|25|TUR|CB|333|400|2028|right|0|||60,34,55,48,67,66,73,59|65|1|0|0
+Taha Rençber|2001-07-15|25|TUR|RB|333|475|2026|right|190|||67,49,63,68,69,63,69,64|66|1|0|0
+Emre Bilgin|2004-02-26|22|TUR|GK|334|400|2026|left|188|||59,62,60,56,55,53,56,43|68|0|0|0
+Anıl Yaşar|2002-07-01|24|TUR|CB|334|300|2026|left|192|341||52,27,48,45,64,64,66,60|64|0|0|0
+Jawad El Yamiq|1992-02-29|34|MAR|CB|334|600|2026|right|193|||52,46,67,53,70,83,76,59|70|0|0|0
+Talha Ülvan|2001-04-20|25|TUR|RB|334|400|2027|right|181|||70,49,55,67,61,63,64,74|64|0|0|0
+David Costa|2004-01-12|22|CPV|AM|334|9600|2026|right|170|||78,68,72,78,38,44,48,72|78|1|0|0
+Yusuf Barası|2003-03-31|23|TUR|ST|334|800|2027|right|182|338||66,66,57,60,18,60,53,63|69|0|0|0
+Abdelhamid Sabiri|1996-11-28|30|MAR|AM|334|850|2029|right|183|||63,68,75,67,38,52,58,65|68|0|0|0
+Lenny Pintor|2000-08-05|26|FRA|LW|334|200|2026|right|179|||67,56,59,66,31,46,45,64|62|0|0|0
+Charles-André Raux-Yao|2001-11-15|25|FRA|CM|334|700|2027|right|179|||63,57,73,66,54,50,64,79|67|0|0|0
+Hamza Akman|2004-09-27|22|TUR|CM|334|400|2027|right|170|||62,51,56,64,54,37,39,59|68|0|0|0
+Simone Giordano|2001-12-21|25|ITA|LB|334|1200|2028|left|184|||75,52,63,66,69,66,69,77|69|1|0|0
+Abdou Khadre Sy|2007-12-15|19|SEN|ST|334|100|2027|right|0|||55,51,42,47,15,52,54,50|70|0|0|0
+Taşkın İlter|1994-07-05|32|TUR|DM|334|150|2026|right|185|||54,50,70,68,64,70,74,70|67|0|0|0
+Ahmed Abdullahi|2004-06-19|22|NGA|ST|334|800|2027|right|180|||75,59,54,62,23,49,51,57|74|0|0|0
+Horațiu Moldovan|1998-01-20|28|ROU|GK|334|1800|2026|right|189|34||71,71,72,73,70,72,62,49|71|0|0|0
+Zak Jules|1997-02-07|29|SCO|CB|334|800|2027|left|190|||64,41,59,61,74,68,69,63|69|1|0|0
+Berhan Şatlı|2007-01-15|19|TUR|RB|334|8000|2029|right|177|||71,46,63,72,71,57,62,70|84|1|0|0
+Ömer Ceyhan|2001-07-25|25|TUR|CB|334|1600|2027|right|184|||63,42,64,61,74,70,66,64|70|1|0|0
+Musa Eren Karakaş|2001-01-16|25|TUR|ST|334|2000|2028|right|189|||62,79,55,66,30,75,65,65|71|1|0|0
+Mete Demir|1998-05-13|28|TUR|RW|334|450|2029|left|170|||74,58,65,68,34,42,47,69|66|0|0|0
+Konrad Michalak|1997-09-19|29|POL|LW|334|500|2026|right|174|||68,67,66,67,27,47,50,59|66|0|0|0
+Christ Sadia|2007-04-11|19|CIV|RW|334|100|2027|left|185|||58,47,53,51,20,32,42,54|67|0|0|0
+Chandrel Massanga|1999-08-17|27|CGO|DM|334|800|2026|right|172|||66,48,70,72,67,56,60,77|67|0|0|0
+Bilal Boutobba|1998-08-29|28|FRA|RW|334|1200|2026|left|173|||67,63,66,78,38,33,55,68|69|0|0|0
+Umut Keseci|2004-02-05|22|TUR|GK|334|50|2028|right|189|||55,54,51,47,59,51,49,34|59|0|0|0
+Diabel Ndoye|2007-08-27|19|SEN|CB|334|6400|2027|right|192|||55,35,61,49,65,69,75,57|81|1|0|0
+Luis Pérez|1995-02-04|31|ESP|RB|335|800|2026|right|174|||74,44,68,62,76,53,57,78|71|0|0|0
+Drissa Camara|2002-02-18|24|CIV|CM|335|3500|2027|right|179|||73,67,73,75,65,59,67,73|72|0|0|0
+Arda Kızıldağ|1998-10-15|28|TUR|CB|335|800|2026|right|187|||61,33,55,63,73,69,61,61|67|0|0|0
+Efe Sarıkaya|2005-11-30|21|TUR|CB|335|5600|2026|left|185|||56,33,62,50,74,68,68,63|75|1|0|0
+Ulrich Meleke|1999-05-24|27|CIV|CB|335|800|2029|right|179|||66,30,59,56,71,68,67,66|68|1|0|0
+Juninho Bacuna|1997-08-07|29|CUW|CM|335|1700|2026|right|178|||59,65,74,76,64,62,68,74|70|0|0|0
+Victor Gidado|2004-04-14|22|NGA|AM|335|4800|2028|right|178|||74,59,73,75,37,46,53,59|78|1|0|0
+Trivante Stewart|2000-03-22|26|JAM|ST|335|150|2027|right|191|||55,68,54,58,19,57,60,54|61|0|0|0
+Kacper Kozłowski|2003-10-16|23|POL|AM|335|6000|2026|right|182|||75,70,71,67,34,54,74,80|74|0|0|0
+Mirza Cihan|2000-10-26|26|TUR|LW|335|200|2026|right|175|||68,56,61,62,34,40,49,65|62|0|0|0
+Myenty Abena|1994-12-12|32|SUR|CB|335|600|2026|right|191|||58,33,66,53,70,70,75,62|68|0|0|0
+Deian Sorescu|1997-08-29|29|ROU|RB|335|1500|2026|right|175|||76,53,70,62,75,62,66,71|71|0|0|0
+Serdar Dursun|1991-10-19|35|TUR|ST|335|250|2027|right|190|||71,70,56,69,26,67,63,67|68|0|0|0
+Abakar Sylla|2002-12-25|24|CIV|CB|335|2500|2027|left|188|||61,34,59,51,74,68,72,60|72|0|0|0
+Sontje Hansen|2002-05-18|24|CUW|RW|335|3000|2028|right|173|24||70,73,60,72,36,49,53,72|69|0|0|0
+Kerim Çalhanoğlu|2002-08-26|24|GER|LB|335|300|2027|left|183|||58,43,56,59,69,53,61,60|61|0|0|0
+Kacper Tobiasz|2002-11-04|24|POL|GK|335|700|2026|left|191|||71,70,63,54,58,60,54,41|70|0|0|0
+Enver Kulašin|2003-09-11|23|BIH|RW|335|700|2027|right|168|||67,61,66,58,29,32,49,67|68|0|0|0
+Halil Dervişoğlu|1999-12-08|27|TUR|ST|335|700|2026|right|183|190||60,75,59,70,22,59,63,64|68|0|0|0
+Nazım Sangaré|1994-05-30|32|TUR|RB|335|200|2027|right|185|||70,47,67,70,65,63,65,72|67|0|0|0
+Alexandru Maxim|1990-07-08|36|ROU|AM|335|300|2026|right|179|||69,68,68,72,37,45,57,70|69|0|0|0
+Ogün Özçiçek|1999-01-24|27|TUR|DM|335|500|2026|right|172|||61,47,68,62,68,57,63,71|66|0|0|0
+Sabahattin Destici|2005-11-17|21|TUR|LB|335|4800|2029|left|175|||73,45,62,74,64,51,61,73|75|1|0|0
+Cemilhan Aslan|2008-05-07|18|TUR|GK|335|475|2026|right|191|||64,54,66,50,62,56,57,44|80|1|0|0
+İbrahim Kağan Alkış|2006-01-01|20|TUR|GK|335|400|2026|right|190|||62,67,56,58,69,66,55,47|78|1|0|0
+Fuat Bavuk|2001-05-18|25|TUR|ST|335|950|2028|right|189|||66,71,55,68,25,71,70,68|68|1|0|0
+Thalisson|1998-05-07|28|BRA|CB|336|700|2026|right|184|||51,34,61,54,72,64,68,60|66|0|0|0
+Hamza Aydar|2008-09-20|18|TUR|LB|336|75|2027|left|170|||50,23,43,49,45,29,34,54|67|1|0|0
+Peter Etebo|1995-11-09|31|NGA|DM|336|200|2026|right|176|||56,48,58,64,73,57,67,73|66|0|0|0
+Dimitrios Goutas|1994-04-04|32|GRE|CB|336|800|2026|right|193|||49,44,67,46,74,77,77,57|71|0|0|0
+Tiago Gouveia|2001-06-18|25|POR|RW|336|3500|2027|right|176|171||76,65,68,81,36,54,57,71|73|0|0|0
+Pedro Mendes|1999-08-01|27|POR|ST|336|75|2026|right|187|||54,52,49,51,15,50,54,40|52|1|0|0
+Franco Tongya|2002-03-13|24|ITA|CM|336|2000|2026|right|178|||60,57,71,67,58,52,66,78|73|0|0|0
+Kévin Rodrigues|1994-03-05|32|POR|LB|336|800|2026|left|169|||71,47,77,73,67,61,60,75|70|0|0|0
+Victor Orakpo|2006-01-14|20|NGA|ST|336|75|2027|right|195|||47,44,42,46,14,49,51,46|59|1|0|0
+Pedro Pereira|1998-01-22|28|POR|RB|336|1200|2026|right|182|||73,50,62,70,67,59,61,73|68|0|0|0
+Adama Traoré|1995-06-05|31|MLI|RW|336|1500|2026|left|177|||77,70,76,71,29,51,57,72|72|0|0|0
+Erk Aslan|2008-11-07|18|TUR|LW|336|75|2029|right|175|||55,35,32,56,14,21,19,48|64|1|0|0
+Cheikh Niasse|2000-01-19|26|SEN|DM|336|2000|2028|right|188|86||61,55,74,68,68,70,78,75|71|0|0|0
+Sékou Koïta|1999-11-28|27|MLI|ST|336|2500|2026|left|173|||78,71,59,70,23,65,64,74|70|0|0|0
+Gökhan Akkan|1995-01-01|31|TUR|GK|336|400|2027|right|188|||68,71,72,68,64,63,57,55|69|0|0|0
+Oğulcan Ülgün|1998-05-11|28|TUR|CM|336|1200|2026|right|178|||71,68,66,75,62,51,57,78|68|0|0|0
+Ousmane Diabaté|2007-09-24|19|GUI|DM|336|1000|2028|right|186|16||56,41,53,46,55,66,62,63|77|0|0|0
+Prince Martor Jr.|2007-07-09|19|LBR|LW|336|75|2027|right|175|||48,43,53,44,14,22,22,56|64|1|0|0
+Salih Uçan|1994-01-06|32|TUR|CM|336|800|2027|right|182|||63,67,75,66,59,63,74,84|70|0|0|0
+Berk Deniz Çukurcu|2008-01-02|18|TUR|GK|336|125|2026|right|189|||52,49,42,37,44,43,42,18|67|1|0|0
+İrfan Can Eğribayat|1998-06-30|28|TUR|GK|336|1200|2026|right|193|||77,72,67,65,77,63,63,51|72|0|0|0
+Abdurrahim Dursun|1998-12-01|28|TUR|LB|336|250|2026|left|176|||72,42,67,70,57,57,61,68|64|0|0|0
+Rafael Luís|2005-02-18|21|POR|DM|336|5000|2027|left|188|||60,63,64,67,67,73,73,68|76|0|0|0
+Fıratcan Üzüm|1999-06-04|27|TUR|RB|336|200|2026|right|178|||69,45,62,71,60,45,60,58|63|0|0|0
+Metehan Baltacı|2002-11-03|24|TUR|CB|336|2200|2027|right|189|190||57,38,59,53,72,67,77,59|71|0|0|0
+Ayaz Özcan|2009-10-01|17|TUR|ST|336|50|2027|right|0|||55,48,49,55,21,46,49,53|73|0|0|0
+Arda Özçimen|2002-01-08|24|TUR|GK|337|400|2029|left|202|||64,61,63,56,67,60,53,38|68|0|0|0
+Arda Okan Kurtulan|2002-11-19|24|ALB|RW|337|7000|2028|right|183|||73,75,71,77,43,52,71,76|77|0|0|0
+Allan Godói|1993-04-04|33|BRA|CB|337|100|2026|right|187|||53,35,68,56,68,73,64,57|66|0|0|0
+Taha Altıkardeş|2003-08-22|23|TUR|CB|337|4000|2027|right|190|||54,36,65,56,69,76,71,62|69|0|0|0
+Rhaldney|1998-11-20|28|BRA|CM|337|1000|2027|right|184|||53,61,75,73,59,55,67,69|68|0|0|0
+Alex Matos|2004-10-03|22|ENG|CM|337|75|2026|right|175|238||48,40,55,57,44,30,39,48|63|1|0|0
+André Henrique|2001-12-17|25|BRA|ST|337|3000|2028|right|189|||69,75,63,65,31,73,83,72|72|0|0|0
+Alexis Antunes|2000-07-31|26|SUI|AM|337|1500|2028|right|181|||73,70,68,72,42,51,63,71|70|0|0|0
+Juan|2002-03-07|24|BRA|ST|337|12000|2028|right|177|||79,76,64,75,34,69,74,66|74|0|0|0
+Efkan Bekiroğlu|1995-09-14|31|TUR|AM|337|1000|2026|right|185|||61,69,69,79,44,64,66,68|71|0|0|0
+Richard Akonnor|2004-02-06|22|UAE|LB|337|800|2028|left|185|||62,47,56,51,63,61,62,66|70|0|0|0
+Ege Yıldırım|2007-04-18|19|TUR|CB|337|50|2028|left|0|||47,17,42,43,54,53,52,48|68|0|0|0
+Bekir Turaç Böke|2003-11-24|23|TUR|LW|337|75|2027|right|170|||51,52,43,54,14,15,28,45|60|1|0|0
+Ogün Bayrak|1998-10-10|28|TUR|RW|337|700|2027|right|178|||73,62,66,64,37,49,55,69|66|0|0|0
+Gökdeniz Bayrakdar|2001-11-23|25|TUR|RW|337|1200|2026|left|181|||70,63,69,69,37,44,54,70|67|0|0|0
+Tino Anjorin|2001-11-23|25|ENG|CM|337|4000|2027|right|186|81||58,68,78,73,72,67,74,69|72|0|0|0
+Noah Sonko Sundberg|1996-06-06|30|GAM|CB|337|900|2028|right|187|||54,34,64,59,75,67,64,64|68|0|0|0
+Novatus Miroshi|2002-09-02|24|TAN|DM|337|5000|2027|left|185|||62,53,76,72,69,68,74,70|71|0|0|0
+Nevzat Üzel|2007-03-07|19|TUR|GK|337|75|2026|right|192|||46,45,52,37,39,53,44,29|63|1|0|0
+Sinclair Armstrong|2003-06-22|23|IRL|ST|337|2500|2027|right|182|||72,69,61,68,23,55,64,62|77|0|0|0
+Furkan Bayır|2000-02-09|26|TUR|CB|337|1000|2027|right|187|||62,36,67,56,66,73,73,61|67|0|0|0
+Luka Gugeshashvili|1999-04-29|27|GEO|GK|337|700|2027|left|196|203||70,63,69,61,71,61,73,46|67|0|0|0
+Malcom Bokele|2000-02-12|26|CMR|CB|337|5000|2026|right|193|||60,37,63,63,74,76,81,71|73|0|0|0
+Ibrahim Sabra|2006-02-01|20|JOR|ST|337|500|2028|right|183|||50,59,49,49,17,53,53,45|67|0|0|0
+Janderson|1999-05-06|27|BRA|ST|337|6000|2027|right|189|||75,79,64,65,39,68,72,67|73|0|0|0
+Andreas Gianniotis|1992-12-18|34|GRE|GK|338|300|2026|right|190|||73,72,66,66,63,66,58,51|69|0|0|0
+Cláudio Winck|1994-04-15|32|BRA|RB|338|800|2026|right|184|||63,48,84,69,72,70,62,66|70|0|0|0
+Adem Arous|2004-07-17|22|TUN|CB|338|4000|2027|right|188|||61,28,57,57,70,65,68,65|75|0|0|0
+Jakob Jessen|2004-03-05|22|DEN|LB|338|800|2026|left|184|||63,40,63,58,58,59,64,64|68|0|0|0
+Ali Yavuz Kol|2001-01-29|25|TUR|LW|338|250|2026|right|175|||75,55,54,65,31,38,48,66|63|0|0|0
+Atakan Müjde|2003-10-25|23|TUR|DM|338|50|2026|right|182|||44,46,47,51,54,59,63,63|60|0|0|0
+Adrian Benedyczak|2000-11-24|26|POL|ST|338|5000|2027|right|190|||79,72,65,72,30,74,83,77|74|0|0|0
+Haris Hajradinović|1994-02-18|32|BIH|AM|338|1200|2026|left|178|||67,72,79,74,50,48,58,63|73|0|0|0
+Thiemoko Diarra|2003-04-19|23|MLI|LW|338|50|2026|right|176|||66,39,41,55,15,25,21,47|62|1|0|0
+Mortadha Ben Ouanes|1994-07-02|32|TUN|LW|338|1500|2026|left|182|||74,66,74,77,37,48,52,71|72|0|0|0
+Kévin Mouanga|2000-07-24|26|FRA|CB|338|1500|2026|right|191|||60,48,66,60,71,70,71,69|69|0|0|0
+Andri Baldursson|2002-01-10|24|ISL|DM|338|2000|2027|right|187|||54,57,69,65,70,60,68,66|73|0|0|0
+Jesurun Rak-Sakyi|2002-10-05|24|GHA|RW|338|6000|2026|left|178|7||78,68,69,78,36,50,58,66|80|0|0|0
+Ömer Bayram|1991-07-27|35|TUR|LB|338|50|2026|left|173|||52,32,49,50,55,45,41,48|51|1|0|0
+Marcus Rafferty|2004-10-01|22|SWE|LW|338|650|2027|right|180|||63,57,56,60,27,45,54,61|69|0|0|0
+Kamil Çörekçi|1992-02-01|34|TUR|RB|338|100|2026|right|173|||65,45,69,72,73,44,61,63|67|0|0|0
+Ali Emre Yanar|1998-05-15|28|TUR|GK|338|100|2026|right|190|||66,60,66,55,62,61,63,42|63|0|0|0
+Kerem Demirbay|1993-07-03|33|GER|CM|338|1000|2028|left|183|||65,64,80,78,64,59,73,72|73|0|0|0
+Matei Ilie|2002-12-11|24|ROU|CB|338|2500|2029|left|185|||57,33,58,52,75,63,74,59|70|0|0|0
+Fousseni Diabaté|1995-10-18|31|MLI|RW|338|800|2026|left|175|||71,61,73,75,41,44,54,59|69|0|0|0
+Ayberk Karapo|2004-07-21|22|TUR|RB|338|1300|2026|right|186|||68,50,57,67,57,55,47,66|73|0|0|0
+Güven Yalçın|1999-01-18|27|TUR|ST|338|1000|2027|right|184|||66,70,64,67,21,68,72,66|68|0|0|0
+Elson Mendes|2005-09-18|21|CPV|DM|338|50|2026|right|176|||36,37,52,53,57,40,41,54|64|1|0|0
+Ege Albayrak|2007-08-20|19|TUR|GK|338|75|2027|right|193|||48,45,47,42,44,45,40,29|63|1|0|0
+Godfried Frimpong|1999-04-21|27|NED|LB|338|2000|2026|left|180|||69,52,70,74,69,67,60,75|70|0|0|0
+Emirhan Yiğit|2006-04-30|20|TUR|RW|338|100|2027|left|179|||56,48,50,56,16,34,38,52|66|0|0|0
+Aleksandar Jovanović|1992-12-06|34|SRB|GK|339|500|2026|right|191|||74,75,70,69,80,64,68,53|73|0|0|0
+Anfernee Dijksteel|1996-10-27|30|SUR|CB|339|1200|2026|right|183|||65,43,61,67,72,77,69,71|71|0|0|0
+Muharrem Cinan|1998-05-13|28|TUR|LB|339|400|2026|left|179|||65,51,68,62,65,54,58,66|64|0|0|0
+Tanguy Zoukrou|2003-05-07|23|FRA|CB|339|1200|2026|right|189|227||56,36,51,46,67,65,63,59|70|0|0|0
+Emir Ortakaya|2004-06-22|22|TUR|CB|339|600|2027|left|185|||52,27,52,54,64,58,55,55|72|0|0|0
+Matej Maglica|1998-09-25|28|CRO|CB|339|475|2026|left|198|||52,34,62,48,68,75,62,60|66|1|0|0
+Dan Agyei|1997-06-01|29|GHA|RW|339|1200|2026|left|183|||72,66,69,67,35,60,63,66|68|0|0|0
+Tobias Gulliksen|2003-07-09|23|NOR|AM|339|2200|2028|right|177|||60,68,64,75,36,42,49,59|72|0|0|0
+Bruno Petković|1994-09-16|32|CRO|ST|339|1500|2026|right|193|||68,78,71,59,31,78,79,70|73|0|0|0
+Berkan Kutlu|1998-01-25|28|TUR|CM|339|2500|2026|left|185|||63,67,76,74,59,62,77,81|72|0|0|0
+Gonçalo Sousa|2006-06-30|20|POR|RW|339|1700|2026|right|186|||65,48,59,61,26,37,41,60|75|0|0|0
+Show|1999-03-06|27|ANG|DM|339|1500|2026|right|180|||56,55,67,64,72,66,74,70|69|0|0|0
+Hulusi Destici|2008-08-06|18|TUR|DM|339|2400|2027|right|182|||40,47,63,54,59,66,61,66|76|1|0|0
+Haydar Karataş|2007-03-13|19|TUR|LW|339|3200|2029|right|174|||67,56,52,69,29,32,39,56|79|1|0|0
+Mahamadou Susoho|2005-01-20|21|ESP|DM|339|1000|2027|right|175|||55,50,60,60,60,48,61,64|74|0|0|0
+Massadio Haïdara|1992-12-02|34|MLI|LB|339|600|2026|left|179|||68,50,69,75,75,64,65,62|70|0|0|0
+Uğur Kaan Yıldız|2002-08-06|24|TUR|RB|339|600|2027|right|181|||62,41,60,53,68,62,68,66|71|0|0|0
+Onurcan Piri|1994-09-28|32|TUR|GK|339|200|2026|right|190|||65,67,69,68,77,69,62,48|68|0|0|0
+Metehan Altunbaş|2003-01-07|23|TUR|ST|339|2000|2027|right|186|||64,67,53,66,23,71,67,64|73|0|0|0
+Ege Bilim|2006-04-14|20|TUR|CM|339|2400|2029|left|184|||56,59,61,63,59,49,62,72|75|1|0|0
+Onur Öztonga|2000-01-06|26|TUR|CB|339|150|2026|right|181|||53,39,64,52,64,66,61,61|62|1|0|0
+Tayfur Bingöl|1993-01-11|33|TUR|CM|339|400|2026|right|184|||55,57,77,73,63,64,71,68|69|0|0|0
+Serhat Öztaşdelen|2004-12-09|22|TUR|GK|339|600|2026|right|188|||62,58,64,58,62,58,54,32|71|0|0|0
+Bedirhan Yıldız|2001-12-03|25|TUR|AM|339|400|2029|right|167|||72,63,66,69,31,44,45,62|65|1|0|0
+Florian Ayé|1997-01-19|29|FRA|ST|339|2000|2027|right|184|||73,74,64,70,37,70,67,68|71|0|0|0
+Rigoberto Rivas|1998-07-31|28|HON|LW|339|1200|2026|right|178|||69,63,59,77,36,40,55,72|68|0|0|0
+Deniz Ertaş|2005-03-20|21|TUR|GK|340|3500|2026|right|193|||68,69,67,58,69,61,63,43|76|0|0|0
+Ahmet Oğuz|1993-01-16|33|TUR|RB|340|400|2026|right|176|||68,49,65,72,72,54,65,77|69|0|0|0
+Arif Boşluk|2003-06-06|23|TUR|LB|340|800|2026|left|183|||64,46,57,66,61,58,57,68|75|0|0|0
+Adil Demirbağ|1997-12-10|29|TUR|CB|340|3000|2026|right|182|||64,44,58,53,77,75,80,68|73|0|0|0
+Uğurcan Yazğılı|1999-04-09|27|TUR|CB|340|2000|2026|right|184|||61,40,62,55,76,71,62,63|69|0|0|0
+Diogo Gonçalves|1997-02-06|29|POR|LW|340|2500|2027|right|178|||75,71,64,75,37,48,59,68|71|0|0|0
+Marko Jevtović|1993-07-24|33|SRB|DM|340|400|2028|right|194|||51,57,64,62,73,87,80,73|70|0|0|0
+Deniz Türüç|1993-01-29|33|TUR|RW|340|500|2027|left|177|||74,67,66,75,38,47,48,62|70|0|0|0
+Enis Bardhi|1995-07-02|31|MKD|AM|340|2500|2026|right|172|||73,70,76,76,48,53,59,75|73|0|0|0
+Jackson Muleka|1999-10-04|27|COD|ST|340|2800|2026|right|180|||77,75,66,62,29,68,70,69|71|0|0|0
+Bahadır Han Güngördü|1996-01-16|30|TUR|GK|340|700|2026|right|190|||66,73,71,66,77,73,74,50|70|0|0|0
+Chidozie Awaziem|1997-01-01|29|NGA|CB|340|2500|2027|right|192|||53,42,62,62,74,80,74,70|72|0|0|0
+Ata Yanık|2009-05-15|17|TUR|CB|340|75|2026|left|182|||40,17,45,37,50,45,41,40|63|1|0|0
+Yhoan Andzouana|1996-12-13|30|CGO|RB|340|800|2027|right|177|||66,50,66,69,71,55,64,73|68|0|0|0
+Ebrima Colley|2000-02-01|26|GAM|LW|340|800|2027|right|179|227||72,63,69,66,39,50,59,65|67|0|0|0
+Rayyan Baniya|1999-02-18|27|TUR|CB|340|1000|2029|right|194|||54,36,54,57,73,70,72,57|68|0|0|0
+Mücahit İbrahimoğlu|2005-03-09|21|AUT|DM|340|50|2026|right|172|||38,33,51,45,48,45,42,44|60|1|0|0
+Ömer Çobanoğlu|2007-07-04|19|TUR|DM|340|75|2029|right|0|||37,36,46,43,52,40,35,50|63|1|0|0
+Arthur Masuaku|1993-11-07|33|COD|LB|340|2000|2026|left|179|||73,63,74,84,72,66,76,84|75|0|0|0
+Egemen Aydın|2007-05-12|19|TUR|GK|340|50|2026|right|193|||55,57,50,47,55,55,44,34|68|0|0|0
+Mostafa Mohamed|1997-11-28|29|EGY|ST|340|3500|2026|right|185|||75,73,67,75,36,71,73,75|73|0|0|0
+Emir Bars|2005-04-11|21|TUR|CM|340|50|2027|right|180|||53,43,54,52,43,47,44,62|65|1|0|0
+Rajmund Tóth|2004-04-09|22|HUN|AM|340|50|2028|right|182|||43,47,54,56,23,41,42,51|63|1|0|0
+Melih İbrahimoğlu|2000-07-17|26|TUR|CM|340|2500|2026|left|175|||72,65,74,67,65,60,77,73|70|0|0|0
+Jean-Luc Dompé|1995-08-12|31|FRA|LW|340|2500|2026|right|170|||76,70,74,80,42,36,54,65|74|0|0|0
+Enis Destan|2002-06-15|24|TUR|ST|340|2000|2027|right|186|||63,75,54,65,20,64,68,67|70|0|0|0
+Husniddin Aliqulov|1999-04-04|27|UZB|CB|341|75|2027|right|186|||44,32,39,50,48,55,50,53|48|1|0|0
+Attila Mocsi|2000-05-29|26|HUN|CB|341|2000|2026|right|183|||66,45,66,57,76,71,69,62|71|0|0|0
+Tayyip Talha Sanuç|1999-12-17|27|TUR|CB|341|1500|2026|right|188|||58,36,57,58,78,61,72,58|69|0|0|0
+Moussa Diakité|2003-11-04|23|MLI|CM|341|50|2028|left|189|63||44,46,59,44,51,52,55,50|60|1|0|0
+Valentin Mihăilă|2000-02-02|26|ROU|LW|341|3500|2028|right|178|||80,70,71,70,32,43,61,72|72|0|0|0
+Dal Varešanović|2001-05-23|25|BIH|AM|341|1200|2026|right|177|||68,68,68,73,31,55,61,64|69|0|0|0
+Ali Sowe|1994-06-14|32|GAM|ST|341|1500|2027|right|191|||66,76,68,65,31,83,79,68|73|0|0|0
+Ibrahim Olawoyin|1997-12-01|29|NGA|CM|341|2200|2026|right|178|||63,71,76,69,65,56,68,73|71|0|0|0
+Adedire Mebude|2004-05-28|22|SCO|RW|341|1500|2029|right|189|||65,58,66,65,34,49,50,62|73|0|0|0
+Taylan Antalyalı|1995-01-08|31|TUR|DM|341|700|2026|right|180|||56,64,69,75,73,67,75,71|71|0|0|0
+Zakaria Ariss|2004-02-28|22|MAR|LB|341|75|2027|left|170|||56,32,48,54,50,30,44,50|61|1|0|0
+Qazim Laçi|1996-01-19|30|ALB|CM|341|2800|2027|right|175|||64,65,79,73,68,60,68,80|73|0|0|0
+Siaka Bakayoko|2005-05-26|21|FRA|CB|341|75|2026|right|188|||40,14,42,36,54,45,50,38|63|1|0|0
+Ahmed Kutucu|2000-03-01|26|TUR|LW|341|3000|2027|right|181|190||77,66,61,75,43,55,64,72|71|0|0|0
+Gennaro Borrelli|2000-03-10|26|ITA|ST|341|3000|2028|right|194|66||76,71,54,71,34,86,75,73|73|0|0|0
+Zafer Görgen|2000-06-21|26|TUR|GK|341|800|2026|right|188|||71,71,65,60,67,69,66,54|68|0|0|0
+Taha Şahin|2000-10-22|26|TUR|RB|341|3000|2027|right|178|||78,60,67,71,67,69,71,78|71|0|0|0
+Iustin Doicaru|2007-02-07|19|ROU|RW|341|100|2026|left|180|||56,47,48,56,15,28,40,49|71|0|0|0
+Mithat Pala|2000-08-15|26|TUR|RB|341|3000|2026|right|172|||75,58,63,81,74,59,53,83|73|0|0|0
+Can Bozdoğan|2001-04-05|25|GER|CM|341|2000|2028|left|172|||69,69,74,77,66,53,62,74|72|0|0|0
+Yahia Fofana|2000-08-21|26|CIV|GK|341|5000|2027|right|194|||78,75,72,71,81,68,73,55|75|0|0|0
+Mustafa Coşkun Tosun|2007-12-02|19|TUR|ST|341|75|2028|right|0|||48,51,37,40,16,44,40,42|64|1|0|0
+Modibo Sagnan|1999-04-14|27|MLI|CB|341|2000|2027|left|187|||58,29,64,66,71,73,74,63|70|0|0|0
+Yakup Ayan|2008-04-23|18|TUR|CB|341|75|2027|right|0|||43,20,37,36,49,47,46,43|62|1|0|0
+Efe Doğan|2004-08-20|22|TUR|GK|341|150|2028|right|195|||54,54,57,49,51,54,50,40|66|0|0|0
+Emrecan Bulut|2002-11-26|24|TUR|LW|341|600|2027|right|185|||69,57,56,64,19,39,47,61|68|0|0|0
+Okan Kocuk|1995-07-27|31|TUR|GK|342|2000|2027|right|188|||79,74,76,73,76,74,76,60|76|0|0|0
+Joe Mendes|2002-12-31|23|SWE|RB|342|2500|2029|right|177|||69,50,70,71,66,59,61,75|73|0|0|0
+Igor Drapiński|2004-05-31|22|POL|CB|342|1500|2028|left|186|||57,27,54,48,69,62,63,56|69|0|0|0
+Elliot Watt|2000-03-11|26|SCO|DM|342|2000|2026|right|175|||66,61,72,69,70,64,67,74|70|0|0|0
+Celil Yüksel|1998-01-01|28|TUR|CM|342|800|2026|right|165|||65,60,72,73,60,46,57,70|67|0|0|0
+Elayis Tavşan|2001-04-30|25|TUR|RW|342|1500|2029|left|183|||76,64,70,73,40,57,58,59|70|0|0|0
+Samed Onur|2002-07-15|24|TUR|CM|342|700|2028|left|175|||62,68,64,67,60,49,51,63|65|0|0|0
+Tanguy Coulibaly|2001-02-18|25|FRA|RW|342|1200|2027|left|178|||76,67,61,68,44,54,60,71|68|0|0|0
+Emre Kılınç|1994-08-23|32|TUR|LW|342|1000|2027|left|174|||75,69,70,73,37,52,62,70|71|0|0|0
+Efe Yiğit Üstün|2008-05-07|18|TUR|GK|342|125|2027|right|190|||49,48,45,39,44,45,44,28|64|1|0|0
+Fatih Kaya|1999-11-13|27|TUR|ST|342|75|2026|right|183|||50,55,36,44,14,41,45,38|48|1|0|0
+Jaurès Assoumou|2002-10-17|24|CIV|LW|342|2000|2029|right|182|||76,70,65,63,31,49,47,57|72|0|0|0
+Strahinja Eraković|2001-01-22|25|SRB|CB|342|7000|2026|right|186|||57,35,72,55,78,71,85,68|74|0|0|0
+Logi Tómasson|2000-09-13|26|ISL|LB|342|3000|2028|left|188|||73,50,71,68,69,70,69,80|71|0|0|0
+Mohamed Bayo|1998-06-04|28|GUI|ST|342|4500|2026|right|188|||73,78,61,69,37,81,73,61|74|0|0|0
+Oskar Øhlenschlæger|2004-04-19|22|DEN|RW|342|2300|2028|right|184|||68,60,60,68,30,46,52,64|75|0|0|0
+Yalçın Kayan|1999-01-30|27|TUR|CM|342|1000|2027|left|180|||62,58,73,69,65,55,64,71|68|0|0|0
+Yunus Emre Çift|2003-09-01|23|TUR|CB|342|600|2026|right|185|||50,33,54,52,68,67,57,55|69|0|0|0
+Enes Albak|2005-05-16|21|TUR|LB|342|150|2026|left|175|||54,29,46,53,54,43,48,60|63|0|0|0
+Bilal Bayazıt|1999-04-08|27|TUR|GK|342|1800|2029|right|185|||74,70,75,60,65,69,70,51|71|0|0|0
+Mustafa Tan|2001-06-14|25|TUR|RB|342|50|2028|right|175|||58,30,45,45,47,40,37,46|49|1|0|0
+Saikuba Jarju|2007-12-09|19|GAM|LW|342|75|2028|right|180|||49,45,47,45,16,26,33,51|64|1|0|0
+Gabriele Guarino|1996-10-05|30|ITA|CB|342|75|2028|right|193|||47,24,40,34,55,56,53,50|52|1|0|0
+Anto Sekongo|2004-06-13|22|MLI|AM|342|75|2028|right|178|||55,52,48,54,22,26,34,44|61|1|0|0
+Afonso Sousa|2000-05-03|26|POR|AM|342|2500|2029|right|174|||77,73,70,71,53,49,53,78|71|0|0|0
+Bedirhan Çetin|2006-06-29|20|TUR|CB|342|100|2029|right|182|||49,20,46,35,56,53,49,55|64|0|0|0
+Julián Cuesta|1991-03-28|35|ESP|GK|343|200|2026|right|195|||71,69,63,60,77,72,63,46|69|0|0|0
+Kenneth Paal|1997-06-24|29|SUR|LB|343|2000|2027|left|164|||76,49,72,73,68,54,60,75|70|0|0|0
+Ömer Faruk Beyaz|2003-08-29|23|TUR|AM|343|400|2026|left|171|||67,57,59,62,35,41,45,56|66|0|0|0
+Soner Dikmen|1993-09-01|33|TUR|CM|343|700|2027|right|179|||53,55,83,72,65,57,70,66|70|0|0|0
+Bünyamin Balcı|2000-05-31|26|TUR|RB|343|2000|2026|right|180|||72,50,64,73,68,62,76,79|70|0|0|0
+Nuno da Costa|1991-02-10|35|CPV|ST|343|400|2026|right|184|||67,71,62,69,22,77,68,65|70|0|0|0
+Güray Vural|1988-06-11|38|TUR|LB|343|225|2028|left|177|||66,48,76,67,69,58,64,66|68|0|0|0
+Ufuk Akyol|1997-08-27|29|TUR|DM|343|400|2027|right|180|||48,62,69,60,62,58,68,73|65|0|0|0
+Erdoğan Yeşilyurt|1993-11-06|33|TUR|RB|343|300|2027|right|175|||63,47,70,67,71,52,58,72|67|0|0|0
+Samet Yalçın|1994-03-03|32|TUR|CM|343|200|2026|right|180|||62,60,70,72,58,60,75,68|67|0|0|0
+Samet Karakoç|2002-10-22|24|TUR|LB|343|500|2027|left|185|||65,45,66,62,61,64,70,66|66|0|0|0
+Yakub İlçin|2009-03-24|17|TUR|CM|343|300|2026|right|0|||55,46,52,62,48,38,46,55|78|0|0|0
+Abdullah Yiğiter|2000-02-20|26|TUR|GK|343|250|2026|right|189|||66,66,65,64,58,62,66,36|64|0|0|0
+Sander van de Streek|1993-03-24|33|NED|AM|343|500|2026|right|180|||57,65,80,75,33,55,62,67|71|0|0|0
+Ahmet Sağat|1996-05-27|30|TUR|ST|343|200|2028|right|187|||66,68,52,65,27,66,62,60|65|0|0|0
+Mert Yılmaz|1999-03-08|27|TUR|RB|343|275|2026|right|174|||66,45,58,62,64,60,55,69|63|0|0|0
+Jesper Ceesay|2001-10-20|25|GAM|DM|343|1500|2027|right|192|||62,58,70,59,70,70,68,77|69|0|0|0
+Arif Kocaman|2003-09-14|23|TUR|CB|343|1800|2029|left|184|||53,30,58,56,70,62,75,67|68|0|0|0
+Doğukan Sinik|1999-01-21|27|TUR|LW|343|1000|2026|right|180|||70,70,61,71,33,45,55,64|68|0|0|0
+Dario Šarić|1997-05-30|29|BIH|CM|343|700|2026|right|180|||64,56,72,68,61,55,69,75|68|0|0|0
+Veysel Sarı|1988-07-25|38|TUR|CB|343|100|2028|right|184|||39,38,62,44,73,67,70,54|66|0|0|0
+Kağan Arıcan|2006-03-10|20|TUR|GK|343|100|2027|right|190|||52,59,55,43,46,52,49,29|66|0|0|0
+Jemal Tabidze|1996-03-18|30|GEO|CB|344|1000|2026|left|187|||60,39,72,61,76,67,65,70|71|0|0|0
+Semih Güler|1994-11-30|32|TUR|CB|344|800|2027|right|184|||56,41,69,61,74,74,69,66|71|0|0|0
+Murat Akpınar|1999-01-24|27|TUR|CM|344|250|2027|right|170|||63,60,69,62,55,45,55,69|63|1|0|0
+Sinan Kurt|1995-03-02|31|TUR|CM|344|275|2028|right|178|||64,59,69,70,54,50,61,66|65|1|0|0
+Florent Hasani|1997-03-30|29|KOS|ST|344|275|2026|left|183|||66,67,58,67,24,57,58,62|64|1|0|0
+Benhur Keser|1996-10-29|30|TUR|RW|344|700|2027|right|185|||74,65,69,68,39,58,62,64|69|0|0|0
+Hasan Kaan Yalçı|2007-07-03|19|TUR|GK|344|475|2028|right|190|||65,51,61,49,61,61,55,37|76|1|0|0
+Muhammed Eren Arıkan|2005-08-28|21|TUR|RB|344|2400|2028|right|188|||61,42,69,58,64,60,67,73|75|1|0|0
+Deniz Dönmezer|2008-09-21|18|TUR|GK|344|1000|2027|right|190|||57,59,60,47,63,51,57,45|72|0|0|0
+Mert Göçkan|2004-11-03|22|TUR|LB|344|2000|2026|left|177|||72,39,65,57,65,53,54,70|76|1|0|0
+Joshua Brenet|1994-03-20|32|CUW|RB|344|1000|2026|right|181|||72,50,71,75,78,64,67,69|73|0|0|0
+Denis Radu|2003-03-25|23|ROU|RW|344|800|2026|left|176|||70,60,62,62,30,39,47,57|69|0|0|0
+Daniel Moreno|1995-01-17|31|COL|LW|344|275|2028|right|180|||67,58,63,71,37,51,66,67|66|1|0|0
+Mamadi Camará|2003-12-31|22|GNB|AM|344|1200|2026|right|174|||62,60,64,62,25,38,41,70|71|1|0|0
+Aras Çelik|2010-01-22|16|TUR|CB|344|1600|2028|right|0|||51,25,44,51,59,60,59,53|79|1|0|0
+Gökhan Değirmenci|1989-03-21|37|TUR|GK|344|50|2027|right|185|||71,66,65,55,64,62,58,46|66|0|0|0
+Görkem Sağlam|1998-04-11|28|TUR|CM|344|800|2026|right|178|||64,59,69,72,64,56,65,73|68|0|0|0
+Oğulcan Çağlayan|1996-03-22|30|TUR|RW|344|500|2026|right|188|||78,61,60,64,31,55,51,70|66|0|0|0
+Cenk Şen|2005-10-03|21|TUR|LB|344|2000|2026|left|183|||65,40,63,69,60,59,60,69|76|1|0|0
+Marco Dulca|1999-05-11|27|ROU|DM|344|400|2026|right|184|||47,51,66,62,67,54,56,67|63|0|0|0
+Taulant Seferi|1996-11-15|30|ALB|ST|344|2500|2026|right|177|||80,73,65,75,28,70,74,66|74|0|0|0
+Talha Sarıarslan|2004-09-18|22|TUR|ST|344|1200|2026|right|183|||60,67,53,63,18,55,55,48|74|1|0|0
+Marco Silvestri|1991-03-02|35|ITA|GK|345|500|2026|right|191|||72,76,67,63,75,75,73,60|71|0|0|0
+Atınç Nukan|1993-07-20|33|TUR|CB|345|200|2028|left|196|||41,36,60,50,69,74,63,52|65|1|0|0
+Davide Biraschi|1994-07-02|32|ITA|CB|345|400|2027|right|182|||53,38,67,60,71,73,69,62|69|0|0|0
+Emre Akbaba|1992-10-04|34|TUR|AM|345|400|2028|left|180|||74,69,69,69,32,44,61,64|68|0|0|0
+Robin Yalçın|1994-01-25|32|GER|CB|345|600|2026|right|185|||58,34,62,54,71,72,69,69|68|0|0|0
+Barış Kalaycı|2005-08-30|21|TUR|LW|345|1800|2028|right|175|||68,55,56,64,27,42,45,58|75|0|0|0
+Dorukhan Toköz|1996-05-21|30|TUR|DM|345|700|2026|right|180|||55,56,71,67,63,77,78,72|68|0|0|0
+Cenk Tosun|1991-06-07|35|TUR|ST|345|300|2028|right|183|||65,73,57,66,23,66,61,61|68|0|0|0
+Daniele Verde|1996-06-20|30|ITA|RW|345|700|2027|left|168|||77,64,68,64,33,40,48,67|67|0|0|0
+Tiago Çukur|2002-11-30|24|TUR|ST|345|600|2027|right|196|||57,61,52,62,20,72,75,58|69|0|0|0
+Marius Trésor Doh|2003-12-17|23|CIV|DM|345|800|2026|right|177|||55,49,69,60,62,65,67,56|70|1|0|0
+Tarık Buğra Kalpaklı|2009-04-06|17|TUR|RW|345|400|2027|right|0|||56,45,58,57,15,31,33,54|76|0|0|0
+Yaya Onogo|2007-12-19|19|CIV|DM|345|1600|2027|right|189|||45,34,62,59,57,61,64,61|79|1|0|0
+Manolis Siopis|1994-05-14|32|GRE|DM|345|1200|2026|right|168|||60,61,69,68,82,61,71,64|72|0|0|0
+Candan Başkale|2001-06-05|25|TUR|CM|345|350|2028|right|0|||58,53,63,62,54,42,56,66|60|1|0|0
+Ramazan Civelek|1996-01-22|30|TUR|RB|345|700|2026|right|172|||76,46,69,73,66,61,61,70|69|0|0|0
+Batuhan Şen|1999-02-03|27|TUR|GK|345|200|2028|right|194|||65,63,69,56,70,63,51,53|65|0|0|0
+Muhammed Sarıkaya|2002-01-03|24|TUR|RB|345|475|2028|right|182|||66,43,60,69,66,43,55,62|63|1|0|0
+Anıl Yiğit Çınar|2003-07-10|23|TUR|CB|345|500|2026|left|193|||51,36,47,52,62,69,66,60|74|0|0|0
+Çağtay Kurukalıp|2002-02-24|24|TUR|LB|345|600|2026|left|172|||70,49,58,64,62,55,57,70|64|0|0|0
+Aleksandar Pešić|1992-05-21|34|SRB|ST|345|150|2028|right|190|||60,62,59,59,17,67,69,62|62|1|0|0
+Berke Can Evli|2009-05-29|17|TUR|GK|345|250|2026|right|190|||59,49,58,53,55,53,50,33|74|1|0|0
+Quan Văn Chuẩn|2001-01-07|25|VIE|GK|346|100|2026|left|181|||66,71,63,64,61,59,63,43|71|1|0|0
+Đỗ Duy Mạnh|1996-09-29|30|VIE|CB|346|175|2027|right|180|||48,40,60,64,72,65,70,62|67|1|0|0
+Lê Văn Hà|2004-07-01|22|VIE|CB|346|525|2028|right|184|||46,29,54,53,69,60,65,55|72|1|0|0
+Nguyễn Văn Hoàng|1995-02-17|31|VIE|GK|346|25|2029|right|187|||65,68,57,55,57,62,60,35|62|1|0|0
+Kevin Felida|1999-11-11|27|CUW|DM|346|350|2026|right|174|||63,56,69,64,72,60,74,59|68|1|0|0
+Phạm Xuân Mạnh|1996-02-09|30|VIE|RB|346|125|2026|right|175|||65,41,63,66,68,52,57,59|64|1|0|0
+Nguyễn Văn Trường|2003-09-10|23|VIE|AM|346|275|2026|left|182|||63,62,65,62,31,43,51,55|69|1|0|0
+Aymeric Faurand-Tournaire|2004-04-14|22|FRA|ST|346|1400|2027|right|181|||65,71,61,66,23,59,72,62|77|1|0|0
+Nguyễn Văn Quyết|1991-07-01|35|VIE|LW|346|100|2026|left|172|||65,62,64,75,35,31,45,57|66|1|0|0
+Đỗ Hoàng Hên|1994-05-16|32|VIE|AM|346|275|2028|left|181|||62,67,73,74,46,43,64,70|70|1|0|0
+Nguyễn Hai Long|2000-08-27|26|VIE|RW|346|325|2028|right|168|||73,63,64,69,36,39,56,71|69|1|0|0
+Phạm Đức Huy|1995-01-20|31|VIE|DM|346|75|2028|right|173|||61,55,63,66,61,56,64,66|62|1|0|0
+Nguyễn Thành Chung|1997-09-08|29|VIE|CB|346|250|2029|right|181|||63,42,59,61,68,70,70,68|68|1|0|0
+Hồ Thanh Minh|2000-02-07|26|VIE|RW|346|100|2026|right|173|||77,57,58,63,32,33,45,60|63|1|0|0
+Bùi Ngọc Long|2001-10-06|25|VIE|LW|346|100|2027|left|163|||70,51,69,65,23,29,47,61|63|1|0|0
+Nguyễn Công Nhật|1993-05-12|33|VIE|LB|346|75|2026|left|173|354||67,41,56,62,64,52,61,61|62|1|0|0
+Nguyễn Văn Tùng|2001-06-02|25|VIE|ST|346|100|2026|right|180|||60,63,58,67,20,59,73,63|63|1|0|0
+Chu Ngọc Nguyễn Lực|2009-07-28|17|VIE|AM|346|525|2027|right|174|||54,51,58,63,25,39,34,48|78|1|0|0
+Nguyễn Đức Anh|2003-05-16|23|VIE|CB|346|275|2026|right|175|||56,29,58,52,68,57,57,63|68|1|0|0
+Nguyễn Anh Tiệp|2006-02-02|20|VIE|CB|346|275|2026|right|183|||47,25,52,55,64,54,51,51|75|1|0|0
+Adriel|1997-05-22|29|BRA|CB|346|175|2028|right|184|||68,41,57,51,73,60,62,64|66|1|0|0
+Yuval Sade|2000-05-10|26|ISR|DM|346|175|2027|right|185|||53,57,65,61,69,59,65,68|65|1|0|0
+Cyrus Christie|1992-09-30|34|IRL|RB|346|200|2026|right|188|||59,56,75,70,77,64,69,67|70|1|0|0
+Phạm Đình Hải|2001-03-24|25|VIE|GK|346|75|2026|right|0|||66,55,59,47,61,63,58,40|61|1|0|0
+Đỗ Hùng Dũng|1993-09-08|33|VIE|CM|346|100|2026|left|170|||58,61,68,67,60,39,54,74|65|1|0|0
+Andrew Jung|1997-10-08|29|FRA|ST|346|250|2026|right|192|||68,68,67,65,27,60,72,69|67|1|0|0
+Nguyễn Filip|1992-09-14|34|VIE|GK|347|100|2028|right|192|||70,72,70,66,64,65,65,51|69|1|0|0
+Phan Ngọc Tín|2006-03-25|20|VIE|CB|347|525|2028|right|0|||49,26,52,52,63,52,58,54|78|1|0|0
+Đoàn Văn Hậu|1999-04-19|27|VIE|LB|347|250|2026|left|185|||69,51,61,66,65,65,63,75|68|1|0|0
+Stefan Mauk|1995-10-12|31|AUS|AM|347|125|2027|right|174|||69,61,68,72,36,39,46,58|66|1|0|0
+Cao Pendant Quang Vinh|1997-02-09|29|VIE|LB|347|275|2027|left|177|||73,53,61,68,71,57,59,69|69|1|0|0
+David Henen|1996-04-19|30|TGO|LW|347|250|2027|right|185|||73,67,63,69,34,53,60,62|68|1|0|0
+Nguyễn Đình Bắc|2004-08-19|22|VIE|LW|347|1750|2026|right|179|||78,64,62,69,28,49,56,65|76|1|0|0
+Léo Artur|1995-03-23|31|BRA|AM|347|275|2028|right|177|||72,63,76,72,37,46,61,69|70|1|0|0
+Lê Phạm Thành Long|1996-06-05|30|VIE|DM|347|125|2028|right|165|||58,55,61,65,69,56,65,71|66|1|0|0
+Hoàng Văn Toản|2001-04-01|25|VIE|DM|347|100|2028|right|175|||63,51,60,63,67,57,58,71|63|1|0|0
+Damià Sabater|1996-02-03|30|ESP|CM|347|275|2026|right|177|||65,53,72,71,69,56,68,74|69|1|0|0
+Bùi Xuân Thịnh|2001-04-05|25|VIE|CM|347|150|2027|right|187|||53,54,63,60,54,52,65,66|60|1|0|0
+Vũ Văn Thanh|1996-04-14|30|VIE|RB|347|175|2027|right|173|||64,41,63,70,71,59,63,70|67|1|0|0
+Đinh Thanh Bình|1998-03-19|28|VIE|ST|347|100|2026|right|177|||67,68,53,55,18,54,62,58|63|1|0|0
+Nguyễn Quang Hải|1997-04-12|29|VIE|AM|347|350|2026|left|168|||68,64,75,71,37,45,57,63|70|1|0|0
+Trần Đình Trọng|1997-04-25|29|VIE|CB|347|100|2028|right|175|||49,40,56,50,73,55,60,46|63|1|0|0
+Vũ Thành Vinh|2005-03-10|21|VIE|GK|347|175|2029|left|180|||68,65,60,57,56,56,64,36|72|1|0|0
+Hà Văn Phương|2001-01-07|25|VIE|RW|347|175|2026|right|170|||73,56,59,73,29,31,41,62|65|1|0|0
+Y Êli Niê|2001-01-08|25|VIE|GK|347|100|2026|right|180|||69,56,64,54,61,55,63,47|63|1|0|0
+Nguyễn Adou Leygley Minh|1997-09-09|29|VIE|CB|347|150|2026|right|178|||58,36,58,46,61,60,65,56|60|1|0|0
+Frans Putros|1993-07-14|33|IRQ|CB|347|250|2028|right|181|||53,45,64,54,78,71,71,63|71|1|0|0
+Bùi Hoàng Việt Anh|1999-01-01|27|VIE|CB|347|275|2027|right|184|||62,39,58,55,70,64,73,65|69|1|0|0
+Alan Grafite|1998-02-08|28|BRA|ST|347|700|2027|right|189|||66,70,69,66,30,72,79,68|70|1|0|0
+Lê Văn Đô|2001-08-07|25|VIE|RW|347|150|2027|right|173|||73,59,60,61,29,35,43,48|69|1|0|0
+Brayan Perea|1993-02-25|33|COL|ST|347|150|2028|right|189|||66,77,55,65,25,57,64,59|68|1|0|0
+Kevin Pham Ba|1994-02-03|32|FRA|RB|347|200|2027|right|181|||68,52,71,64,69,66,69,79|69|1|0|0
+Lawrence Caruso|2004-09-15|22|AUS|GK|348|700|2027|left|184|||70,73,66,62,63,67,57,46|74|1|0|0
+Nguyễn Thanh Bình|2000-11-02|26|VIE|CB|348|175|2026|right|183|||61,37,62,52,67,59,73,66|69|1|0|0
+Bùi Tiến Dũng|1995-10-02|31|VIE|CB|348|125|2026|right|176|||66,34,56,57,73,57,65,67|66|1|0|0
+André Luiz|2002-02-23|24|BRA|RW|348|525|2029|left|187|||76,64,57,69,30,50,56,58|73|1|0|0
+Trần Danh Trung|2000-10-03|26|VIE|RW|348|75|2027|right|176|||70,56,49,69,26,32,43,61|62|1|0|0
+Wesley Natã|1995-04-18|31|BRA|LW|348|125|2028|left|183|||72,62,63,67,38,50,60,62|66|1|0|0
+Nguyễn Hữu Thắng|2000-05-19|26|VIE|AM|348|75|2027|right|168|||69,53,65,67,37,46,48,58|62|1|0|0
+Ribamar|1997-05-21|29|BRA|ST|348|175|2027|right|184|||67,67,60,65,28,69,69,61|66|1|0|0
+Hernandes Rodrigues|1999-09-02|27|BRA|LW|348|100|2026|right|183|||64,60,61,67,32,52,59,64|63|1|0|0
+Khuất Văn Khang|2003-05-11|23|VIE|LW|348|525|2027|left|168|||74,59,60,68,25,32,49,62|73|1|0|0
+Phan Tuấn Tài|2001-01-07|25|VIE|LB|348|200|2026|left|176|||71,41,60,71,67,52,55,70|70|1|0|0
+Rimario Gordon|2001-12-17|25|JAM|ST|348|275|2027|right|180|||74,66,57,67,28,67,64,65|67|1|0|0
+Paulinho Curuá|1997-05-11|29|BRA|DM|348|175|2029|right|185|||61,56,65,66,64,70,73,71|66|1|0|0
+Lucas Alves|1992-07-22|34|BRA|CB|348|150|2026|right|193|||42,37,62,50,73,75,69,48|68|1|0|0
+Phạm Trung Hiếu|1998-09-22|28|VIE|RB|348|75|2028|right|170|||71,43,52,68,62,48,50,64|62|1|0|0
+Đinh Viết Tú|1992-08-16|34|VIE|RB|348|75|2027|right|180|||65,43,65,58,59,62,61,72|62|1|0|0
+Đinh Xuân Tiến|2003-01-10|23|VIE|AM|348|200|2029|right|171|||65,60,63,63,33,32,47,62|74|1|0|0
+Đào Văn Nam|1996-05-10|30|VIE|CB|348|150|2029|right|181|||52,34,48,47,68,57,58,57|60|1|0|0
+Nhâm Mạnh Dũng|2000-04-12|26|VIE|ST|348|150|2027|right|178|||66,64,57,58,25,70,68,65|64|1|0|0
+Nguyễn Văn Việt|2002-07-12|24|VIE|GK|348|100|2029|right|181|353||70,63,65,54,46,57,63,36|65|1|0|0
+Phí Minh Long|1995-02-11|31|VIE|GK|348|25|2027|right|180|||64,59,66,54,50,52,60,35|60|1|0|0
+Doãn Ngọc Tân|1994-08-15|32|VIE|DM|348|100|2029|right|169|||56,45,70,56,67,60,67,65|65|1|0|0
+Damian Vu Thanh|2003-08-25|23|POL|CM|348|525|2027|right|183|||60,61,68,68,58,49,64,69|76|1|0|0
+Lê Quốc Nhật Nam|2001-03-23|25|VIE|CM|348|150|2026|right|166|||55,58,67,68,53,39,50,64|62|1|0|0
+Júnior Brandão|1995-01-07|31|BRA|ST|348|175|2026|right|187|||70,72,56,67,28,64,69,57|68|1|0|0
+Triệu Việt Hưng|1997-01-19|29|VIE|LB|348|125|2028|left|171|||67,45,64,64,66,56,55,64|64|1|0|0
+Lenn-Minh Tran|2007-03-13|19|BEL|RB|349|1400|2028|left|169|||64,41,51,65,61,54,64,64|78|1|0|0
+Lê Khả Đức|2005-11-21|21|VIE|LB|349|275|2028|left|184|||60,42,62,57,52,58,59,62|67|1|0|0
+Dirk Abels|1997-06-13|29|NED|CB|349|50|2027|right|186|||44,27,52,46,70,57,61,56|61|1|0|0
+Đinh Quang Kiệt|2007-07-16|19|VIE|CB|349|425|2029|right|195|||35,26,43,43,60,62,63,53|76|1|0|0
+Đặng Văn Trâm|1995-01-02|31|VIE|AM|349|150|2029|right|168|||58,60,63,60,30,34,41,55|59|1|0|0
+Olaha Mạnh Đức|1997-07-04|29|VIE|RW|349|150|2028|left|186|||63,57,53,61,26,45,56,56|59|1|0|0
+Juanjo Narváez|1995-02-12|31|COL|ST|349|100|2028|right|180|||59,64,51,66,30,66,69,60|63|1|0|0
+Jason Cummings|1995-08-01|31|AUS|ST|349|125|2028|left|178|||66,67,60,58,20,68,64,58|65|1|0|0
+Aldaír Ferreira|1998-03-26|28|ANG|DM|349|200|2029|left|175|||56,55,65,58,70,60,66,72|66|1|0|0
+Nguyễn Phi Hoàng|2003-03-27|23|VIE|LW|349|275|2028|left|172|||68,51,59,67,25,41,44,67|72|1|0|0
+Léo Gomes|1997-04-30|29|BRA|CM|349|175|2026|right|181|||64,56,69,72,61,52,57,70|66|1|0|0
+Khổng Minh Gia Bảo|2000-07-26|26|VIE|CB|349|100|2026|right|175|||57,25,48,48,66,52,54,43|58|1|0|0
+Võ Minh Trọng|2001-10-24|25|VIE|LB|349|200|2027|left|170|||67,47,63,56,62,54,54,59|61|1|0|0
+Nguyễn Thái Quốc Cường|2004-03-06|22|VIE|CM|349|700|2028|right|173|||54,65,69,68,59,44,56,63|76|1|0|0
+Phan Văn Đức|1996-04-11|30|VIE|RW|349|75|2028|right|173|||70,51,56,67,34,41,45,64|62|1|0|0
+Nguyễn Tiến Linh|1997-10-20|29|VIE|ST|349|275|2028|right|181|||70,73,62,65,24,57,69,54|69|1|0|0
+Ngô Đăng Khoa|2006-06-30|20|VIE|LW|349|875|2026|left|165|||65,55,59,66,28,39,34,55|78|1|0|0
+Nguyễn Nhật Minh|2003-07-27|23|VIE|CB|349|200|2026|left|175|||47,33,55,48,63,62,68,55|65|1|0|0
+Trần Hoàng Phúc|2001-04-28|25|VIE|CB|349|150|2026|right|181|||71,35,56,49,67,52,64,61|62|1|0|0
+Phan Văn Biểu|2001-07-04|25|VIE|GK|349|50|2028|right|187|||63,59,56,53,52,54,57,42|59|1|0|0
+Williams Minh Hoàng|2007-04-02|19|VIE|ST|349|425|2029|left|190|||60,58,47,53,16,59,65,58|77|1|0|0
+Lê Quang Hùng|1992-04-07|34|VIE|RB|349|75|2027|left|165|||61,39,57,64,56,44,58,60|58|1|0|0
+Nguyễn Đức Phú|2003-01-13|23|VIE|DM|349|525|2029|right|170|||55,53,66,62,66,59,66,75|75|1|0|0
+Hoa Xuân Tín|2003-10-23|23|VIE|GK|349|100|2029|right|191|||58,53,63,49,63,57,49,42|64|1|0|0
+Arthur Yamga|1996-09-07|30|FRA|RB|349|125|2027|right|187|||62,48,65,58,69,62,56,68|64|1|0|0
+Lê Giang Patrik|1992-09-08|34|VIE|GK|349|25|2027|right|188|||61,56,62,59,60,56,56,34|60|1|0|0
+Đàm Tiến Dũng|1996-01-10|30|VIE|LB|350|125|2026|left|174|||70,43,62,68,65,54,57,58|64|1|0|0
+Đặng Văn Tới|1999-01-20|27|VIE|CB|350|75|2027|right|178|||52,34,58,49,69,57,55,56|61|1|0|0
+A Mít|1997-07-27|29|VIE|LW|350|125|2028|left|167|||69,61,63,66,32,36,46,65|64|1|0|0
+Nguyễn Phong Hồng Duy|1996-06-13|30|VIE|LB|350|125|2028|left|168|||67,53,58,62,66,53,65,67|64|1|0|0
+Ezequiel|1998-03-09|28|BRA|ST|350|325|2027|right|167|||67,68,55,68,28,68,64,69|67|1|0|0
+Nguyễn Văn Toàn|1996-04-12|30|VIE|ST|350|150|2026|left|171|||77,68,59,69,29,52,58,56|66|1|0|0
+Caio César|1995-07-27|31|BRA|CM|350|125|2027|right|193|||55,54,74,60,58,59,67,71|65|1|0|0
+Nguyễn Tuấn Anh|1995-05-16|31|VIE|DM|350|50|2027|right|175|||55,48,68,57,63,50,54,60|61|1|0|0
+Trần Văn Kiên|1996-05-13|30|VIE|RB|350|50|2026|left|168|||67,49,56,63,60,51,53,66|61|1|0|0
+Nguyễn Văn Vĩ|1998-02-12|28|VIE|LB|350|175|2028|left|170|||71,40,63,66,64,57,60,67|66|1|0|0
+Trần Văn Đạt|2000-12-26|26|VIE|AM|350|150|2028|right|175|||67,57,66,71,30,41,49,58|64|1|0|0
+Tyler Crawford|2004-03-09|22|CAN|LB|350|1050|2026|left|173|||69,41,66,61,72,50,61,64|72|1|0|0
+Trần Mạnh Quỳnh|2001-01-18|25|VIE|RW|350|150|2027|left|170|||72,59,57,63,30,41,44,52|62|1|0|0
+Trần Nguyên Mạnh|1991-12-20|35|VIE|GK|350|25|2027|right|178|||62,61,61,61,54,59,55,42|60|1|0|0
+Trần Ngọc Sơn|2003-01-27|23|VIE|LW|350|425|2026|right|175|||71,60,65,61,30,46,52,68|70|1|0|0
+Tô Văn Vũ|1993-10-20|33|VIE|RW|350|100|2027|right|171|||69,56,64,67,25,40,45,55|63|1|0|0
+Nguyễn Công Sơn|2005-02-07|21|VIE|AM|350|425|2028|right|175|||66,57,56,63,32,38,49,59|72|1|0|0
+Lâm Ti Phông|1996-02-01|30|VIE|RW|350|125|2028|right|170|||73,64,62,60,42,37,55,59|64|1|0|0
+Trịnh Xuân Hoàng|2000-11-06|26|VIE|GK|350|50|2029|right|184|||66,67,61,51,61,60,52,37|63|1|0|0
+Rômulo|1996-01-10|30|BRA|DM|350|275|2026|right|182|||50,57,74,59,68,71,73,76|69|1|0|0
+Van-Alessandro Nguyen Skyriotis|2003-03-18|23|AUT|CM|350|875|2027|right|174|||74,62,68,71,59,50,62,72|74|1|0|0
+Trần Liêm Điều|2001-02-19|25|VIE|GK|350|75|2026|right|185|||61,68,54,62,58,57,59,43|61|1|0|0
+Lý Công Hoàng Anh|1999-09-01|27|VIE|CM|350|100|2026|right|168|||58,53,69,66,61,51,58,60|63|1|0|0
+Phạm Tuấn Hải|1998-05-19|28|VIE|LW|350|325|2026|right|172|||73,62,60,72,23,35,48,68|68|1|0|0
+Félix Eboa Eboa|1997-04-19|29|CMR|CB|350|150|2028|right|186|||62,35,56,53,71,57,69,62|65|1|0|0
+Giáp Tuấn Dương|2002-09-07|24|VIE|CB|350|200|2027|right|176|||56,28,50,48,64,59,68,57|69|1|0|0
+Đặng Văn Lâm|1993-08-13|33|VIE|GK|351|50|2027|left|188|||65,67,74,61,62,65,62,45|67|1|0|0
+Hoàng Thái Bình|1998-01-22|28|VIE|LB|351|100|2026|left|173|||66,42,54,59,64,62,68,73|63|1|0|0
+Hồ Tấn Tài|1997-11-06|29|VIE|RB|351|150|2026|right|180|||69,47,59,69,61,67,69,72|66|1|0|0
+Fred Friday|1995-05-20|31|NGA|ST|351|125|2028|right|187|||71,68,63,61,22,61,66,68|66|1|0|0
+Đỗ Thanh Thịnh|1998-08-18|28|VIE|LB|351|75|2028|left|170|||67,50,62,61,63,49,49,64|62|1|0|0
+Nguyễn Đức Chiến|1998-08-24|28|VIE|DM|351|100|2027|right|180|||57,53,61,61,65,64,69,64|63|1|0|0
+Trần Thành Trung|2005-05-23|21|VIE|CM|351|525|2028|right|175|||59,52,63,66,50,49,59,66|74|1|0|0
+Lucão do Break|1991-09-14|35|BRA|ST|351|100|2028|right|184|||57,72,56,70,26,65,67,47|66|1|0|0
+Lê Văn Thuận|2006-07-15|20|VIE|LW|351|700|2027|right|176|||65,59,58,61,25,37,45,58|75|1|0|0
+Nguyễn Đức Việt|2004-01-01|22|VIE|AM|351|525|2028|right|174|||64,59,66,64,34,40,50,59|73|1|0|0
+Trần Bảo Toàn|2000-07-14|26|VIE|LW|351|75|2027|left|169|||70,60,54,63,24,31,44,63|62|1|0|0
+Nguyễn Lê Phát|2007-01-12|19|VIE|RW|351|525|2027|left|175|||73,48,57,58,23,35,37,59|75|1|0|0
+Lê Ngọc Bảo|1998-03-27|28|VIE|CB|351|75|2026|left|178|||46,31,53,49,71,55,59,54|62|1|0|0
+Phạm Gia Hưng|2000-04-26|26|VIE|ST|351|100|2029|right|181|||56,68,59,64,22,60,63,67|63|1|0|0
+Nguyễn Thái Sơn|2003-07-13|23|VIE|DM|351|425|2026|left|171|||54,57,65,66,66,54,68,64|72|1|0|0
+Marciel|1995-03-08|31|BRA|CM|351|150|2029|left|186|||54,63,74,64,63,55,70,69|67|1|0|0
+Nguyễn Ngọc Mỹ|2004-02-20|22|VIE|LW|351|275|2028|right|177|||67,56,51,66,25,40,41,58|67|1|0|0
+Quàng Thế Tài|2003-12-08|23|VIE|GK|351|100|2026|right|195|||61,58,56,54,65,59,55,33|67|1|0|0
+La Nguyễn Bảo Trung|2004-10-12|22|VIE|CM|351|275|2029|right|178|||56,52,65,70,54,38,57,55|71|1|0|0
+Nguyễn Hoàng Đức|1998-01-11|28|VIE|CM|351|700|2026|left|184|||65,61,77,68,63,65,71,74|72|1|0|0
+Nguyễn Quốc Khánh|2007-05-15|19|VIE|CB|351|700|2026|right|180|||48,26,49,53,62,57,58,52|73|1|0|0
+Trương Tiến Anh|1999-04-25|27|VIE|RW|351|175|2027|right|168|||77,56,65,65,30,35,40,65|67|1|0|0
+Dụng Quang Nho|2000-01-01|26|VIE|RB|351|100|2029|right|171|||72,40,52,63,65,48,52,65|63|1|0|0
+Nguyễn Minh Đức|2003-01-25|23|VIE|GK|351|100|2027|right|188|||58,56,64,53,60,55,56,39|63|1|0|0
+Nguyễn Tài Lộc|1994-04-14|32|VIE|AM|351|50|2028|right|188|||56,64,65,62,24,37,58,52|61|1|0|0
+Lucas Turci|1996-08-23|30|BRA|CB|351|175|2027|left|192|||52,43,59,61,69,70,72,59|67|1|0|0
+Huỳnh Trần Bảo Duy|2003-09-16|23|VIE|GK|352|75|2027|right|197|||59,56,59,45,64,48,49,31|63|1|0|0
+Hà Châu Phi|2003-01-27|23|VIE|RB|352|175|2027|right|175|351||62,37,60,62,62,41,55,60|67|1|0|0
+Nguyễn Quốc Quang Huy|2005-11-08|21|VIE|RB|352|50|2027|right|175|||57,39,48,56,55,42,46,55|65|1|0|0
+Júlio César|1996-12-06|30|BRA|CB|352|125|2027|left|192|||49,39,59,49,63,76,70,53|64|1|0|0
+Trần Thanh Sơn|1997-12-30|28|VIE|CM|352|100|2028|right|174|||55,52,61,60,45,38,46,62|56|1|0|0
+Nguyễn Thanh Nhân|2000-10-25|26|VIE|LB|352|100|2028|left|168|||69,34,52,60,57,43,46,60|58|1|0|0
+Matheus Lucas|2007-07-16|19|BRA|RW|352|425|2028|right|184|||61,53,55,56,14,44,39,52|72|1|0|0
+Luann Augusto|2001-04-18|25|BRA|AM|352|150|2026|right|174|||60,59,62,62,25,35,39,54|59|1|0|0
+Nguyễn Minh Tâm|2005-11-20|21|VIE|ST|352|50|2029|right|180|||54,57,38,47,16,44,57,47|63|1|0|0
+Nguyễn Văn Triệu|2003-01-17|23|VIE|CB|352|100|2027|right|190|||47,21,49,43,60,59,54,46|65|1|0|0
+Trần Gia Bảo|2008-01-03|18|VIE|LW|352|125|2026|left|180|||58,50,48,56,14,33,33,55|74|1|0|0
+Phan Trí Dũng|2002-09-21|24|VIE|CM|352|100|2028|right|190|||41,51,60,52,51,52,57,68|62|1|0|0
+Nguyễn Duy Tâm|2003-09-09|23|VIE|CB|352|75|2026|right|0|||44,33,46,41,58,55,65,49|65|1|0|0
+Cao Hoàng Minh|2001-01-27|25|VIE|DM|352|25|2026|right|180|||53,45,53,53,52,54,52,57|55|1|0|0
+Nguyễn Chí Hướng|2007-09-26|19|VIE|AM|352|25|2028|right|170|||55,45,52,53,28,21,16,49|68|1|0|0
+Nay Di Đan|2005-01-14|21|VIE|CM|352|25|2026|right|180|351||55,39,54,53,46,37,51,58|61|1|0|0
+Hoàng Vĩnh Nguyên|2002-02-03|24|VIE|CM|352|100|2028|right|170|||57,47,58,62,49,39,47,62|60|1|0|0
+Trần Trung Kiên|2003-02-09|23|VIE|GK|352|175|2029|right|191|||61,63,68,58,61,63,63,41|73|1|0|0
+Môi Sê|2005-10-20|21|VIE|DM|352|100|2028|right|169|||39,43,46,51,61,50,62,57|67|1|0|0
+Phan Nhật Thanh Long|2006-06-02|20|VIE|AM|352|100|2028|right|178|349||50,52,55,57,36,41,42,61|67|1|0|0
+Nguyễn Hữu Anh Tài|1996-02-28|30|VIE|CB|352|75|2027|right|174|||50,28,51,49,62,56,58,51|58|1|0|0
+Robson Reis|2000-05-21|26|BRA|CB|352|150|2028|right|195|||53,34,54,46,65,70,72,65|64|1|0|0
+Võ Phước Bảo|2007-03-25|19|VIE|CM|352|25|2029|right|0|||49,42,55,49,39,40,41,53|66|1|0|0
+Phan Du Học|2001-11-01|25|VIE|LB|352|100|2026|left|172|||67,35,57,61,50,48,42,58|58|1|0|0
+Nguyễn Vũ Khang|2001-06-12|25|VIE|GK|352|50|2028|right|190|||59,59,52,43,59,56,51,38|58|1|0|0
+Dụng Quang Vinh|2007-06-24|19|VIE|CB|352|25|2028|right|0|351||43,24,39,33,51,49,41,42|64|1|0|0
+Cao Văn Bình|2005-01-08|21|VIE|GK|353|50|2027|right|183|||62,55,51,52,46,55,55,31|66|1|0|0
+Roberto Cittadini|2003-03-06|23|ITA|LB|353|200|2026|left|178|||60,43,62,63,62,58,54,63|68|1|0|0
+Joseph Onoja|1998-11-06|28|NGA|CM|353|75|2026|right|183|||52,58,64,66,61,56,55,67|62|1|0|0
+Hồ Văn Cường|2003-01-15|23|VIE|RB|353|75|2027|right|167|||60,36,56,53,52,49,45,66|66|1|0|0
+Nguyễn Xuân Bình|2005-01-02|21|VIE|DM|353|50|2028|right|190|||38,38,51,53,57,51,56,51|64|1|0|0
+Phi-Long Tran|2004-03-26|22|FRA|LW|353|350|2028|right|178|||73,56,56,61,30,43,42,58|72|1|0|0
+Lê Nguyên Hoàng|2005-02-14|21|VIE|CB|353|100|2027|right|178|||39,24,45,45,59,54,55,48|66|1|0|0
+Nguyễn Quang Vinh|2005-01-27|21|VIE|AM|353|50|2028|right|174|||61,42,59,58,18,28,34,47|65|1|0|0
+Trần Nam Hải|2004-02-05|22|VIE|CM|353|100|2026|right|183|||49,46,61,59,47,56,57,64|62|1|0|0
+Lê Đình Long Vũ|2006-05-27|20|VIE|RW|353|75|2028|right|172|||59,55,52,51,20,33,38,53|68|1|0|0
+Phan Bá Quyền|2002-02-17|24|VIE|DM|353|100|2027|right|175|||43,42,59,62,59,54,60,60|64|1|0|0
+Lê Văn Quý|2004-12-05|22|VIE|CM|353|100|2026|left|0|||51,45,63,57,52,44,59,55|70|1|0|0
+Phan Xuân Đại|2001-02-24|25|VIE|ST|353|50|2027|right|0|||60,57,43,46,14,57,61,49|57|1|0|0
+Hoàng Minh Hợi|2007-12-27|18|VIE|CB|353|75|2029|right|0|||47,14,45,46,56,51,52,42|71|1|0|0
+Trịnh Hoàng Cảnh|2004-11-05|22|VIE|CB|353|25|2027|right|187|||49,21,47,40,57,48,56,42|64|1|0|0
+Nguyễn Bảo Ngọc|2005-07-26|21|VIE|GK|353|50|2027|right|192|||58,55,52,52,51,54,56,30|65|1|0|0
+Đặng Văn Lắm|1999-12-06|27|VIE|AM|353|275|2027|right|170|||68,67,69,68,40,44,52,67|67|1|0|0
+Trần Văn Đạt|2001-09-12|25|VIE|GK|353|50|2027|right|0|||61,46,58,47,59,60,49,33|58|1|0|0
+Đặng Quang Tú|2006-11-11|20|VIE|CM|353|350|2026|left|175|||59,45,54,64,54,40,52,63|72|1|0|0
+Nguyễn Văn Bách|2003-01-02|23|VIE|DM|353|100|2027|right|172|||47,41,57,60,61,49,59,59|67|1|0|0
+Hồ Khắc Ngọc|1992-08-02|34|VIE|CM|353|50|2027|right|170|||53,51,54,56,54,37,50,66|55|1|0|0
+Jairo Rodrigues|1992-12-31|33|BRA|CB|353|50|2028|left|190|||40,33,59,58,66,64,59,51|61|1|0|0
+Hoàng Văn Khánh|1995-04-05|31|VIE|CB|353|75|2026|right|180|||58,22,56,45,61,50,62,50|58|1|0|0
+Luizão|2003-02-19|23|BRA|CM|353|275|2026|right|184|||52,51,66,64,58,56,60,66|69|1|0|0
+Bruno Paraíba|1994-07-20|32|BRA|ST|353|75|2027|right|189|||61,67,47,61,23,60,64,56|62|1|0|0
+Abdel-Amine Tran|2005-11-21|21|FRA|AM|353|275|2028|right|174|||54,61,59,60,32,37,38,58|69|1|0|0
+Trần Ngọc Hiệp|2002-02-18|24|VIE|RB|354|100|2028|right|180|||61,44,58,57,56,52,56,64|63|1|0|0
+Matías Fracchia|1995-09-21|31|URU|CB|354|75|2026|right|188|||51,38,55,53,67,61,60,54|62|1|0|0
+Yvo Calleros|1998-03-14|28|URU|DM|354|50|2027|right|181|||57,50,69,55,59,60,64,57|61|1|0|0
+Quế Ngọc Hải|1993-05-15|33|VIE|CB|354|100|2026|right|180|||52,34,58,55,67,71,61,57|64|1|0|0
+Ivan Šaponjić|1997-08-02|29|SRB|ST|354|150|2027|right|190|||66,67,57,60,32,69,65,61|65|1|0|0
+Kalvin Luong|2001-07-16|25|FRA|CM|354|150|2029|right|0|350||54,56,63,58,55,44,56,63|59|1|0|0
+Phan Văn Long|1996-06-01|30|VIE|RW|354|100|2029|right|178|||63,51,58,57,27,44,41,52|57|1|0|0
+Trần Văn Hòa|2005-05-05|21|VIE|CM|354|25|2026|right|180|||49,40,56,56,42,41,52,54|63|1|0|0
+Phạm Văn Hữu|2001-06-03|25|VIE|LW|354|100|2027|left|165|||60,54,54,59,19,37,43,54|58|1|0|0
+Võ Hữu Việt Hoàng|2001-06-19|25|VIE|LB|354|100|2026|left|178|||57,34,53,52,59,50,48,64|58|1|0|0
+Phạm Đình Duy|2002-04-02|24|VIE|RW|354|100|2027|right|174|||59,51,46,67,28,38,41,57|58|1|0|0
+Joel López Pissano|1997-01-06|29|ARG|AM|354|100|2028|right|180|||60,63,64,66,41,47,53,57|63|1|0|0
+Lương Duy Cương|2001-11-07|25|VIE|CB|354|100|2028|right|182|||53,25,50,45,65,45,56,51|59|1|0|0
+Nguyễn Hồng Phúc|2003-05-31|23|VIE|CB|354|175|2026|right|178|||52,35,51,53,60,64,66,60|71|1|0|0
+Trần Trương Gia Phúc|2001-08-26|25|VIE|ST|354|100|2026|right|0|||53,60,41,54,14,55,57,52|58|1|0|0
+Võ Huy Toàn|1993-03-15|33|VIE|LW|354|50|2027|right|173|||61,49,49,57,29,41,45,58|55|1|0|0
+Bryan Ly|2002-12-13|24|IRL|AM|354|100|2027|right|185|||60,55,58,63,32,44,56,52|58|1|0|0
+Võ Nguyên Hoàng|2002-02-07|24|VIE|ST|354|50|2029|right|180|||59,58,45,48,26,60,53,48|60|1|0|0
+Lê Văn Quang Duyệt|2001-12-26|25|VIE|CM|354|50|2028|right|176|||55,48,57,60,49,42,42,61|57|1|0|0
+Đỗ Sỹ Huy|1998-04-16|28|VIE|GK|354|50|2026|right|181|||53,59,60,49,53,63,51,31|56|1|0|0
+Nguyễn Tiến Mạnh|2003-01-18|23|VIE|GK|354|50|2029|right|192|||51,58,54,49,57,54,51,33|64|1|0|0
+Nguyễn Minh Quang|2001-02-03|25|VIE|LW|354|100|2027|right|171|||63,58,54,56,27,32,42,53|59|1|0|0
+Vũ Văn Sơn|2003-05-10|23|VIE|CB|354|100|2028|right|181|346||56,28,44,46,60,60,62,55|62|1|0|0
+Võ Văn Toàn|2001-06-24|25|VIE|CM|354|75|2027|right|182|||50,49,60,52,51,44,55,55|56|1|0|0
+Ngô Hồng Phước|1998-07-03|28|VIE|ST|354|100|2028|right|173|||63,54,49,62,18,55,56,48|57|1|0|0
+Bùi Tiến Dũng|1997-02-28|29|VIE|GK|354|100|2026|right|181|||71,61,68,64,58,64,66,44|66|1|0|0
+Hứa Quốc Thắng|2006-05-01|20|VIE|CB|355|350|2026|right|190|||54,24,43,43,60,56,60,43|70|1|0|0
+Hoàng Trọng Duy Khang|2008-08-12|18|VIE|LW|355|75|2028|right|175|||55,49,51,55,14,34,43,51|74|1|0|0
+Milan Makarić|1995-10-04|31|SRB|ST|355|50|2027|left|185|||61,67,47,57,17,56,58,58|61|1|0|0
+Camilo Vasconcelos|2005-03-19|21|CAN|CM|355|525|2026|left|170|||67,58,61,65,56,47,40,63|74|1|0|0
+Hồ Minh Dĩ|1998-02-17|28|VIE|RW|355|75|2028|left|160|||65,50,56,61,25,25,43,63|58|1|0|0
+Nguyễn Anh Tuấn|2007-09-01|19|VIE|DM|355|75|2026|right|187|||46,41,53,48,53,53,54,54|69|1|0|0
+Nguyễn Ngọc Tú|2004-11-06|22|VIE|AM|355|150|2028|right|177|348||56,55,58,66,28,33,36,45|66|1|0|0
+Nguyễn Thái Học|2001-11-04|25|VIE|CM|355|100|2026|right|0|||58,55,58,64,51,40,54,59|59|1|0|0
+Lê Mạnh Dũng|1994-02-10|32|VIE|DM|355|150|2026|right|172|||50,53,67,69,58,42,56,64|60|1|0|0
+Trần Đình Minh Hoàng|2005-12-08|21|VIE|GK|355|25|2028|left|196|||56,50,50,52,54,50,50,31|63|1|0|0
+Trần Gia Hưng|2001-11-10|25|VIE|AM|355|100|2028|left|172|||60,58,55,59,17,34,41,54|58|1|0|0
+Huỳnh Tuấn Vũ|2001-09-24|25|VIE|CB|355|100|2026|right|0|352||43,25,49,47,57,62,63,49|58|1|0|0
+Nguyễn Văn Toản|1999-11-26|27|VIE|GK|355|125|2029|left|186|||65,65,70,59,70,61,60,51|66|1|0|0
+Nguyễn Hữu Thái Bảo|2002-01-08|24|VIE|CB|355|100|2028|right|193|348||48,21,48,45,60,54,59,45|62|1|0|0
+Phạm Thành Long|2003-07-11|23|VIE|GK|355|50|2026|right|189|||47,58,54,57,63,61,50,38|61|1|0|0
+Vũ Quốc Anh|2001-04-08|25|VIE|RB|355|100|2027|right|178|348||59,31,54,60,55,54,53,72|59|1|0|0
+Nguyễn Công Phương|2006-06-03|20|VIE|CM|355|2100|2029|right|178|348||67,57,71,62,62,63,61,65|65|1|0|0
+Nguyễn Vũ Tín|1998-01-01|28|VIE|LB|355|75|2026|left|172|||57,38,56,58,63,44,50,61|58|1|0|0
+Nguyễn Thành Đồng|2001-10-22|25|VIE|DM|355|50|2026|right|175|||49,46,51,55,58,52,54,59|57|1|0|0
+Nguyễn Văn Minh|1999-02-08|27|VIE|LB|355|150|2027|left|166|||70,42,48,66,57,43,43,63|59|1|0|0
+Nguyễn Hữu Sơn|1996-09-27|30|VIE|LW|355|100|2027|left|172|||62,49,53,60,25,23,43,49|56|1|0|0
+Nguyễn Văn Anh|2001-12-18|25|VIE|RW|355|50|2026|right|187|||56,51,56,58,24,37,50,57|57|1|0|0
+Joel Tagueu|1993-12-06|33|CMR|ST|355|100|2026|left|178|||70,65,64,68,23,56,68,56|65|1|0|0
+Esteban Obiang|1998-05-07|28|EQG|CB|355|75|2028|right|186|||54,25,61,57,62,64,64,56|62|1|0|0
+Hoàng Thế Tài|2001-09-19|25|VIE|AM|355|100|2027|right|175|||61,56,58,59,20,37,43,51|59|1|0|0
+Joseph Mpande|1994-03-12|32|UGA|CM|355|75|2029|right|183|||53,55,70,61,54,55,56,62|62|1|0|0
+Nguyễn Hữu Dũng|1995-08-28|31|VIE|CM|356|100|2026|right|171|||48,42,61,68,51,38,48,61|57|1|0|0
+Lục Xuân Hưng|1995-04-15|31|VIE|CB|356|100|2028|right|181|||58,31,42,42,62,55,60,55|57|1|0|0
+Nguyễn Bá Tiến|2001-01-14|25|VIE|AM|356|50|2026|right|175|||55,47,58,58,26,34,39,61|57|1|0|0
+Ngô Đức Hoàng|2002-09-16|24|VIE|DM|356|100|2026|right|177|||41,40,57,52,65,47,49,55|64|1|0|0
+Saliou Guindo|1996-09-12|30|MLI|ST|356|100|2027|right|184|||63,66,50,64,20,57,65,56|63|1|0|0
+Lê Văn Thắng|1990-02-08|36|VIE|RW|356|100|2026|right|176|||69,48,46,60,21,33,40,52|56|1|0|0
+Trịnh Văn Lợi|1995-05-26|31|VIE|CB|356|75|2027|right|180|||55,37,55,50,60,55,64,58|58|1|0|0
+Nguyễn Đình Huyên|2007-04-27|19|VIE|LB|356|25|2028|left|0|||60,28,48,43,46,44,36,58|65|1|0|0
+Nguyễn Văn Tùng|2002-03-07|24|VIE|LW|356|100|2028|right|168|||68,60,56,53,28,40,47,56|65|1|0|0
+Lê Bá Nam|2004-07-07|22|VIE|AM|356|25|2029|right|183|||51,50,52,55,27,47,38,49|64|1|0|0
+Lại Văn Tú|2004-07-01|22|VIE|CB|356|25|2028|right|187|||45,22,44,43,55,56,59,46|64|1|0|0
+Trần Ngọc Quý|2001-02-08|25|VIE|CM|356|75|2026|right|170|||59,45,54,57,57,37,49,58|56|1|0|0
+Damoth Thongkhamsavath|2004-04-13|22|LAO|CM|356|275|2029|right|172|||62,48,66,62,54,46,58,60|70|1|0|0
+Vũ Tuyên Quang|2001-10-06|25|VIE|GK|356|50|2028|right|188|||60,53,51,56,60,49,51,33|57|1|0|0
+Nguyễn Thanh Diệp|1991-09-06|35|VIE|GK|356|50|2027|right|180|||55,55,56,42,55,56,48,33|54|1|0|0
+Hà Minh Đức|2004-03-16|22|VIE|DM|356|100|2027|right|186|||43,42,53,52,59,57,59,60|64|1|0|0
+Hà Văn Kiệt|2002-12-27|23|VIE|AM|356|100|2026|right|0|||62,51,60,55,27,34,41,61|64|1|0|0
+Đoàn Ngọc Hà|2001-04-13|25|VIE|RB|356|100|2026|right|186|||52,42,54,52,59,56,54,62|58|1|0|0
+Hồ Tùng Hân|2003-10-05|23|VIE|GK|356|100|2027|right|178|354||61,52,60,57,57,63,49,38|63|1|0|0
+Nguyễn Trọng Đại Nghĩa|2002-05-28|24|VIE|LB|356|50|2028|left|183|||65,37,48,56,55,45,54,54|61|1|0|0
+Di Mateo Lovrić|2005-08-07|21|CRO|CM|356|275|2027|right|175|||46,47,68,58,46,40,54,61|68|1|0|0
+Đoàn Tuấn Cảnh|2001-02-05|25|VIE|DM|356|50|2028|right|0|||46,36,56,54,57,54,55,56|57|1|0|0
+Trương Đức Mạnh|2004-05-08|22|VIE|CB|356|75|2027|right|187|||43,26,44,52,63,51,51,49|62|1|0|0
+Lê Văn Hoàn|2001-08-10|25|VIE|ST|356|50|2028|right|0|||61,53,49,52,15,56,63,50|57|1|0|0
+Odilzhon Abdurakhmanov|1996-03-18|30|KGZ|CM|356|75|2027|right|174|||60,50,67,66,57,43,51,67|62|1|0|0
+Nguyễn Đức Tùng|2002-10-28|24|VIE|CB|356|50|2027|right|187|||52,32,48,48,57,56,56,58|61|1|0|0
+Nguyễn Thanh Tùng|1998-06-23|28|VIE|GK|357|25|2026|right|184|||67,61,61,59,55,65,68,45|62|1|0|0
+Nguyễn Văn Huy|2003-11-07|23|VIE|LB|357|100|2027|left|173|||61,41,47,54,62,48,45,61|68|1|0|0
+Thái Bá Sang|2007-11-05|19|VIE|CB|357|75|2029|right|188|||38,26,43,38,58,51,50,47|67|1|0|0
+Lê Quang Trường|2002-08-12|24|VIE|CB|357|50|2028|right|178|||48,26,47,51,62,50,52,48|61|1|0|0
+Vũ Viết Triều|2003-08-14|23|VIE|RB|357|75|2026|right|0|||58,39,50,58,55,51,46,60|65|1|0|0
+Bùi Duy Thường|1996-04-05|30|VIE|LB|357|150|2029|left|175|||58,37,55,59,65,45,57,59|59|1|0|0
+Nguyễn Trọng Hoàng|1989-04-14|37|VIE|RW|357|100|2027|right|172|||70,50,52,57,19,31,33,51|57|1|0|0
+Nguyễn Văn Hiệp|2003-12-01|23|VIE|CM|357|75|2027|right|182|||44,47,58,58,53,44,46,54|61|1|0|0
+Helerson|1997-10-28|29|BRA|CB|357|100|2026|right|190|||56,29,61,58,67,60,61,59|63|1|0|0
+Phạm Văn Long|2001-05-23|25|VIE|AM|357|100|2026|right|175|||64,58,57,56,27,33,49,51|58|1|0|0
+Trần Văn Bửu|1998-07-17|28|VIE|CM|357|50|2027|right|168|||50,50,58,55,48,31,42,67|55|1|0|0
+Vũ Quang Nam|1992-08-22|34|VIE|LW|357|100|2027|right|180|||60,53,57,60,28,34,49,52|57|1|0|0
+Ngô Văn Lương|2006-04-22|20|VIE|ST|357|100|2026|right|0|||58,53,43,58,19,57,52,47|72|1|0|0
+Huỳnh Tiến Đạt|2000-01-26|26|VIE|RW|357|50|2028|right|168|||58,53,50,61,18,21,31,54|55|1|0|0
+Ian Mai|2004-11-09|22|USA|RB|357|350|2027|right|178|||62,36,59,61,62,56,64,63|74|1|0|0
+Nguyễn Hoàng Trung Nguyên|2001-07-26|25|VIE|DM|357|100|2026|right|175|||48,57,56,56,57,53,55,61|58|1|0|0
+Trần Văn Tiến|2004-09-07|22|VIE|GK|357|75|2027|right|188|||56,61,54,53,60,52,48,34|66|1|0|0
+Bùi Văn Đức|1997-03-15|29|VIE|LW|357|100|2028|left|174|||63,50,51,60,24,33,42,49|56|1|0|0
+Ranhi Moreau Nguyen|2005-02-05|21|FRA|AM|357|275|2028|right|173|||60,57,59,61,29,39,48,54|71|1|0|0
+Võ Quốc Dân|2006-12-27|19|VIE|CB|357|25|2026|right|0|||39,19,42,35,53,50,40,45|65|1|0|0
+Huỳnh Tấn Tài|1994-08-17|32|VIE|CM|357|75|2027|right|170|||51,54,62,60,52,50,56,58|58|1|0|0
+Vương Văn Huy|2002-02-19|24|VIE|CB|357|100|2026|right|187|||48,34,47,54,63,52,61,56|59|1|0|0
+Nguyễn Văn Khánh|2001-12-16|25|VIE|CM|357|50|2028|right|177|||55,49,61,50,54,33,44,57|57|1|0|0
+Luiz Antônio|1991-03-11|35|BRA|DM|357|50|2027|right|181|||51,51,61,62,65,62,69,66|63|1|0|0
+Charles Atshimene|2001-02-05|25|NGA|ST|357|150|2027|left|188|||59,67,47,64,20,70,62,66|64|1|0|0
+Lê Trung Tuyến|2004-06-10|22|VIE|GK|357|50|2029|left|194|353||54,55,53,48,58,50,51,25|69|1|0|0
+Bùi Tấn Trường|1986-02-19|40|VIE|GK|358|25|2027|right|188|||57,59,58,59,58,62,60,43|58|1|0|0
+Dương Văn Khoa|1994-05-06|32|VIE|LB|358|100|2026|left|172|||60,44,58,58,56,49,51,62|57|1|0|0
+Huỳnh Tấn Sinh|1998-04-06|28|VIE|CB|358|50|2028|right|185|||53,32,52,46,66,67,55,55|61|1|0|0
+Lương Xuân Trường|1995-04-28|31|VIE|DM|358|50|2026|left|178|||55,54,59,63,63,50,67,65|61|1|0|0
+Miloš Vulić|1996-08-19|30|SRB|CM|358|125|2027|right|183|||59,59,73,62,53,55,63,67|64|1|0|0
+Andrei Ivan|1997-01-04|29|ROU|ST|358|150|2026|right|189|||58,66,48,57,22,54,62,56|60|1|0|0
+Nguyễn Công Phượng|1995-01-21|31|VIE|ST|358|125|2026|right|169|||68,67,53,71,17,52,68,65|65|1|0|0
+Andrija Majdevac|1997-08-07|29|SRB|ST|358|100|2027|right|186|||59,67,49,58,28,70,65,65|63|1|0|0
+Nguyễn Thanh Thảo|1995-05-13|31|VIE|CB|358|50|2026|right|178|||44,21,51,42,57,63,54,49|55|1|0|0
+Nguyễn Quốc Lộc|2001-11-24|25|VIE|CM|358|50|2026|right|182|||55,47,60,52,51,55,56,60|57|1|0|0
+Nguyễn Hữu Tuấn|1992-05-06|34|VIE|CB|358|150|2026|right|178|||49,32,54,50,65,56,59,51|59|1|0|0
+Lê Văn Sơn|1996-12-20|30|VIE|RB|358|100|2026|left|168|||60,38,62,65,50,49,49,61|57|1|0|0
+Phạm Văn Phong|1993-06-03|33|VIE|GK|358|25|2026|right|180|||57,57,58,50,61,55,50,35|57|1|0|0
+Nguyễn Văn Đức|1996-01-13|30|VIE|RB|358|50|2026|left|168|||64,37,55,62,61,56,58,67|61|1|0|0
+Lương Thanh Ngọc Lâm|2001-02-12|25|VIE|DM|358|100|2028|right|0|||45,42,61,58,58,46,58,47|58|1|0|0
+Lưu Tự Nhân|2001-12-18|25|VIE|AM|358|150|2027|right|180|||57,59,62,61,29,36,38,50|59|1|0|0
+Chu Văn Kiên|2004-08-08|22|VIE|CM|358|175|2026|right|0|||55,48,66,60,47,36,51,62|67|1|0|0
+Filip Jović|2000-02-27|26|SRB|CB|358|100|2027|left|182|||47,25,54,41,71,62,58,58|63|1|0|0
+Phan Văn Hiếu|2000-08-23|26|VIE|CM|358|75|2026|right|176|||55,50,66,64,57,49,65,59|61|1|0|0
+Phạm Hữu Nghĩa|2001-02-14|25|VIE|GK|358|50|2027|right|187|||51,58,60,51,52,54,55,36|57|1|0|0
+Đoàn Hải Quân|2002-07-08|24|VIE|DM|358|100|2029|right|0|||55,46,64,57,55,51,60,48|60|1|0|0
+Nguyễn Đức Cường|2001-02-24|25|VIE|AM|358|100|2029|left|175|||65,52,59,54,34,36,46,57|58|1|0|0
+Hồ Tuấn Tài|1995-03-16|31|VIE|RW|358|150|2026|right|175|||67,52,58,61,19,26,37,61|59|1|0|0
+Bùi Tiến Dụng|1998-11-23|28|VIE|CB|358|200|2028|right|180|||58,35,62,62,72,62,63,54|66|1|0|0
+Sầm Ngọc Đức|1992-05-18|34|VIE|LB|358|75|2028|left|170|||66,44,58,54,58,42,47,63|58|1|0|0
+Lê Thanh Bình|1995-08-08|31|VIE|LW|358|150|2027|right|176|||70,50,54,61,30,38,45,55|59|1|0|0
+Nguyễn Văn Công|1992-08-01|34|VIE|GK|359|25|2026|left|182|||58,60,62,57,52,60,62,48|59|1|0|0
+Vũ Hồng Quân|1999-10-03|27|VIE|CM|359|100|2026|left|171|||52,48,60,61,53,35,54,62|57|1|0|0
+Vitão|1994-08-12|32|BRA|DM|359|125|2026|right|188|||54,54,62,59,72,55,72,70|66|1|0|0
+Brenner Marlos|1994-03-01|32|BRA|ST|359|50|2026|left|182|||66,57,56,61,22,62,70,62|61|1|0|0
+David Fisher|2001-12-09|25|ENG|LW|359|150|2028|right|178|||70,57,54,60,26,42,52,59|60|1|0|0
+Lê Tiến Anh|1998-03-23|28|VIE|AM|359|150|2026|right|168|||64,52,62,65,28,46,54,60|60|1|0|0
+Nguyễn Hải Huy|1991-06-18|35|VIE|CM|359|75|2026|right|172|||51,43,59,57,45,29,44,62|54|1|0|0
+Nguyễn Văn Đạt|1998-05-20|28|VIE|CB|359|75|2028|right|180|||49,25,49,44,64,54,60,46|58|1|0|0
+Mai Xuân Quyết|1999-04-01|27|VIE|LB|359|100|2027|left|171|||60,45,56,57,56,47,49,61|57|1|0|0
+Reece Gaylor|2005-02-23|21|USA|DM|359|275|2028|right|191|350||50,41,58,54,55,67,74,63|72|1|0|0
+Đoàn Huy Hoàng|2003-06-18|23|VIE|GK|359|50|2027|right|177|||54,63,57,53,54,54,51,42|61|1|0|0
+Lê Thắng Long|2002-02-23|24|VIE|RB|359|100|2026|right|179|||59,39,61,52,53,53,51,61|62|1|0|0
+Ngân Văn Đại|1992-02-09|34|VIE|LW|359|50|2028|left|173|||56,51,62,54,28,36,44,57|55|1|0|0
+Lương Hoàng Nam|1997-03-02|29|VIE|RW|359|150|2026|right|160|||69,46,48,67,22,36,39,60|59|1|0|0
+Nguyễn Minh Tùng|1992-08-09|34|VIE|CB|359|75|2028|right|182|||46,26,48,44,61,46,54,46|54|1|0|0
+Nguyễn Trọng Kiệt|2002-09-20|24|VIE|CB|359|150|2026|right|181|||53,28,48,50,65,60,54,52|67|1|0|0
+Lê Văn Xuân|1999-02-27|27|VIE|LB|359|100|2027|left|168|||66,30,54,57,55,41,46,55|56|1|0|0
+Pierre Lamothe|1997-09-18|29|CAN|CM|359|100|2027|right|173|||57,58,67,63,56,60,60,70|63|1|0|0
+Vũ Tiến Long|2002-04-04|24|VIE|CB|359|50|2029|right|175|346||47,32,45,39,61,51,55,44|60|1|0|0
+Phạm Văn Thành|1994-03-16|32|VIE|LW|359|150|2028|right|174|||58,56,56,64,21,39,47,61|59|1|0|0
+Rafael Santos|1998-02-02|28|BRA|CB|359|75|2027|left|190|||48,27,59,49,63,68,65,61|62|1|0|0
+Nguyễn Văn Sơn|2001-07-13|25|VIE|CB|359|50|2027|right|0|||45,22,45,45,60,48,65,47|57|1|0|0
+Lê Sỹ Minh|1993-03-23|33|VIE|CM|359|100|2029|right|170|||62,51,57,63,50,45,48,66|57|1|0|0
+Nguyễn Tiến Anh|2001-07-18|25|VIE|DM|359|50|2026|right|182|||48,39,45,55,61,52,62,61|57|1|0|0
+Nguyễn Duy Dương|2001-11-15|25|VIE|RB|359|50|2027|right|180|||66,37,50,51,53,48,50,63|57|1|0|0
+Aaron Napierala|2003-07-01|23|CAN|GK|359|125|2028|left|188|||62,51,64,55,63,60,60,34|67|1|0|0
+Ngô Tùng Quốc|1998-01-27|28|VIE|RB|360|150|2028|right|172|||66,40,60,62,57,44,46,64|59|1|0|0
+Nguyễn Thanh Khôi|2001-11-18|25|VIE|AM|360|100|2027|right|165|||62,50,62,61,37,39,43,54|59|1|0|0
+Nguyễn Trần Việt Cường|2000-12-27|25|VIE|LW|360|100|2026|right|180|||62,53,54,60,27,38,39,50|59|1|0|0
+Phan Thanh Hậu|1997-01-12|29|VIE|CM|360|150|2029|right|170|||56,49,68,69,48,39,51,61|60|1|0|0
+Hà Đức Chinh|1997-09-22|29|VIE|ST|360|100|2027|left|174|||68,58,49,58,20,47,46,47|57|1|0|0
+Võ Hoàng Minh Khoa|2001-03-12|25|VIE|CM|360|100|2029|right|176|||52,49,59,61,51,38,54,60|58|1|0|0
+Bùi Vĩ Hào|2003-02-24|23|VIE|LW|360|150|2029|right|175|||64,56,50,63,26,40,45,59|68|1|0|0
+Bùi Văn Bình|2003-12-27|22|VIE|ST|360|75|2026|right|178|||60,55,42,50,15,53,50,52|62|1|0|0
+Đặng Anh Tuấn|1994-08-01|32|VIE|CM|360|75|2028|right|175|||58,51,63,57,52,41,57,64|58|1|0|0
+Adriano Schmidt|1994-05-09|32|VIE|CB|360|100|2028|left|185|||54,32,48,46,60,58,58,54|57|1|0|0
+Trần Đình Khương|1996-01-10|30|VIE|DM|360|100|2029|right|180|||48,50,55,48,63,50,50,62|57|1|0|0
+Cao Văn Triền|1993-06-18|33|VIE|DM|360|150|2027|right|168|||59,47,62,57,64,50,55,61|60|1|0|0
+Trần Minh Toàn|1996-01-21|30|VIE|GK|360|50|2026|left|186|||55,57,58,54,47,58,64,42|55|1|0|0
+Nguyễn Khắc Vũ|2001-08-03|25|VIE|AM|360|100|2029|left|180|||55,60,58,60,24,39,48,58|59|1|0|0
+Nguyễn Hùng Thiện Đức|1999-12-08|27|VIE|LB|360|150|2027|left|169|||63,42,54,57,62,53,59,62|60|1|0|0
+Trần Văn Công|1999-02-15|27|VIE|DM|360|100|2028|right|176|||51,47,55,54,59,49,52,65|56|1|0|0
+Nguyễn Trọng Sơn|2005-02-09|21|VIE|RW|360|100|2028|left|188|||58,54,54,52,18,40,45,51|70|1|0|0
+Samson Olaleye|1988-10-06|38|NGA|ST|360|75|2029|right|182|||56,60,51,58,19,62,64,53|59|1|0|0
+Phan Minh Thành|2001-09-11|25|VIE|GK|360|50|2026|left|194|||56,56,52,46,58,48,59,30|57|1|0|0
+Nguyễn Hữu Lợi|2001-06-28|25|VIE|GK|360|25|2028|right|189|||58,57,58,49,57,56,49,38|59|1|0|0
+Châu Ngọc Quang|1996-02-01|30|VIE|RW|360|125|2026|right|170|||75,57,63,65,26,43,53,71|65|1|0|0
+Daniel dos Anjos|1996-01-21|30|BRA|ST|360|75|2026|right|183|||61,68,56,55,19,58,64,54|62|1|0|0
+Nguyễn Đình Triệu|1991-11-04|35|VIE|GK|361|25|2027|right|180|||68,68,68,60,58,66,56,43|66|1|0|0
+Nguyễn Hiểu Minh|2004-08-05|22|VIE|CB|361|350|2026|right|184|||54,30,49,49,65,57,71,55|71|1|0|0
+Đoàn Anh Việt|1999-08-15|27|VIE|CB|361|100|2028|right|186|||43,28,49,40,64,48,61,49|56|1|0|0
+Trần Minh Vương|1995-03-28|31|VIE|AM|361|100|2029|right|166|||69,60,59,72,38,41,50,57|63|1|0|0
+Nguyễn Thanh Nhàn|2003-07-28|23|VIE|RW|361|100|2026|right|173|||63,53,55,57,15,32,34,49|63|1|0|0
+Nguyễn Bảo Long|2005-08-23|21|VIE|LB|361|50|2029|left|176|||54,35,50,55,55,44,46,56|67|1|0|0
+Nguyễn Văn Sơn|2001-02-25|25|VIE|ST|361|100|2028|right|176|||56,61,46,52,17,56,57,48|59|1|0|0
+Hồ Khắc Lương|2001-01-10|25|VIE|CB|361|50|2028|right|172|||48,22,48,43,62,52,50,57|57|1|0|0
+Thái Bá Đạt|2005-03-23|21|VIE|CM|361|50|2028|left|172|||52,50,54,57,46,44,42,64|66|1|0|0
+Võ Anh Quân|2004-05-07|22|VIE|RB|361|150|2027|right|173|||65,45,54,58,53,42,44,64|65|1|0|0
+Phạm Minh Phúc|2004-02-07|22|VIE|RB|361|225|2026|right|172|347||67,40,58,60,55,45,49,65|71|1|0|0
+Lê Viktor|2003-11-10|23|VIE|AM|361|100|2028|right|178|||56,61,51,62,37,42,58,59|64|1|0|0
+Tống Đức An|2001-03-05|25|VIE|GK|361|25|2029|right|192|||50,51,50,41,54,53,50,38|53|1|0|0
+Phạm Lý Đức|2003-02-14|23|VIE|CB|361|350|2027|right|182|347||59,28,43,54,71,59,62,57|71|1|0|0
+Nguyễn Vadim|2005-02-22|21|VIE|LW|361|25|2028|right|175|||58,46,52,50,20,33,46,51|64|1|0|0
+Gonzalo Fornari|1999-12-09|27|BRA|ST|361|75|2026|right|201|||57,61,51,63,19,72,70,59|62|1|0|0
+Huỳnh Công Đến|2001-08-19|25|VIE|DM|361|100|2028|left|163|||56,47,59,56,58,45,43,63|58|1|0|0
+Trương Thái Hiếu|2001-10-07|25|VIE|GK|361|25|2026|left|191|||52,53,58,46,49,48,46,41|56|1|0|0
+Nguyễn Văn Dũng|1994-04-14|32|VIE|LB|361|100|2026|left|180|||63,38,53,56,58,44,46,51|56|1|0|0
+Gustavo|1995-02-23|31|BRA|CB|361|150|2028|right|195|||43,35,49,55,62,62,73,56|60|1|0|0
+Nguyễn Xuân Son|1997-03-30|29|VIE|ST|361|875|2030|right|185|350||75,70,65,78,39,73,70,69|72|1|0|0
+Daniel Passira|1996-06-01|30|BRA|ST|361|150|2026|right|183|||59,63,57,61,23,57,49,50|60|1|0|0
 `,
 };

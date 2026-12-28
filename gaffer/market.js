@@ -124,7 +124,7 @@
   const mood = d => mine().forEach(p => { p.mor = clamp(p.mor + d, 10, 100); });
   const board = d => { G.W.conf = clamp(G.W.conf + d, 0, 100); };
   const cash = k => { const c = G.club(G.W.me); c.budget = Math.max(0, c.budget + k); };
-  const scale = () => Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260);
+  const scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
   // `who` picks a player for the event; without a match the event is skipped.
   const EVENTS = {
     minutes: { who: () => mine().filter(p => p.lp < 0 && p.o > G.club(G.W.me).rep - 2 && p.mor < 52 && !p.inj).sort((a, b) => a.mor - b.mor)[0], t: 'Knock on the door', b: p => `${p.n} wants to know why he is not playing more.`,
@@ -177,7 +177,7 @@
     const res = d > 0 ? 'W' : d < 0 ? 'L' : 'D', gap = us.c.rep - them.c.rep + (home ? 1.5 : -1.5);
     board({ W: 2.6 - gap * .13, D: -.4 - gap * .16, L: -2.8 - gap * .2 }[res]);
     if (res === 'W') cash(Math.round(scale() * .16 * PRIZE[comp]));
-    if (home) cash(Math.round(us.c.cap * .012 * (1 + .15 * G.Club.levels().s)));
+    if (home) cash(Math.round(us.c.cap * .012 * (1 + .15 * G.Club.levels().s) * G.coin(us.c)));
     if (W.brag && res !== 'D') { W.brag = 0; board(res === 'W' ? 3 : -5); news(res === 'W' ? 'You promised more than the target, and you won. The board likes that.' : 'You promised more than the target, and then you lost. The board has not forgotten.', 1); }
     W.career.p++; W.career[res.toLowerCase()]++;
     return res;
@@ -201,7 +201,7 @@
     G.squad(id).forEach(p => { if (!p.w) p.w = G.wageFor(p, c); });
     G.People.mark(true);
     c.xi = G.autoXI(G.squad(id), c.tac);
-    c.wageCap = Math.round(G.wages(id) * 1.12 + 150);
+    c.wageCap = G.wageRoom(id);
     W.target = S.target(id);
   }
 
@@ -228,7 +228,7 @@
     G.Days.played(step, out.some(r => r.own));
     G.Diary.expire(G.Days.now() + 1); // the press conference before a match is over when it is played
     W.step++;
-    if (step.k === 'L') S.develop(G.Days.effort());
+    if (step.k === 'L' && !step.mid) S.develop(G.Days.effort()); // once a week: on the Wednesdays only the long leagues play
     if (fresh) { trade(26); suitors(); }
     if (!S.inWindow() && W.step % 9 === 0) W.talks = {};
     if (step.k !== 'pre') G.Club.works();

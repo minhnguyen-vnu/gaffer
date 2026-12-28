@@ -3,23 +3,28 @@
 <head>
 <meta charset="utf-8">
 <title>Gaffer</title>
-<meta name="claude:search" content="Gaffer, a football manager game in the browser with the real 2026/27 clubs, players and ages of Europe's top five leagues: pick a club, haggle over transfers and contracts, drag players into any formation, live through the season day by day, and play simulated league, cup and Champions League matches. Every player's numbers are kept season by season. In English and Vietnamese. The career is saved in the browser.">
+<meta name="claude:search" content="Gaffer, a football manager game in the browser with the real 2026/27 clubs, players and ages of fifteen leagues, from the Premier League and four other big leagues with their second divisions to Portugal, the Netherlands, Belgium, Turkey and Vietnam's V.League: pick a club, haggle over transfers and contracts, drag players into any formation, live through the season day by day, and play simulated league, cup and Champions League matches. Every player's numbers are kept season by season. In English and Vietnamese. The career is saved in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=Dela+Gothic+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap">
 <style>
-:root{--display:'Dela Gothic One','Arial Black',Impact,sans-serif;--body:'Be Vietnam Pro',system-ui,sans-serif}
+:root{--display:'Barlow Condensed','Arial Narrow',sans-serif;--body:Barlow,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#1746d1;color:#fff;font:500 16px/1.5 var(--body);overflow:hidden}
+body{margin:0;background:#11161d;color:#fff;font:500 16px/1.5 var(--body);overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 #app{position:fixed;inset:0}
 .wait{height:100%;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;text-align:center}
-.wait h1{font:400 32px/1.1 var(--display);margin:0}.wait p{margin:0}
-.wait button{min-height:48px;padding:0 24px;border-radius:99px;background:#ffc93c;color:#14213d;font-weight:800}
+.wait h1{font:700 36px/1.1 var(--display);margin:0}.wait p{margin:0}
+.wait button{min-height:48px;padding:0 24px;border-radius:4px;background:#ffc800;color:#11161d;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="gaffer/style.css">
+<link rel="stylesheet" href="gaffer/home.css">
+<link rel="stylesheet" href="gaffer/squad.css">
+<link rel="stylesheet" href="gaffer/pages.css">
+<link rel="stylesheet" href="gaffer/sheets.css">
+<link rel="stylesheet" href="gaffer/match.css">
 </head>
 <body>
 <div id="app"></div>
@@ -30,6 +35,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 <script src="js/vi-gaffer-2.js"></script>
 <script src="js/vi-gaffer-3.js"></script>
 <script src="js/vi-gaffer-4.js"></script>
+<script src="js/vi-gaffer-5.js"></script>
+<script src="js/vi-gaffer-6.js"></script>
 <script src="gaffer/world.js"></script>
 <script src="gaffer/sound.js"></script>
 <script src="gaffer/tactics.js"></script>
@@ -39,6 +46,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 <script src="gaffer/referee.js"></script>
 <script src="gaffer/match.js"></script>
 <script src="gaffer/season.js"></script>
+<script src="gaffer/growth.js"></script>
 <script src="gaffer/cups.js"></script>
 <script src="gaffer/days.js"></script>
 <script src="gaffer/market.js"></script>
@@ -53,11 +61,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 <script src="gaffer/assistant.js"></script>
 <script src="gaffer/account.js"></script>
 <script src="gaffer/ui.js"></script>
-<script src="gaffer/poster.js"></script>
 <script src="gaffer/title.js"></script>
 <script src="gaffer/login.js"></script>
 <script src="gaffer/talks.js"></script>
 <script src="gaffer/screens.js"></script>
+<script src="gaffer/home.js"></script>
+<script src="gaffer/finale.js"></script>
 <script src="gaffer/bracket.js"></script>
 <script src="gaffer/comps.js"></script>
 <script src="gaffer/leaders.js"></script>
@@ -83,6 +92,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 <script src="gaffer/live.js"></script>
 <script src="gaffer/breaks.js"></script>
 <script src="gaffer/liveboard.js"></script>
+<script src="gaffer/place.js"></script>
 <script src="gaffer/main.js"></script>
 </body>
 </html>

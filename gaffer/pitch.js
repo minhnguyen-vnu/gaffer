@@ -1,6 +1,6 @@
 // Gaffer: drawing the live pitch on a canvas. Every player is his own cartoon head on a disc in the colours of his shirt.
 {
-  const G = Gaffer, { last } = G.Tactics;
+  const G = Gaffer, U = G.UI, { last } = G.Tactics, DARK = 55; // a shirt darker than this gets a light ring
   const faces = new Map(), HEAD = 104; // heads are painted once into small pictures, which is far quicker than redrawing vectors
   /** The head as a picture for the canvas; a plain disc is used until it is ready. */
   function face(p, kit) {
@@ -27,7 +27,7 @@
   }
   function grass(c, w, h, m) {
     const W = w - m * 2, H = h - m * 2;
-    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#2d9a52' : '#34a65b'; c.fillRect(i * w / 12, 0, w / 12 + 1, h); }
+    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#2b7a3a' : '#2f8340'; c.fillRect(i * w / 12, 0, w / 12 + 1, h); }
     c.strokeStyle = '#ffffffa8'; c.lineWidth = Math.max(1.5, w / 420);
     c.strokeRect(m, m, W, H);
     c.beginPath(); c.moveTo(w / 2, m); c.lineTo(w / 2, h - m); c.moveTo(w / 2 + H * .14, h / 2); c.arc(w / 2, h / 2, H * .14, 0, 7); c.stroke();
@@ -39,7 +39,7 @@
     }
   }
   function tag(c, text, x, y, size, bg, ink, w) {
-    c.font = `800 ${size}px 'Be Vietnam Pro',sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `800 ${size}px Barlow,system-ui,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     const t = c.measureText(text).width + size * .9, X = Math.max(t / 2 + 3, Math.min(w - t / 2 - 3, x));
     c.fillStyle = bg; c.beginPath(); c.roundRect(X - t / 2, y - size * .72, t, size * 1.44, size * .5); c.fill();
     c.fillStyle = ink; c.fillText(text, X, y + .5);
@@ -49,10 +49,10 @@
     const text = Lang.t(says), sub = more && Lang.t(more);
     const big = Math.max(17, Math.round(w / 30)), small = Math.max(12.5, Math.round(w / 58)), pad = big * .8, y = h * .035;
     c.save(); c.globalAlpha = Math.min(1, t * 2.5); c.textAlign = 'center'; c.textBaseline = 'middle';
-    const f1 = `400 ${big}px 'Dela Gothic One','Arial Black',sans-serif`, f2 = `700 ${small}px 'Be Vietnam Pro',system-ui,sans-serif`, wide = (f, s) => { c.font = f; return c.measureText(s).width; };
+    const f1 = `700 ${big}px 'Barlow Condensed','Arial Narrow',sans-serif`, f2 = `700 ${small}px Barlow,system-ui,sans-serif`, wide = (f, s) => { c.font = f; return c.measureText(s).width; };
     const W = Math.min(w - 12, Math.max(wide(f1, text), sub ? wide(f2, sub) : 0) + pad * 2), H = big * 1.75 + (sub ? small * 1.6 : 0);
-    c.fillStyle = '#14213df0'; c.beginPath(); c.roundRect((w - W) / 2, y, W, H, 12); c.fill();
-    c.fillStyle = says === 'RED CARD' ? '#ff9d92' : '#ffe14d'; c.font = f1; c.fillText(text, w / 2, y + big * .95, W - pad);
+    c.fillStyle = '#11161df0'; c.beginPath(); c.roundRect((w - W) / 2, y, W, H, 12); c.fill();
+    c.fillStyle = says === 'RED CARD' ? '#ff9d92' : '#ffc800'; c.font = f1; c.fillText(text, w / 2, y + big * .95, W - pad);
     if (sub) { c.fillStyle = '#fff'; c.font = f2; c.fillText(sub, w / 2, y + big * 1.65 + small * .55, W - pad); }
     c.restore();
   }
@@ -62,16 +62,16 @@
     c.fillStyle = '#0004'; c.beginPath(); c.ellipse(x, y + s, s * .8, s * .3, 0, 0, 7); c.fill();
     c.fillStyle = '#17171a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(x - s * .62, y - s * .3, s * 1.24, s * 1.25, s * .4); c.fill(); c.stroke();
     c.fillStyle = '#e7b48c'; c.beginPath(); c.arc(x, y - s * .62, s * .5, 0, 7); c.fill(); c.stroke();
-    c.fillStyle = '#ffe14d'; c.fillRect(x - s * .5, y + s * .18, s, s * .2);
-    if (card) { c.fillStyle = card === 'yellow' ? '#ffd23f' : '#e0352b'; c.strokeStyle = '#14213d'; c.beginPath(); c.roundRect(x + s * .45, y - s * 2.5, s * .95, s * 1.35, 2); c.fill(); c.stroke(); }
+    c.fillStyle = '#ffc800'; c.fillRect(x - s * .5, y + s * .18, s, s * .2);
+    if (card) { c.fillStyle = card === 'yellow' ? '#ffd23f' : '#e0352b'; c.strokeStyle = '#11161d'; c.beginPath(); c.roundRect(x + s * .45, y - s * 2.5, s * .95, s * 1.35, 2); c.fill(); c.stroke(); }
   }
   /** The line of the last defender, and the flag of the linesman. */
   function offline(c, { x, up }, X, m, w, h) {
-    c.save(); c.strokeStyle = up ? '#ffe14d' : '#ffe14d66'; c.lineWidth = up ? 3 : 1.5; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(X(x), m); c.lineTo(X(x), h - m); c.stroke(); c.restore();
+    c.save(); c.strokeStyle = up ? '#ffc800' : '#ffc80066'; c.lineWidth = up ? 3 : 1.5; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(X(x), m); c.lineTo(X(x), h - m); c.stroke(); c.restore();
     if (!up) return;
     const s = Math.max(9, w / 60), fx = X(x), fy = h - m * .4;
     c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy - s * 2.6); c.stroke();
-    c.fillStyle = '#ff7a1a'; c.fillRect(fx, fy - s * 2.6, s * 1.7, s * 1.1); c.fillStyle = '#ffe14d'; c.fillRect(fx + s * .85, fy - s * 2.6, s * .85, s * .55); c.fillRect(fx, fy - s * 2.05, s * .85, s * .55);
+    c.fillStyle = '#ff7a1a'; c.fillRect(fx, fy - s * 2.6, s * 1.7, s * 1.1); c.fillStyle = '#ffc800'; c.fillRect(fx + s * .85, fy - s * 2.6, s * .85, s * .55); c.fillRect(fx, fy - s * 2.05, s * .85, s * .55);
   }
   /** A line in the corner of the picture. */
   function sign(cv, text) { const w = cv.clientWidth, c = cv.getContext('2d'), size = Math.max(13, Math.round(w / 44)); tag(c, Lang.t(text), size * 5, size * 1.5, size, '#c9302a', '#fff', w); }
@@ -101,11 +101,11 @@
     for (const a of list) {
       const x = X(a.x), y = Y(a.y), on = a.id === main, R = on ? r * 1.22 : r, kit = a.pos === 'GK' ? keepers(kits)[a.i] : kits[a.i], img = face(a.p, kit);
       c.fillStyle = '#0004'; c.beginPath(); c.ellipse(x, y + R * .95, R * .85, R * .3, 0, 0, 7); c.fill();
-      if (on || a.id === P.next) { c.strokeStyle = '#ffe14d'; c.lineWidth = on ? 3.5 : 2; c.beginPath(); c.arc(x, y, R + (on ? 4 : 3), 0, 7); c.stroke(); }
-      c.fillStyle = kit; c.strokeStyle = a.i === mine ? '#14213d' : '#ffffff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+      if (on || a.id === P.next) { c.strokeStyle = '#ffc800'; c.lineWidth = on ? 3.5 : 2; c.beginPath(); c.arc(x, y, R + (on ? 4 : 3), 0, 7); c.stroke(); }
+      c.fillStyle = kit; c.strokeStyle = a.i !== mine ? '#ffffff' : U.lum(kit) < DARK ? '#aab4bd' : '#11161d'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
       if (img) { c.save(); c.beginPath(); c.arc(x, y, R - .5, 0, 7); c.clip(); c.translate(x, y); if (P.down === a.id) c.rotate(Math.PI / 2); const s = R * 2.35; c.drawImage(img, -s / 2, -R * 1.12, s, s * 112 / 120); c.restore(); }
       c.beginPath(); c.arc(x, y, R, 0, 7); c.stroke();
-      if (P.card?.id === a.id) { c.fillStyle = P.card.t === 'yellow' ? '#ffd23f' : P.card.t === 'red' ? '#e0352b' : '#fff'; c.strokeStyle = '#14213d'; c.lineWidth = 1.5; c.save(); c.translate(x + R * 1.1, y - R * 1.4); c.rotate(.14); c.beginPath(); c.roundRect(-R * .4, -R * .55, R * .8, R * 1.1, 3); c.fill(); c.stroke(); if (P.card.t === 'injury') { c.fillStyle = '#e0352b'; c.fillRect(-R * .25, -R * .08, R * .5, R * .16); c.fillRect(-R * .08, -R * .25, R * .16, R * .5); } c.restore(); }
+      if (P.card?.id === a.id) { c.fillStyle = P.card.t === 'yellow' ? '#ffd23f' : P.card.t === 'red' ? '#e0352b' : '#fff'; c.strokeStyle = '#11161d'; c.lineWidth = 1.5; c.save(); c.translate(x + R * 1.1, y - R * 1.4); c.rotate(.14); c.beginPath(); c.roundRect(-R * .4, -R * .55, R * .8, R * 1.1, 3); c.fill(); c.stroke(); if (P.card.t === 'injury') { c.fillStyle = '#e0352b'; c.fillRect(-R * .25, -R * .08, R * .5, R * .16); c.fillRect(-R * .08, -R * .25, R * .16, R * .5); } c.restore(); }
     }
     if (P.ref) referee(c, X(P.ref.x), Y(P.ref.y), r, P.card && P.card.t !== 'injury' ? P.card.t : null);
     // the ball, above everybody
@@ -113,18 +113,18 @@
     if (b.z > .1) { c.fillStyle = '#0004'; c.beginPath(); c.ellipse(bx, by + 2, br, br * .5, 0, 0, 7); c.fill(); }
     c.fillStyle = '#fff'; c.strokeStyle = '#111'; c.lineWidth = 1.8; c.beginPath(); c.arc(bx, by - b.z * r * .4, br, 0, 7); c.fill(); c.stroke();
     // names: who has it, and who it is meant for
-    const label = (id, strong) => { const a = P.actors.get(id); if (!a) return; const up = Y(a.y) > h - r * 3.4; tag(c, last(a.p), X(a.x), Y(a.y) + (up ? -1 : 1) * r * (strong ? 2.25 : 2), strong ? size + 1 : size, strong ? '#14213d' : '#14213db0', strong ? '#ffe14d' : '#fff', w); };
+    const label = (id, strong) => { const a = P.actors.get(id); if (!a) return; const up = Y(a.y) > h - r * 3.4; tag(c, last(a.p), X(a.x), Y(a.y) + (up ? -1 : 1) * r * (strong ? 2.25 : 2), strong ? size + 1 : size, strong ? '#11161d' : '#11161db0', strong ? '#ffc800' : '#fff', w); };
     if (P.next !== null && P.next !== main) label(P.next, false);
     if (P.card) label(P.card.id, true);
     if (main !== null) label(main, true);
     if (P.note && !(P.flash > 0)) banner(c, P.note, w, h);
     if (P.flash > 0) {
       const own = P.flashI === mine;
-      c.globalAlpha = Math.min(1, P.flash * 1.5); c.fillStyle = own ? '#ffc93c' : '#14213d'; c.fillRect(0, h * .4, w, h * .2);
-      c.fillStyle = own ? '#14213d' : '#fff'; c.font = `400 ${Math.round(h * .11)}px 'Dela Gothic One','Arial Black',sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.globalAlpha = Math.min(1, P.flash * 1.5); c.fillStyle = own ? '#ffc800' : '#11161d'; c.fillRect(0, h * .4, w, h * .2);
+      c.fillStyle = own ? '#11161d' : '#fff'; c.font = `700 ${Math.round(h * .11)}px 'Barlow Condensed','Arial Narrow',sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
       const who = P.actors.get(P.scorer);
       c.fillText(Lang.t('GOAL!'), w / 2, h * (who ? .47 : .5));
-      if (who) { c.font = `700 ${Math.round(h * .042)}px 'Be Vietnam Pro',system-ui,sans-serif`; c.fillText(who.p.n, w / 2, h * .558); }
+      if (who) { c.font = `700 ${Math.round(h * .042)}px Barlow,system-ui,sans-serif`; c.fillText(who.p.n, w / 2, h * .558); }
       c.globalAlpha = 1;
     }
   }

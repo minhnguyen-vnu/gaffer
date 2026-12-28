@@ -1,13 +1,13 @@
 # Gaffer
 
-A football manager game in the browser: real 2026/27 squads of Europe's top five leagues, a season lived day by day, English and Vietnamese. Models: Football Manager for depth, EA FC 26 career mode for the calendar. It has to stay easy for new players.
+A football manager game in the browser: real 2026/27 squads of 15 leagues (Europe's top five with their second divisions, Portugal, the Netherlands, Belgium, Turkey, and V.League 1), a season lived day by day, English and Vietnamese. Models: Football Manager for depth, EA FC 26 career mode for the calendar. It has to stay easy for new players.
 
 ## Run and test
 
 - Play: open `index.html`. There is no build step, and only accounts need a server; it also has to work from `file://`.
 - Play with accounts (Node 22 or later, MySQL 8.0): `cd server && npm ci`, copy `.env.example` to `.env` and fill it in, `npm run setup` (makes the tables, can be run again at any time), `npm start`.
 - Every test at once, with a table at the end: `cd server && npm run test:all`. GitHub does the same on every pull request and merge (`.github/workflows/deploy.yml`). After a merge to `main` the owner presses a button there to update the server.
-- Rules without a browser (about 15 seconds): `node tests/logic.js [seed]`
+- Rules without a browser (about 15 seconds each): `node tests/logic.js [seed]`, and for the leagues `node tests/leagues.js new [seed]` and `node tests/leagues.js old [seed]` (a career from before the second divisions). They can run at the same time.
 - Every page in WebKit, two phone sizes and computer, both languages: `cd tests && npm install && npx playwright install webkit && node pages.js`
 - Accounts, saves and sync without a browser: `cd server && npm test`, or one file: `npm test -- test/saves.test.js`
 - Accounts in WebKit and Chromium: `cd tests && npx playwright install webkit chromium && node login.js`. By itself it needs `DB_HOST`, `DB_PORT`, `DB_USER` and `DB_PASSWORD`.
@@ -24,17 +24,17 @@ The owner plays from this folder while it is being changed.
 
 ## How the code is laid out
 
-Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no libraries, no `fetch` outside `gaffer/account.js`: only that file talks to the server. `index.html` sets the order. **Everything before `gaffer/ui.js` is logic and must not touch the page**; `tests/logic.js` relies on that. `gaffer/data.js` (the players) is loaded by `main.js`.
+Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no libraries, no `fetch` outside `gaffer/account.js`: only that file talks to the server. `index.html` sets the order. **Everything before `gaffer/ui.js` is logic and must not touch the page**; `tests/logic.js` and `tests/leagues.js` rely on that. `gaffer/data.js` (the players) is loaded by `main.js`.
 
 | Part | Files in `gaffer/` |
 |---|---|
 | World, saving | `world` `squads` `save` `data` `faces` |
 | Match engine | `tactics` `referee` `match` |
-| Season and time | `season` `cups` `days` `moments` |
+| Season and time | `season` `growth` (new leagues join an older career) `cups` `days` `moments` |
 | Transfers, club, people | `market` `stance` `deals` `club` `people` `youth` `assistant` |
 | What is remembered | `honours` (records, awards), `annals` (numbers of every season) |
 | Accounts | `account` (server and sync, never touches the page) `login` (its dialogs) |
-| Pages | `ui` (shell, actions) `title` `screens` `board` `profiles` `stats` `talks` `datebook` `comps` `leaders` `guide` and others |
+| Pages | `ui` (shell, actions) `title` `home` `finale` (end of a season) `place` (where a refresh leads back to) `screens` `board` `profiles` `stats` `talks` `datebook` `comps` `leaders` `guide` and others |
 | Live match on screen | `live` `play` `setpieces` `pitch` `touchline` `replay` `breaks` |
 
 | Part | Files in `server/`, plain Node without a framework |
@@ -47,6 +47,18 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 - A player: `st` = this season `[matches, goals, assists, sum of marks]`, `leg` = earlier clubs this season, `past` = finished seasons, `ls` = real 2025/26. `Annals.close()` must run at the start of `rollover()`, before anybody moves.
 - Players change clubs only through `G.move()`; it keeps the numbers of the season with the right club.
 - Buttons carry `data-do="name:value"` and call `U.actions[name]`; fields carry `data-in`.
+- A refresh leads back to the same page: `place.js` keeps the keys of `U.state` named in its `KEPT` in sessionStorage. A page that remembers something belongs in that list, with a string or a number.
+- `Save.pack()` leaves out what is usual (`USUAL` in `save.js`) and keeps two decimals. Everything that reads a career goes through `Save.read()`, which puts it back. A career has about 2.7 MB in the first season and 4 MB after ten; Safari stops at 5.2, and only when the text goes through `slim()`; without it at 2.6. Node and Chromium do not show that: `tests/pages.js` checks it in WebKit.
+
+## Leagues
+
+- `G.LEAGUES` in `world.js` has them all: first divisions under the country (`ENG`), second ones with a 2 (`ENG2`). `ctry` is the country, `below` the division under it, `down` how many clubs change places. `G.leagues()` are the ones that this career plays.
+- A career from before December 2026 has no `W.leagues` and plays the first five until its next summer. Then `G.Growth.join()` brings in the rest, in `rollover()` after the year went up. To add a league later: new clubs and players at the **end** of `data.js`, a line in `LEAGUES`, and `join()` does it for all careers. Never change the order in `data.js`: careers know clubs by their place.
+- `club.lg` is null only outside the played leagues (tier 3, or tier 2 without a second division). A manager who goes down stays when `G.divisionOf(ctry, tier)` is a league.
+- A league may have 14, 18, 20, 22 or 24 clubs. Another number needs a line in `OFF` (free weekends) in `season.js`; more than 38 rounds also play on `WEDNESDAYS`.
+- National cups have 32 clubs, or 16 where a country has fewer: then `rounds[0]` is empty and `Cups.tree().first` is 1. Clubs with `own` are reserve sides and never go up.
+- Players grow once a week, only on `L` steps without `mid`.
+- The strengths of players without a known market value (most of the second divisions and the V.League) are estimates.
 
 ## Accounts
 
@@ -60,15 +72,27 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 - `files.js` hands out `index.html`, `.js` and `.css` in `gaffer/` and `.js` in `js/`, nothing else. Another kind of file has to be allowed there, another source in the security headers of `app.js`.
 - `setup` leaves tables that exist as they are. A new column needs a step of its own in `setup.js`, as `gmail` has.
 
+## The server on AWS
+
+- The game with accounts: https://16.4.158.21 (Mumbai, `ap-south-1`). There is no domain; Caddy gets the certificate for the address itself and renews it.
+- One small Ubuntu machine runs all of it: Caddy (https) → Node on `127.0.0.1:3000` → MySQL 8.0 on `127.0.0.1:3306`, database `gaffer`, tables `users`, `sessions` and `saves`. MySQL is on that machine, so the RDS page of AWS shows nothing.
+- On the machine: the game in `/var/www/gaffer`, the service `gaffer`, `/usr/local/bin/gaffer-update` (newest `main`, packages, tables, restart), `/etc/caddy/Caddyfile`. The password of the database is only in `/var/www/gaffer/server/.env` there.
+- Only through the AWS CLI, profile `gaffer-free`, always with `--region ap-south-1`: other regions are blocked. There is no SSH; commands go through SSM (`aws ssm send-command`).
+- GitHub borrows the role `gaffer-deploy` and may only run the SSM document `gaffer-update`. Its secrets are `AWS_REGION`, `AWS_ROLE_ARN` and `EC2_INSTANCE_ID`.
+- This repository is public: account numbers and ids are in `CLAUDE.local.md`, which stays on the owner's computer. Keys and passwords go in neither file.
+
 ## Two languages
 
 The code and the save are written in English. `js/lang.js` lays the translations in `js/vi-gaffer-*.js` over the page.
 
-- Every new text on screen needs an entry there: `"English": "Vietnamese"`. `{}` is a gap, `{#}` a number, `{1} {2}` change the order, `th@P` applies inside `th` only.
+- Every new text on screen needs an entry there (new ones in `vi-gaffer-6.js`, leagues in `vi-gaffer-5.js`): `"English": "Vietnamese"`. `{}` is a gap, `{#}` a number, `{1} {2}` change the order, `th@P` applies inside `th` only.
 - Use `Lang.date` and `Lang.num` for dates and numbers.
 
 ## Rules for pages
 
+- The look (December 2026): ink `#11161d`, white full-width sections, Barlow and Barlow Condensed, underlined tabs, no boxes in boxes. **One yellow button**: it is always the next step. On phones it stands at the foot of the screen, above the six tabs. Club colours are only in the match block and in the header.
+- A page shows what the manager needs now; the rest waits behind a tab or a line that opens. New things go into a tab or a `details`, not at the end of a page.
+- Styles: `style.css` (colours, shell, shared parts), `home.css`, `squad.css`, `pages.css`, `sheets.css`, `match.css`.
 - Must fit at 320, 390 and 1280 pixels. Touch targets at least 44px, text at least 13px, fields 16px.
 - Put every name through `U.esc()`. No `alert`, `confirm` or `prompt`: use `U.sheet` and `U.toast`.
 - Faces are cartoons and crests are invented. Keep the credits on the Club page (Wikipedia CC BY-SA 4.0, transfermarkt-datasets CC0).

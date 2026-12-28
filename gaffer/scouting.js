@@ -1,6 +1,6 @@
 // Gaffer: help with decisions. Where the team is weakest, and who would make it better.
 {
-  const G = Gaffer, U = G.UI, M = G.Market, { money } = G, { esc, pos, rt, crest } = U, { last } = G.Tactics;
+  const G = Gaffer, U = G.UI, M = G.Market, { money } = G, { esc, rt } = U, { last } = G.Tactics;
   const PLACES = 4, PER_PLACE = 3, BETTER = 1.5, KEEN = 25;
 
   /** The places of the chosen eleven, weakest first: [position, player there now, his rating there]. */
@@ -24,8 +24,8 @@
   const worth = ({ p, fee }, level, me) => (p.o - level) * 2 + Math.max(0, p.pot - p.o) * .4 - Math.max(0, p.age - 29) * 1.2 - fee / Math.max(1, me.budget) * 8;
   function tipsPage() {
     const list = tips();
-    if (!list.length) return '<p>Your scouts found nobody who is better, affordable and willing to come. Sell a player, free some wages, or look again after a few rounds.</p>';
-    return `<p>The places where your team can gain the most, with players you can pay who would like to come.</p>${list.map(({ at, now, level, men }) => `<h3 style="margin-top:20px">${G.POS_NAME[at]}</h3><p>You have ${esc(now.n)}, ${Math.round(level)} there.</p><div class="scroll"><table>${men.map(({ p, fee }) => `<tr data-do="player:${p.i}" tabindex="0"><td>${pos(p.pos)}</td><td><b>${esc(p.n)}</b><br><small>${p.c >= 0 ? `${crest(G.club(p.c), 16)}${esc(G.club(p.c).n)}, ` : 'Free agent, '}${p.age} years old</small></td><td class="n">${rt(p.o)}</td><td class="n">+${Math.max(1, Math.round(p.o - level))}</td><td class="n"><b>${fee ? money(fee) : 'Free'}</b></td></tr>`).join('')}</table></div>`).join('')}`;
+    if (!list.length) return '<section class="panel"><p>Your scouts found nobody who is better, affordable and willing to come. Sell a player, free some wages, or look again after a few rounds.</p></section>';
+    return list.map(({ at, now, level, men }) => `<section class="panel"><h3>${G.POS_NAME[at]}</h3><p>You have ${esc(now.n)}, ${Math.round(level)} there.</p><div class="scroll"><table class="market">${men.map(({ p, fee }) => `<tr data-do="player:${p.i}" tabindex="0"><td class="nmc">${esc(p.n)}<small>${p.c >= 0 ? esc(U.shortName(G.club(p.c))) : 'Free agent'}, ${p.age}</small></td><td class="n"><small class="grow">+${Math.max(1, Math.round(p.o - level))}</small> ${rt(p.o)}</td><td class="n price1">${fee ? money(fee) : 'Free'}</td></tr>`).join('')}</table></div></section>`).join('');
   }
   /** One line on the page of somebody else's player: would he make the team better? */
   function compare(p) {

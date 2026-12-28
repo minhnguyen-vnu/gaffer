@@ -61,19 +61,27 @@
     const nothing = !g && !list.length && !rounds ? `<p>${d < now ? 'Nothing special happened.' : 'Nothing in the diary yet.'}</p>` : '';
     const cards = today && W.inbox.length ? `<div class="waits">${U.inboxCards()}</div>` : '';
     const go = d > now && d <= end ? (next && d > next.d ? `<button class="btn alt" data-do="cgo:${next.d}">Go to your next match</button>` : `<button class="btn" data-do="cgo:${d}">Go to this day</button>`) : '';
-    const play = today && g && !g.s ? '<button class="go" data-do="go">Play match</button><button class="btn alt" data-do="tab:home">See my chances</button>' : '';
+    const play = today && g && !g.s ? '<button class="btn alt" data-do="tab:home">See my chances</button>' : '';
     const step = today && !play && W.cal[W.step].k !== 'end' ? '<button class="btn alt" data-do="oneday">One day on</button>' : '';
     return `<div class="panel dayp"><small class="lab">${dist(d)}</small><h2>${long(d)}</h2>${match}${list.length ? `<ul class="devents">${list.map(line).join('')}</ul>` : ''}${rounds}${nothing}${cards}${go || play || step ? `<div class="btns">${play}${go}${step}</div>` : ''}${d > now && !g && d <= Math.min(end, now + 60) ? drills(d) : today && !g ? shape() : ''}</div>`;
   }
   /** While days pass: what has happened on the way. */
   const diary = () => `<div class="panel dayp" aria-live="polite"><small class="lab">${dist(D.now())}</small><h2>${long(D.now())}</h2><p>${run.to != null && run.to !== D.due() ? `On the way to ${long(run.to)}.` : `The next round is in ${U.many(D.left(), 'day')}.`}</p><ul class="devents">${run.log.slice(-LOG).reverse().map(([d, e]) => `<li>${pic(ART[e[0]] || ART.talk, OWN[e[0]] ? 'own' : '')}<span><small>${S.when(D.date(d), { weekday: 'short', day: 'numeric', month: 'short' })}</small> ${esc(e[1])}</span></li>`).join('') || `<li>${pic(DRILL.rest)}<span>Quiet days so far.</span></li>`}</ul>${shape()}</div>`;
-  const body = () => { const sel = run ? D.now() : st().day ?? D.now(); return `<div class="two cal"><div id="cal-m">${month(sel)}<p class="fine">Tap a day to see it. The yellow button lets the days pass until something happens.</p></div><div id="cal-d">${run ? diary() : side(sel)}</div></div>`; };
+  const body = () => { const sel = run ? D.now() : st().day ?? D.now(); return `<div class="two cal"><div id="cal-m">${month(sel)}<p class="fine">Tap a day to see it.</p></div><div id="cal-d">${run ? diary() : side(sel)}</div></div>`; };
   screens.calendar = () => body();
 
   // ---------- a week on the home page ----------
+  const WORD = { press: 'Press', draw: 'Draw', deadline: 'Last day', youth: 'Youth', camp: 'Camp', friendly: 'Friendly', board: 'Board', xmas: 'Xmas', nation: 'Nations', build: 'Building', end: 'End' };
+  const DOES = { rest: 'Rest', light: 'Easy', train: 'Train', tactics: 'Plan', hard: 'Hard' };
+  /** One day in a word or a crest: a match, something in the diary, or what the team does. */
+  function glance(d, map) {
+    const g = map.get(d), e = G.Diary.on(d).find(q => WORD[q[0]]), date = D.date(d), say = [long(d), g && `match ${where(g)} against ${g.o.n}`, e?.[1], !g && !e && !D.onDuty(d) && D.PLANS[D.plan(d)]?.n].filter(Boolean).join('. ');
+    const what = g ? `${crest(g.o, 26)}<b class="${mark(g)}">${g.s ? ours(g).join('-') : g.neutral ? 'Neutral' : g.h === G.W.me ? 'Home' : 'Away'}</b>` : `<b class="${e && OWN[e[0]] ? 'own' : e ? '' : 'calm'}">${e ? WORD[e[0]] : D.onDuty(d) ? 'Nations' : DOES[D.plan(d)] || ''}</b>`;
+    return `<button class="${g ? 'game' : ''}" data-do="openday:${d}" aria-label="${esc(say)}" ${d === D.now() ? 'aria-current="date"' : ''}><small>${S.when(date, { weekday: 'short' })}</small><i>${date.getDate()}</i>${what}</button>`;
+  }
   function strip() {
-    const now = D.now(), map = games(), from = now - (D.left() ? 1 : 3);
-    return `<div class="week" role="group" aria-label="This week">${Array.from({ length: 7 }, (_, i) => { const d = from + i; return cell(d, monthOf(d), map, null).replace('data-do="cday:', 'data-do="openday:').replace('<i class="nr">', `<i class="nr"><small>${S.when(D.date(d), { weekday: 'short' })}</small> `); }).join('')}</div>`;
+    const now = D.now(), map = games();
+    return `<section class="panel wk"><div class="sh"><h3>Next seven days</h3><button class="link" data-do="tab:calendar">Calendar</button></div><div class="week">${Array.from({ length: 7 }, (_, i) => glance(now + i, map)).join('')}</div></section>`;
   }
 
   // ---------- letting time pass ----------
@@ -127,14 +135,15 @@
     G.save();
     st().day = null; st().month = null;
     if (why === 'end') return actions.go();
-    U.show(why === 'match' ? 'home' : 'calendar');
+    U.show(why === 'there' || (why === 'card' && G.W.inbox.length) ? 'calendar' : 'home');
+    if (why === 'card' && matchMedia('(max-width:900px)').matches) $('cal-d')?.scrollIntoView({ block: 'start' }); // the decision is in the panel of the day, below the month
     if (why === 'match') { const fx = S.nextFixture(), o = fx && G.club(fx.h === G.W.me ? fx.a : fx.h); if (o) U.toast(`Match day. You play ${o.n}.`); }
   }
   /** The manager stops the days himself. */
   function stop() { if (!run) return; clearTimeout(run.timer); run = null; since = performance.now(); G.save(); U.show('calendar', true); }
 
   Object.assign(actions, {
-    cday(d) { st().day = +d; paint(); if (matchMedia('(max-width:860px)').matches) $('cal-d')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+    cday(d) { st().day = +d; paint(); if (matchMedia('(max-width:900px)').matches) $('cal-d')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
     openday(d) { Object.assign(st(), { day: +d, month: monthOf(+d), sel: null }); U.show('calendar'); },
     cmonth(n) { const m = shown() + +n; st().month = clamp(m, monthOf(0), monthOf(D.stepDay(G.W.cal.at(-1)))); paint(); },
     cgo(d) { begin(+d); },

@@ -3,7 +3,7 @@
   const G = Gaffer, S = G.Season, D = G.Days, M = G.Market, { clamp, rnd, pick, money } = G;
   const DRAW_AFTER = 2, BIG_GAP = 9, SURPRISE = .085, PRE = 45, YOUTH = [2, 15], BOARD = [[10, 10], [1, 10]], XMAS = [11, 24], STAY = 14;
   const mine = () => G.squad(G.W.me), mood = d => mine().forEach(p => { p.mor = clamp(p.mor + d, 10, 100); }), board = d => { G.W.conf = clamp(G.W.conf + d, 0, 100); };
-  const cash = k => { const c = G.club(G.W.me); c.budget = Math.max(0, c.budget + k); }, scale = () => Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260);
+  const cash = k => { const c = G.club(G.W.me); c.budget = Math.max(0, c.budget + k); }, scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
   const legs = d => mine().forEach(p => { p.fit = clamp(p.fit + d, 20, 100); }), form = (l, d) => l.forEach(p => { p.form = clamp(p.form + d, 4, 9.5); });
   const games = () => S.schedule().map(m => ({ ...m, d: D.index(m.date), o: G.club(m.h === G.W.me ? m.a : m.h) }));
 
@@ -44,10 +44,10 @@
   // ---------- what is known in advance ----------
   /** Days on which a cup round is drawn: two days after the round before it. */
   function draws() {
-    const W = G.W, me = G.club(W.me), out = [];
+    const W = G.W, cup = W.cup[G.club(W.me).ctry], out = []; // a cup with 16 clubs has no round of 32
     for (const s of W.cal) {
       const d = D.stepDay(s) + DRAW_AFTER;
-      if (s.k === 'C' && s.r < 4) out.push([d, `${W.cup[me.lg]?.name || 'Cup'}: draw for the ${S.CUP_NAMES[s.r + 1].toLowerCase()}`]);
+      if (s.k === 'C' && s.r < 4 && (s.r || cup?.rounds[0]?.length !== 0)) out.push([d, `${cup?.name || 'Cup'}: draw for the ${S.CUP_NAMES[s.r + 1].toLowerCase()}`]);
       if ((s.k === 'E' && s.r === 7) || (s.k === 'K' && s.r % 2 && s.r < 8)) out.push([d, `${S.EU.ucl}: draw for the ${(s.k === 'E' ? S.EU_NAMES[0] : S.EU_NAMES[(s.r + 1) / 2]).toLowerCase()}`]);
     }
     return out;

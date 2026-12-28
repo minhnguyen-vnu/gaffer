@@ -1,0 +1,69 @@
+// Gaffer: the home page. The next match in the colours of both clubs, what needs an answer, the week, the table and the news.
+{
+  const G = Gaffer, U = G.UI, S = G.Season, M = G.Market, { money, LEAGUES } = G, { esc, crest, rt, meter, actions, screens } = U, st = () => U.state;
+  const NEWS = 3, OLDER = 24, NAMES = 3, ROWS = 5;
+
+  // ---------- what needs an answer ----------
+  function inboxCard(m, i) {
+    if (m.k === 'offer') {
+      const p = G.player(m.p);
+      return `<div class="msg"><b>${esc(m.t)}</b>${p ? `<p>${rt(p.o)} ${p.age} years old, worth ${money(p.v)}. You do not have to sell.</p>` : ''}<div class="btns"><button class="btn" data-do="answer:${i}:yes">Accept</button><button class="btn alt" data-do="bargain:${i}">Negotiate</button><button class="btn alt" data-do="answer:${i}:no">Reject</button></div></div>`;
+    }
+    if (m.k === 'youth') return `<div class="msg"><b>Youth day</b><p>${U.many(G.Youth.boys().length, 'boy')} from your academy would like to sign for you. Have a look at them.</p><div class="btns"><button class="btn" data-do="youth">Meet the boys</button></div></div>`;
+    const e = M.eventOf(m);
+    return `<div class="msg"><b>${e.t}</b><p>${esc(e.body)}</p><div class="btns">${e.opts.map((o, k) => `<button class="btn alt" data-do="decide:${i}:${k}">${esc(o)}</button>`).join('')}</div></div>`;
+  }
+  const inboxCards = () => G.W.inbox.map(inboxCard).join('');
+  /** Contracts that run out, from the middle of the season on. */
+  function leaving() {
+    const W = G.W, s = W.cal[W.step];
+    return s.w >= 19 && s.k !== 'end' ? G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0).sort((a, b) => b.o - a.o) : [];
+  }
+  function needs() {
+    const W = G.W, me = G.club(W.me), out = leaving(), shop = W.cal[W.step].k === 'pre' && !G.Guide.fresh();
+    const rows = `${shop ? `<button class="row" data-do="tab:market"><span>The transfer window is open<small>${money(me.budget)} to spend, ${money(Math.max(0, M.room()))} a week for wages</small></span></button>` : ''}${out.length ? `<button class="row" data-do="clubtab:deals"><span>${U.many(out.length, 'contract')} running out in June<small>${out.slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}${out.length > NAMES ? ` and ${out.length - NAMES} more` : ''}</small></span></button>` : ''}`;
+    const lost = G.Save.failed ? '<div class="msg"><b>This browser no longer stores your career</b><p>Save it to a file now, or what you play from here on is lost when this page closes.</p><div class="btns"><button class="btn" data-do="savefile">Save to a file</button></div></div>' : ''; // a short message at the edge of the screen is too little for that
+    return lost || W.inbox.length || rows ? `<section class="panel needs"><h3>Needs you</h3>${lost}${inboxCards()}${rows}</section>` : '';
+  }
+
+  // ---------- the next match ----------
+  /** Where a club stands and how good it is, in few words. Before the first match a place in the table means nothing. */
+  function facts(c) {
+    const played = c.lg && G.W.lg[c.lg]?.tab[c.id]?.p, own = c.lg === G.club(G.W.me).lg;
+    return `${played ? `${S.ordinal(S.position(c.id))}${own ? '' : ` in ${LEAGUES[c.lg].name}`} · ` : c.lg && !own ? `${LEAGUES[c.lg].name} · ` : ''}Rating ${Math.round(c.rep)}`;
+  }
+  /** Both clubs in their colours. Small words stand on ink, never on a colour. */
+  function duel(h, a) {
+    const kits = U.kits(h, a), half = (c, i) => `<button class="half" data-do="clubsheet:${c.id}" style="background:${kits[i]};color:${U.on(kits[i])}">${crest(c, 60)}<b>${esc(U.shortName(c))}</b></button>`;
+    return `<div class="duo">${half(h, 0)}${half(a, 1)}</div><div class="strip2"><span>${facts(h)}</span><span>${facts(a)}</span></div>`;
+  }
+  function match(fx) {
+    if (!fx) return '<section class="panel"><h3>No more matches this season</h3><p>The yellow button shows how it all ends.</p></section>';
+    const left = G.Days.index(fx.date) - G.Days.now(), agg = fx.opts?.agg, [us, them] = agg ? (fx.h === G.W.me ? agg : [agg[1], agg[0]]) : [];
+    const first = agg ? `<p class="agg">${us > them ? `You lead ${us}-${them}` : us < them ? `You are ${us}-${them} behind` : `It is ${us}-${them}`} after the first match.</p>` : '';
+    return `<section class="panel next"><div class="strip2"><span>${esc(fx.label)}</span><span>${S.when(fx.date, { weekday: 'short', day: 'numeric', month: 'short' })}, ${left > 1 ? `in ${left} days` : left ? 'tomorrow' : 'today'}</span></div>${duel(G.club(fx.h), G.club(fx.a))}
+      <div class="under">${first}${U.ready()}<button class="row" data-do="briefing"><span>The opponent, and more for this match</span></button></div></section>`;
+  }
+
+  // ---------- the board, the cups, the news ----------
+  const TRUST = [[15, 'Your job is on the line'], [35, 'The board is getting nervous'], [65, 'The board is happy to wait and see'], [Infinity, 'The board is delighted with you']];
+  const trust = () => TRUST.find(([most]) => Math.round(G.W.conf) < most)[1];
+  const gauge = () => { const v = Math.round(G.W.conf); return meter(v, v < 25 ? 'lo' : v < 50 ? 'md' : ''); };
+  const standing = () => `<section class="panel"><button class="row" data-do="tab:club"><span>${trust()}<small>They want: ${G.W.target.text.toLowerCase()}</small></span>${gauge()}</button>${U.cupRows()}</section>`;
+  function news() {
+    const l = G.W.news, line = n => `<li class="${n.me ? 'me' : ''}">${esc(n.t)}</li>`;
+    return `<section class="panel late"><h3>News</h3><ul class="news">${l.slice(0, NEWS).map(line).join('') || '<li>Quiet so far.</li>'}</ul>${l.length > NEWS ? `<details><summary>Older news</summary><ul class="news">${l.slice(NEWS, NEWS + OLDER).map(line).join('')}</ul></details>` : ''}</section>`;
+  }
+  // On a phone both columns become one: the match, what needs an answer, the week, the table, the board, the news.
+  screens.home = () => {
+    const { lg } = G.club(G.W.me);
+    return `<div class="two homeg"><div>${match(S.nextFixture())}${G.Guide.top()}${U.weekStrip()}${news()}</div>
+      <div>${needs()}<section class="panel tab5"><div class="sh"><h3>${LEAGUES[lg].name}</h3><button class="link" data-do="tab:comps">Full table</button></div>${G.Pages.leagueTable(lg, ROWS)}</section>${standing()}</div></div>`;
+  };
+
+  Object.assign(actions, {
+    answer(v) { const [i, how] = v.split(':'), m = G.W.inbox[+i]; if (!m) return; const t = M.answer(m, how); U.closeSheet(); U.show(st().tab, true); U.toast(t); G.save(); },
+    decide(v) { const [i, k] = v.split(':'), m = G.W.inbox[+i]; if (!m) return; const t = M.resolve(m, +k); U.show(st().tab, true); U.toast(t); G.save(); },
+  });
+  Object.assign(U, { inboxCards, trust, gauge });
+}

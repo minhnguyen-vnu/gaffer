@@ -18,13 +18,31 @@ window.Gaffer = (() => {
   const POS_NAME = { GK: 'Goalkeeper', RB: 'Right-back', CB: 'Centre-back', LB: 'Left-back', DM: 'Defensive midfielder', CM: 'Central midfielder', AM: 'Attacking midfielder', RW: 'Right winger', LW: 'Left winger', ST: 'Striker' };
   // How well a player adapts away from home position.
   const FAMILIAR = { 'LB-RB': .95, 'CB-LB': .92, 'CB-RB': .92, 'CB-DM': .94, 'CM-DM': .98, 'AM-CM': .97, 'AM-LW': .96, 'AM-RW': .96, 'LW-RW': .985, 'LW-ST': .95, 'RW-ST': .95, 'AM-ST': .95, 'LB-LW': .92, 'RB-RW': .92, 'DM-LB': .88, 'DM-RB': .88, 'CM-LW': .9, 'CM-RW': .9, 'AM-DM': .92 };
+  // `ctry` is the key of the country's first division and of its cup. `below`: the division its last clubs go down to, `up`: how many come up from here.
+  // `rich` is transfer money, `coin` prizes and gates, `pay` wages, all against the first five leagues.
   const LEAGUES = {
-    ENG: { name: 'Premier League', cup: 'FA Cup', land: 'England', ucl: 4, uel: 2, down: 3, rich: 1.45 },
-    ESP: { name: 'La Liga', cup: 'Copa del Rey', land: 'Spain', ucl: 4, uel: 2, down: 3, rich: 1 },
-    ITA: { name: 'Serie A', cup: 'Coppa Italia', land: 'Italy', ucl: 4, uel: 2, down: 3, rich: 1 },
-    GER: { name: 'Bundesliga', cup: 'DFB-Pokal', land: 'Germany', ucl: 4, uel: 2, down: 2, rich: 1 },
-    FRA: { name: 'Ligue 1', cup: 'Coupe de France', land: 'France', ucl: 3, uel: 2, down: 2, rich: .85 },
+    ENG: { name: 'Premier League', cup: 'FA Cup', land: 'England', ctry: 'ENG', below: 'ENG2', ucl: 4, uel: 2, down: 3, rich: 1.45 },
+    ESP: { name: 'La Liga', cup: 'Copa del Rey', land: 'Spain', ctry: 'ESP', below: 'ESP2', ucl: 4, uel: 2, down: 3, rich: 1 },
+    ITA: { name: 'Serie A', cup: 'Coppa Italia', land: 'Italy', ctry: 'ITA', below: 'ITA2', ucl: 4, uel: 2, down: 3, rich: 1 },
+    GER: { name: 'Bundesliga', cup: 'DFB-Pokal', land: 'Germany', ctry: 'GER', below: 'GER2', ucl: 4, uel: 2, down: 2, rich: 1 },
+    FRA: { name: 'Ligue 1', cup: 'Coupe de France', land: 'France', ctry: 'FRA', below: 'FRA2', ucl: 3, uel: 2, down: 2, rich: .85 },
+    POR: { name: 'Liga Portugal', cup: 'Taça de Portugal', land: 'Portugal', ctry: 'POR', ucl: 2, uel: 3, down: 2, rich: .7, coin: .7 },
+    NED: { name: 'Eredivisie', cup: 'KNVB Cup', land: 'Netherlands', ctry: 'NED', ucl: 2, uel: 3, down: 3, rich: .7, coin: .7 },
+    BEL: { name: 'Belgian Pro League', cup: 'Belgian Cup', land: 'Belgium', ctry: 'BEL', ucl: 1, uel: 2, down: 2, rich: .65, coin: .6 },
+    TUR: { name: 'Süper Lig', cup: 'Turkish Cup', land: 'Turkey', ctry: 'TUR', ucl: 1, uel: 2, down: 3, rich: .75, coin: .7 },
+    VIE: { name: 'V.League 1', cup: 'Vietnamese Cup', land: 'Vietnam', ctry: 'VIE', ucl: 0, uel: 0, down: 2, rich: .15, coin: .1, pay: .12 },
+    ENG2: { name: 'Championship', land: 'England', ctry: 'ENG', up: 3, ucl: 0, uel: 0, down: 3, rich: .6, coin: .6 },
+    ESP2: { name: 'Segunda División', land: 'Spain', ctry: 'ESP', up: 3, ucl: 0, uel: 0, down: 4, rich: .45, coin: .4 },
+    ITA2: { name: 'Serie B', land: 'Italy', ctry: 'ITA', up: 3, ucl: 0, uel: 0, down: 3, rich: .45, coin: .4 },
+    GER2: { name: '2. Bundesliga', land: 'Germany', ctry: 'GER', up: 2, ucl: 0, uel: 0, down: 2, rich: .5, coin: .5 },
+    FRA2: { name: 'Ligue 2', land: 'France', ctry: 'FRA', up: 2, ucl: 0, uel: 0, down: 2, rich: .4, coin: .4 },
   };
+  /** Careers from before December 2026 know only these five, until their next summer. */
+  const FIRST_LEAGUES = ['ENG', 'ESP', 'ITA', 'GER', 'FRA'];
+  /** The leagues that are played in this career. */
+  const leagues = (w = W) => w?.leagues || FIRST_LEAGUES;
+  /** What prizes and gates are worth at this club, 1 in the first five leagues. */
+  const coin = c => LEAGUES[c.lg]?.coin ?? 1;
   // [position, x 0..100, y 0 own goal .. 100 their goal]. The goalkeeper is always first.
   const GK = ['GK', 50, 5], FOUR = [['LB', 14, 25], ['CB', 37, 20], ['CB', 63, 20], ['RB', 86, 25]], THREE = [['CB', 26, 20], ['CB', 50, 18], ['CB', 74, 20]], FIVE = [['LB', 10, 30], ['CB', 29, 19], ['CB', 50, 17], ['CB', 71, 19], ['RB', 90, 30]];
   const FRONT = [['LW', 17, 76], ['RW', 83, 76], ['ST', 50, 85]], PAIR = [['ST', 37, 82], ['ST', 63, 82]];
@@ -153,8 +171,9 @@ window.Gaffer = (() => {
   };
 
   // ---------- money ----------
-  const LEAGUE_RICH = c => c.lg ? LEAGUES[c.lg].rich : c.ctry === 'OTH' ? .8 : .6;
-  const wageFor = (p, c) => Math.max(2, Math.round(100 * Math.exp(.13 * (p.o - 77.5)) * (p.age < 21 ? .6 : 1) * (.7 + .3 * LEAGUE_RICH(c))));
+  const LEAGUE_RICH = c => c.lg ? LEAGUES[c.lg].rich : c.ctry === 'OTH' ? .8 : Math.min(.6, LEAGUES[c.ctry].rich);
+  const PAY = c => LEAGUES[c.lg || c.ctry]?.pay ?? 1;
+  const wageFor = (p, c) => Math.max(2, Math.round(100 * Math.exp(.13 * (p.o - 77.5)) * (p.age < 21 ? .6 : 1) * (.7 + .3 * LEAGUE_RICH(c)) * PAY(c)));
   /** Market value in thousands of euros from ability, age and potential; used once careers move past the real data. */
   function worth(p) {
     const old = [0, 1.5, 2.5, 3.5, 5, 6, 7, 7.6, 9, 10.5, 12, 13][clamp(p.age - 29, 0, 11)];
@@ -174,9 +193,10 @@ window.Gaffer = (() => {
     p.pot = clamp(p.pot + dp, p.o, 96);
     return p;
   }
+  const divisionOf = (ctry, tier) => tier === 1 ? ctry : tier === 2 && LEAGUES[`${ctry}2`] ? `${ctry}2` : null;
   function parse() {
     const D = window.GafferData;
-    const clubs = D.clubs.map((r, id) => ({ id, n: r[0], ctry: r[1], tier: r[2], lg: r[2] === 1 ? r[1] : null, c1: r[3], c2: r[4], ground: r[5], cap: r[6], eu: r[7], uefa: r[7] < 0 ? 0 : 1, land: r[8], form: [], tac: { f: '4-3-3', m: 1, s: 'balanced' } }));
+    const clubs = D.clubs.map((r, id) => ({ id, n: r[0], ctry: r[1], tier: r[2], lg: divisionOf(r[1], r[2]), c1: r[3], c2: r[4], ground: r[5], cap: r[6], eu: r[7], uefa: r[7] < 0 ? 0 : 1, land: r[8] || undefined, form: [], tac: { f: '4-3-3', m: 1, s: 'balanced' }, ...(r[9] ? { own: D.clubs.findIndex(q => q[0] === r[9]) } : {}) })); // `own`: the first team of a reserve side
     const players = D.players.trim().split('\n').map((line, i) => {
       const f = line.split('|');
       const p = { i, n: f[0], dob: f[1], age: +f[2], nat: f[3], pos: f[4], c: +f[5], v: +f[6], ct: +f[7], foot: f[8], h: +f[9], lp: f[10] === '' ? -1 : +f[10], ls: f[11] ? f[11].split(',').map(Number) : null, a: f[12].split(',').map(Number), pot: +f[13], est: f[14] === '1' ? 1 : 0, fit: 96, form: 6.7, mor: 65, inj: 0, ban: 0, y: 0, st: [0, 0, 0, 0] };
@@ -187,12 +207,12 @@ window.Gaffer = (() => {
   const STYLES = ['balanced', 'possession', 'press', 'counter', 'direct'];
   function newWorld(me, name, relaxed) {
     const { clubs, players } = parse();
-    W = { v: 1, rev: 2, season: 2026, step: 0, me, boss: name || 'The Gaffer', relaxed: !!relaxed, clubs, players, news: [], inbox: [], history: [], shortlist: [], talks: {}, conf: 60, seen: {}, trophies: [], career: { p: 0, w: 0, d: 0, l: 0 }, train: 'balanced' };
+    W = { v: 1, rev: 2, leagues: Object.keys(LEAGUES), season: 2026, step: 0, me, boss: name || 'The Gaffer', relaxed: !!relaxed, clubs, players, news: [], inbox: [], history: [], shortlist: [], talks: {}, conf: 60, seen: {}, trophies: [], career: { p: 0, w: 0, d: 0, l: 0 }, train: 'balanced' };
     link();
     for (const c of W.clubs) setupClub(c);
     for (const p of W.players) p.w = wageFor(p, club(p.c));
     club(me).xi = autoXI(squad(me), club(me).tac);
-    club(me).wageCap = Math.round(wages(me) * 1.12 + 150);
+    club(me).wageCap = wageRoom(me);
     return W;
   }
   function setupClub(c) {
@@ -205,10 +225,12 @@ window.Gaffer = (() => {
     c.tac.s = STYLES[(c.id * 7 + 3) % 5];
   }
   const wages = id => sum(squad(id), p => p.w || 0);
+  /** What a new manager may pay in wages. */
+  const wageRoom = id => Math.round(wages(id) * 1.12 + 150 * PAY(club(id)));
   function link() { W.byId = new Map(W.players.map(p => [p.i, p])); index(); }
 
   return {
-    ATTR, GK_ATTR, WEIGHTS, POS, POS_NAME, LEAGUES, FORMATIONS, FORMATION_NOTE, STYLES, slotsOf, detect, shapeName, correct,
+    ATTR, GK_ATTR, WEIGHTS, POS, POS_NAME, LEAGUES, FIRST_LEAGUES, leagues, divisionOf, coin, wageRoom, FORMATIONS, FORMATION_NOTE, STYLES, slotsOf, detect, shapeName, correct,
     clamp, rnd, pick, gauss, sum, shuffle, weighted,
     get W() { return W; }, set W(w) { W = w; if (w) link(); },
     rate, today, ready, refresh, club, squad, move, player, autoXI, repairXI, bench, familiar,

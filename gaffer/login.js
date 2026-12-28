@@ -1,7 +1,7 @@
 // Gaffer: accounts on the page. Signing in, a new account, the account itself, and the choice between two careers. What is asked of the server is in account.js.
 {
   const G = Gaffer, U = G.UI, S = G.Season, A = G.Account, { esc, crest, icon, actions } = U;
-  const PERSON = icon('<circle cx="10" cy="6.8" r="3.6"/><path d="M3.2 17q.6-5 6.8-5t6.8 5"/>'), YELLOW = '#ffc93c', BLUE = [23, 70, 209];
+  const PERSON = icon('<circle cx="10" cy="6.8" r="3.6"/><path d="M3.2 17q.6-5 6.8-5t6.8 5"/>'), PLAIN = '#ffffff', INK = [17, 22, 29];
   const TITLE = 'acc-title', MINUTE = 60, LONG = 14; // letters in a name that still fit in one line
 
   // ---------- words ----------
@@ -63,10 +63,10 @@
   // ---------- the sheets ----------
   let back = null; // the button that opened the sheet: the keyboard returns to it
   const own = () => U.root.querySelector('.sheet .acct');
-  /** The colour of the stripe under the blue: one of the club that shows on blue and on white. */
+  /** The colour of the stripe at the foot of the band: one of the club that shows on ink and on white. */
   function stripe(c) {
-    const shows = h => { const x = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return U.lum(h) < 215 && Math.hypot(...x.map((v, i) => v - BLUE[i])) > 110; };
-    return (c ? [c.c2, c.c1].map(U.safeColor) : []).find(shows) || YELLOW;
+    const shows = h => { const x = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return U.lum(h) < 215 && Math.hypot(...x.map((v, i) => v - INK[i])) > 110; };
+    return (c ? [c.c2, c.c1].map(U.safeColor) : []).find(shows) || PLAIN;
   }
   /** Opens a sheet with the blue band of the front page. */
   function open(kind, title, text, body) {
@@ -217,7 +217,7 @@
       own().querySelector('.oops').textContent = why;
     },
   });
-  A.busy = () => !!(U.state.playing || U.state.live);
+  A.busy = () => !!((U.state.playing && !G.Place.fresh) || U.state.live); // a page that has just been refreshed may still take the newer career from the account
   A.onChange(() => {
     if (!A.choice) asked = null;
     if (!U.root?.isConnected) return;

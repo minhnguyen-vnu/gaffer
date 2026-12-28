@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: 24
       - run: node tests/logic.js
+      - run: node tests/leagues.js new
+      - run: node tests/leagues.js old
 
   pages:
     name: Test the pages
