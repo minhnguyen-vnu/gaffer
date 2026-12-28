@@ -270,8 +270,8 @@ const TESTS = [
     const outside = [];
     for (let i = 0; i < 16; i++) { await key('Tab'); const there = await page.evaluate(() => { const el = document.activeElement; return el === document.body || !!el.closest('.sheet') ? '' : el.outerHTML.slice(0, 60); }); if (there) outside.push(there); }
     t.check(!outside.length, `Tab stays in the dialog ${outside[0] || ''}`);
-    await page.focus('.sheet [name=username]'); await key('Control+a'); await page.keyboard.type(`keys${t.lang}${t.size[0]}`);
-    await reach('password'); await key('Control+a'); await page.keyboard.type(PASSWORD);
+    await page.focus('.sheet [name=username]'); await key('ControlOrMeta+a'); await page.keyboard.type(`keys${t.lang}${t.size[0]}`);
+    await reach('password'); await key('ControlOrMeta+a'); await page.keyboard.type(PASSWORD);
     await reach('go'); await key('Enter'); await gone(page);
     await until(async () => await at() === 'account', 'the keyboard goes back to the button');
     t.check(await page.locator('.toast[role=status]').count() === 1, 'the news is read out');
@@ -396,8 +396,8 @@ const TESTS = [
     await page.click('nav [data-do="tab:club"]');
     t.check(!await page.locator('main [data-do=account]').count(), 'nor on the Club page');
     if (t.phone) { await page.click('.top [data-do=menu]'); t.check(await page.locator('.sheet .kinds button').count() > 2 && !await page.locator('.sheet [data-do="from:account"]').count(), 'nor in the menu'); }
-    await page.reload(); await play(page);
-    t.check(true, 'the career goes on after a reload');
+    await page.reload(); await page.waitForSelector('.top');
+    t.check(await page.locator('nav [data-do="tab:club"][aria-current]').count() === 1, 'the career goes on after a reload, on the same page');
   }],
   [103, 'webkit', async t => {
     const page = await t.open(), username = `travel${t.lang}${t.size[0]}`, me = p => p.evaluate(() => { const { W, club } = window.Gaffer; return JSON.stringify([club(W.me).n, W.season, W.step, W.day, W.career, W.log?.length]); });
@@ -411,6 +411,12 @@ const TESTS = [
     await signIn(b, { username }); await b.waitForSelector('[data-do=resume]'); await play(b);
     t.check(await me(b) === was, `the other browser goes on where this one stopped: ${was} ${await me(b)}`);
     t.check(JSON.parse(was)[4].p === 1, 'with the match that was played');
+    // the other one plays on: a page that is only refreshed takes the newer career without a question
+    await b.evaluate(() => { const G = window.Gaffer; G.Market.playStep(null); G.save(); }); const on = await me(b);
+    await b.waitForFunction(() => window.Gaffer.Account.state === 'ok', null, { timeout: 15000 });
+    await page.reload(); await page.waitForSelector('.top');
+    await until(async () => await me(page) === on, 'the newer career after a refresh');
+    t.check(!await page.locator('.sheet').count() && await page.locator('.top').count() === 1, 'and a refresh here takes the newer career, without a question');
   }],
 ];
 /** Walks through everything that is new on the screen: how it looks (91), and whether it is in the right language (92). */
