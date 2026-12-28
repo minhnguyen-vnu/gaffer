@@ -81,10 +81,12 @@ window.Gaffer = (() => {
     if (y < 74) return x < 28 ? 'LW' : x > 72 ? 'RW' : 'AM';
     return x < 30 ? 'LW' : x > 70 ? 'RW' : 'ST';
   }
-  /** "4-3-3" and so on, read off the pitch. */
+  /** "4-3-3" and so on. One of the formations has its own name, in whatever order its men are listed; any other shape is read off the pitch. */
   function shapeName(slots) {
+    const here = new Set(slots.map(q => q.join())), known = Object.keys(FORMATIONS).find(f => here.size === FORMATIONS[f].length && FORMATIONS[f].every(q => here.has(q.join())));
+    if (known) return known.split(' ')[0];
     const lines = [0, 0, 0, 0];
-    for (const [pos, , y] of slots.slice(1)) lines[/B$/.test(pos) && y < 40 ? 0 : pos === 'DM' || pos === 'CM' || /B$/.test(pos) || (/W$/.test(pos) && y < 63) ? 1 : pos === 'AM' ? 2 : 3]++;
+    for (const [pos, , y] of slots.slice(1)) lines[/B$/.test(pos) && y < 40 ? 0 : pos === 'DM' || pos === 'CM' || /B$/.test(pos) || (/W$/.test(pos) && y < 63) ? 1 : pos === 'AM' || (/W$/.test(pos) && y < 72) ? 2 : 3]++; // wide men level with an AM belong to his line
     return lines.filter(Boolean).join('-');
   }
 

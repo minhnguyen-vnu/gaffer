@@ -23,6 +23,7 @@ jobs:
         with:
           node-version: 24
       - run: node tests/logic.js
+      - run: node tests/lineup.js
       - run: node tests/leagues.js new
       - run: node tests/leagues.js old
 
@@ -39,8 +40,9 @@ jobs:
         with:
           node-version: 24
       - run: npm install
-      - run: npx playwright install --with-deps webkit
+      - run: npx playwright install --with-deps webkit chromium
       - run: node pages.js
+      - run: node drag.js
 
   # Every test there is, the accounts too: the same `npm run test:all` as on your own computer. It takes about six minutes, and the server does not wait for it.
   accounts:

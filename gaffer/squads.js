@@ -56,16 +56,24 @@
 
   // ---------- the eleven for the next match ----------
   const forced = p => G.W.force?.step === G.W.step && G.W.force.ids.includes(p.i);
-  /** The stand-in the manager has moved himself: he keeps that place for this match. */
+  /** Who keeps this place for this match, whatever else changes: see `hold`. */
   const held = (plan, s) => G.W.force?.step === G.W.step ? G.W.force.at?.[`${plan.id}:${s}`] : undefined;
-  function hold(s, id) {
-    const W = G.W, plan = active(), f = W.force?.step === W.step ? W.force : { step: W.step, ids: [] };
-    if (plan.xi[s] !== id) W.force = { ...f, at: { ...f.at, [`${plan.id}:${s}`]: id } };
+  /** The manager changes something himself: everybody he sees on the pitch keeps his place for this match, stand-ins and tired men too. Nobody else moves. */
+  function hold(plan = active(), xi = lineup(plan).xi) {
+    const W = G.W, f = W.force?.step === W.step ? W.force : { step: W.step, ids: [] }, at = { ...f.at }, sub = { ...f.sub };
+    xi.forEach((id, s) => {
+      const k = `${plan.id}:${s}`, own = plan.xi[s] === id;
+      if (!own || tired(plan, G.player(id)) || sits(plan, s, id)) at[k] = id; else delete at[k];
+      if (own) delete sub[k];
+    });
+    W.force = { ...f, at, sub };
   }
   /** Let somebody else start in this place for one match. The regular man keeps the place and comes back by himself. */
   function sit(s, id) {
-    const W = G.W, plan = active(), f = W.force?.step === W.step ? W.force : { step: W.step, ids: [] }, k = `${plan.id}:${s}`;
-    if (plan.xi[s] !== id) W.force = { ...f, sub: { ...f.sub, [k]: plan.xi[s] }, at: { ...f.at, [k]: id } };
+    const plan = active(), k = `${plan.id}:${s}`;
+    hold(plan);
+    const f = G.W.force, { [k]: _, ...sub } = f.sub;
+    G.W.force = { ...f, sub: plan.xi[s] === id ? sub : { ...sub, [k]: plan.xi[s] }, at: { ...f.at, [k]: id } };
   }
   const sits = (plan, s, id) => G.W.force?.step === G.W.step && G.W.force.sub?.[`${plan.id}:${s}`] === id;
   /** The limit below which this squad rests its players: its own setting, or a higher one asked for this match only. */
@@ -82,11 +90,14 @@
       else why.push({ s, p });
     });
     const free = (s, ok) => list.filter(p => ok(p) && !xi.includes(p.i) && (p.pos === 'GK') === (s === 0)).sort((a, b) => G.today(b, slots[s][0]) - G.today(a, slots[s][0]));
-    for (const w of why) {
-      const own = held(plan, w.s), day = p => G.today(p, slots[w.s][0]), men = free(w.s, p => G.ready(p) && !plan.xi.includes(p.i)), mine = men.find(p => p.i === own), inn = mine || men.filter(p => !tired(plan, p))[0];
-      if (mine) { xi[w.s] = mine.i; w.inn = mine; w.own = true; continue; }
+    for (const w of why) { // first those who keep their place, so that nobody else is given it or them
+      const own = held(plan, w.s), mine = own !== undefined && free(w.s, p => p.i === own && G.ready(p))[0];
+      if (mine) { xi[w.s] = own; w.own = true; if (mine === w.p) w.stay = true; else w.inn = mine; }
+    }
+    for (const w of why.filter(q => !q.own)) {
+      const day = p => G.today(p, slots[w.s][0]), inn = free(w.s, p => G.ready(p) && !plan.xi.includes(p.i) && !tired(plan, p))[0];
       // A tired player still plays when nobody near his level is fresh.
-      if (G.ready(w.p) && (!inn || day(inn) < day(w.p) - 9)) { xi[w.s] = w.p.i; w.stay = true; } else if (inn) { xi[w.s] = inn.i; w.inn = inn; }
+      if (G.ready(w.p) && !xi.includes(w.p.i) && (!inn || day(inn) < day(w.p) - 9)) { xi[w.s] = w.p.i; w.stay = true; } else if (inn) { xi[w.s] = inn.i; w.inn = inn; }
     }
     for (let s = 0; s < 11; s++) if (xi[s] < 0) { const p = free(s, G.ready)[0] || list.find(q => !xi.includes(q.i) && G.ready(q)) || list.find(q => !xi.includes(q.i)); if (p) xi[s] = p.i; }
     // Better a tired good player than a fresh one far below him: stand-ins only, never a man the manager chose.
@@ -101,12 +112,14 @@
   /** Returns the men who lost their place in the squad although they were not on the pitch.
    *  Take over a hand-made change: only the places that changed are written, so an injured player keeps his. */
   function edit(xi) {
-    const plan = active(), before = [...plan.xi], old = lineup(plan).xi, ids = new Set();
-    plan.xi = plan.xi.map((id, s) => xi[s] !== old[s] ? xi[s] : id);
-    xi.forEach((id, s) => { if (id !== old[s]) ids.add(s); });
-    plan.xi = plan.xi.map((id, s) => !ids.has(s) && plan.xi.some((q, r) => q === id && r !== s && ids.has(r)) ? xi[s] : id);
-    const W = G.W, now = xi.filter((id, s) => id !== old[s]);
-    W.force = { ...(W.force?.step === W.step ? { at: W.force.at, rest: W.force.rest, sub: Object.fromEntries(Object.entries(W.force.sub || {}).filter(([k]) => ![...ids].some(s => k === `${plan.id}:${s}`))) } : {}), step: W.step, ids: [...new Set([...(W.force?.step === W.step ? W.force.ids : []), ...now])] };
+    const W = G.W, plan = active(), before = [...plan.xi], old = lineup(plan).xi, moved = new Set(xi.map((id, s) => id !== old[s] ? s : -1).filter(s => s >= 0)), chosen = [...moved].map(s => xi[s]);
+    plan.xi = plan.xi.map((id, s) => moved.has(s) ? xi[s] : id);
+    // A man has one place in a squad. Whose own place was elsewhere leaves it to the one who stands there now, and that one may leave a place too.
+    const twice = () => plan.xi.findIndex((id, s) => !moved.has(s) && [...moved].some(r => plan.xi[r] === id));
+    for (let s = twice(); s >= 0; s = twice()) { plan.xi[s] = xi[s]; moved.add(s); }
+    const f = W.force?.step === W.step ? W.force : { step: W.step, ids: [] };
+    W.force = { ...f, ids: [...new Set([...f.ids, ...chosen])] };
+    hold(plan, xi);
     lineup(plan);
     // Injured, banned or tired men who have lost their place for good.
     return before.filter(id => id >= 0 && !plan.xi.includes(id) && !xi.includes(id) && !old.includes(id)).map(G.player).filter(p => p && p.c === W.me);

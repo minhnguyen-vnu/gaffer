@@ -326,6 +326,7 @@
     if (men.length > start) news.push(`So many players have left that ${men.length - start === 1 ? 'one more boy comes' : `${men.length - start} more boys come`} up from the academy. Find some new men soon.`);
     for (const c of W.clubs) { const left = c.budget; G.setupClubSeason(c, left); }
     for (const c of W.clubs) if (c.id !== me || fresh) for (const p of [...G.squad(c.id)].filter(q => q.pos !== 'GK').sort((a, b) => a.o - b.o).slice(0, Math.max(0, G.squad(c.id).length - 30))) { const to = pick(W.clubs.filter(q => q.id !== me && q.rep < c.rep && G.squad(q.id).length < 28)); if (to) G.move(p, to.id); }
+    G.Club.keepers(); // nobody spends July without a goalkeeper
     startSeason();
     G.Days.season(false); // from the first of July
     return news;

@@ -121,7 +121,7 @@
 
   // ---------- decisions ----------
   const mine = () => G.squad(G.W.me);
-  const mood = d => mine().forEach(p => { p.mor = clamp(p.mor + d, 10, 100); });
+  const mood = (d, who = () => true) => mine().filter(who).forEach(p => { p.mor = clamp(p.mor + d, 10, 100); });
   const board = d => { G.W.conf = clamp(G.W.conf + d, 0, 100); };
   const cash = k => { const c = G.club(G.W.me); c.budget = Math.max(0, c.budget + k); };
   const scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
@@ -146,7 +146,7 @@
     academy: { t: 'Academy proposal', b: () => `The academy director asks for ${money(scale())} to scout one special teenager.`,
       o: [['Back the academy', () => { if (G.club(G.W.me).budget < scale()) return 'The money is not there right now.'; cash(-scale()); const p = S.academy(G.club(G.W.me)); p.pot = Math.min(94, Math.max(p.pot, 82) + Math.floor(rnd(6))); return `${p.n} (17, ${p.pos}) joins. The coaches think he could become very good.`; }], ['Not this year', () => 'He understands. Maybe next season.']] },
     grass: { t: 'The groundsman', b: () => 'The pitch is wearing out. He can cut it long and heavy, or short and fast for the next weeks.',
-      o: [['Short and fast', () => { mine().filter(p => p.a[2] > 78).forEach(p => { p.mor += 6; }); return 'Your passers love it.'; }], ['Long and heavy', () => { mine().filter(p => p.a[6] > 78).forEach(p => { p.mor += 6; }); return 'Your strong players love it.'; }]] },
+      o: [['Short and fast', () => { mood(6, p => p.a[2] > 78); return 'Your passers love it.'; }], ['Long and heavy', () => { mood(6, p => p.a[6] > 78); return 'Your strong players love it.'; }]] },
   };
   /** Something unexpected, with the given chance. */
   function decide(chance = .34) {

@@ -54,8 +54,8 @@
   const options = (cur, extra = []) => [...extra, ...G.W.plans.map(p => [p.id, p.n])].map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('');
   /** Who plays instead of somebody, on the squad page. */
   function standIns() {
-    const out = Q.lineup(Q.active()).why.map(w => `${esc(last(w.inn))} for ${esc(last(w.p))} (${w.p.inj ? 'injured' : w.p.ban ? 'banned' : 'tired'})`);
-    return out.length ? `<p class="hintline"><b>Standing in for this match:</b> ${out.join(', ')}. The others come back by themselves.</p>` : '';
+    const out = Q.lineup(Q.active()).why.map(w => `<span>${esc(last(w.inn))} plays for ${esc(last(w.p))} (${w.p.inj ? 'injured' : w.p.ban ? 'banned' : 'tired'})</span>`);
+    return out.length ? `<p class="hintline"><b>Standing in for this match:</b> ${out.join(', ')}. <span>The others come back by themselves.</span></p>` : '';
   }
   const pick = () => G.W.plans.length > 1 ? `<label for="gf-plan" class="pick"><span>Squad</span><select id="gf-plan" data-in="plan">${options(Q.active().id)}</select></label>` : '';
   function bar() {
