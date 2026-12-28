@@ -77,7 +77,7 @@ class Browser {
     const B = this, listeners = [], tab = { closed: false, takes: 0, overs: 0, changes: 0, wrong: [] };
     const gone = new Promise(ok => { tab.gone = ok; }), alive = f => (...a) => { if (!tab.closed) return f(...a); };
     const page = { visibilityState: 'visible' }, ctx = Object.assign(vm.createContext(vm.constants.DONT_CONTEXTIFY), { // with an object of our own instead, every global of the game would be many times slower
-      console, structuredClone, Blob, AbortController, AbortSignal, URL, URLSearchParams, Headers,
+      console, structuredClone, Blob, TextEncoder, TextDecoder, AbortController, AbortSignal, URL, URLSearchParams, Headers,
       Response: class { constructor(b) { this.r = new Response(b); } arrayBuffer() { return track(this.r.arrayBuffer()); } blob() { return track(this.r.blob()); } },
       ...(B.gzip && { CompressionStream }),
       location: { protocol: B.protocol, href: `${B.protocol}//here/`, origin: `${B.protocol}//here` },
