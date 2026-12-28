@@ -56,8 +56,8 @@
     if ((W.told || 0) < EDITION) return `<div class="msg"><b>New in the game</b><ul class="fresh">${NEWS.map(([t, d]) => `<li><b>${t}.</b> ${d}</li>`).join('')}</ul><button class="btn" data-do="toldnew">Got it</button></div>`;
     return '';
   }
-  /** Before the very first kick-off: what can be done while the ball is rolling. */
-  const coach = () => `<div class="panel"><h3>Your first match</h3><p>You can lead your team while it plays:</p><ul class="fresh"><li><b>Slide "Possession"</b> to keep the ball or to go for goal.</li><li><b>Tap a player</b> on the pitch to see how tired he is, or to replace him.</li><li><b>Press "Formation and subs"</b> to stop the match and drag your players around.</li></ul><p>Nothing you press can break anything.</p><button class="btn" data-do="lvplay">Kick off</button></div>`;
+  /** Before the very first kick-off: the button below the pitch, and one hint. */
+  const coach = () => '<button class="go wide" data-do="lvplay">Kick off</button><p class="fine">Tap a player on the pitch to see how tired he is. Nothing you press can break anything.</p>';
 
   Object.assign(actions, {
     help,

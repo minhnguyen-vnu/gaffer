@@ -38,7 +38,7 @@
     U.state.live = true;
     draw();
     G.Touch.start();
-    if (G.Guide.fresh()) { L.run = false; buttons(); $('lv-p').innerHTML = G.Guide.coach(); $('lv-p').querySelector('.btn').scrollIntoView({ block: 'center' }); }
+    if (G.Guide.fresh()) { L.wait = true; L.run = false; buttons(); } // the first match begins when the manager says so
     feed([{ m: 0, t: 'ko', i: -1, text: `${m.label} at ${m.opts.neutral ? 'a neutral ground' : X.h.c.ground}. We are under way.` }]);
   }
   const whistle = n => { for (let i = 0; i < n; i++) G.Sound.tone({ f: 2300, to: 2200, t: .22, type: 'square', v: .05, at: i * .28 }); };
@@ -89,6 +89,7 @@
     $('lv-o').innerHTML = `<span class="pic">${U.portrait(who.p, { c1: L.kits[who.i], c2: L.kits[who.i] })}</span><span><b>${esc(who.p.n)}</b> ${line}</span>`;
   }
   function buttons() {
+    if (L.wait) { $('lv-b').innerHTML = G.Guide.coach(); return; }
     const spot = L.shoot || L.half === 'pk'; // for the penalties there is nothing left to change
     $('lv-t').hidden = spot || L.done;
     $('lv-b').innerHTML = L.X.done && !L.P.busy ? '' : `${L.half ? '' : `<button class="btn" data-do="lvpause" aria-pressed="${!L.run}">${L.run ? 'Pause' : 'Play on'}</button>`}${SPEEDS.map(([n], i) => `<button class="btn" data-do="lvspeed:${i}" aria-pressed="${i === speed}">${n}</button>`).join('')}${spot ? '' : '<button class="btn" data-do="lvchange">Formation and subs</button>'}<button class="btn" data-do="lvskip">Skip to the end</button>${L.film ? '<button class="btn" data-do="lvlive">Back to the match</button>' : L.clips?.length ? `<button class="btn" data-do="lvagain:${L.clips.length - 1}">See the goal again</button>` : ''}<button class="btn" data-do="lvhelp" aria-label="Help for the match">?</button>`;
@@ -155,10 +156,10 @@
     lvagain(i) { if (L && G.Replay.play(L, +i) && !L.done) buttons(); },
     lvlive() { if (!L) return; G.Replay.stop(L); if (!L.done) buttons(); },
     lvhelp() { if (!L) return; if (L.film) actions.lvlive(); if (L.run) actions.lvpause(); actions.help('live'); },
-    lvpause() { if (L.half || L.done) return; if (L.film) return actions.lvlive(); L.run = !L.run; if (L.run) $('lv-p').innerHTML = ''; buttons(); },
+    lvpause() { if (L.half || L.done) return; if (L.wait) return actions.lvplay(); if (L.film) return actions.lvlive(); L.run = !L.run; if (L.run) $('lv-p').innerHTML = ''; buttons(); },
     lvspeed(i) { speed = +i; buttons(); },
     lvchange() { if (L.done || L.X.done || L.half === 'pk') return; L.film = null; U.state.sel = null; L.run = false; L.was = null; buttons(); changes(); },
-    lvplay() { L.film = null; U.state.sel = null; $('lv-p').innerHTML = ''; if (L.half) return G.Breaks.show(); L.run = true; buttons(); },
+    lvplay() { L.wait = false; L.film = null; U.state.sel = null; $('lv-p').innerHTML = ''; if (L.half) return G.Breaks.show(); L.run = true; buttons(); },
     lvset(v) { const [k, x] = v.split(':'); adjust(() => L.X.retune({ [k]: ['m', 'l', 'k', 'p'].includes(k) ? +x : x })); },
     lvplan(id) { const p = G.W.plans.find(q => q.id === +id); if (p) adjust(() => { L.X.reshape(T.clean(p.tac)); L.plan = p.id; }); },
     lvform(f) { if (!f || !Object.hasOwn(G.FORMATIONS, f)) return; adjust(() => { L.X.reshape(T.clean({ ...mySide().tac, f, slots: null })); L.plan = null; }); },
@@ -167,7 +168,7 @@
     lvtalk(i) { const [, k] = L.lines[+i]; if (!L.half) return; L.X.talk(Math.random() < .72 ? k : 2 - k); $('lv-p').innerHTML = ''; G.Breaks.resume(L); buttons(); },
     lvskip() {
       if (L.done) return;
-      G.Replay.flush(L); L.film = null; L.half = false; L.quiet = true; L.stop = false; $('lv-p').innerHTML = '';
+      G.Replay.flush(L); L.wait = false; L.film = null; L.half = false; L.quiet = true; L.stop = false; $('lv-p').innerHTML = '';
       L.P.cut(); (L.P.left || []).forEach(seen); L.P.left = null;
       L.X.assist();
       while (!L.X.done) L.X.step().forEach(seen);
