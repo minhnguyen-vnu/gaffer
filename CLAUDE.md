@@ -20,7 +20,7 @@ The owner plays from this folder while it is being changed.
 - The career is in localStorage under `arcade.gaffer.save`. The `arcade.` prefix is historical: never rename a key.
 - Only add fields to the saved world. Old careers lack them, so every reader needs a fallback. Never rename or reuse a field.
 - `gaffer/save.js` checks everything that comes from a file. New fields need a check there (or in their own `clean`, see `annals.js`).
-- Work in a copy of the folder, test, have the change reviewed, put a backup next to the project, then replace the files: new files first, `index.html` last.
+- Work on a branch in a git worktree, not in this folder. Test, have the change reviewed, open a pull request, and bring this folder up to date after the merge. No backup folders: git has every version.
 
 ## How the code is laid out
 
