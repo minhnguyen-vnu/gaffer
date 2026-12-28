@@ -5,7 +5,7 @@
   const show = v => v ?? NONE, mark = (sum, m) => m && sum !== null ? (sum / m).toFixed(2) : NONE;
   const label = (s, to = s) => to > s ? `${S.seasonName(s)} – ${S.seasonName(to)}` : S.seasonName(s);
   /** The name of a competition as the manager's club plays it this season. */
-  const compName = k => { const W = G.W, lg = G.club(W.me).lg; return k === 'L' ? LEAGUES[lg]?.name || 'League' : k === 'C' ? LEAGUES[lg]?.cup || 'Cup' : S.EU[W.eu.uel?.teams.includes(W.me) ? 'uel' : 'ucl']; };
+  const compName = k => { const W = G.W, lg = G.club(W.me).lg; return k === 'L' ? LEAGUES[lg]?.name || 'League' : k === 'C' ? LEAGUES[G.club(W.me).ctry]?.cup || 'Cup' : S.EU[W.eu.uel?.teams.includes(W.me) ? 'uel' : 'ucl']; };
 
   // ---------- one player ----------
   /** `season` may be empty: then the words take the place of both columns. */

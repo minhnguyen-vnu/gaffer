@@ -82,7 +82,13 @@
   function cupsSound(w) {
     const list = Array.isArray, club = i => Number.isInteger(i) && !!w.clubs[i], ties = l => list(l) && l.length > 0 && l.every(t => t && club(t.a) && club(t.b) && (t.w == null || t.w === t.a || t.w === t.b));
     const europe = E => E && list(E.teams) && E.teams.length > 0 && E.teams.every(club) && E.tab && E.teams.every(i => E.tab[i]) && list(E.ko) && E.ko.every(k => ties(k?.ties));
-    return europe(w.eu.ucl) && europe(w.eu.uel) && Object.keys(G.LEAGUES).every(k => { const C = w.cup[k]; return C && list(C.alive) && C.alive.every(club) && list(C.rounds) && C.rounds.every(ties); });
+    return europe(w.eu.ucl) && europe(w.eu.uel) && G.leagues(w).filter(k => G.LEAGUES[k].cup).every(k => { const C = w.cup[k]; return C && list(C.alive) && C.alive.every(club) && list(C.rounds) && C.rounds.every((r, i) => ties(r) || (!i && list(r) && !r.length)); });
+  }
+  /** The leagues of a career: known ones, the first five always among them, each with its clubs, fixtures and table. */
+  function leaguesSound(w) {
+    const list = Array.isArray, all = G.leagues(w), has = o => k => Object.hasOwn(o, k);
+    if (!list(all) || new Set(all).size !== all.length || !all.every(has(G.LEAGUES)) || !G.FIRST_LEAGUES.every(k => all.includes(k))) return false;
+    return Object.keys(w.lg).every(k => all.includes(k)) && all.every(k => { const L = w.lg[k]; return L && list(L.teams) && L.teams.length > 1 && L.teams.every(i => w.clubs[i] && L.tab?.[i]) && list(L.rounds) && G.Season.ROUNDS.includes(L.rounds.length) && L.rounds.every(r => list(r) && r.every(f => list(f) && w.clubs[f[0]] && w.clubs[f[1]])); });
   }
   /** Small things in a career that a damaged or edited file can spoil: what is not known is left out. */
   function neat(w) {
@@ -100,8 +106,9 @@
     const n = w.clubs.length;
     if (!w.clubs[w.me] || !w.cal[w.step] || !w.lg || !w.cup || !w.eu || !w.target || !num(w.season) || !['news', 'inbox', 'history', 'shortlist', 'trophies'].every(k => list(w[k]))) bad('That save is damaged and cannot be opened.');
     if (!w.clubs.every((c, i) => c.id === i && typeof c.n === 'string' && num(c.budget) && c.tac)) bad('That save is damaged and cannot be opened.');
+    w.players = w.players.map(full);
     if (!w.players.every(p => num(p.i) && typeof p.n === 'string' && num(p.age) && num(p.v) && num(p.c) && p.c < n && list(p.a) && p.a.length === 8 && p.a.every(num) && list(p.st) && G.POS.includes(p.pos))) bad('That save is damaged and cannot be opened.');
-    if (!cupsSound(w)) bad('That save is damaged and cannot be opened.');
+    if (!leaguesSound(w) || !cupsSound(w)) bad('That save is damaged and cannot be opened.');
     for (const c of w.clubs) c.tac = G.Tactics.clean(c.tac);
     neat(w);
     G.Annals.clean(w);
@@ -127,8 +134,13 @@
   }
 
   // ---------- the career in this browser ----------
+  // What is true of most players is not written down, and fractions keep two places: ten thousand players have to fit into the 5 MB of a browser.
+  const USUAL = { lp: -1, paid: 0, free: 0, listed: 0, inj: 0, ban: 0, y: 0, est: 0, foot: 'right' };
+  const lean = p => { const o = {}; for (const k in p) if (p[k] !== USUAL[k]) o[k] = p[k]; return o; };
+  const full = p => ({ ...p, ...Object.fromEntries(Object.entries(USUAL).filter(([k]) => p?.[k] === undefined)) });
+  const short = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v;
   /** Text with every non-Latin letter escaped: Safari counts such text at half the size. */
-  const pack = w => { const { byId, ...rest } = w; return JSON.stringify(rest).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); };
+  const pack = w => { const { byId, ...rest } = w; return JSON.stringify({ ...rest, players: w.players.map(lean) }, short).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); };
   const raw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   const stamp = () => { try { return +localStorage.getItem(AT) || 0; } catch { return 0; } };
   /** The newest text of the career: from memory when it could not be stored. */
