@@ -1,13 +1,13 @@
-// npm run test:all: every test there is, with one MySQL. The parts run at the same time, except the longest one with its many browsers: beside it the others would get too slow. What each says comes in one piece when it is over, and a table at the end.
+// npm run test:all: every test there is, with one MySQL. They run in three groups, one after the other, because test 127 measures how long the server is held up: with five parts beside each other it was the computer that held it up. What each says comes in one piece when it is over, and a table at the end.
 const path = require('path'), { SERVER, run, start, kill, isStopped } = require('./run');
 const TESTS = path.join(SERVER, '../tests'), MINUTES = 10; // the longest one part may take
-const PARTS = [
-  { name: 'server, database and sync', cwd: SERVER, args: ['--test', '--test-reporter=spec', 'test/*.test.js'], needs: ['database'] },
-  { name: 'rules of the game', cwd: TESTS, args: ['logic.js'], needs: [] },
-  { name: 'leagues, a new career', cwd: TESTS, args: ['leagues.js', 'new'], needs: [] },
-  { name: 'leagues, an older career', cwd: TESTS, args: ['leagues.js', 'old'], needs: [] },
-  { name: 'pages in a browser', cwd: TESTS, args: ['pages.js'], needs: ['webkit'] },
-  { name: 'accounts in browsers', cwd: TESTS, args: ['login.js'], needs: ['database', 'webkit', 'chromium'], last: true },
+const PARTS = [ // in the order of their groups
+  { group: 0, name: 'server, database and sync', cwd: SERVER, args: ['--test', '--test-reporter=spec', 'test/*.test.js'], needs: ['database'] },
+  { group: 0, name: 'rules of the game', cwd: TESTS, args: ['logic.js'], needs: [] },
+  { group: 1, name: 'pages in a browser', cwd: TESTS, args: ['pages.js'], needs: ['webkit'] },
+  { group: 1, name: 'leagues, a new career', cwd: TESTS, args: ['leagues.js', 'new'], needs: [] },
+  { group: 1, name: 'leagues, an older career', cwd: TESTS, args: ['leagues.js', 'old'], needs: [] },
+  { group: 2, name: 'accounts in browsers', cwd: TESTS, args: ['login.js'], needs: ['database', 'webkit', 'chromium'] },
 ];
 const say = text => process.stdout.write(`${text}\n`), line = (word, seconds, name) => `${word.padEnd(8)}${seconds.padStart(6)}  ${name}`;
 
@@ -21,8 +21,8 @@ run(async ({ env, database }) => {
   const ready = { database: database(), webkit: browser('webkit', env), chromium: browser('chromium', env) };
   for (const r of Object.values(ready)) r.catch(() => {}); // the parts that need it hear of it
   say(`${PARTS.length} parts. Each shows what it said when it is over.`);
-  const first = [], one = async ({ name, cwd, args, needs, last }) => {
-    if (last) await Promise.all(first);
+  const begun = [], one = async ({ group, name, cwd, args, needs }) => {
+    await Promise.all(begun.filter(x => x.group < group).map(x => x.over));
     let word = 'not run', said, from = Date.now();
     try {
       const more = await Promise.all(needs.map(n => ready[n]));
@@ -37,7 +37,7 @@ run(async ({ env, database }) => {
     if (!isStopped()) say(`\n========== ${name}: ${word} ==========\n${said}`);
     return { name, word, seconds: word === 'not run' ? '' : seconds };
   };
-  const table = await Promise.all(PARTS.map(part => { const p = one(part); if (!part.last) first.push(p); return p; }));
+  const table = await Promise.all(PARTS.map(part => { const over = one(part); begun.push({ group: part.group, over }); return over; }));
   if (isStopped()) { say('\nStopped before the end.'); return 1; }
   say(`\n${table.map(t => line(t.word, t.seconds, t.name)).join('\n')}`);
   return table.every(t => t.word === 'passed') ? 0 : 1;
