@@ -19,6 +19,11 @@
     // They are a year younger here, because everybody has his birthday in a moment. Men on loan stay for good: their season is over.
     W.players = [...W.players, ...men.map((p, k) => ({ ...p, i: next + k, dob: later(p.dob, years), age: p.age - 1, ct: Math.max(p.ct + years, W.season), lp: -1, ls: null }))];
     W.leagues = all();
+    // A reserve side only plays in the second division while its first team is in the first. If not, a club that waits plays in its place.
+    for (const c of W.clubs) if (c.own !== undefined && c.tier === 2 && W.clubs[c.own].tier !== 1) {
+      const other = W.clubs.find(q => q.ctry === c.ctry && q.tier === 3 && q.own === undefined);
+      if (other) { Object.assign(other, { tier: 2, lg: c.lg }); Object.assign(c, { tier: 3, lg: null }); }
+    }
     G.link();
     for (const c of W.clubs.slice(old)) { G.setupClub(c); for (const p of G.squad(c.id)) p.w = G.wageFor(p, c); }
     return 'The football world has grown: second divisions, Portugal, the Netherlands, Belgium, Turkey and the V.League are played now.';

@@ -26,9 +26,11 @@
     U.root.scrollTop = 0;
   }
   /** The final table. Nothing to open here: the season is over and not yet saved. */
-  const table = () => { const lg = Object.keys(G.W.lg).find(k => G.W.lg[k].teams.includes(G.W.me)); return G.Pages.leagueTable(lg).replace(/ data-do="[^"]*"/g, ''); };
+  const table = () => { const lg = Object.keys(G.W.lg).find(k => G.W.lg[k].teams.includes(G.W.me)); return G.Pages.leagueTable(lg).replace(/ (data-do|tabindex)="[^"]*"/g, ''); };
+  let offers = {}; // looking away and back does not bring other clubs
   function jobs() {
-    const c = G.club(G.W.me), list = M.vacancies(), choice = G.W.closed && G.W.history[0] && verdict(G.W.history[0]).buttons[0][0] !== 'jobless'; // he may still think again
+    const key = [G.W.me, G.W.season, G.W.step].join(); if (offers.key !== key || offers.w !== G.W) offers = { key, w: G.W, list: M.vacancies() };
+    const c = G.club(G.W.me), { list } = offers, choice = G.W.closed && G.W.history[0] && verdict(G.W.history[0]).buttons[0][0] !== 'jobless'; // he may still think again
     U.root.innerHTML = `<div class="hero"><div><h1>${choice ? 'Look for a new club' : 'You are out of a job'}</h1><p>${choice ? 'These clubs want to talk to you.' : `${esc(c.n)} have thanked you for your work. These clubs want to talk to you.`}</p></div></div><main class="front"><section class="panel"><div class="clubs">${list.map(id => { const q = G.club(id); return `<button data-do="job:${id}">${crest(q, 36)}<span><b>${esc(q.n)}</b><small>${LEAGUES[q.lg].name}</small></span><i>${Math.round(q.rep)}</i></button>`; }).join('')}</div></section><div class="panel btns">${choice ? `<button class="btn alt" data-do="ended">Stay with ${esc(U.shortName(c))}</button>` : ''}<button class="btn alt" data-do="choose">Start a new career instead</button></div></main>`;
     U.root.scrollTop = 0;
   }

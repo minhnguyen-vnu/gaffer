@@ -100,6 +100,15 @@ if (what !== 'new') {
     let refused = false; try { G.Save.read(JSON.stringify(q)); } catch { refused = true; }
     check(refused, `refused: ${name}`);
   }
+  // the first team of a reserve side goes down in the summer that brings the second divisions
+  for (const name of ['Real Sociedad', 'Celta Vigo']) {
+    const c = G.W.clubs.find(q => q.n === name);
+    while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
+    G.W.lg.ESP.tab[c.id].pts = -99; S.closeSeason(); S.rollover();
+    const side = G.W.clubs.find(q => q.own === c.id);
+    check(G.club(c.id).lg === 'ESP2' && side.lg === null && sizes().ESP2 === SIZES.ESP2, `${name} go down when the world grows: ${side.n} are not in the same division`);
+    G.W = G.Save.read(text);
+  }
   check(G.leagues().length === 5 && Object.keys(G.W.lg).length === 5 && G.W.clubs.length === OLD_CLUBS, 'it goes on with its five leagues');
   const mine = G.squad(G.W.me).map(p => p.i), money = G.club(G.W.me).budget;
   check(mine.length > FEWEST && money > 0, 'with its squad and its money');

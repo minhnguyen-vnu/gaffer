@@ -92,7 +92,7 @@
     const p = preview(), a = p && advice(p), tired = legs(), win = v => `${Math.round(v * 100)}%`;
     if (!p) return '';
     const row = (t, more, act, word) => `<div class="row"><span>${t}${more ? `<small>${more}</small>` : ''}</span>${act ? `<button class="btn alt" data-do="${act}">${word}</button>` : ''}</div>`;
-    const out = Q.lineup(Q.active()).why.map(w => `${esc(last(w.inn))} plays for ${esc(last(w.p))} (${w.p.inj ? 'injured' : w.p.ban ? 'banned' : 'resting'})`).slice(0, 2).join(', ');
+    const out = Q.lineup(Q.active()).why.map(w => `<span>${esc(last(w.inn))} plays for ${esc(last(w.p))} (${w.p.inj ? 'injured' : w.p.ban ? 'banned' : 'resting'})</span>`).slice(0, 2).join(', ');
     const todo = [tired && `${tired} of your players are tired`, a && `Win ${win(a.odds[0])} instead of ${win(p.odds[0])}`].filter(Boolean);
     const line = G.Guide.fresh() ? row('Your assistant has prepared the team', '', 'tab:squad', 'See it') : todo.length ? row(todo[0], todo[1] || (tired ? '' : 'Your assistant knows better tactics'), 'ready', 'Prepare my team') : row('Your team is ready', out);
     return `${oddsBar(p.odds)}${line}`;

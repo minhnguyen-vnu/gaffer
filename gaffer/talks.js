@@ -50,6 +50,7 @@
     if (t.stage === 'club' && G.Stance.closed(p)) return playerSheet(id);
     st().talk = { i: p.i, cash: Math.min(t.ask || 0, Math.max(0, G.club(G.W.me).budget)), swap: [], wage: t.wage || 0, years: t.years || 4, role: t.role ?? 2, bonus: t.bonus || 0 };
     table();
+    G.soon(); // he has named his price, and it stays the same after a refresh
   }
   function table() {
     const k = st().talk, p = G.player(k.i), t = D.open(p), club = t.stage === 'club';

@@ -1,5 +1,6 @@
 // Vietnamese, part 6: the new look of December 2026. English on the left, as the game writes it. See js/lang.js for the gaps {}.
 Lang.add('vi', {
+  "{} plays for {} ({})": "{} đá thay {} ({})",
   // the front pages
   "Real clubs and players of the 2026/27 season.": "CLB và cầu thủ thật của mùa 2026/27.",
   "Find a club": "Tìm CLB",
