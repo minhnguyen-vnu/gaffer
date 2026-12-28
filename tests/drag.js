@@ -31,8 +31,12 @@ const middle = async (page, q) => {
 const grass = async (page, x, y) => { const b = await page.locator('.pitch').boundingBox(); return [b.x + b.width * x / 100, b.y + b.height * (97 - y * .97) / 100]; };
 /** Until everybody has walked to his place. */
 const calm = page => page.waitForFunction(() => !document.querySelector('.ghost') && !document.querySelector('.gf').getAnimations({ subtree: true }).some(a => a.playState === 'running'));
-/** Holds a man and moves him, without letting go. */
-async function hold(page, from, to) { const [x, y] = await middle(page, from); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 12, y - 8, { steps: 2 }); await page.mouse.move(...to, { steps: 6 }); await page.waitForTimeout(60); }
+/** Holds a man and moves him, without letting go. The board answers with the next picture, and on a computer without a graphics card that takes a while: so it waits until he is drawn there. */
+async function hold(page, from, to) {
+  const [x, y] = await middle(page, from);
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 12, y - 8, { steps: 2 }); await page.mouse.move(...to, { steps: 6 });
+  await page.waitForFunction(([u, v]) => { const [a, b] = document.querySelector('.ghost')?.style.transform.match(/-?[\d.]+/g) || []; return Math.abs(a - u) < 2 && Math.abs(b - v) < 2; }, to);
+}
 const drop = async page => { await page.mouse.up(); await calm(page); };
 /** What the bar promises: the last percentage in it. */
 const promise = page => page.evaluate(() => { const t = document.querySelector('#gf-duel .win b')?.textContent || '', n = t.match(/\d+(?=%)/g); return n ? +n.at(-1) : null; });
