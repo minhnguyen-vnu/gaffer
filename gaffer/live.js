@@ -27,7 +27,7 @@
     G.Club.keepers();
     const W = G.W, kept = G.Halted.find(m), X = G.Match.create(G.club(m.h), G.club(m.a), m.opts, kept?.X);
     G.Pitch.forget();
-    L = { m, X, run: true, kits: U.kits(X.h.c, X.a.c), half: false, mine: m.h === W.me ? 0 : 1, done: false, score: [0, 0], skim: 0, on: null, quiet: false, plan: W.plan };
+    L = { m, X, w: W, run: true, kits: U.kits(X.h.c, X.a.c), half: false, mine: m.h === W.me ? 0 : 1, done: false, score: [0, 0], skim: 0, on: null, quiet: false, plan: W.plan };
     L.P = G.Play.create(X, seen);
     L.P.onWhistle = n => { if (!L.quiet) whistle(n); };
     Object.assign(L.P.due, { title: 'KICK-OFF', sub: G.Breaks.way(L) });

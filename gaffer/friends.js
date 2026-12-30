@@ -37,9 +37,9 @@
       <details><summary>Look after this table</summary>${t.mine && others.length ? `<p>You have been in it longest, so you can send others away. The table gets a new code then.</p><ul class="away">${others.map(m => `<li><b translate="no">${esc(m.name)}</b><button class="btn alt" data-do="sendaway:${t.code}:${esc(m.name)}">Send away</button></li>`).join('')}</ul>` : ''}<button class="btn bad" data-do="leavetable:${t.code}">Leave this table</button></details></section>`;
   }
   function view() {
-    if (!A.user) return '<p>Make a table with your friends and compare your results. Nobody else sees it.</p><div class="foot"><button class="go" data-do="account">Sign in to take part</button></div>';
+    if (!A.user) return '<p>Make a table with your friends and compare your results. Only those who are in it see it, with the usernames of the others.</p><div class="foot"><button class="go" data-do="account">Sign in to take part</button></div>';
     if (!tables) return '<p>One moment</p>';
-    if (!tables.length) return `<p>Make a table with your friends and compare your results. Nobody else sees it.</p>${forms(true)}`;
+    if (!tables.length) return `<p>Make a table with your friends and compare your results. Only those who are in it see it, with the usernames of the others.</p>${forms(true)}`;
     return `${tables.map(one).join('')}${tables.length < MOST ? `<details><summary>Another table</summary>${forms(false)}</details>` : ''}`;
   }
   /** Asks the server and shows what it says. A mistake is told under the field it belongs to. */
@@ -80,7 +80,7 @@
     },
     refuse() { code = null; forget(); U.closeSheet(); },
     sendaway(v) { const [c, name] = v.split(':'); ask('/leave', { code: c, name }, null, `${name} is out.`); },
-    leavetable(c, el) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to leave'; return; } ask('/leave', { code: c }, null, 'You have left the table.'); },
+    leavetable(c, el) { if (U.sure(el, 'Tap again to leave')) ask('/leave', { code: c }, null, 'You have left the table.'); },
   });
   A.onChange(() => { if (!A.user) tables = null; if (code) setTimeout(offer, WAIT); }); // after the sheet for signing in has closed
   U.onClose(() => { if (code) setTimeout(offer, WAIT); });

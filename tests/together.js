@@ -57,7 +57,7 @@ async function walk(browser, [width, height], lang) {
   check(true, `${at}: whoever has more points stands first, without doing anything for it`);
   await one.click('.circle summary'); await look(one, 'looking after the table'); await one.click('.circle [data-do^=sendaway]'); await one.waitForFunction(() => document.querySelectorAll('.circle tr').length === 2);
   await one.click('.circle summary'); await one.click('.circle [data-do^=leavetable]'); await one.waitForTimeout(80); check(await one.locator('.circle').count() === 1, `${at}: one tap does not leave`);
-  await one.click('.circle [data-do^=leavetable]'); await one.waitForSelector('[data-friends=new]');
+  await one.waitForTimeout(550); await one.click('.circle [data-do^=leavetable]'); await one.waitForSelector('[data-friends=new]');
 
   // a note to us, a new password, the end of the account
   await act(one, 'close'); await act(one, 'letter'); await one.fill('.letter textarea', 'Nút này bị che mất'); await look(one, 'a note'); await one.click('.letter .go'); await closed(one);

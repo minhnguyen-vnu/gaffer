@@ -184,7 +184,7 @@
     if ((!text && !G.W) || (hurt && mine && L.at === at)) return take(T);
     if (mine && T.version > L.version && same(L, text, at) && !Save.failed && !begun && !G.W?.closed && !busy()) {
       if (Save.follows(T.w, text)) return take(T);
-      if (await Save.keep(AUTO, text)) return at === Save.when() && !busy() ? take(T) : settle(T, turns + 1); // another career altogether: whoever began it has a copy of this one, but not here
+      if (await Save.keep(AUTO, text) && (await G.Shelf?.lay(), true)) return at === Save.when() && !busy() ? take(T) : settle(T, turns + 1); // another career altogether: whoever began it has a copy of this one, but not here
     }
     return ask('two', T);
   }

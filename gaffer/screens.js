@@ -105,7 +105,7 @@
   const CREDITS = () => `<p class="credits">Unofficial fan-made game. Squads as of ${S.when(new Date(window.GafferData.asOf + 'T12:00'), { day: 'numeric', month: 'long', year: 'numeric' })} from Wikipedia (CC BY-SA 4.0). Birth dates and market values, to June 2026, from the transfermarkt-datasets project (CC0). Ratings, strengths, wages and price tags are estimates made for this game. Crests are invented. Faces are cartoons: a drawn likeness for well-known players, an invented face for the rest.</p>`;
   const PARTS = {
     sum: ['Overview', () => {
-      const W = G.W, c = G.club(W.me), l = G.squad(W.me), w = G.wages(W.me), at = W.lg[c.lg].tab[c.id].p;
+      const W = G.W, c = G.club(W.me), l = G.squad(W.me), w = G.wages(W.me) + G.Staff.wages(), at = W.lg[c.lg].tab[c.id].p;
       return `<div class="two even"><div><section class="panel"><h3>Money</h3><dl><div><dt>Transfer budget</dt><dd>${money(c.budget)}</dd></div><div><dt>Squad value</dt><dd>${money(G.sum(l, p => p.v))}</dd></div><div><dt>Players</dt><dd>${l.length} of ${M.MAX_SQUAD} at most</dd></div></dl><p>Wages: <b>${money(w)}</b> of ${money(c.wageCap)} a week</p>${meter(w / c.wageCap * 100, w > c.wageCap ? 'lo' : w > c.wageCap * .94 ? 'md' : '')}</section>
         <section class="panel"><h3>${U.trust()}</h3>${U.gauge()}<p class="fine">They want: <b>${W.target.text.toLowerCase()}</b>.${at ? ` You are ${S.ordinal(S.position(c.id))} now.` : ''} ${W.relaxed ? 'Relaxed career: only dropping out of the leagues of this game costs you the job.' : 'Wins fill this bar, defeats empty it.'}</p></section>${U.requests()}</div>
         <div>${U.aims()}${U.savePanel()}</div></div>${CREDITS()}`;
@@ -116,6 +116,7 @@
       return `<section class="panel"><h3>Contracts running out</h3><p>${l.length ? 'These players leave for nothing in June. Tap one to offer him a new contract.' : 'Everyone is signed beyond next summer.'}</p>${l.length ? `<div class="scroll"><table>${l.map(p => `<tr data-do="player:${p.i}" tabindex="0"><td>${pos(p.pos)}</td><td class="nmc">${esc(p.n)}<small>${p.age} years old</small></td><td class="n">${money(p.w)}/week</td><td class="n">${rt(p.o)}</td></tr>`).join('')}</table></div>` : ''}</section>${U.options()}${U.loans()}`;
     }],
     build: ['Buildings', () => U.facilities()],
+    staff: ['Staff', () => U.staffPage()],
     career: ['Career', () => {
       const W = G.W, k = W.career;
       return `<div class="two even"><div><section class="panel"><h3>Your career</h3><dl class="nums tight"><div><dt>Matches</dt><dd>${k.p}</dd></div><div><dt>Won</dt><dd>${k.w}</dd></div><div><dt>Drawn</dt><dd>${k.d}</dd></div><div><dt>Lost</dt><dd>${k.l}</dd></div></dl>${W.trophies.length ? `<ul class="aims">${W.trophies.map(t => `<li class="ok"><b>${esc(t[0])}</b> ${t[1]}</li>`).join('')}</ul>` : '<p>The trophy cabinet is empty. For now.</p>'}${U.awards()}</section>${U.milestones()}</div>

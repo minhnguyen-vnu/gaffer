@@ -7,7 +7,8 @@ A football manager game in the browser: real 2026/27 squads of 15 leagues (Europ
 - Play: open `index.html`. There is no build step, and only accounts need a server; it also has to work from `file://`.
 - Play with accounts (Node 22 or later, MySQL 8.0): `cd server && npm ci`, copy `.env.example` to `.env` and fill it in, `npm run setup` (makes the tables, can be run again at any time), `npm start`.
 - Every test at once, with a table at the end: `cd server && npm run test:all`. GitHub does the same on every pull request and merge (`.github/workflows/deploy.yml`). After a merge to `main` the owner presses a button there to update the server.
-- Rules without a browser (about 15 seconds each): `node tests/logic.js [seed]`, for the board `node tests/lineup.js [seed]`, and for the leagues `node tests/leagues.js new [seed]` and `node tests/leagues.js old [seed]` (a career from before the second divisions). They can run at the same time.
+- Rules without a browser (about 15 seconds each): `node tests/logic.js [seed]`, for the board `node tests/lineup.js [seed]`, for the club `node tests/club.js [seed]` (books, milestones, loans, staff, friendlies), and for the leagues `node tests/leagues.js new [seed]` and `node tests/leagues.js old [seed]` (a career from before the second divisions). They can run at the same time.
+- In a browser, without a server: `node tests/phone.js [word]` (dialogs, phones held sideways, careers side by side, search; the word picks one part), `node tests/offline.js` (without a network). With `DB_*` as for `login.js`: `node tests/together.js` (ranking, friends, notes).
 - Every page in WebKit, two phone sizes and computer, both languages: `cd tests && npm install && npx playwright install webkit && node pages.js`
 - The board with a mouse, a finger and the keyboard, in WebKit and Chromium: `cd tests && npx playwright install webkit chromium && node drag.js`
 - Accounts, saves and sync without a browser: `cd server && npm test`, or one file: `npm test -- test/saves.test.js`
@@ -29,13 +30,13 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 
 | Part | Files in `gaffer/` |
 |---|---|
-| World, saving | `world` `squads` `save` `data` `faces` |
+| World, saving | `world` `squads` `save` `shelf` (the other careers) `data` `faces` |
 | Match engine | `tactics` `referee` `match` |
 | Season and time | `season` `growth` (new leagues join an older career) `cups` `days` `moments` |
-| Transfers, club, people | `market` `stance` `deals` `club` `people` `youth` `assistant` `lineup` (what a change on the board is worth, where a man may stand) |
-| What is remembered | `honours` (records, awards), `annals` (numbers of every season) |
-| Accounts | `account` (server and sync, never touches the page) `login` (its dialogs) |
-| Pages | `ui` (shell, actions) `title` `home` `finale` (end of a season) `place` (where a refresh leads back to) `screens` `profiles` `stats` `talks` `datebook` `comps` `leaders` `guide` and others |
+| Transfers, club, people | `market` `stance` `deals` `ledger` (books, comings and goings) `club` `staff` `people` (own training, loans, the right to buy) `friendly` `youth` `assistant` `fame` (offers from other clubs) `lineup` (what a change on the board is worth, where a man may stand) |
+| What is remembered | `honours` (records, awards), `annals` (numbers of every season), `medals` (30 milestones), `halted` (a match that was cut short) |
+| Accounts | `account` (server and sync, never touches the page) `login` (its dialogs) `keeper` (password, name, leaving) `ranking` `friends` `letter` (a note to us) |
+| Pages | `ui` (shell, actions) `title` `home` `finale` (end of a season) `place` (where a refresh leads back to) `screens` `profiles` `stats` `talks` `datebook` `comps` `rounds` `leaders` `purse` `cabinet` `bench` (staff) `roster` `versus` `invite` `find` `papers` `postcard` (pictures to share) `install` `back` (the back button) `guide` and others |
 | The board with the players | `board` (draws it, compares, taps) `drag` (mouse and finger) `team` (squad page, undo) `shapes` (formations) |
 | Live match on screen | `live` `play` `setpieces` `pitch` `touchline` `replay` `breaks` |
 
@@ -43,7 +44,7 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 |---|---|
 | Starting, settings | `index` `setup` `db` (reads `.env`) `schema.sql` |
 | Requests | `app` (routes, cookie, limits, security headers) `files` (hands out the game) `limiter` `refusal` |
-| What is kept | `accounts` (names, passwords, sessions) `saves` (careers and their versions) `outline` (checks JSON) |
+| What is kept | `accounts` (names, passwords, sessions) `saves` (careers and their versions) `outline` (checks JSON) `ranking` `circles` (tables of friends) `notes` (read them with `npm run notes`) `again` (tries once more when two requests lock each other) |
 
 - `G.W` is the saved world: `season`, `step` (place in `cal`), `day`, `me` (club id), `clubs`, `players`, `log` (reports of this season), `annals` (yearbook of the manager's team).
 - A player: `st` = this season `[matches, goals, assists, sum of marks]`, `leg` = earlier clubs this season, `past` = finished seasons, `ls` = real 2025/26. `Annals.close()` must run at the start of `rollover()`, before anybody moves.
@@ -51,9 +52,19 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 - The board on the squad page and the one during a match are the same code. What differs is their desk, `G.Team.desk` and `G.LiveBoard.desk`: `men()` who stands where, `may()` why a change is not possible, `swap()`, `place()`, `chance()` the odds of winning after a change. The odds shown before a change must be the odds after it: `tests/drag.js` checks that.
 - What the manager sees on the pitch is what plays. `Squads.hold()` keeps every man in his place for this match (`W.force`), stand-ins too, so that a change moves nobody else. `tests/lineup.js` tries thousands.
 - Undo on the squad page is in memory only, 20 steps, and ends when anything else has changed the team.
+- Money of the manager's club goes only through `G.Ledger.pay()`, and whoever comes or goes is noted with `G.Ledger.moved()`: `tests/club.js` adds it up.
+- Fields that older careers lack, all checked by `clean()` of their own file: `books` `moves` (ledger), `medals`, `mates` (friendlies), `staff`, `wooed` (fame), `id`; a player: `opt` (price of the right to buy).
+- `G.plain()` makes a name findable without accents.
 - Buttons carry `data-do="name:value"` and call `U.actions[name]`; fields carry `data-in`.
 - A refresh leads back to the same page: `place.js` keeps the keys of `U.state` named in its `KEPT` in sessionStorage. A page that remembers something belongs in that list, with a string or a number.
 - `Save.pack()` leaves out what is usual (`USUAL` in `save.js`) and keeps two decimals. Everything that reads a career goes through `Save.read()`, which puts it back. A career has about 2.7 MB in the first season and 4 MB after ten; Safari stops at 5.2, and only when the text goes through `slim()`; without it at 2.6. Node and Chromium do not show that: `tests/pages.js` checks it in WebKit.
+
+## Phones, no network, several careers
+
+- `sw.js` keeps a copy of every file that `index.html` names, all or nothing. The network always comes first. A file that the page does not name belongs in its `UNNAMED`.
+- A match in progress is in localStorage under `arcade.gaffer.live` and goes on after a refresh (`halted.js`).
+- Other careers are in IndexedDB (`shelf.js`, eight at most). Only the present one is in localStorage and in the account.
+- The translation is laid over the page in a microtask: whatever is measured after drawing has to run in `queueMicrotask`.
 
 ## Leagues
 
@@ -74,14 +85,16 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 - Limits for one address (IPv6: its first 64 bits): 10 wrong passwords for a name and 50 for all names in 15 minutes, 10 new accounts an hour. For one account: 90 saves in 5 minutes, 20 sessions (the oldest go). All but the sessions are in memory, a restart forgets them.
 - A career may have 6 MB as sent, 12 MB unpacked, 100 levels and 750,000 arrays and objects; a real one has 3 MB, 8 levels and 59,000 after ten seasons. `outline.js` checks that without `JSON.parse`, which a small parcel can keep busy for seconds.
 - Behind a proxy: `TRUST_PROXY=true`, or all players share the limits of one address, and `HOST=127.0.0.1` when it runs on the same computer, or anybody can go around it and invent addresses. Without a proxy `TRUST_PROXY` stays `false`. With https: `COOKIE_SECURE=true`.
-- `files.js` hands out `index.html`, `.js` and `.css` in `gaffer/` and `.js` in `js/`, nothing else. Another kind of file has to be allowed there, another source in the security headers of `app.js`.
+- `/api/me` sends the number of the account, `id`. The link in the browser keeps it: a name can be deleted and taken by somebody else.
+- The ranking shows only who has agreed (`managers.open`); friends see each other in tables that one enters with a code (`?friends=CODE`). A new code is made when somebody is sent away.
+- `files.js` hands out `index.html`, `sw.js`, `manifest.webmanifest`, `.js` and `.css` in `gaffer/`, `.js` in `js/` and `.png` in `icons/`, nothing else. Whoever comes second gets Brotli, the first one gzip. Another kind of file has to be allowed there, another source in the security headers of `app.js`.
 - `setup` leaves tables that exist as they are. A new column needs a step of its own in `setup.js`, as `gmail` has.
 
 ## The server on AWS
 
 - The game with accounts: https://gaffer.io.vn, and the same at https://16.4.158.21 (Mumbai, `ap-south-1`). Caddy gets the certificates for both and renews them. For a browser they are two places: a career without an account is only at the one where it was played.
 - Who came in: Caddy writes every request with its address to `/var/log/caddy/access.log` on the machine (JSON, `client_ip`, UTC in `ts`), for at most 14 days. Cookies are blanked there. The setting is only in the Caddyfile on the machine, not in this repository. Node itself logs only errors, without addresses.
-- One small Ubuntu machine runs all of it: Caddy (https) → Node on `127.0.0.1:3000` → MySQL 8.0 on `127.0.0.1:3306`, database `gaffer`, tables `users`, `sessions` and `saves`. MySQL is on that machine, so the RDS page of AWS shows nothing.
+- One small Ubuntu machine runs all of it: Caddy (https) → Node on `127.0.0.1:3000` → MySQL 8.0 on `127.0.0.1:3306`, database `gaffer`, tables `users`, `sessions`, `saves`, `managers`, `notes`, `circles` and `circle_members`. MySQL is on that machine, so the RDS page of AWS shows nothing.
 - On the machine: the game in `/var/www/gaffer`, the service `gaffer`, `/usr/local/bin/gaffer-update` (newest `main`, packages, tables, restart), `/etc/caddy/Caddyfile`. The password of the database is only in `/var/www/gaffer/server/.env` there.
 - Only through the AWS CLI, profile `gaffer-free`, always with `--region ap-south-1`: other regions are blocked. There is no SSH; commands go through SSM (`aws ssm send-command`).
 - GitHub borrows the role `gaffer-deploy` and may only run the SSM document `gaffer-update`. Its secrets are `AWS_REGION`, `AWS_ROLE_ARN` and `EC2_INSTANCE_ID`.
@@ -91,7 +104,7 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 
 The code and the save are written in English. `js/lang.js` lays the translations in `js/vi-gaffer-*.js` over the page.
 
-- Every new text on screen needs an entry there (new ones in `vi-gaffer-6.js`, leagues in `vi-gaffer-5.js`): `"English": "Vietnamese"`. `{}` is a gap, `{#}` a number, `{1} {2}` change the order, `th@P` applies inside `th` only.
+- Every new text on screen needs an entry there (new ones in `vi-gaffer-7.js`, leagues in `vi-gaffer-5.js`): `"English": "Vietnamese"`. `{}` is a gap, `{#}` a number, `{1} {2}` change the order, `th@P` applies inside `th` only.
 - Use `Lang.date` and `Lang.num` for dates and numbers.
 
 ## Rules for pages

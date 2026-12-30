@@ -34,7 +34,7 @@
     const wage = Math.round(Math.max(G.wageFor(p, me), p.w * 1.08) * (gap > 0 ? 1 + gap * .03 : 1) * (1 + Math.max(0, 40 - keen) * .008));
     return { wage, keen, no: fresh ? `He has only just joined ${from.n}.` : keen < 8 ? foe ? `He would never leave ${from.n} for you.` : cl ? 'He wants to play in the Champions League.' : (gap > 4 ? 'He only wants to join a bigger club.' : 'He does not think he would play enough.') : null };
   }
-  const room = () => G.club(G.W.me).wageCap - G.wages(G.W.me);
+  const room = () => G.club(G.W.me).wageCap - G.wages(G.W.me) - G.Staff.wages();
 
   function sell(p, to, fee) {
     const W = G.W, me = G.club(W.me);

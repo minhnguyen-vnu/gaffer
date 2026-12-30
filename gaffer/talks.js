@@ -60,13 +60,15 @@
       <div class="speech" role="status">${esc(t.said)}</div><p class="mood">${t.shut ? 'Talks are over for now.' : `${club ? 'Their' : 'His'} patience ${dots(t.pat)}`}</p>${t.shut ? `<div class="foot"><button class="btn alt" data-do="player:${p.i}">Back to his page</button></div>` : `${/^Your squad is full/.test(t.said) && G.squad(G.W.me).length >= M.MAX_SQUAD ? '<p><button class="btn alt" data-do="makeroom">Choose who leaves</button></p>' : ''}${club ? clubPart(p, t, k) : playerPart(p, t, k)}`}</div>`);
     U.root.querySelector('.sheet').scrollTop = y;
   }
+  /** What the chief scout thinks, if there is one. */
+  const advice = (p, t) => { const v = G.Staff.guess(p, t.low); return v ? `<p class="hintline">Your chief scout thinks they would let him go for about ${money(Math.min(v, t.ask))}.</p>` : ''; };
   function clubPart(p, t, k) {
     const seller = G.club(p.c), me = G.club(G.W.me), step = stepFor(t.ask), top = Math.max(step, Math.min(me.budget, Math.round(t.ask * 1.25)));
     const mine = G.squad(me.id).filter(q => !k.swap.includes(q.i) && !D.refuses(q, seller)).sort((a, b) => b.o - a.o);
     return `${dial('cash', 'Money', k.cash, 0, top, step, money(k.cash))}
       <div class="swap"><b>Players in exchange</b>${k.swap.map(i => { const q = G.player(i); return `<div class="give">${pos(q.pos)} <span>${esc(q.n)} ${rt(q.o)}</span><span>worth ${money(D.swapValue(q, seller))} to them</span><button class="btn alt" data-do="unswap:${i}" aria-label="Take ${esc(q.n)} out">✕</button></div>`; }).join('')}
       ${k.swap.length < 2 ? `<label for="gf-swap" class="sr">Add one of your players</label><select id="gf-swap" data-in="addswap"><option value="">Add one of your players</option>${mine.map(q => `<option value="${q.i}">${esc(q.n)}, ${q.pos} ${q.o}, worth ${money(D.swapValue(q, seller))} to them</option>`).join('')}</select>` : ''}</div>
-      ${!k.swap.length && G.squad(me.id).length >= M.MAX_SQUAD ? `<p class="hintline">Your squad is full: ${G.squad(me.id).length} players, and ${M.MAX_SQUAD} is the most. Add one of your players above, or make room first.</p>` : ''}${scale(p, t, k)}
+      ${!k.swap.length && G.squad(me.id).length >= M.MAX_SQUAD ? `<p class="hintline">Your squad is full: ${G.squad(me.id).length} players, and ${M.MAX_SQUAD} is the most. Add one of your players above, or make room first.</p>` : ''}${advice(p, t)}${scale(p, t, k)}
       <p class="fine">You have ${money(me.budget)} to spend.</p><button class="link" data-do="wishlist">Who would they like?</button><div id="gf-wish"></div><div class="foot"><button class="go" data-do="makeoffer">Make the offer</button><button class="btn alt" data-do="halfway">Meet halfway</button><button class="btn alt" data-do="player:${p.i}">Walk away</button></div>`;
   }
   const scale = (p, t, k) => { const v = D.offerValue(p, k); return `<div class="total" id="gf-total"><span>Your offer is worth <b>${money(v)}</b></span><span>They want ${money(t.ask)}</span><span class="meter"><i class="${v >= t.ask ? '' : v >= t.ask * .85 ? 'md' : 'lo'}" style="width:${clamp(v / t.ask * 100, 0, 100)}%"></i></span></div>`; };

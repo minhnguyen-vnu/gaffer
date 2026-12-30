@@ -38,7 +38,8 @@
   }
   /** The other careers of this browser. */
   async function listShelf() {
-    const all = await G.Shelf.list(), box = document.getElementById('gf-shelf'), { clubs } = G.W || pool();
+    const all = await G.Shelf.list().catch(() => []), box = document.getElementById('gf-shelf'), { clubs } = G.W || pool();
+    if (G.W && all.length < G.Shelf.MOST) G.Halted.tidy(all.map(m => m.id));
     if (!box || !box.isConnected) return;
     box.innerHTML = all.length ? `<section class="panel shelf"><h3>Your other careers</h3>${all.map(m => `<div class="row">${clubs[m.c] ? crest(clubs[m.c], 36) : ''}<span><b>${esc(m.n)}</b><small>${S.seasonName(m.s)}, ${U.many(m.p, 'match', 'matches')}${m.t ? `, ${U.many(m.t, 'trophy', 'trophies')}` : ''}</small></span><button class="btn alt" data-do="takeup:${m.k}">Play</button><button class="btn alt bin" data-do="throwaway:${m.k}" aria-label="Delete ${esc(m.n)}">${BIN}</button></div>`).join('')}<p class="fine">They are only in this browser. ${G.Account.user ? 'Your account keeps the one you play.' : ''}</p></section>` : '';
   }
@@ -49,6 +50,9 @@
     U.toast(FULL);
     return false;
   }
+  /** One change of careers at a time: a second tap, also on another button, waits for nothing and does nothing. */
+  let changing = false;
+  const alone = work => async (...a) => { if (changing) return; changing = true; try { return await work(...a); } finally { changing = false; } };
   const FULL = `You keep ${G.Shelf.MOST} other careers already. Delete one on the front page first.`;
   /** Safety copies made by the game itself, newest first. They wait behind a line, because hardly anybody ever needs them; but not when the choice between two careers has just put one aside. */
   async function listCopies() {
@@ -141,7 +145,7 @@
     front() { title(!!G.W && (!!G.W.closed || !G.save())); },
     relax(_, el) { const on = !relaxed(); st().relaxed = on; try { localStorage.setItem(RELAX, String(on)); } catch { /* the choice lasts until the page closes */ } el.setAttribute('aria-checked', on); },
     resume: enter,
-    async hire(id, el) {
+    hire: alone(async (id, el) => {
       if (el) el.disabled = true; // a second tap must not begin a second career
       if (!await shelved()) { if (el) el.disabled = false; return; }
       G.wipe();
@@ -153,21 +157,21 @@
       st().pool = null;
       if (!G.save()) U.toast('This browser will not store your career. Use Save to keep it in a file.');
       enter();
-    },
+    }),
     loadfile: pickFile,
-    async useload() { const w = st().incoming; if (!w || !await shelved()) return; st().incoming = null; U.closeSheet(); await G.Save.adopt(w); st().pool = null; enter(); U.toast(`Loaded. Welcome back to ${G.club(G.W.me).n}.`); },
+    useload: alone(async () => { const w = st().incoming; if (!w || !await shelved()) return; st().incoming = null; U.closeSheet(); await G.Save.adopt(w); st().pool = null; enter(); U.toast(`Loaded. Welcome back to ${G.club(G.W.me).n}.`); }),
     /** Another career of this browser goes on, and the present one takes its place on the shelf. */
-    async takeup(k, el) {
+    takeup: alone(async (k, el) => {
       el.disabled = true;
       const r = await G.Shelf.open(k);
       if (r !== 'ok') { el.disabled = false; return U.toast({ full: FULL, bad: 'This career could not be opened.' }[r] || 'There is no room for both careers in this browser. Save one to a file first.'); }
       st().pool = null; enter(); U.toast(`Welcome back to ${G.club(G.W.me).n}.`);
-    },
-    async throwaway(k, el) {
-      if (!el.dataset.sure) { el.dataset.sure = 1; el.classList.add('bad'); el.textContent = 'Delete?'; return; }
-      await G.Shelf.drop(k).catch(() => {}); listShelf();
-    },
-    async restore(k) { try { await shelved(); await G.Save.restore(k); st().pool = null; enter(); U.toast('Safety copy restored.'); } catch { U.toast('That copy could not be opened.'); } },
+    }),
+    throwaway: alone(async (k, el) => {
+      if (!U.sure(el, 'Delete?')) return;
+      await G.Shelf.drop(k).catch(() => U.toast('This browser does not answer. Try again in a moment.')); listShelf();
+    }),
+    restore: alone(async k => { try { await shelved(); await G.Save.restore(k); st().pool = null; enter(); U.toast('Safety copy restored.'); } catch { U.toast('That copy could not be opened.'); } }),
     async savefile() {
       const kept = G.save();
       try {

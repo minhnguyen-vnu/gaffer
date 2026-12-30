@@ -68,7 +68,7 @@ async function cut({ page, at }) {
   check(await page.evaluate(() => !window.Gaffer.Live.L.done), `${at}: one tap does not end the match`);
   await page.click('[data-do=lvend]'); await page.waitForFunction(() => window.Gaffer.Live.L.done);
   await act(page, 'lvdone'); await page.waitForSelector('.top');
-  check(await page.evaluate(() => localStorage.getItem('arcade.gaffer.live') === null && window.Gaffer.W.career.p === 1), `${at}: a finished match is not kept, and counts once`);
+  check(await page.evaluate(() => !Object.keys(localStorage).some(k => k.startsWith('arcade.gaffer.live')) && window.Gaffer.W.career.p === 1), `${at}: a finished match is not kept, and counts once`);
 }
 
 // ---------- a phone on its side ----------
@@ -113,7 +113,40 @@ async function careers({ page, at }) {
   await page.reload(); await page.waitForSelector('.shelf .row'); await page.click('.shelf [data-do^=takeup]'); await page.waitForSelector('.top'); check(await now() === second, `${at}: also after a refresh`);
   await toFront(); await page.waitForSelector('.shelf .row'); l = await shelf(); check(l.length === 1, `${at}: a career that has gone on takes the place of its earlier self (${l.length})`);
   await page.click('.shelf [data-do^=throwaway]'); check((await shelf()).length === 1, `${at}: one tap deletes nothing`);
-  await page.click('.shelf [data-do^=throwaway]'); await page.waitForFunction(() => !document.querySelector('.shelf')); check(true, `${at}: the second one does`);
+  await page.click('.shelf [data-do^=throwaway]'); await page.waitForTimeout(100); check((await shelf()).length === 1, `${at}: nor does a double tap`);
+  await page.waitForTimeout(500); await page.click('.shelf [data-do^=throwaway]'); await page.waitForFunction(() => !document.querySelector('.shelf')); check(true, `${at}: the second one does`);
+}
+// ---------- what must never cost a career ----------
+async function harm({ page, at }) {
+  const ids = () => page.evaluate(async () => { const G = window.Gaffer; return { now: G.W && G.W.id, shelf: (await G.Shelf.list()).map(m => m.id) }; });
+  const all = await page.evaluate(async () => {
+    const G = window.Gaffer, out = [];
+    for (const n of ['Brighton', 'Hải Phòng', 'Celta', 'Lorient']) {
+      if (out.length) await G.Shelf.lay();
+      G.newWorld(G.parse().clubs.find(c => c.n.includes(n)).id, '', false); G.Season.startSeason();
+      while (!G.W.career.p) { G.Market.playStep(null); G.W.inbox = []; }
+      G.save(); out.push(G.W.id);
+    }
+    return out;
+  });
+  const same = l => JSON.stringify([...l].sort()) === JSON.stringify([...all].sort()), full = s => same([s.now, ...s.shelf]);
+  check(new Set(all).size === 4 && full(await ids()), `${at}: four careers, three of them on the shelf`);
+  const said = await page.evaluate(async () => { const { Save, Shelf } = window.Gaffer, real = Save.ask1, out = []; for (const f of [() => Shelf.lay(), async () => Shelf.open((await Shelf.list())[0].k)]) { let n = 0; const bad = f !== null; Save.ask1 = (...a) => { n++; return (out.length ? n === 3 : n === 1) && bad ? Promise.reject(new Error('no answer')) : real(...a); }; out.push(await f()); Save.ask1 = real; } return out; });
+  check(said.every(r => r === 'no') && full(await ids()), `${at}: storage that does not answer once costs no career (${said.join(', ')})`);
+  for (const wait of [0, 5, 25, 60, 120]) {
+    await page.evaluate(() => window.Gaffer.UI.title(true)); await page.waitForFunction(() => document.querySelectorAll('.shelf .row').length === 3);
+    await page.evaluate(ms => new Promise(ok => { const [a, b] = document.querySelectorAll('.shelf [data-do^=takeup]'); a.click(); setTimeout(() => { b.click(); ok(); }, ms); }), wait);
+    await page.waitForSelector('.top'); await page.waitForTimeout(400); const s = await ids(); check(full(s), `${at}: a tap on another career after ${wait} ms: all four are there (${s.shelf.length + 1})`);
+  }
+  // a match of one career, then one of another, and back
+  const live = () => page.evaluate(() => { const G = window.Gaffer; G.UI.pace = 0; G.UI.toMatch(); for (let i = 0; i < 400 && !G.Live.L; i++) { G.UI.closeSheet(); G.W.inbox = []; G.UI.actions.go(); } const { L } = G.Live; if (!L) return null; if (L.run) G.UI.actions.lvpause(); L.P.cut(); while (L.X.min < 20) L.X.step(); G.Halted.note(); return `${G.W.id} ${L.X.min}`; });
+  const change = async id => { await page.evaluate(() => { window.Gaffer.save(); window.Gaffer.UI.title(true); }); await page.waitForSelector('.shelf .row'); const k = await page.evaluate(async i => (await window.Gaffer.Shelf.list()).find(m => m.id === i).k, id); await page.click(`.shelf [data-do="takeup:${k}"]`); await page.waitForSelector('.top'); };
+  const one = (await ids()).now, first = await live(), two = (await ids()).shelf[0]; await change(two); const second = await live(); await change(one);
+  check(first && second && await page.evaluate(() => window.Gaffer.Halted.waiting()?.X.min) >= 20, `${at}: a match that was left goes on, also after one of another career (${first}, ${second})`);
+  // the text of the present career is damaged
+  const before = await ids(); await page.evaluate(() => { window.Gaffer.save = () => true; }); await page.evaluate(() => { localStorage.setItem('arcade.gaffer.save', '{"v":1,"season":'); }); await page.reload();
+  await page.waitForSelector('.shelf .row, [data-do^="preview:"]'); if (!await page.locator('.shelf .row').count()) await page.evaluate(() => window.Gaffer.UI.title()); await page.waitForSelector('.shelf .row');
+  await page.click('.shelf [data-do^=takeup]'); await page.waitForSelector('.top'); const after = await ids(); check(before.shelf.includes(after.now) && after.shelf.length === 2, `${at}: a damaged career does not lock the others up (${after.shelf.length} on the shelf)`);
 }
 // ---------- finding somebody, a friendly, a loan with the right to buy ----------
 async function wishes({ page, at }) {
@@ -141,6 +174,6 @@ async function run(type, sizes, all) {
   await browser.close();
 }
 (async () => {
-  await Promise.all([run(webkit, UPRIGHT, [dialogs, back, cut]), run(chromium, UPRIGHT, [dialogs, back, cut]), run(webkit, SIDEWAYS, [dialogs, sideways]), run(chromium, SIDEWAYS, [sideways]), run(webkit, COMPUTER, [dialogs]), run(webkit, UPRIGHT, [careers]), run(chromium, UPRIGHT, [careers]), run(webkit, UPRIGHT, [wishes]), run(chromium, SIDEWAYS, [wishes])]);
+  await Promise.all([run(webkit, UPRIGHT, [dialogs, back, cut]), run(chromium, UPRIGHT, [dialogs, back, cut]), run(webkit, SIDEWAYS, [dialogs, sideways]), run(chromium, SIDEWAYS, [sideways]), run(webkit, COMPUTER, [dialogs]), run(webkit, UPRIGHT, [careers]), run(chromium, UPRIGHT, [careers]), run(webkit, [UPRIGHT[1]], [harm]), run(chromium, [UPRIGHT[1]], [harm]), run(webkit, UPRIGHT, [wishes]), run(chromium, SIDEWAYS, [wishes])]);
   process.exit(failed ? 1 : 0);
 })();

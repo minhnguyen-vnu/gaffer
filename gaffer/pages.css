@@ -82,3 +82,5 @@
 .stones .dot{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--line);border-radius:50%}.stones .dot svg{width:16px;fill:none;stroke:#0000;stroke-width:2.500}.stones .got .dot{background:var(--ink);border-color:var(--ink)}.stones .got .dot svg{stroke:#fff}
 .stones b,.stones div>span:not(.far){display:block;line-height:1.300}.stones b{color:var(--ink2);font-weight:600}.stones .got b{color:var(--ink)}.stones div>span:not(.far){font-size:14px;color:var(--ink2)}
 .stones .when{text-align:right}.stones small{display:block;font-size:13px;color:var(--ink2);white-space:nowrap}.stones .far{display:block;width:64px;height:4px;margin:0 0 4px auto;background:var(--line)}.stones .far i{display:block;height:100%;background:var(--ink)}
+/* the staff */
+.stars5{display:block;margin:2px 0;font-size:16px;line-height:1;letter-spacing:1px}.stars5 i{font-style:normal;color:var(--line)}.stars5 .on{color:var(--gold,#b98300)}.staff .row>span:first-child{flex:1;min-width:0}.staff .row b{overflow-wrap:anywhere}

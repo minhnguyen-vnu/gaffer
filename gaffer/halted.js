@@ -3,13 +3,15 @@
   const G = Gaffer, KEY = 'arcade.gaffer.live', BREAKS = ['ht', 'et', 'eh', 'pk'];
   /** Which match of which career: anything else that is found there is of no use. */
   const mark = m => { const W = G.W; return [W.id || '', W.season, W.step, W.me, W.career.p, m.comp, m.h, m.a].join('|'); };
-  const read = () => { try { const k = JSON.parse(localStorage.getItem(KEY)); return k && typeof k === 'object' ? k : null; } catch { return null; } };
-  function clear() { try { localStorage.removeItem(KEY); } catch { /* nothing was kept either */ } }
+  /** Every career has a place of its own, or a lost match could be started anew by playing another career in between. */
+  const place = (id = G.W?.id) => id ? `${KEY}.${id}` : KEY;
+  const read = () => { try { const k = JSON.parse(localStorage.getItem(place())); return k && typeof k === 'object' ? k : null; } catch { return null; } };
+  function clear() { try { localStorage.removeItem(place()); } catch { /* nothing was kept either */ } }
   /** Writes the match down as it is now. `half`: the break the manager is in, or one that has begun but not been seen. */
   function note(L = G.Live?.L) {
-    if (!L || L.done || L.quiet) return;
+    if (!L || L.done || L.quiet || L.w !== G.W) return; // `w`: another career may have been opened since
     const half = L.half || L.P.left?.find(e => BREAKS.includes(e.t))?.t || null;
-    try { localStorage.setItem(KEY, JSON.stringify({ mark: mark(L.m), half, plan: L.plan ?? null, kickers: L.kickers || null, X: L.X.freeze() })); } catch { /* no room left: then the match starts again, as it did before */ }
+    try { localStorage.setItem(place(), JSON.stringify({ mark: mark(L.m), half, plan: L.plan ?? null, kickers: L.kickers || null, X: L.X.freeze() })); } catch { /* no room left: then the match starts again, as it did before */ }
   }
   /** Everybody who is in it still has to exist. Who has been sold since plays it to the end: otherwise letting one man go would start a lost match again. */
   const whole = X => [X.h, X.a].every(s => [...s.on, ...s.off].every(x => G.player(x.p)) && s.bench.every(i => G.player(i)) && s.on.length > 6);
@@ -34,7 +36,12 @@
     P.sync();
     if (P.due) Object.assign(P.due, { title: 'ON WE GO', sub: G.Breaks.way(L) });
   }
+  /** Throws away what belongs to none of these careers, nor to the present one: the room is needed. */
+  function tidy(ids) {
+    const keep = new Set([place(), ...ids.map(id => place(id || ''))]);
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith(`${KEY}.`) && !keep.has(k)) localStorage.removeItem(k); } catch { /* then it stays */ }
+  }
   addEventListener('pagehide', () => note());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') note(); });
-  Object.assign(G, { Halted: { note, find, waiting, carryOn, clear } });
+  Object.assign(G, { Halted: { note, find, waiting, carryOn, clear, tidy } });
 }

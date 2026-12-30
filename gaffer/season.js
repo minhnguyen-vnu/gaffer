@@ -204,7 +204,7 @@
       const mine = p.c === W.me;
       let ch = 0;
       if (p.o < p.pot && p.age < 29) ch = .03 + (p.pot - p.o) * .011 * (p.age < 22 ? 1.2 : .8) * (p.st[0] > 4 ? 1.25 : .7);
-      if (mine) ch *= (1 + .1 * G.Club.levels().t) * effort;
+      if (mine) ch *= (1 + .1 * G.Club.levels().t) * G.Staff.growth(p) * effort;
       if (p.age > 31) ch = -(p.age - 31) * (p.pos === 'GK' ? .014 : .034);
       if (!ch || Math.random() > .5) continue;
       const own = mine ? G.People.focus(p) : null, i = own != null && Math.random() < OWN_WORK ? own : mine && focus && Math.random() < .5 ? pick(focus) : Math.floor(rnd(8));
@@ -278,7 +278,8 @@
     POR: ['Abrantes', 'Bettencourt', 'Carvalhal', 'Figueira', 'Louro', 'Quaresma'], NED: ['Bakhuis', 'Dijkgraaf', 'Hoogland', 'Kuipers', 'Terpstra', 'Verhagen'], BEL: ['Claessens', 'Delvaux', 'Goossens', 'Lambrechts', 'Renard', 'Wouters'], TUR: ['Akbulut', 'Çetinkaya', 'Erdemli', 'Karaca', 'Özdemir', 'Yalçın'] };
   // In Vietnam the family name comes first and the given name last.
   const FAMILY = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Phan', 'Vũ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô'], MIDDLE = ['Văn', 'Đức', 'Minh', 'Quang', 'Hữu', 'Thanh', 'Ngọc', 'Tuấn', 'Xuân', 'Công'], GIVEN = ['An', 'Bảo', 'Cường', 'Đạt', 'Dũng', 'Hiếu', 'Hùng', 'Khang', 'Long', 'Nam', 'Phong', 'Phúc', 'Quân', 'Sơn', 'Thắng', 'Tiến', 'Toàn', 'Trung', 'Việt'];
-  const boyName = ctry => ctry === 'VIE' ? `${pick(FAMILY)} ${pick(MIDDLE)} ${pick(GIVEN)}` : `${pick(FIRST)} ${pick(LAST[ctry])}`;
+  /** A name of this country. `a`, `b` and `c` (from 0 to 1) say which one. */
+  const boyName = (ctry, a = Math.random(), b = Math.random(), c = Math.random()) => { const at = (l, x) => l[Math.min(l.length - 1, Math.floor(x * l.length))]; return ctry === 'VIE' ? `${at(FAMILY, a)} ${at(MIDDLE, b)} ${at(GIVEN, c)}` : `${at(FIRST, a)} ${at(LAST[ctry] || LAST.OTH, b)}`; };
   const NAT = { ENG: 'ENG', ESP: 'ESP', ITA: 'ITA', GER: 'GER', FRA: 'FRA', POR: 'POR', NED: 'NED', BEL: 'BEL', TUR: 'TUR', VIE: 'VIE', OTH: 'POR' };
   /** A boy of 17 from the academy of a club. With `wait` he is only presented: `enrol` makes him a player of the club. */
   function academy(c, only, wait) {
@@ -343,10 +344,10 @@
     const rep = W.history[0], own = rep?.club === c.n, bonus = mine ? ((own ? rep.won.length * 18 + (rep.met ? 12 : -6) : 0) + (W.euNext.ucl.includes(c.id) ? 25 : W.euNext.uel.includes(c.id) ? 8 : 0)) * 1000 * G.coin(c) : 0;
     const tac = { ...c.tac };
     G.setupClub(c);
-    if (mine) { c.tac = tac; c.tac.f = f; c.budget = Math.round(Math.max(3000 * G.coin(c), c.budget * .75 + left * .7 + bonus)); c.wageCap = Math.max(Math.round(G.wages(c.id) * 1.08), c.wageCap || 0); }
+    if (mine) { c.tac = tac; c.tac.f = f; c.budget = Math.round(Math.max(3000 * G.coin(c), c.budget * .75 + left * .7 + bonus)); c.wageCap = Math.max(Math.round((G.wages(c.id) + G.Staff.wages()) * 1.08), c.wageCap || 0); }
     for (const p of G.squad(c.id)) if (!mine) p.w = G.wageFor(p, c);
     if (mine) G.Ledger.book(); // the new season begins with this budget
   };
 
-  Object.assign(G, { Season: { ROUNDS: Object.keys(OFF).map(Number), EU, EU_NAMES, CUP_NAMES, startSeason, matches, schedule, nextFixture, sorted, position, ordinal, roundOf, date, when, seasonName, inWindow, develop, closeSeason, rollover, academy, enrol, target } });
+  Object.assign(G, { Season: { ROUNDS: Object.keys(OFF).map(Number), EU, EU_NAMES, CUP_NAMES, startSeason, matches, schedule, nextFixture, sorted, position, ordinal, roundOf, date, when, seasonName, inWindow, develop, closeSeason, rollover, academy, enrol, target, boyName } });
 }

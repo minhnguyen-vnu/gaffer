@@ -268,7 +268,7 @@
         p.form = clamp(p.form * .72 + x.r * .28, 4.5, 9.5);
         p.mor = clamp(p.mor + res * 1.6 + .8, 10, 100);
         p.fit = clamp(p.fit - x.mins / 90 * (x.pos === 'GK' ? 6 : s.tac.s === 'press' ? 26 : 19) * (1.45 - p.a[7] / 180), 25, 100);
-        if (x.hurt) p.inj = p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m))) : x.hurt;
+        if (x.hurt) p.inj = p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m) * G.Staff.healing())) : x.hurt;
         if (x.red) p.ban = x.straight ? 3 : 1;
         else if (x.y1 && competition === 'L' && ++p.y % 5 === 0) p.ban = 1;
       }

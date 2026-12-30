@@ -121,10 +121,33 @@ if (call) {
   check(p.c === G.W.me && (q.gone || q.c === home || q.c < 0) && q.opt === undefined, 'in summer the one who was bought stays, and the other one goes back');
 }
 
+// ---------- the staff ----------
+{
+  const T = G.Staff, D = G.Days;
+  begin('Brighton'); me().wageCap = Math.round(G.wages(G.W.me) * 1.5);
+  check(!T.wages() && T.legs() === 1 && T.healing() === 1 && T.growth({ age: 18 }) === 1 && T.guess(G.W.players[0], 5000) === null, 'without a staff nothing changes');
+  const l = Object.keys(T.JOBS).map(k => T.choice(k)), same = Object.keys(T.JOBS).map(k => T.choice(k));
+  check(JSON.stringify(l) === JSON.stringify(same) && l.every(q => q.length === 3 && new Set(q.map(x => x.n)).size === 3 && q.every(x => x.s >= 1 && x.s <= T.TOP && x.w > 0)), `whoever looks twice sees the same people: ${l[0].map(x => `${x.n} ${x.s}, ${x.w}`).join('; ')}`);
+  const room = M.room(), p = G.squad(G.W.me).find(q => !q.inj), before = D.gain(p, D.now() + 1), x = l[0][0];
+  check(T.hire('f', x.n).ok && M.room() === room - x.w && D.gain(p, D.now() + 1) > before && T.stars('f') === x.s, `${x.n} is paid out of the room for wages, and the legs recover faster`);
+  check(!T.hire('f', 'Nobody').ok && !T.hire('zz', x.n).ok && !T.hire('constructor', x.n).ok, 'only for a job that there is, and only who is there');
+  const y = T.choice('f')[0], money = me().budget, pay = T.farewell('f');
+  check(!T.choice('f').some(q => q.n === x.n) && T.hire('f', y.n).ok && me().budget === money - pay && T.wages() === y.w, 'whoever is replaced gets the rest of the pay'); adds('another fitness coach');
+  T.hire('s', T.choice('s')[0].n); const near = G.W.players.filter(q => q.c >= 0 && q.v > 5000).slice(0, 300).map(q => T.guess(q, 10000) / 10000 - 1), off = Math.max(...near.map(Math.abs));
+  check(off > .01 && off <= .2 - .03 * T.stars('s') + .01, `a scout with ${T.stars('s')} stars is wrong by ${Math.round(off * 100)}% at most`);
+  const w = G.Save.read(G.Save.pack(G.W)); check(JSON.stringify(w.staff) === JSON.stringify(G.W.staff), 'the staff is saved');
+  for (const bad of [5, null, { c: 1e9, l: {} }, { c: 1, l: { f: { n: 'x', s: 9, w: 1 }, zz: { n: 'x', s: 1, w: 1 }, y: { n: 'x', s: 2, w: -5 }, d: { n: 5, s: 1, w: 1 } } }]) { const v = { staff: bad, clubs: G.W.clubs }; T.clean(v); check(!v.staff || !Object.keys(v.staff.l).length, `nonsense is thrown away: ${JSON.stringify(bad)}`); }
+  me().wageCap = G.wages(G.W.me) + T.wages(); check(!T.hire('d', T.choice('d')[0].n).ok, 'nobody comes without room for the wage');
+  const old = G.W.me; G.W.me = G.W.clubs.find(c => c.lg === me().lg && c.id !== old).id; check(!T.wages() && !T.stars('f'), 'at another club there is nobody yet'); G.W.me = old;
+  check(T.go('f').ok && !T.go('f').ok && !T.stars('f'), 'and somebody can go'); adds('somebody left');
+  G.W.staff = { c: G.W.me, l: { d: { n: 'A Doctor', s: 5, w: Math.round(G.wages(G.W.me) * .12) } } }; me().wageCap = 1; G.W.euNext = { ucl: [], uel: [] }; G.setupClubSeason(me(), 0);
+  check(M.room() > 0, `after the summer the room for wages counts the staff: ${M.room()}`);
+}
+
 // ---------- friendlies ----------
 {
   const F = G.Friendly;
-  begin('Hải Phòng'); G.W.players.forEach(p => { p.lp = -1; }); while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; } S.closeSeason(); S.rollover(); G.W.inbox = [];
+  begin('Hải Phòng'); G.W.players.forEach(p => { p.lp = -1; }); while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; } G.W.lg.VIE.tab[G.W.me].pts += 99; /* they stay in the league */ S.closeSeason(); S.rollover(); G.W.inbox = [];
   const [d, other] = G.Days.FRIENDLIES, usual = F.opponent(d), g = F.guests(d), all = Object.values(g).flat(), pick = g.hard[0], text = d => G.Diary.on(d).find(e => e[0] === 'friendly')?.[1] || '';
   check(all.length >= 6 && new Set(all).size === all.length && all.every(c => F.may(c) && c.lg !== me().lg) && all.every(c => Object.keys(g).find(k => g[k].includes(c)) === F.kind(c)), `clubs to invite: ${Object.entries(g).map(([k, l]) => `${k} ${l.map(c => c.n).join(', ')}`).join('; ')}`);
   check(text(d).includes(usual.n) && F.ask(d, pick.id) && F.opponent(d) === pick && text(d).includes(pick.n) && F.opponent(other) !== pick, `${pick.n} come instead of ${usual.n}, and the diary knows`);

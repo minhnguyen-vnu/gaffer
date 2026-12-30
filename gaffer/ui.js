@@ -169,6 +169,12 @@ Gaffer.UI = (() => {
     if (!G.Place.back()) U.title();
     return root;
   }
-  const U = { mount, show, shell, sheet, closeSheet, onClose, icon, toast, refresh, screens, actions, portrait, strengths, legs, today, roundBtn, SOUND, crest, pos, rt, many, meter, formDots, esc, on, lum, kits, onInk, safeColor, group, get root() { return root; }, get state() { return state; } };
+  /** For what cannot be undone: the first tap asks, a later one counts. The second half of a double tap does not. */
+  function sure(el, question) {
+    const since = Date.now() - el.dataset.sure;
+    if (!(since >= 0)) { el.dataset.sure = Date.now(); el.classList.add('bad'); el.textContent = question; }
+    return since > 500;
+  }
+  const U = { mount, sure, show, shell, sheet, closeSheet, onClose, icon, toast, refresh, screens, actions, portrait, strengths, legs, today, roundBtn, SOUND, crest, pos, rt, many, meter, formDots, esc, on, lum, kits, onInk, safeColor, group, get root() { return root; }, get state() { return state; } };
   return U;
 })();
