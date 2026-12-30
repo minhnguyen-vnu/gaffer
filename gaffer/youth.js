@@ -23,7 +23,7 @@
     if (!p) return 'He has gone home already.';
     if (G.squad(W.me).length >= M.MAX_SQUAD) return `Your squad is full at ${M.MAX_SQUAD} players. Let somebody go first.`;
     W.youth = { ...y, l: y.l.filter(q => q !== p) };
-    S.enrol(p, W.me); p.b = p.o;
+    S.enrol(p, W.me); p.b = p.o; G.Ledger.moved('y', p, W.me);
     if (!boys().length) finish();
     M.news(`${p.n} (${p.age}, ${p.pos}) signs his first contract with you.`, 1);
     return `${p.n} is one of your players now.`;

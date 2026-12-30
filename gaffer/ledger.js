@@ -3,7 +3,7 @@
   const G = Gaffer, SEASONS = 15, MOVES = 240;
   const IN = { tix: 'Tickets', win: 'Prize money', deal: 'Sponsors and the board', sold: 'Players sold' };
   const OUT = { buy: 'Players bought', sign: 'Signing fees', loan: 'Loan fees', off: 'Contracts paid off', build: 'Buildings', other: 'Other costs' };
-  const KINDS = { ...IN, ...OUT }, WAYS = { i: 'bought', s: 'signed for nothing', b: 'borrowed', o: 'sold', x: 'given in exchange', l: 'lent', r: 'released', e: 'contract ran out' }, COMING = 'isb';
+  const KINDS = { ...IN, ...OUT }, WAYS = { i: 'bought', s: 'signed for nothing', b: 'borrowed', o: 'sold', x: 'given in exchange', l: 'lent', r: 'released', e: 'contract ran out', y: 'from the academy', h: 'back from loan', g: 'loan is over', t: 'retired' }, COMING = 'isbyh';
 
   /** The page for this season at this club. A new one begins with what is in the budget now. */
   function book() {

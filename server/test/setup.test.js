@@ -81,7 +81,7 @@ test('67. setup adds gmail to the tables of the original schema and keeps every 
     assert.deepEqual(await outline(), wanted, 'the tables are as they would be new, the unique key included');
   }
   const s = await serve(t, { keep: true }), mine = `iam_token=${token}`;
-  assert.deepEqual((await s.get(ME, mine)).data, { user: { username: 'minh123', gmail: null }, save: { version: 41, at: Date.UTC(2026, 11, 2, 9) } });
+  assert.deepEqual((await s.get(ME, mine)).data, { user: { id: 3, username: 'minh123', gmail: null }, save: { version: 41, at: Date.UTC(2026, 11, 2, 9) } });
   assert.equal((await s.get(`${SAVE}?user=minh123`, mine)).text, CAREER);
   assert.equal((await s.post(LOGIN, MINH)).status, 200);
   assert.equal((await s.post(LOGIN, LAN)).data.user?.username, 'Lan456');

@@ -125,7 +125,8 @@ test('17. missing fields, wrong types and broken JSON are refused and the server
 test('18. the answer has the name and the gmail, and nothing about the password', async t => {
   const { post } = await serve(t), r = await post(URL, { username: 'minh123', password: PASSWORD, gmail: 'minh@gmail.com' });
   assert.equal(r.status, 201);
-  assert.deepEqual(r.data.user, { username: 'minh123', gmail: 'minh@gmail.com' });
+  assert.deepEqual(r.data.user, { id: r.data.user.id, username: 'minh123', gmail: 'minh@gmail.com' });
+  assert.ok(r.data.user.id > 0);
   assert.ok(!/password|hash|argon2/i.test(r.text) && !r.text.includes(PASSWORD));
 });
 test('20. ten new accounts an hour from one address, then it has to wait', async t => {

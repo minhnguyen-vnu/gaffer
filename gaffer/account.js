@@ -42,7 +42,8 @@
   }
   /** What is known about the stored career holds for the one in memory only while no other tab has stored something else. */
   const mark = L => { if (Save.current) own = L; };
-  function setLink(L) { kept = null; try { localStorage.setItem(CLOUD, JSON.stringify(L)); } catch { kept = { L, over: linkText() }; } }
+  /** `id` is the number of the account: a name can be given up and taken by somebody else, the number cannot. */
+  function setLink(L) { if (user?.id && L.user === user.username) L = { ...L, id: user.id }; kept = null; try { localStorage.setItem(CLOUD, JSON.stringify(L)); } catch { kept = { L, over: linkText() }; } }
   /** A short sign for a long text (cyrb53). Two different careers never share one in practice. */
   function sign(text) {
     let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -131,15 +132,16 @@
     if (r.ok && ours) { on = true; trouble = false; return arrive(r.data.user, r.data.save, turns); }
     if (!ours && !on && !before) { elsewhere = r.status > 0 && r.status < 500; return; }
     on = true; // there are accounts here, only not now
-    user ??= before ? { username: L.user, gmail: null } : null; // as far as this browser knows
+    user ??= before ? { username: L.user, gmail: null, id: L.id } : null; // as far as this browser knows
     later();
   }
   /** This is who is signed in, and this is the career of the account: { version, at } or null. */
   async function arrive(who, save, turns = 0) {
     if (!who) { if (user) { bye(); tell(); each(over); } return; }
-    const L = link(), other = user?.username !== who.username;
+    if (who.id && link().id && link().user === who.username && link().id !== who.id) { setLink({ ...link(), user: `${who.username} (${link().id})`, sent: undefined }); mark(link()); } // the account was deleted and somebody has taken its name: what is stored here is not his
+    const L = link(), other = user?.username !== who.username || (!!user.id && !!who.id && user.id !== who.id);
     if (other) { choice = there = null; dirty = true; if (loose?.user !== who.username) loose = null; }
-    if (other || user.gmail !== (who.gmail ?? null)) { user = { username: who.username, gmail: who.gmail ?? null }; tell(); }
+    if (other || user.gmail !== (who.gmail ?? null)) { user = { username: who.username, gmail: who.gmail ?? null, id: who.id }; tell(); }
     if (L.user && L.user !== who.username && L.out == null) setLink({ ...L, out: Save.when() }); // whatever happens here from now on is not his any more
     await settle(save, turns);
   }
@@ -165,7 +167,7 @@
     if (s === 'later') { if (L.out != null) setLink({ ...L, out: undefined }); return send(version, turns); } // signed in again: from here on it is his
     if (s !== 'same') return null;
     const now = { user: L.user, version, at: Save.when(), sum: L.sum };
-    if (L.at !== now.at || L.out != null || L.sent) setLink(now);
+    if (L.at !== now.at || L.out != null || L.sent || L.id !== user.id) setLink(now);
     mark(now);
     return calm();
   }
@@ -380,7 +382,7 @@
 
   const Account = {
     write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}),
-    renew: (password, fresh) => about('/api/password', { password, fresh }), alone: () => about('/api/alone', {}), remove,
+    renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,
     get on() { return on; }, get user() { return user; }, get state() { return state(); }, get savedAt() { return savedAt; }, get choice() { return choice; },
     onChange(f) { changed.push(f); }, onTake(f) { taken.push(f); }, onOver(f) { over.push(f); },

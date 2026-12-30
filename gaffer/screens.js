@@ -118,7 +118,7 @@
     build: ['Buildings', () => U.facilities()],
     career: ['Career', () => {
       const W = G.W, k = W.career;
-      return `<div class="two even"><div><section class="panel"><h3>Your career</h3><dl class="nums tight"><div><dt>Matches</dt><dd>${k.p}</dd></div><div><dt>Won</dt><dd>${k.w}</dd></div><div><dt>Drawn</dt><dd>${k.d}</dd></div><div><dt>Lost</dt><dd>${k.l}</dd></div></dl>${W.trophies.length ? `<ul class="aims">${W.trophies.map(t => `<li class="ok"><b>${esc(t[0])}</b> ${t[1]}</li>`).join('')}</ul>` : '<p>The trophy cabinet is empty. For now.</p>'}${U.awards()}</section></div>
+      return `<div class="two even"><div><section class="panel"><h3>Your career</h3><dl class="nums tight"><div><dt>Matches</dt><dd>${k.p}</dd></div><div><dt>Won</dt><dd>${k.w}</dd></div><div><dt>Drawn</dt><dd>${k.d}</dd></div><div><dt>Lost</dt><dd>${k.l}</dd></div></dl>${W.trophies.length ? `<ul class="aims">${W.trophies.map(t => `<li class="ok"><b>${esc(t[0])}</b> ${t[1]}</li>`).join('')}</ul>` : '<p>The trophy cabinet is empty. For now.</p>'}${U.awards()}</section>${U.milestones()}</div>
         <div>${G.Login.place('ranks')}${U.records()}${W.history.length ? `<section class="panel"><h3>Past seasons</h3><div class="scroll"><table>${W.history.map(h => `<tr ${U.statsKnown(h.season, h.club) ? `data-do="statsof:${h.season.slice(0, 4)}" tabindex="0"` : ''}><td>${h.season}</td><td class="nmc">${esc(h.club)}${h.won.length ? `<small>${h.won.join(', ')}</small>` : ''}</td><td class="n">${S.ordinal(h.pos)}</td></tr>`).join('')}</table></div></section>` : ''}</div></div>`;
     }],
   };

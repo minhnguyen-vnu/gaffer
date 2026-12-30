@@ -10,6 +10,7 @@ const PARTS = [ // in the order of their groups
   { group: 1, name: 'leagues, a new career', cwd: TESTS, args: ['leagues.js', 'new'], needs: [] },
   { group: 1, name: 'leagues, an older career', cwd: TESTS, args: ['leagues.js', 'old'], needs: [] },
   { group: 1, name: 'the game on a phone', cwd: TESTS, args: ['phone.js'], needs: ['webkit', 'chromium'] },
+  { group: 1, name: 'the game without a network', cwd: TESTS, args: ['offline.js'], needs: ['chromium'] },
   { group: 2, name: 'accounts in browsers', cwd: TESTS, args: ['login.js'], needs: ['database', 'webkit', 'chromium'] },
   { group: 3, name: 'the board in browsers', cwd: TESTS, args: ['drag.js'], needs: ['webkit', 'chromium'] },
 ];

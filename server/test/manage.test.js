@@ -42,9 +42,11 @@ test('152. a stolen session does not help to guess the password', async t => {
 });
 test('153. signing out all other devices', async t => {
   const { s, here, there, me } = await begin(t), third = session(await s.post('/api/login', { username: NAME, password: OLD }));
-  assert.deepEqual((await s.post(`/api/alone${Q}`, {}, here)).data, { others: 2 });
+  assert.equal((await s.post(`/api/alone${Q}`, {}, here)).data.error, 'wrong');
+  assert.equal(await me(there), NAME);
+  assert.deepEqual((await s.post(`/api/alone${Q}`, { password: OLD }, here)).data, { others: 2 });
   assert.deepEqual([await me(here), await me(there), await me(third)], [NAME, null, null]);
-  assert.deepEqual((await s.post(`/api/alone${Q}`, {}, here)).data, { others: 0 });
+  assert.deepEqual((await s.post(`/api/alone${Q}`, { password: OLD }, here)).data, { others: 0 });
 });
 test('154. an account that is taken away leaves nothing behind, and its name is free again', async t => {
   const { s, here, there, me } = await begin(t);
@@ -69,4 +71,15 @@ test('155. all of this is only for who is signed in, and only as JSON', async t 
     assert.equal((await s.get(`${url}${Q}`, here)).status, url === '/api/ranking' ? 200 : 404);
   }
   assert.equal((await rows('SELECT * FROM users')).length, 1);
+});
+test('156. a sign-in with the old password that crosses a new password opens nothing', async t => {
+  const { s, here, me } = await begin(t);
+  let was = OLD, left = 0;
+  for (let i = 0; i < 8; i++) {
+    const next = `${NEW} ${i}`, [, ...logins] = await Promise.all([s.post(`/api/password${Q}`, { password: was, fresh: next }, here), ...[0, 1, 2].map(async k => { await new Promise(ok => setTimeout(ok, k * 12)); return s.post('/api/login', { username: NAME, password: was }); })]);
+    for (const r of logins) if (r.status === 200 && await me(session(r))) left++;
+    was = next;
+  }
+  assert.equal(left, 0);
+  assert.equal(await me(here), NAME);
 });

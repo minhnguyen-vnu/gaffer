@@ -127,7 +127,7 @@ tr.me td{background:var(--ink)!important;color:#fff;font-weight:600;border-color
 .league td:first-child{width:34px}.pts{font:700 20px/1 var(--display)}
 .zn{display:inline-block;width:26px;font:700 17px/24px var(--display);text-align:center;border-radius:3px}.zu{background:var(--ucl);color:#fff}.ze{background:var(--uel);color:#fff}.zp{background:var(--yes);color:#fff}.zd{background:var(--red);color:#fff}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:14px;color:var(--ink2)}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}.key .own{background:var(--ink)}
-@media(max-width:560px){.hide{display:none}}
+@media(max-width:560px){.hide{display:none}}@media(min-width:561px){.nmc{overflow-wrap:break-word}}
 @media(max-width:350px){td,th{padding-inline:3px}td .crest{margin-inline-end:6px}}
 
 /* small things that many pages show */
@@ -156,6 +156,9 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 2
 .kinds b{grid-column:1;font-size:16px;color:var(--ink)}.kinds button::after{grid-area:1/2/span 2}@media(hover:hover){.kinds>button:hover b{text-decoration:underline;text-underline-offset:3px}}
 .face .eyes{animation:gf-blink 4.6s infinite;transform-origin:60px 50px}@keyframes gf-blink{0%,96%,100%{transform:scaleY(1)}98%{transform:scaleY(.08)}}
 @media(prefers-reduced-motion:reduce){.face .eyes{animation:none}}
+
+/* a row of tabs that goes on fades out where there is more */
+.slide[data-more=r]{-webkit-mask-image:linear-gradient(to left,#0000,#000 44px);mask-image:linear-gradient(to left,#0000,#000 44px)}.slide[data-more=l]{-webkit-mask-image:linear-gradient(to right,#0000,#000 44px);mask-image:linear-gradient(to right,#0000,#000 44px)}.slide[data-more=lr]{-webkit-mask-image:linear-gradient(to right,#0000,#000 44px,#000 calc(100% - 44px),#0000);mask-image:linear-gradient(to right,#0000,#000 44px,#000 calc(100% - 44px),#0000)}
 
 /* dialogs: a window on a computer, the whole screen on a phone. What can be done stays in a bar at the bottom. */
 .sheet{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;background:#11161dd9}.gf:has(>.sheet){overflow:hidden}

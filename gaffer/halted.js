@@ -2,7 +2,7 @@
 {
   const G = Gaffer, KEY = 'arcade.gaffer.live', BREAKS = ['ht', 'et', 'eh', 'pk'];
   /** Which match of which career: anything else that is found there is of no use. */
-  const mark = m => { const W = G.W; return [W.season, W.step, W.me, W.career.p, m.comp, m.h, m.a].join('|'); };
+  const mark = m => { const W = G.W; return [W.id || '', W.season, W.step, W.me, W.career.p, m.comp, m.h, m.a].join('|'); };
   const read = () => { try { const k = JSON.parse(localStorage.getItem(KEY)); return k && typeof k === 'object' ? k : null; } catch { return null; } };
   function clear() { try { localStorage.removeItem(KEY); } catch { /* nothing was kept either */ } }
   /** Writes the match down as it is now. `half`: the break the manager is in, or one that has begun but not been seen. */
@@ -11,8 +11,8 @@
     const half = L.half || L.P.left?.find(e => BREAKS.includes(e.t))?.t || null;
     try { localStorage.setItem(KEY, JSON.stringify({ mark: mark(L.m), half, plan: L.plan ?? null, kickers: L.kickers || null, X: L.X.freeze() })); } catch { /* no room left: then the match starts again, as it did before */ }
   }
-  /** Everybody who is in it still has to be at his club. */
-  const whole = X => [X.h, X.a].every(s => [...s.on, ...s.off].every(x => G.player(x.p)?.c === s.c) && s.bench.every(i => G.player(i)?.c === s.c) && s.on.length > 6);
+  /** Everybody who is in it still has to exist. Who has been sold since plays it to the end: otherwise letting one man go would start a lost match again. */
+  const whole = X => [X.h, X.a].every(s => [...s.on, ...s.off].every(x => G.player(x.p)) && s.bench.every(i => G.player(i)) && s.on.length > 6);
   /** The match `m` as it was left, or null. */
   function find(m) {
     const k = m && G.W ? read() : null;

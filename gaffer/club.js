@@ -42,6 +42,7 @@
       const list = G.squad(c.id);
       if (!list.length || list.some(p => p.pos === 'GK' && G.ready(p))) continue;
       const p = S.academy(c, 'GK');
+      if (c.id === G.W.me) G.Ledger.moved('y', p, c.id);
       if (c.id === G.W.me) M.news(`Your goalkeepers are all missing. ${p.n} (17) comes up from the academy.`, 1);
     }
   }

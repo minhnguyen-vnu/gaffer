@@ -34,7 +34,13 @@ while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); for (const m of [...G.
 adds('a whole season with every question answered');
 check(L.book().k.tix > 0 && L.book().k.win > 0, 'tickets and prize money came in');
 const was = L.book();
+G.W.inbox = [{ k: 'event', id: 'fans', p: -1, t: 'x', till: 400 }, { k: 'youth', p: -1, t: 'Youth day' }];
+const men = new Set(G.squad(G.W.me).map(p => p.i));
 S.closeSeason(); S.rollover();
+const now = new Set(G.squad(G.W.me).map(p => p.i)), summer = L.moves(G.W.season, G.W.me), came = [...now].filter(i => !men.has(i)), left = [...men].filter(i => !now.has(i));
+const net = i => summer.reduce((n, m) => n + (m.i === i ? m.came ? 1 : -1 : 0), 0);
+check(came.length && left.length && [...came, ...left, ...summer.map(m => m.i)].every(i => net(i) === now.has(i) - men.has(i)), `${came.length} came and ${left.length} left in summer, and the notes say the same`);
+check(!G.W.inbox.length, 'questions of the old season are gone');
 check(L.book() !== was && L.book().s === was.s + 1 && G.W.books[1] === was, 'a new season has a page of its own'); adds('a new season');
 
 // ---------- an older career, and a file somebody has edited ----------
@@ -71,10 +77,35 @@ if (call) {
   check(c.id !== old && c.rep > me().rep && c.rep <= G.Fame.level() && at > 4, `${c.n} (${Math.round(c.rep)}), who stand ${at}., call the manager of ${me().n} (${Math.round(me().rep)})`);
   check(G.Fame.suitor() === null, 'for some months nobody else does');
   check(/let their manager go/.test(M.eventOf(call).body) && G.Save.read(G.Save.pack(G.W)).inbox.some(m => m.id === 'call' && m.o === c.id), 'the call is kept with the career');
-  M.takeJob(c.id);
+  const usual = S.target(c.id), eased = S.target(c.id, true);
+  check(eased.slack >= usual.slack && eased.pos >= usual.pos, `the board of a club that stands ${at}. asks a new man for "${eased.text}", and not for "${usual.text}"`);
+  const wanted = G.W.players.find(p => p.c !== c.id && p.c !== old && p.c >= 0).i, his = G.squad(c.id)[0].i;
+  G.W.shortlist = [wanted, his];
+  M.takeJob(c.id, true);
+  check(G.W.shortlist.join() === String(wanted) && G.W.target.text === eased.text, 'the shortlist goes with him, without the men he now has');
   check(G.W.me === c.id && !G.W.inbox.length && L.book().c === c.id && c.xi.length === 11, 'he starts there with a team and with books of his own'); adds('the new club');
   while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
   const r = S.closeSeason(); S.rollover();
   check(r.club === c.n && G.W.me === c.id, 'and finishes the season with them'); adds('the summer after');
+}
+// ---------- milestones ----------
+{
+  G.newWorld(G.parse().clubs.find(c => c.n === 'Brighton').id, '', true); S.startSeason();
+  const all = () => Object.fromEntries(G.Medals.all().map(m => [m.id, m])), has = id => !!all()[id].at, id = G.W.me, man = G.squad(id)[4], big = G.W.clubs.find(c => c.rep > me().rep + 5), small = G.W.clubs.find(c => c.rep < me().rep - 3);
+  const goal = (i, m) => ({ t: 'goal', i, m }), side = (c, goals, on = []) => ({ c, goals, on, off: [] }), game = (us, them, opp, ev, on, pens) => ({ h: side(opp, them), a: side(me(), us, on), ev, pens });
+  check(Object.values(all()).length > 25 && !Object.values(all()).some(m => m.at), 'a new career has no milestones yet');
+  G.Medals.match(game(0, 2, small, [goal(0, 3), goal(0, 5)]));
+  check(!Object.values(all()).some(m => m.at), 'a defeat is none');
+  G.Medals.match(game(3, 2, big, [goal(0, 3), goal(0, 5), goal(1, 50), goal(1, 70), goal(1, 89)], [{ p: { ...man, age: 18 }, g: 3 }]));
+  check(['back', 'late', 'giant', 'hat', 'boy'].every(has) && !has('pens'), 'two goals down, won in the last minute at a much stronger club, three goals of a boy of 18');
+  check(G.Medals.news().length === 5 && !G.Medals.news().length && G.W.news.filter(n => /^Milestone: /.test(n.t)).length === 5, 'each is told once');
+  G.Medals.match(game(1, 1, small, [goal(1, 3), goal(0, 5)], [], [3, 4])); check(has('pens'), 'penalties won');
+  const n = Object.keys(G.W.medals).length;
+  G.Medals.match(game(1, 1, small, [goal(1, 3), goal(0, 5)], [], [3, 4])); check(Object.keys(G.W.medals).length === n, 'nothing is reached twice');
+  const back = G.Save.read(G.Save.pack(Object.assign(G.W, { cal: G.W.cal, medals: { ...G.W.medals, wrong: [1, 1], w50: ['x', 1], w200: [2026, 9999] } })));
+  check(Object.keys(back.medals).sort().join() === ['back', 'boy', 'giant', 'hat', 'late', 'pens'].join(), 'a file brings only what this game knows');
+  G.Medals.news(); delete G.W.medals; Object.assign(G.W.career, { w: 60, p: 90 }); G.W.trophies = [[G.LEAGUES.ENG.name, '2026/27', me().n]]; G.W.news = [];
+  G.Medals.check();
+  check(has('win') && has('w50') && has('league') && !has('w200') && G.W.news.length === 1 && !G.Medals.news().length, 'an older career gets those of its past, with one piece of news');
 }
 process.exit(failed ? 1 : 0);

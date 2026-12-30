@@ -41,6 +41,7 @@ async function visit(browser, { size: [width, height], lang, league }, words) {
   await page.goto(URL);
   const look = async name => {
     check(await page.evaluate(() => { const r = document.querySelector('.gf'); return r.scrollWidth <= r.clientWidth; }), `${at}: ${name} fits`);
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.slide [aria-pressed=true]')].filter(b => { const r = b.getBoundingClientRect(), s = b.closest('.slide').getBoundingClientRect(); return r.left < s.left - 1 || r.right > s.right + 1; }).map(b => b.textContent)); check(!cut.length, `${at}: ${name} shows the chosen tab ${cut.join(' | ')}`);
     const small = await page.evaluate(tooSmall); check(!small.length, `${at}: ${name} can be pressed and read ${small.slice(0, 3).join(' | ')}`);
     if (lang === 'vi' && await page.evaluate(() => !!window.Gaffer.W)) { const left = await page.evaluate(leftovers, words); check(!left.length, `${at}: ${name} is translated ${left.slice(0, 3).join(' | ')}`); }
   };

@@ -9,7 +9,7 @@
     return `<ul class="flows">${rows.map(([k, v]) => `<li class="${v < 0 ? 'out' : ''}"><span>${L.KINDS[k]}</span><b>${v < 0 ? '−' : '+'}${money(Math.abs(v))}</b><i style="width:${Math.max(1, Math.round(Math.abs(v) / most * 100))}%"></i></li>`).join('')}</ul>`;
   }
   function list(title, l, sum) {
-    const row = m => { const p = G.player(m.i), at = p && p.n === m.n, inner = `<td>${at ? pos(p.pos) : ''}</td><td class="nmc">${esc(m.n)}<small>${m.c >= 0 ? esc(G.club(m.c).n) : m.came ? 'without a club' : 'no new club yet'}</small></td><td class="n">${m.fee ? money(m.fee) : L.WAYS[m.way]}</td>`; return at ? `<tr data-do="player:${m.i}" tabindex="0">${inner}</tr>` : `<tr>${inner}</tr>`; };
+    const row = m => { const p = G.player(m.i), at = p && p.n === m.n, inner = `<td>${at ? pos(p.pos) : ''}</td><td class="nmc">${esc(m.n)}<small>${m.c >= 0 ? esc(G.club(m.c).n) : m.came ? 'without a club' : m.way === 't' ? '' : 'no new club yet'}</small></td><td class="n">${m.fee ? money(m.fee) : L.WAYS[m.way]}</td>`; return at ? `<tr data-do="player:${m.i}" tabindex="0">${inner}</tr>` : `<tr>${inner}</tr>`; };
     return `<section class="panel"><div class="sh"><h3>${title}</h3><b class="fine">${sum ? money(sum) : ''}</b></div>${l.length ? `<div class="scroll"><table>${l.map(row).join('')}</table></div>` : '<p>Nobody.</p>'}</section>`;
   }
   function page() {

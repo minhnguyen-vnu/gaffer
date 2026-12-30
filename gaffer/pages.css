@@ -35,9 +35,9 @@
 
 /* the matches of the manager's club */
 .season{max-width:860px}.season h3{margin:20px 0 4px}
-.mt{display:grid;grid-template-columns:58px 26px minmax(0,1fr) auto 24px;gap:12px;align-items:center;width:100%;min-height:54px;padding:6px 0;border-top:1px solid var(--line)}@media(hover:hover){button.mt:hover{background:var(--soft)}}.mt .dt{font-size:14px;color:var(--ink2)}
+.mt{display:grid;grid-template-columns:58px 26px minmax(0,1fr) auto 24px;gap:12px;align-items:center;width:100%;min-height:54px;padding:6px 0;border-top:1px solid var(--line)}@media(hover:hover){button.mt:hover{background:var(--soft)}}.mt .dt{font-size:14px;color:var(--ink2);white-space:nowrap}
 .mt strong{font:700 20px/1.1 var(--display);text-align:right}.mt strong small{display:block;font:500 13px/1.2 var(--body)}.mt.me{background:var(--ink);color:#fff;box-shadow:-8px 0 0 var(--ink),8px 0 0 var(--ink)}.mt.me :is(small,.dt){color:#fff}
-@media(max-width:560px){.mt{grid-template-columns:50px 24px minmax(0,1fr) auto 24px;gap:8px}}
+@media(max-width:560px){.mt{grid-template-columns:54px 24px minmax(0,1fr) auto 24px;gap:8px}.mt .dt{font-size:13px}}
 
 /* competitions */
 .choose{padding-bottom:0}.choose .seg{margin:4px calc(var(--pad)*-1) 0;padding-inline:calc(var(--pad) - 14px);border:0}.choose .big{max-width:440px;margin:0;font:700 22px/1.2 var(--display)}.choose .fine{margin:12px 0 14px}.choose .link{margin-bottom:6px}
@@ -75,3 +75,8 @@
 .best li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.best b{white-space:nowrap}.best span{overflow-wrap:anywhere}.bests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:0 24px}.bests .sub{margin-top:8px}
 .credits{padding:4px var(--pad) 16px;font-size:14px;color:var(--ink2);max-width:90ch}
 @media(max-width:560px){.row.build{flex-wrap:wrap}.row.build>span:first-child{flex:1 1 100%}.row.build>small{flex:1;text-align:left}}
+/* milestones: a list with a tick for what has been reached */
+.stones{margin:0 0 16px;padding:0;list-style:none}.stones li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;padding:8px 0;border-top:1px solid var(--line)}
+.stones .dot{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--line);border-radius:50%}.stones .dot svg{width:16px;fill:none;stroke:#0000;stroke-width:2.500}.stones .got .dot{background:var(--ink);border-color:var(--ink)}.stones .got .dot svg{stroke:#fff}
+.stones b,.stones div>span:not(.far){display:block;line-height:1.300}.stones b{color:var(--ink2);font-weight:600}.stones .got b{color:var(--ink)}.stones div>span:not(.far){font-size:14px;color:var(--ink2)}
+.stones .when{text-align:right}.stones small{display:block;font-size:13px;color:var(--ink2);white-space:nowrap}.stones .far{display:block;width:64px;height:4px;margin:0 0 4px auto;background:var(--line)}.stones .far i{display:block;height:100%;background:var(--ink)}

@@ -39,7 +39,7 @@
   });
   /** A decision for the manager. It can be answered until the day `till`; after that nobody waits for it any more. */
   const card = (id, till, extra = {}) => { const E = M.EVENTS[id]; G.W.inbox = [{ k: 'event', id, p: -1, t: E.t, till, ...extra }, ...G.W.inbox]; D.note('talk', E.t); };
-  const expire = d => { const W = G.W; if (W.inbox.some(m => m.k === 'event' && m.till < d)) W.inbox = W.inbox.filter(m => !(m.k === 'event' && m.till < d)); };
+  const expire = d => { const W = G.W; if (W.inbox.some(m => m.k === 'event' && m.till < d)) W.inbox = W.inbox.filter(m => !(m.k === 'event' && m.till < d)); if (W.inbox.some(m => m.k === 'youth') && !G.Youth.boys().length) W.inbox = W.inbox.filter(m => m.k !== 'youth'); };
   /** In his first weeks a new manager gets to his first match without being stopped. */
   const newcomer = () => !G.W.career.p;
 

@@ -1,8 +1,17 @@
 // Gaffer without a network: every file comes from the server as before, and a copy is kept for when there is none.
 // The network always comes first, so nobody plays an old version while there is a new one. Accounts (/api) never pass through here.
+const UNNAMED = ['/gaffer/data.js', '/manifest.webmanifest', '/icons/icon-192.png']; // files of the game that index.html does not name
 const KEPT = 'gaffer-files', GAME = /^\/(index\.html|manifest\.webmanifest|(gaffer|js|icons)\/[a-z0-9-]+\.(js|css|png))?$/;
 
-self.addEventListener('install', () => self.skipWaiting());
+/** Everything the page names, so that the game works without a network from the first visit on. What does not arrive now comes with the next visit. */
+async function gather() {
+  const kept = await caches.open(KEPT), page = await fetch('/', { cache: 'no-cache' });
+  if (!page.ok) return;
+  const names = [...(await page.clone().text()).matchAll(/(?:src|href)="((?:gaffer|js|icons)\/[a-z0-9-]+\.(?:js|css|png))"/g)].map(m => `/${m[1]}`);
+  await kept.put('/', page);
+  await Promise.allSettled([...new Set([...names, ...UNNAMED])].map(async name => { const answer = await fetch(name, { cache: 'no-cache' }); if (answer.ok) await kept.put(name, answer); }));
+}
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(gather().catch(() => { /* no network now: the files are kept as they are used */ })); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const { request } = e, url = new URL(request.url);

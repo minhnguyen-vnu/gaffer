@@ -40,7 +40,7 @@
 @media(max-height:480px) and (orientation:landscape){
   .live{padding-bottom:0}.live:has(.endbar){padding-bottom:0}.score{min-height:44px;padding:4px 10px}.score .t{padding-bottom:3px;border-bottom-width:3px;font-size:19px}.score .s{display:flex;align-items:baseline;justify-content:center;gap:10px;font-size:32px}.score .s small{margin:0}
   .live .two{--tall:calc(100dvh - 44px);grid-template-columns:calc((var(--tall) - 50px)*1.5) minmax(0,1fr);gap:0;height:var(--tall)}.live .two>div{height:var(--tall);overflow:auto;overscroll-behavior:contain}
-  .live canvas{height:calc(var(--tall) - 50px);aspect-ratio:auto}.onball{display:none}.ctls>button,.pace{min-height:50px}.ctl>:is(.fine,.go,.again){margin-top:8px}
+  .live canvas{height:calc(var(--tall) - 50px);aspect-ratio:auto}.onball{display:none}.ctls>button,.pace{min-height:50px}.ctl>:is(.fine,.again){margin-top:8px}.ctl>.go{min-height:50px;margin-block:0}
   .touch{margin:0 0 8px}.endbar{position:sticky;top:0;bottom:auto;padding:8px 12px}ul.feed{max-height:none}
   .live .pitch{height:300px}.men li>button{grid-template-columns:28px minmax(0,1fr) 52px 34px}.men .en{grid-template-columns:1fr}.men .en .meter{display:none}
 }

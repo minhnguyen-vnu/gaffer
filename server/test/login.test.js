@@ -16,7 +16,8 @@ test('21. the right name and password open the account', async t => {
   await post(REGISTER, { ...MINH, gmail: 'minh@gmail.com' });
   const r = await post(LOGIN, MINH);
   assert.equal(r.status, 200);
-  assert.deepEqual(r.data.user, { username: 'minh123', gmail: 'minh@gmail.com' });
+  assert.deepEqual(r.data.user, { id: r.data.user.id, username: 'minh123', gmail: 'minh@gmail.com' });
+  assert.ok(r.data.user.id > 0);
   assert.ok(!/password|hash|argon2/i.test(r.text) && !r.text.includes(MINH.password));
 });
 test('22. a wrong password is refused and sets no cookie', async t => {
@@ -129,8 +130,11 @@ test('34. /api/me says who is signed in', async t => {
   const { post, get } = await serve(t), minh = session(await post(REGISTER, { ...MINH, gmail: 'minh@gmail.com' })), lan = session(await post(REGISTER, LAN));
   const r = await get(ME, minh);
   assert.equal(r.status, 200);
-  assert.deepEqual(r.data.user, { username: 'minh123', gmail: 'minh@gmail.com' });
-  assert.deepEqual((await get(ME, lan)).data.user, { username: 'lan456', gmail: null });
+  assert.deepEqual(r.data.user, { id: r.data.user.id, username: 'minh123', gmail: 'minh@gmail.com' });
+  assert.ok(r.data.user.id > 0);
+  const other = (await get(ME, lan)).data.user;
+  assert.deepEqual(other, { id: other.id, username: 'lan456', gmail: null });
+  assert.notEqual(other.id, r.data.user.id);
 });
 test('35. without a cookie, or with an invented one, /api/me says nobody', async t => {
   const { post, get } = await serve(t);

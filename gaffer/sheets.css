@@ -50,7 +50,7 @@ ul.lately{display:block;background:none;border:0}ul.lately li{display:grid;grid-
 /* looking after the account, and the ranking of managers */
 .keep{margin-top:14px;border-top:1px solid var(--line)}.keep details{border-bottom:1px solid var(--line)}.keep summary{margin:0}.keep form,.keep details>p{margin-bottom:12px}.keep .btn{margin-bottom:14px}
 textarea{display:block;width:100%;min-height:132px;padding:10px 12px;border:1px solid var(--line3,#7a848e);border-radius:4px;background:#fff;color:var(--ink);font:500 16px/1.45 var(--body);resize:vertical}.letter{border:0;margin:0}
-.ranks td{height:52px}.ranks .nmc{display:flex;align-items:center;gap:10px;height:52px}.ranks .nmc span{min-width:0}.ranks .nmc b{overflow-wrap:anywhere}.ranks small{display:block;color:var(--ink2);line-height:1.2}.ranks .me small{color:#c9d0d7}.ranks .nmc svg{flex:none}
+.ranks td{height:52px}.ranks .nmc{display:flex;align-items:center;gap:10px;min-height:52px;padding-block:6px}.ranks .nmc span{min-width:0}.ranks .nmc b{overflow-wrap:anywhere}.ranks small{display:block;color:var(--ink2);line-height:1.2}.ranks .me small{color:#c9d0d7}.ranks .nmc svg{flex:none}
 
 /* the game on the home screen */
 .steps3{margin:0 0 12px;padding-left:22px}.steps3 li{padding:5px 0}

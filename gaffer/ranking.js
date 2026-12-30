@@ -3,10 +3,10 @@
   const G = Gaffer, U = G.UI, A = G.Account, F = G.Fame, { esc, crest, actions } = U;
   let list = null, busy = false; // what the server said last: { top, all, me }
   const clubOf = i => G.W ? G.club(i) : (U.state.pool || G.parse()).clubs[i];
-  const cups = t => { const n = t.reduce((a, b) => a + b, 0); return n ? `, ${U.many(n, 'trophy', 'trophies')}` : ''; };
+  const cups = t => { const n = t.reduce((a, b) => a + b, 0); return n ? ` · <span>${U.many(n, 'trophy', 'trophies')}</span>` : ''; };
   function row(x, place) {
     const c = clubOf(x.club), mine = x.name === A.user?.username;
-    return `<tr class="${mine ? 'me' : ''}"><td class="n">${place}</td><td class="nmc">${c ? crest(c, 24) : ''}<span><b translate="no">${esc(x.name)}</b><small>${c ? esc(U.shortName(c)) : ''}${cups(x.trophies)}</small></span></td><td class="n hide">${x.played}</td><td class="n hide">${x.won}</td><td class="n pts">${Lang.num(x.points)}</td></tr>`;
+    return `<tr class="${mine ? 'me' : ''}"><td class="n">${place}</td><td class="nmc">${c ? crest(c, 24) : ''}<span><b translate="no">${esc(x.name)}</b><small>${c ? `<span>${esc(U.shortName(c))}</span>` : ''}${cups(x.trophies)}</small></span></td><td class="n hide">${x.played}</td><td class="n hide">${x.won}</td><td class="n pts">${Lang.num(x.points)}</td></tr>`;
   }
   /** What the manager can do: sign in, join, or leave. */
   function foot() {

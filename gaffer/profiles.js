@@ -71,8 +71,7 @@
   function settings() {
     const a = Q.active(), W = G.W;
     return `<div class="two even"><section class="panel">${bar()}<p>A squad remembers its players, shape and tactics.</p>
-      <label for="gf-rest">Rest tired players<select id="gf-rest" data-in="rest">${Q.REST.map(([v, t]) => `<option value="${v}" ${v === a.rest ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-      <div class="opts">${taker('p', 'Penalties', 1)}${taker('c', 'Corners', 2)}${taker('f', 'Free kicks', 1)}</div>
+      <div class="opts"><label for="gf-rest">Rest tired players<select id="gf-rest" data-in="rest">${Q.REST.map(([v, t]) => `<option value="${v}" ${v === a.rest ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${taker('p', 'Penalties', 1)}${taker('c', 'Corners', 2)}${taker('f', 'Free kicks', 1)}</div>
       <div class="btns"><button class="btn alt" data-do="nameplan">Rename</button><button class="btn alt" data-do="addplan:copy" ${W.plans.length >= Q.MAX ? 'disabled' : ''}>Copy</button><button class="btn bad" data-do="dropplan" ${W.plans.length < 2 ? 'disabled' : ''}>Delete</button></div></section>
       <section class="panel"><h3>Which squad plays when</h3><p>Set this once and the right squad is ready before each match.</p><div class="opts">${Q.USES.map(([k, t]) => `<label for="gf-use-${k}">${t}<select id="gf-use-${k}" data-in="use_${k}">${options(W.use[k], [[-1, k === 'B' ? 'No special squad' : 'Same as last time']])}</select></label>`).join('')}</div></section></div>`;
   }

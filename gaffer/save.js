@@ -95,6 +95,7 @@
     const plain = o => o && typeof o === 'object' && !Array.isArray(o);
     w.inbox = w.inbox.filter(m => plain(m) && (m.k !== 'event' || Object.hasOwn(G.Market.EVENTS, m.id)));
     if (w.build && !(plain(w.build) && Object.hasOwn(G.Club.FACILITIES, w.build.k) && Number.isFinite(w.build.left))) w.build = null;
+    if (w.id !== undefined && !/^[a-z0-9]{1,16}$/.test(w.id)) delete w.id;
     if (w.diary) w.diary = plain(w.diary) ? Object.fromEntries(Object.entries(w.diary).filter(([d, l]) => Number.isInteger(+d) && Array.isArray(l))) : {};
   }
   /** Turn text into a career, or throw an error whose message can be shown. Files are untrusted: markup is stripped and the shape is checked. */
@@ -111,7 +112,7 @@
     if (!leaguesSound(w) || !cupsSound(w)) bad('That save is damaged and cannot be opened.');
     for (const c of w.clubs) c.tac = G.Tactics.clean(c.tac);
     neat(w);
-    G.Annals.clean(w); G.Ledger.clean(w);
+    G.Annals.clean(w); G.Ledger.clean(w); G.Medals.clean(w);
     return upgrade(w);
   }
   /** Bring an older career up to date: the December 2026 ability review is applied to the players as they are now, so growth is kept. */

@@ -38,7 +38,7 @@ function accounts(pool) {
     const hash = await argon2.hash(password, HASH);
     try {
       const [{ insertId: id }] = await pool.execute('INSERT INTO users (username, password_hash, gmail) VALUES (?, ?, ?)', [username, hash, gmail]);
-      return { id, username, gmail };
+      return { id, username, gmail, hash };
     } catch (e) {
       if (e.code !== 'ER_DUP_ENTRY') throw e;
       throw new Refusal(409, e.sqlMessage.includes('users_gmail_key') ? 'gmail-taken' : 'username-taken');
@@ -49,13 +49,14 @@ function accounts(pool) {
     const [[user]] = USERNAME.test(username) ? await pool.execute('SELECT id, username, gmail, password_hash FROM users WHERE username = ?', [username]) : [[]];
     const right = await argon2.verify(user ? user.password_hash : await NOBODY, password);
     if (!user || !right) throw new Refusal(401, 'wrong');
-    return { id: user.id, username: user.username, gmail: user.gmail };
+    return { id: user.id, username: user.username, gmail: user.gmail, hash: user.password_hash };
   }
 
-  /** Opens a session and gives its token. Only the hash of it is kept, so a stolen database signs nobody in. When there are too many the oldest go, never this one. */
-  async function open(id) {
+  /** Opens a session for somebody whose password has just been found right, and gives its token. `hash` is the one it was held against: when the password was changed in the meantime, it is not right any more. Only the hash of it is kept, so a stolen database signs nobody in. When there are too many the oldest go, never this one. */
+  async function open({ id, hash }) {
     const token = crypto.randomBytes(32).toString('base64url'), mine = sha256(token);
-    await pool.execute(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, UTC_TIMESTAMP() + INTERVAL ${LIFE} SECOND)`, [mine, id]);
+    const [made] = await pool.execute(`INSERT INTO sessions (token_hash, user_id, expires_at) SELECT ?, id, UTC_TIMESTAMP() + INTERVAL ${LIFE} SECOND FROM users WHERE id = ? AND password_hash = ?`, [mine, id, hash]);
+    if (!made.affectedRows) throw new Refusal(401, 'wrong');
     // Two steps: a single one would lock what it reads, and two sign-ins at the same moment would wait for each other.
     const [old] = await pool.query('SELECT token_hash FROM sessions WHERE user_id = ? ORDER BY token_hash = ? DESC, created_at DESC, token_hash LIMIT 1000 OFFSET ?', [id, mine, DEVICES]);
     if (old.length) await pool.query('DELETE FROM sessions WHERE token_hash IN (?)', [old.map(s => s.token_hash)]).catch(e => { if (e.code !== 'ER_LOCK_DEADLOCK') throw e; }); // the next sign-in clears them

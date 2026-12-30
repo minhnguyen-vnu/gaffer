@@ -209,7 +209,7 @@ window.Gaffer = (() => {
   const STYLES = ['balanced', 'possession', 'press', 'counter', 'direct'];
   function newWorld(me, name, relaxed) {
     const { clubs, players } = parse();
-    W = { v: 1, rev: 2, leagues: Object.keys(LEAGUES), season: 2026, step: 0, me, boss: name || 'The Gaffer', relaxed: !!relaxed, clubs, players, news: [], inbox: [], history: [], shortlist: [], talks: {}, conf: 60, seen: {}, trophies: [], career: { p: 0, w: 0, d: 0, l: 0 }, train: 'balanced' };
+    W = { v: 1, rev: 2, id: Date.now().toString(36), medals: {}, leagues: Object.keys(LEAGUES), season: 2026, step: 0, me, boss: name || 'The Gaffer', relaxed: !!relaxed, clubs, players, news: [], inbox: [], history: [], shortlist: [], talks: {}, conf: 60, seen: {}, trophies: [], career: { p: 0, w: 0, d: 0, l: 0 }, train: 'balanced' };
     link();
     for (const c of W.clubs) setupClub(c);
     for (const p of W.players) p.w = wageFor(p, club(p.c));

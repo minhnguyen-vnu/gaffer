@@ -190,11 +190,12 @@
     const open = W.clubs.filter(c => c.lg && c.id !== W.me).sort((a, b) => b.rep - a.rep), fit = open.filter(c => c.rep < now + (wins - .4) * 8 + 1);
     return (fit.length > 4 ? fit : open.slice(-8)).slice(0, 14).sort(() => Math.random() - .5).slice(0, 3).map(c => c.id);
   }
-  function takeJob(id) {
+  /** The manager goes to another club. `late`: in the middle of a season. */
+  function takeJob(id, late) {
     const W = G.W;
     for (const p of G.squad(W.me)) p.listed = 0; // the men he leaves behind are not his to sell any more
     W.woo = null;
-    W.me = id; W.brag = 0; W.build = null; W.log = {}; W.conf = 60; W.inbox = []; W.shortlist = []; W.talks = {}; W.ask = null; W.asked = null; W.youth = null;
+    W.me = id; W.brag = 0; W.build = null; W.log = {}; W.conf = 60; W.inbox = []; W.shortlist = W.shortlist.filter(i => G.player(i) && G.player(i).c !== id); W.talks = {}; W.ask = null; W.asked = null; W.youth = null;
     G.Days.moved();
     if (W.mon) W.mon = { ...W.mon, own: 0 };
     const c = G.club(id);
@@ -202,7 +203,7 @@
     G.People.mark(true);
     c.xi = G.autoXI(G.squad(id), c.tac);
     c.wageCap = G.wageRoom(id);
-    W.target = S.target(id);
+    W.target = S.target(id, late);
   }
 
   // ---------- time ----------
@@ -220,7 +221,7 @@
       const M = own && live ? live : G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true }).run();
       m.done(M); G.Match.settle(M, m.comp); mark(M);
       if (m.comp === 'L' && m.key === G.club(W.me).lg) G.Honours.note(M);
-      if (own) { verdict(M, m.comp); G.Honours.own(M); G.Annals.own(M, m.comp); }
+      if (own) { verdict(M, m.comp); G.Honours.own(M); G.Annals.own(M, m.comp); G.Medals.match(M); }
       out.push({ h: m.h, a: m.a, s: [M.h.goals, M.a.goals], pens: M.pens, comp: m.comp, key: m.key, own, win: M.winner() });
     }
     const next = W.cal[W.step + 1];
@@ -234,6 +235,7 @@
     if (step.k !== 'pre') G.Club.works();
     G.Club.keepers();
     G.Squads.next();
+    G.Medals.check(); // signings and awards are reached without a match
     return out;
   }
 

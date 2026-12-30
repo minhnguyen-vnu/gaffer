@@ -37,7 +37,7 @@ function json(res, status, o) {
 /** The token in the cookie iam_token, if there is one. */
 const tokenOf = req => /(?:^|; *)iam_token=([\w-]+)/.exec(req.headers.cookie || '')?.[1];
 const asked = req => new URLSearchParams(req.url.split('?')[1]);
-const shown = user => user && { username: user.username, gmail: user.gmail };
+const shown = user => user && { id: user.id, username: user.username, gmail: user.gmail };
 
 /** The address that counts. Whoever has an IPv6 address has all that begin with the same 64 bits, so those are one. ::ffff:10.1.2.3 is how an IPv4 address looks from there. */
 function network(address) {
@@ -58,7 +58,7 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root }
   const addressOf = req => network((proxy && (req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '');
   const setCookie = (res, token, age) => res.setHeader('Set-Cookie', `iam_token=${token}; Path=/api; Max-Age=${age}; HttpOnly; SameSite=Strict${secure ? '; Secure' : ''}`);
   async function welcome(res, status, user) {
-    setCookie(res, await A.open(user.id), LIFE);
+    setCookie(res, await A.open(user), LIFE);
     json(res, status, { user: shown(user), save: await S.about(user.id) });
   }
   /** Who is signed in, as long as that is who the page shows: in another tab somebody else may have signed in since. */
@@ -80,9 +80,8 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root }
       json(res, 200, { others: await A.renew(user.id, secretOf(o.fresh), tokenOf(req)) });
     },
     async 'POST /api/alone'(req, res) {
-      const { id } = await owner(req);
-      await form(req);
-      json(res, 200, { others: await A.alone(id, tokenOf(req)) });
+      const { user } = await sure(req); // or a stolen session could sign out its owner
+      json(res, 200, { others: await A.alone(user.id, tokenOf(req)) });
     },
     async 'POST /api/remove'(req, res) {
       const { user } = await sure(req);

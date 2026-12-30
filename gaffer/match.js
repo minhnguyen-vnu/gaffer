@@ -2,7 +2,8 @@
 {
   const G = Gaffer, { clamp, sum, weighted, pick, gauss } = G;
   const { CLOCK, spotKick } = G.Referee, PENS = .115;      // the share of big attacks that end in a penalty
-  const SCORE = { ST: 1, LW: .66, RW: .66, AM: .56, CM: .3, DM: .14, LB: .08, RB: .08, CB: .08, GK: 0 };
+  const SCORE = { ST: .9, LW: .68, RW: .68, AM: .56, CM: .3, DM: .14, LB: .08, RB: .08, CB: .08, GK: 0 };
+  const HELP = { ST: .5, LW: 1, RW: 1, AM: 1, CM: .62, DM: .36, LB: .62, RB: .62, CB: .1, GK: 0 }; // who plays the last pass
   const T = G.Tactics, { ATT, DEF, MID, lanes, last, power, expected } = T;
 
   const LINES = {
@@ -64,7 +65,7 @@
       return { lane: l, how: FROM[s.tac.s] && Math.random() < .55 ? FROM[s.tac.s] : side };
     }
     const near = (x, l) => .45 + lanes(x.x)[l], by = (x, l) => .8 + .5 * lanes(x.x)[l]; // the pass comes from that side; the finish can come from anywhere
-    const feeder = (s, who, l) => weighted(s.on.filter(x => x !== who && x.pos !== 'GK'), x => (MID[x.pos] + ATT[x.pos] * .7 + .03) * near(x, l) ** 1.5 * (x.p.a[2] / 80) ** 5 * (x.p.a[3] / 80) ** 2);
+    const feeder = (s, who, l) => weighted(s.on.filter(x => x !== who && x.pos !== 'GK'), x => HELP[x.pos] * near(x, l) ** 1.5 * (x.p.a[2] / 80) ** 5 * (x.p.a[3] / 80) ** 2);
     const keeper = i => { const s = sides[i]; return s.on.find(x => x.pos === 'GK') || s.on[0]; };
     /** How the attack ends: the kind of finish, and the set piece it comes from, if any. */
     function finish(r, pen) {
@@ -81,7 +82,7 @@
       const s = sides[i], o = sides[1 - i], way = route(i), l = way.lane, end = finish(Math.random(), PENS), { kind, set } = end, at = { pen: 1, head: 5, long: 1, goal: 1 }[kind];
       earn(i, end);
       const who = set === 'pen' ? law.taker(i, 'p') : kind === 'long' && set ? law.taker(i, 'f')
-        : weighted(s.on, x => (kind === 'head' ? SCORE[x.pos] + (x.pos === 'CB' ? .3 : 0) : kind === 'long' ? Math.sqrt(SCORE[x.pos]) * .4 : SCORE[x.pos]) * by(x, l) * (x.p.a[at] / 80) ** 3.6);
+        : weighted(s.on, x => (kind === 'head' ? SCORE[x.pos] + (x.pos === 'CB' ? .3 : 0) : kind === 'long' ? Math.sqrt(SCORE[x.pos]) * .4 : SCORE[x.pos]) * by(x, l) * (x.p.a[at] / 80) ** 3.1);
       if (set === 'pen') { const k = keeper(1 - i); if (Math.random() > clamp(.79 + (spotKick(who) - 80) * .004 - ((k.pos === 'GK' ? k.p.a[0] : 50) - 80) * .002, .6, .92)) return missed(i, who, k); }
       let helper = null;
       if (kind === 'head' && set) helper = law.taker(i, 'c', who); else if (!set && Math.random() < .76) helper = feeder(s, who, l);

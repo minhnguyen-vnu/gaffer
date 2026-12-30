@@ -83,10 +83,16 @@ Gaffer.UI = (() => {
     if (at) [...root.querySelectorAll('.top [data-do]')].find(el => el.dataset.do === at)?.focus({ preventScroll: true }); // the keyboard stays on the button
     if (G.Save.blocked) G.Save.ask(); // the question about the other tab is still open
     G.Login.offer(); // and so may be the one about the account
+    const reached = G.Medals.news(); if (reached.length) toast(`Milestone: ${reached.join(', ')}.`);
     root.scrollTop = y;
     G.Back.changed();
-    for (const el of root.querySelectorAll('.slide')) { const on = el.querySelector('[aria-pressed=true]'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - 60; } // rows that slide sideways start at the chosen button
+    queueMicrotask(slide); // after the translation, which makes the words longer
   }
+  /** Rows that slide sideways start at the chosen button. */
+  const slide = () => { for (const el of root.querySelectorAll('.slide')) { const on = el.querySelector('[aria-pressed=true]'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - 60; more(el); } };
+  /** Says on which sides of the row there is more. */
+  const more = el => { const rest = el.scrollWidth - el.clientWidth, x = el.scrollLeft; el.dataset.more = `${x > 6 ? 'l' : ''}${rest - x > 6 ? 'r' : ''}`; };
+
   let toastTimer = 0;
   function toast(t) {
     root.querySelector('.toast')?.remove();
@@ -158,6 +164,8 @@ Gaffer.UI = (() => {
       if (e.key === 'Escape') closeSheet();
       else if (e.target.matches('tr[data-do]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.target.click(); } // a row is no button by itself
     });
+    root.addEventListener('scroll', e => { if (e.target.classList?.contains('slide')) more(e.target); }, { capture: true, passive: true });
+    addEventListener('resize', () => root.querySelectorAll('.slide').forEach(more));
     if (!G.Place.back()) U.title();
     return root;
   }

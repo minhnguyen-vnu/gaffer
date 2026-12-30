@@ -60,6 +60,7 @@ async function cut({ page, at }) {
   const was = await score();
   await page.reload(); await page.waitForSelector('.live');
   check(await score() === was, `${at}: the match goes on where it was: ${was}, ${await score()}`);
+  check(await page.evaluate(() => { const G = window.Gaffer, W = G.W, { L } = G.Live, p = L.X.h.bench[0], was = p.c; p.c = W.clubs.find(c => c.id !== was).id; const still = !!G.Halted.find(L.m); p.c = was; return still; }), `${at}: a man who is sold meanwhile does not start the match again`);
   const other = await page.context().newPage(); await other.goto(URL); await other.click('[data-do=resume]'); await other.waitForSelector('.top');
   const word = (await other.innerText('.top .go')).replace(/\s+/g, ' '); check(/2[78]'/.test(word), `${at}: another tab offers to go on with it: ${word}`);
   await other.close();
@@ -84,6 +85,17 @@ async function sideways({ page, at }) {
     });
     check(!found.length, `${at}: ${tab} ${found.join(', ')}`);
   }
+  await page.click('nav [data-do="tab:squad"]'); await act(page, 'squadview', 'men'); await page.waitForSelector('.nmc');
+  const broken = await page.evaluate(() => [...document.querySelectorAll('.nmc')].flatMap(cell => [...cell.querySelectorAll('*'), cell].flatMap(el => [...el.childNodes]).filter(n => n.nodeType === 3 && n.data.trim())).filter(text => {
+    for (const { index, 0: word } of text.data.matchAll(/[^\s-]+/g)) { const r = document.createRange(); r.setStart(text, index); r.setEnd(text, index + word.length); if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) return true; }
+    return false;
+  }).map(t => t.data));
+  check(!broken.length, `${at}: no name breaks in the middle of a word ${broken.slice(0, 3).join(', ')}`);
+  await page.click('.top [data-do=go]'); await page.waitForSelector('.live');
+  await page.evaluate(() => { const { L } = window.Gaffer.Live; window.Gaffer.UI.actions.lvplay(); if (L.run) window.Gaffer.UI.actions.lvpause(); L.P.cut(); while (L.X.min < 12) L.X.step().forEach(e => { e.shown = true; }); window.Gaffer.Halted.note(); });
+  await page.reload(); await page.waitForSelector('[data-do=lvplay]');
+  const cutOff = await page.evaluate(() => { const r = document.querySelector('[data-do=lvplay]').getBoundingClientRect(); return Math.round(r.bottom - innerHeight); });
+  check(cutOff <= 0, `${at}: "Play on" can be seen as a whole (${cutOff})`);
 }
 /** `only`: a word after the name of this file runs only the parts with that name. */
 const only = process.argv[2];

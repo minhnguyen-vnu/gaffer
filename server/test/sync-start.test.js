@@ -38,7 +38,7 @@ test('71. somebody plays as a guest and joins: the career goes to the account', 
     assert.deepEqual(plain(await tab.A[how]({ ...who, gmail: how === 'join' ? 'minh@gmail.com' : undefined })), { ok: true });
     await quiet();
     await holds(who, ours[1], 1);
-    assert.deepEqual(plain(tab.A.user), { username: who.username, gmail: how === 'join' ? 'minh@gmail.com' : null });
+    assert.deepEqual(plain(tab.A.user), { id: tab.A.user.id, username: who.username, gmail: how === 'join' ? 'minh@gmail.com' : null });
     state(tab, 'ok');
     assert.ok(Math.abs(tab.A.savedAt - Date.now()) < 1e4, `saved at ${tab.A.savedAt}`);
     assert.equal(tab.A.choice, null);

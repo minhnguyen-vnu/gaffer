@@ -136,6 +136,7 @@
     if (e.t === 'goal') { L.score = e.score; G.Replay.goal(L, e); if (!L.quiet) roar(e.i === L.mine); board(); }
     else if (['save', 'miss'].includes(e.t) && !L.quiet) roar(false);
     if (e.t === 'injury' && e.i === L.mine && !L.quiet) L.stop = true;
+    if (!L.quiet && G.Sound.on && (e.t === 'goal' || (['red', 'injury'].includes(e.t) && e.i === L.mine))) navigator.vibrate?.(e.t === 'goal' && e.i === L.mine ? [70, 60, 160] : 90); // a phone in the pocket or without sound
   }
   /** When a minute has been played out: numbers, half-time, full-time. */
   function after() {

@@ -3,7 +3,7 @@
   const G = Gaffer, U = G.UI, A = G.Account, { actions } = U, LEAST = 5, MOST = 1000;
   let draft = ''; // what was typed stays when the sheet is closed by accident
   /** Where the player is and how big the screen is: faults of the layout cannot be found without it. */
-  const about = () => { const s = U.state, W = G.W; return [s.live ? 'match' : s.playing ? s.tab : 'front', s.squadview || s.compview || s.clubtab || '', `${innerWidth}x${innerHeight}`, Lang.code, W?.season || ''].filter(Boolean).join(' '); };
+  const about = () => { const s = U.state, W = G.W; return [s.live ? 'match' : s.playing ? s.tab : 'front', { squad: s.sq, club: s.club, comps: s.compview }[s.tab] || '', `${innerWidth}x${innerHeight}`, Lang.code, W?.season || ''].filter(Boolean).join(' '); };
   function letter() {
     const where = about();
     U.sheet(`<div class="keep letter"><h2>Tell us</h2><form method="post" novalidate><div class="field"><label for="gf-letter">What is broken, or what do you miss?</label><textarea id="gf-letter" name="text" rows="6" maxlength="${MOST}" aria-describedby="gf-letter-no"></textarea><p class="oops" id="gf-letter-no" role="alert"></p></div>
