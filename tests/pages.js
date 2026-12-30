@@ -59,6 +59,7 @@ async function visit(browser, { size: [width, height], lang, league }, words) {
     const was = await page.evaluate(place); await page.reload(); await page.waitForSelector('.top'); const is = await page.evaluate(place);
     check(is.tab === was.tab && Math.abs(is.y - was.y) <= NEAR && is.words === was.words, `${at}: ${tab} comes back after a refresh ${was.tab} ${was.y}, ${is.tab} ${is.y}`);
   }
+  await page.click('nav [data-do="tab:home"]'); await page.evaluate(() => window.Gaffer.UI.actions.papers()); await look('the news'); await page.evaluate(() => window.Gaffer.UI.closeSheet());
   await page.click('nav [data-do="tab:squad"]');
   await page.evaluate(() => window.Gaffer.UI.actions.player(window.Gaffer.squad(window.Gaffer.W.me)[3].i));
   await look('a player');

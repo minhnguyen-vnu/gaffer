@@ -19,7 +19,7 @@
     st().report = r;
     U.root.style.setProperty('--c1', U.safeColor(me.c1)); U.root.style.setProperty('--c2', U.safeColor(me.c2)); U.root.style.setProperty('--on', U.on(U.safeColor(me.c1)));
     U.root.innerHTML = `<div class="hero end"><div>${crest(me, 84)}<div><h1>${v.head}</h1><p>${esc(r.club)}, <span>${r.league}</span> ${r.season}</p></div></div></div>
-      <main class="ended"><section class="panel"><p>${v.text}</p><div class="btns">${v.buttons.map(([act, t], i) => `<button class="${i ? 'btn alt' : 'go'}" data-do="${act}">${t}</button>`).join('')}</div></section>
+      <main class="ended"><section class="panel"><p>${v.text}</p><div class="btns">${v.buttons.map(([act, t], i) => `<button class="${i ? 'btn alt' : 'go'}" data-do="${act}">${t}</button>`).join('')}<button class="btn alt" data-do="share:season:0">Share as a picture</button></div></section>
       <div class="two"><div><section class="panel">${table()}</section>${U.seasonTeam(r.team)}</div><div><section class="panel"><h3>Awards</h3><p>Top scorer: <b>${esc(r.boot[0])}</b> (${esc(r.boot[2])}), ${r.boot[1]} goals</p>${r.star ? `<p>Your player of the season: <b>${esc(r.star[0])}</b>, average rating ${r.star[1]}</p>` : ''}${r.best ? `<p>Most goals in your team: <b>${esc(r.best[0][0])}</b>, ${r.best[0][1]}</p><p>Most assists in your team: <b>${esc(r.best[1][0])}</b>, ${r.best[1][1]}</p>` : ''}</section>
       <section class="panel"><h3>Up and down</h3><p><b>Promoted:</b> ${r.up.map(esc).join(', ')}</p><p><b>Relegated:</b> ${r.down.map(esc).join(', ')}</p></section>
       <section class="panel"><h3>Champions</h3><table>${r.champs.map(([a, b]) => `<tr><td>${a}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table></section></div></div></main>`;
@@ -39,6 +39,25 @@
     jobless() { st().summer = true; jobs(); },
     /** Back from the other clubs to the end of the season. */
     ended() { st().summer = false; seasonEnd(); },
+    /** A club that wants the manager in the middle of a season. Taking the job is final, so he first sees what he gets. */
+    offer(i) {
+      const W = G.W, m = W.inbox[+i], c = m?.id === 'call' && G.club(m.o), now = G.club(W.me);
+      if (!c?.lg) return;
+      const fact = (t, d) => `<div><dt>${t}</dt><dd>${d}</dd></div>`, best = [...G.squad(c.id)].sort((a, b) => b.o - a.o).slice(0, 3);
+      U.sheet(`<div class="bh">${crest(c, 56)}<div><h2>${esc(c.n)}</h2><p>${esc(c.ground)}, ${Lang.num(c.cap)} seats</p></div></div>
+        <dl>${fact('League', LEAGUES[c.lg].name)}${fact('In the table', `${S.position(c.id)}/${W.lg[c.lg].teams.length}`)}${fact('The board wants', S.target(c.id).text)}${fact('For transfers', G.money(c.budget))}</dl>
+        <ul class="stars">${best.map(p => `<li><span class="pic">${U.portrait(p, c)}</span><span class="nm"><b>${esc(p.n)}</b><small>${G.POS_NAME[p.pos]}, ${p.age}</small></span>${U.rt(p.o)}</li>`).join('')}</ul>
+        <p>You leave ${esc(now.n)} today and do not come back this season.</p>
+        <div class="foot"><button class="go" data-do="moveto:${c.id}">Go to ${esc(U.shortName(c))}</button><button class="btn alt" data-do="close">Think about it</button></div>`);
+    },
+    moveto(id) {
+      const W = G.W, c = G.club(+id);
+      if (!c?.lg || !W.inbox.some(m => m.id === 'call' && m.o === c.id)) return;
+      const was = G.club(W.me);
+      M.takeJob(c.id); U.closeSheet();
+      M.news(`You leave ${was.n} for ${c.n}. The board wants: ${W.target.text.toLowerCase()}.`, 1);
+      G.save(); U.show('home'); U.toast(`Welcome to ${c.n}.`);
+    },
     job(id) {
       let left = [];
       if (st().summer) {

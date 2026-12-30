@@ -25,7 +25,7 @@
     busy = true; if (el) el.disabled = true;
     const r = await work();
     busy = false; if (el) el.disabled = false;
-    if (r.error) return U.toast(G.Login.trouble(r)[1]);
+    if (r.error) return U.toast(G.Login.trouble(r, 'often')[1]);
     list = r; draw();
   }
   Object.assign(actions, { ranks: (_, el) => ask(A.ranking, el), rank: (_, el) => ask(A.rank, el), unrank: (_, el) => ask(A.unrank, el) });

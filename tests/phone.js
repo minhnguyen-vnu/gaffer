@@ -1,16 +1,16 @@
 // The game on a phone: dialogs that are longer than the screen, the back button, a phone on its side, and a match that goes on after the page was closed. Run: node tests/phone.js
 const path = require('path'), { webkit, chromium } = require('playwright'), URL = `file://${path.join(__dirname, '../index.html')}`;
-const UPRIGHT = [[320, 568], [390, 664]], SIDEWAYS = [[667, 330], [844, 340]], NEAR = 2, STEP = 300;
+const UPRIGHT = [[320, 568], [390, 664]], SIDEWAYS = [[667, 330], [844, 340]], COMPUTER = [[1280, 760]], WIDE = 1000, NEAR = 2, STEP = 300;
 let failed = 0;
 const check = (ok, text) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${text}\n`); };
 
 /** A page with a career in it, at the first match of the season. */
 async function open(browser, [width, height]) {
-  const page = await (await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true })).newPage(), errors = [];
+  const page = await (await browser.newContext({ viewport: { width, height }, hasTouch: width < WIDE, isMobile: width < WIDE })).newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.setDefaultTimeout(15000);
   await page.goto(URL); await page.waitForSelector('[data-do^="preview:"]');
-  await page.evaluate(() => { const G = window.Gaffer, U = G.UI; G.newWorld(G.parse().clubs.find(c => c.n === 'Brighton').id, '', false); G.Season.startSeason(); U.goOn(); U.pace = 0; U.toMatch(); G.save(); U.show('home'); });
+  await page.evaluate(() => { const G = window.Gaffer, U = G.UI; G.newWorld(G.parse().clubs.find(c => c.n === 'Brighton').id, '', false); G.Season.startSeason(); for (let i = 0; i < 60; i++) G.Market.news(`Piece of news number ${i}.`, i % 2); U.goOn(); U.pace = 0; U.toMatch(); G.save(); U.show('home'); });
   return { page, errors, at: `${browser.browserType().name()} ${width}x${height}` };
 }
 const act = (page, name, arg) => page.evaluate(([n, a]) => { window.Gaffer.UI.actions[n](a); }, [name, arg]);
@@ -26,13 +26,14 @@ const wrong = () => {
   if (card.classList.contains('down')) {
     const bar = getComputedStyle(x, '::before'), right = r.right - parseFloat(bar.right), left = right - parseFloat(bar.width);
     if (Math.abs(left - c.left) > 1 || Math.abs(right - c.right) > 1) out.push(`the bar goes from ${left} to ${right}, the card from ${c.left} to ${c.right}`);
+    if (r.top + parseFloat(bar.top) > Math.max(0, c.top) + 1) out.push('something can be seen above the bar');
     if (bar.color === bar.backgroundColor || !bar.content || bar.content === 'none') out.push('the bar has no title');
   }
   return out;
 };
 async function dialogs({ page, at }) {
   const ids = await page.evaluate(() => { const G = window.Gaffer, W = G.W; return { mine: G.squad(W.me)[3].i, other: W.players.find(p => p.c >= 0 && p.c !== W.me && p.o > 75 && p.o < 79).i, club: W.clubs.find(c => c.lg && c.id !== W.me).id }; });
-  for (const [name, arg] of [['clubsheet', ids.club], ['player', ids.mine], ['player', ids.other], ['versus', String(ids.other)], ['help'], ['menu'], ['briefing'], ['aide'], ['shapes'], ['install']]) {
+  for (const [name, arg] of [['clubsheet', ids.club], ['player', ids.mine], ['player', ids.other], ['versus', String(ids.other)], ['help'], ['menu'], ['briefing'], ['aide'], ['shapes'], ['install'], ['papers']]) {
     await act(page, name, arg); await page.waitForSelector('.sheet');
     const found = [...await page.evaluate(wrong)];
     for (const share of [.5, 1]) { await page.evaluate(s => { const el = document.querySelector('.sheet'); el.scrollTop = el.scrollHeight * s; }, share); await page.waitForTimeout(60); found.push(...await page.evaluate(wrong)); }
@@ -95,6 +96,6 @@ async function run(type, sizes, all) {
   await browser.close();
 }
 (async () => {
-  await Promise.all([run(webkit, UPRIGHT, [dialogs, back, cut]), run(chromium, UPRIGHT, [dialogs, back, cut]), run(webkit, SIDEWAYS, [dialogs, sideways]), run(chromium, SIDEWAYS, [sideways])]);
+  await Promise.all([run(webkit, UPRIGHT, [dialogs, back, cut]), run(chromium, UPRIGHT, [dialogs, back, cut]), run(webkit, SIDEWAYS, [dialogs, sideways]), run(chromium, SIDEWAYS, [sideways]), run(webkit, COMPUTER, [dialogs])]);
   process.exit(failed ? 1 : 0);
 })();

@@ -31,7 +31,7 @@
     down: [null, 'Accounts do not work at the moment. Try again in a few minutes.'],
     error: [null, 'Something went wrong on our side. Try again in a few minutes.'],
   };
-  const trouble = (r, mode) => r.error === 'too-many' ? [null, `${mode === 'new' ? 'Too many new accounts from here.' : 'Too many wrong tries.'} Wait ${minutes(r.wait)}, then try again.`] : TROUBLE[r.error] || TROUBLE.error;
+  const trouble = (r, mode) => r.error === 'too-many' ? [null, `${mode === 'new' ? 'Too many new accounts from here.' : mode === 'often' ? 'That was too often.' : 'Too many wrong tries.'} Wait ${minutes(r.wait)}, then try again.`] : TROUBLE[r.error] || TROUBLE.error;
 
   // ---------- places on other pages ----------
   /** A line about the career, with a mark in front of it. */
@@ -45,6 +45,8 @@
     club: () => `<div class="acc">${A.user ? `<b translate="no">${esc(A.user.username)}</b>` : ''}${line()}<div class="btns">${A.choice ? `<button class="btn" data-do="which">${asking().open}</button>` : ''}<button class="btn ${A.user ? 'alt' : ''}" data-do="account">${A.user ? 'Your account' : 'Sign in'}</button></div></div>`,
     /** In the menu of a phone. */
     menu: () => `<button data-do="from:account"><b>${A.user ? 'Your account' : 'Sign in'}</b>${state()[0]} ${state()[1]}</button>`,
+    /** A note to us, from the menu. */
+    letter: () => '<button data-do="from:letter"><b>Tell us</b>What is broken, or what do you miss?</button>',
     /** The way to the ranking of managers. */
     ranks: () => '<section class="panel"><button class="row" data-do="ranks"><span>Ranking of managers<small>Your results beside those of everybody else</small></span></button></section>',
     /** The changing part of the account sheet. */

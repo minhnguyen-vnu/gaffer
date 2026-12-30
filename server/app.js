@@ -1,5 +1,6 @@
 // The server of Gaffer: accounts and careers under /api, and the files of the game. No framework.
-const http = require('http'), net = require('net'), { accounts, newcomer, visitor, secretOf, LIFE } = require('./accounts'), { ranking, tallyOf, newEntry } = require('./ranking'), { saves, career, versionOf, MOST_SENT } = require('./saves'), limiter = require('./limiter'), files = require('./files'), { down } = require('./db'), Refusal = require('./refusal');
+const http = require('http'), net = require('net'), { accounts, newcomer, visitor, secretOf, LIFE } = require('./accounts'), { ranking, tallyOf, newEntry } = require('./ranking'), { notes, newNote } = require('./notes'), { saves, career, versionOf, MOST_SENT } = require('./saves'), limiter = require('./limiter'), files = require('./files'), { down } = require('./db'), Refusal = require('./refusal');
+const NOTES = 5, MOST_NOTE = 8192; // notes an hour from one address; bytes of one
 const MOST_FORM = 4096, HOUR = 36e5, JOINS = 10; // bytes in a form; new accounts an hour from one address
 const QUARTER = 9e5, TRIES = 10, GUESSES = 50; // wrong passwords in a quarter of an hour from one address: for one name, and for all names together
 const LOOKS = 60; // times in five minutes that one address may ask for the ranking
@@ -21,10 +22,10 @@ function drain(req) {
   let left = MOST_SENT + 2 ** 20;
   req.on('data', p => { if ((left -= p.length) < 0) req.destroy(); }).on('error', () => {}).resume();
 }
-async function form(req) {
+async function form(req, most = MOST_FORM) {
   // A form on another site can only send other types. With SameSite=Strict this is all there is against forged requests.
   if (!/^application\/json *(;|$)/i.test(req.headers['content-type'] || '')) throw new Refusal(415, 'json-only');
-  const text = (await bodyOf(req, MOST_FORM)).toString('utf8');
+  const text = (await bodyOf(req, most)).toString('utf8');
   try { const o = JSON.parse(text); if (o && typeof o === 'object') return o; } catch { /* refused below */ }
   throw new Refusal(400, 'form');
 }
@@ -52,7 +53,7 @@ const orGiveBack = (work, ...tries) => work.catch(e => { if (!(e instanceof Refu
 
 /** `secure`: players come over https, so the cookie may only travel that way. `proxy`: they come through a proxy that sets X-Forwarded-For. `root`: where the game is. */
 function createApp(pool, { now = Date.now, secure = false, proxy = false, root } = {}) {
-  const A = accounts(pool), S = saves(pool), R = ranking(pool, now), looks = limiter(LOOKS, SPAN, now), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root);
+  const A = accounts(pool), S = saves(pool), R = ranking(pool, now), N = notes(pool), letters = limiter(NOTES, HOUR, now), looks = limiter(LOOKS, SPAN, now), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root);
   /** Where a request comes from. A proxy adds the address it sees at the end of X-Forwarded-For; what stands before that can be made up. */
   const addressOf = req => network((proxy && (req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '');
   const setCookie = (res, token, age) => res.setHeader('Set-Cookie', `iam_token=${token}; Path=/api; Max-Age=${age}; HttpOnly; SameSite=Strict${secure ? '; Secure' : ''}`);
@@ -105,6 +106,12 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root }
       await form(req);
       await R.leave(id);
       json(res, 200, await R.show(id));
+    },
+    /** A note to us, from a guest too. */
+    async 'POST /api/note'(req, res) {
+      const note = newNote(await form(req, MOST_NOTE)), sent = letters.take(addressOf(req));
+      await orGiveBack((async () => N.add((await A.whose(tokenOf(req) || ''))?.id, note))(), sent);
+      json(res, 201, {});
     },
     async 'POST /api/register'(req, res) {
       const who = newcomer(await form(req)), joined = joins.take(addressOf(req)); // only what gets as far as the database counts, not a slip of the keyboard

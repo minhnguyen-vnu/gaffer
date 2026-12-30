@@ -43,3 +43,14 @@ CREATE TABLE IF NOT EXISTS managers (
   KEY managers_points_idx (points),
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- What players write to us. A guest has no user_id. Whoever deletes his account takes his notes with him.
+CREATE TABLE IF NOT EXISTS notes (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     BIGINT UNSIGNED NULL,
+  text        VARCHAR(1000) CHARACTER SET utf8mb4 NOT NULL,
+  about       VARCHAR(120) CHARACTER SET utf8mb4 NOT NULL DEFAULT '', -- the page, the screen, the language
+  created_at  DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  KEY notes_user_id_idx (user_id),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;

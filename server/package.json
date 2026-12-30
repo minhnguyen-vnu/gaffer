@@ -7,6 +7,7 @@
   "scripts": {
     "setup": "node setup.js",
     "start": "node index.js",
+    "notes": "node notes.js",
     "test": "node test/run.js",
     "test:all": "node test/all.js"
   },

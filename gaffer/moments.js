@@ -1,7 +1,7 @@
 // Gaffer: the events of the calendar. What stands in the diary before it happens, what happens on a day, and the decisions that belong to a date.
 {
   const G = Gaffer, S = G.Season, D = G.Days, M = G.Market, { clamp, rnd, pick, money } = G;
-  const DRAW_AFTER = 2, BIG_GAP = 9, SURPRISE = .085, PRE = 45, YOUTH = [2, 15], BOARD = [[10, 10], [1, 10]], XMAS = [11, 24], STAY = 14;
+  const DRAW_AFTER = 2, BIG_GAP = 9, SURPRISE = .085, PRE = 45, YOUTH = [2, 15], BOARD = [[10, 10], [1, 10]], XMAS = [11, 24], STAY = 14, CALL = 7;
   const mine = () => G.squad(G.W.me), mood = d => mine().forEach(p => { p.mor = clamp(p.mor + d, 10, 100); }), board = d => { G.W.conf = clamp(G.W.conf + d, 0, 100); };
   const cash = k => G.Ledger.pay(k < 0 ? 'other' : 'deal', k), scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
   const legs = d => mine().forEach(p => { p.fit = clamp(p.fit + d, 20, 100); }), form = (l, d) => l.forEach(p => { p.form = clamp(p.form + d, 4, 9.5); });
@@ -18,6 +18,8 @@
       o: [['"We will reach the target"', () => { board(4); G.W.brag = 1; return 'They like to hear that. Win the next match, or they will remember it.'; }], ['"I need money for the team"', () => { if (Math.random() < G.W.conf / 100) { cash(scale() * 3); return `They agree and add ${money(scale() * 3)}.`; } board(-3); return 'Not now, they say.'; }], ['"Thank the players, not me"', () => { mood(5); return 'Your players hear about it and smile.'; }]] },
     xmas: { fixed: 1, t: 'Christmas', b: () => 'The players would like to be at home with their families for two days.',
       o: [['Two days off', () => { for (const d of [1, 2]) D.setPlan(D.now() + d, 'rest'); mood(7); return 'The training ground is quiet. Everybody comes back happy.'; }], ['One day off', () => { D.setPlan(D.now() + 1, 'rest'); mood(2); return 'A short Christmas, but a Christmas.'; }], ['Training as usual', () => { form(mine(), .1); mood(-7); return 'They train well. Nobody sings.'; }]] },
+    call: { fixed: 1, t: 'Another club wants you', b: (p, m) => { const c = other(m); return `${c.n} have let their manager go. They stand ${S.ordinal(S.position(c.id))} in the ${G.LEAGUES[c.lg]?.name || 'league'} and want you at once.`; },
+      o: [['Stay here', () => { board(6); mood(3); return 'The board and your players are glad that you stay.'; }]] },
     late: { who: () => pick(mine().filter(p => p.age < 26 && !p.inj)), t: 'Late again', b: p => `${p.n} came late to training for the third time.`,
       o: [['He pays a fine', p => { p.mor -= 6; form([p], .1); return 'He pays, and he is on time from now on.'; }], ['A quiet word', p => { const ok = Math.random() < .6; if (ok) p.mor += 6; else mood(-2); return ok ? 'A sick child at home. He thanks you for asking.' : 'The others think you are too soft.'; }], ['Extra laps', p => { p.fit = clamp(p.fit - 12, 20, 100); p.a[7] = Math.min(99, p.a[7] + .5); G.refresh(p); return 'Ten rounds in the rain. He gets the message.'; }]] },
     row: { who: () => pick(mine().filter(p => p.o > 72 && !p.inj)), t: 'A row in training', b: p => `${p.n} and a team-mate went for each other after a hard tackle.`,
@@ -125,6 +127,7 @@
     G.Club.keepers();
     if (D.date(d).getDate() === 1 && W.step) { const n = W.news.length ? W.news[0] : null; G.Honours.close(W.cal[W.step - 1], W.cal[W.step]); for (const x of W.news.slice(0, 2)) if (x !== n && /of the month/.test(x.t)) D.note('award', x.t); }
     market(d);
+    if (D.date(d).getDate() === 1 && W.step && !W.inbox.some(m => m.k === 'event')) { const c = G.Fame.suitor(); if (c) { G.Fame.wooed(); card('call', d + CALL, { o: c.id }); M.news(`${c.n} want you as their manager.`, 1); stop(); } }
     if (has('window')) say('window');
     if (has('camp')) { if (newcomer()) say('camp'); else card('camp', D.stepDay(W.cal[W.step + 1]) - 1); }
     if (has('friendly')) friendly(d);

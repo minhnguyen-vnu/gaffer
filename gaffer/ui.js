@@ -131,7 +131,7 @@ Gaffer.UI = (() => {
     tab(k) { Object.assign(state, { sel: null, sq: 'team', club: 'sum', day: null, month: null }); show(k); },
     close: closeSheet,
     /** Everything that is not a page of the game. */
-    menu() { sheet(`<h2>Menu</h2><div class="kinds">${[['help', 'Help for this page', ''], ['account'], ['savefile', 'Save to a file', 'The game also saves by itself after every match.'], ['sound', G.Sound.on ? 'Turn the sound off' : 'Turn the sound on', ''], ...(G.Install.can() ? [['install', 'Put Gaffer on your home screen', 'It opens like an app, also without a network.']] : []), ['exit', 'Main menu', 'Your career is saved.']].map(([k, t, d]) => k === 'account' ? G.Login.place('menu') : `<button data-do="from:${k}"><b>${t}</b>${d}</button>`).join('')}</div><h3 class="sub">Language</h3>${Lang.picker('dark')}`, true); },
+    menu() { sheet(`<h2>Menu</h2><div class="kinds">${[['help', 'Help for this page', ''], ['account'], ['savefile', 'Save to a file', 'The game also saves by itself after every match.'], ['sound', G.Sound.on ? 'Turn the sound off' : 'Turn the sound on', ''], ...(G.Install.can() ? [['install', 'Put Gaffer on your home screen', 'It opens like an app, also without a network.']] : []), ['letter'], ['exit', 'Main menu', 'Your career is saved.']].map(([k, t, d]) => k === 'account' ? G.Login.place('menu') : k === 'letter' ? G.Login.place('letter') : `<button data-do="from:${k}"><b>${t}</b>${d}</button>`).join('')}</div><h3 class="sub">Language</h3>${Lang.picker('dark')}`, true); },
     from(k) { closeSheet(); actions[k](); },
   });
   const refresh = () => { if (root.querySelector('.top')) show(state.tab, true); };

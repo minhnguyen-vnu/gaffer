@@ -44,8 +44,12 @@ ul.lately{display:block;background:none;border:0}ul.lately li{display:grid;grid-
 /* two players side by side */
 .vs .faces{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.vs .faces button{display:grid;justify-items:center;gap:2px;text-align:center}.vs .pic{width:auto;height:auto}.vs .faces b{font-size:17px;line-height:1.2}.vs small{color:var(--ink2)}.vs ul{list-style:none;margin:0;padding:0}.vs li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:6px;min-height:38px;border-top:1px solid var(--line);text-align:center}.vs li b{font:700 20px/1 var(--display)}.vs li .hi{color:var(--yes)}.vs li span{color:var(--ink2);line-height:1.2}.vs li span::first-letter{text-transform:uppercase}.vs li b,.vs li span{overflow-wrap:anywhere}.vs li span{display:block}.vs .wide{display:block;padding:8px 0;color:var(--ink2)}
 
+/* a picture to send */
+.postcard{display:block;width:auto;height:auto;max-width:100%;max-height:min(58vh,620px);margin:0 auto 10px;-webkit-touch-callout:default}
+
 /* looking after the account, and the ranking of managers */
 .keep{margin-top:14px;border-top:1px solid var(--line)}.keep details{border-bottom:1px solid var(--line)}.keep summary{margin:0}.keep form,.keep details>p{margin-bottom:12px}.keep .btn{margin-bottom:14px}
+textarea{display:block;width:100%;min-height:132px;padding:10px 12px;border:1px solid var(--line3,#7a848e);border-radius:4px;background:#fff;color:var(--ink);font:500 16px/1.45 var(--body);resize:vertical}.letter{border:0;margin:0}
 .ranks td{height:52px}.ranks .nmc{display:flex;align-items:center;gap:10px;height:52px}.ranks .nmc span{min-width:0}.ranks .nmc b{overflow-wrap:anywhere}.ranks small{display:block;color:var(--ink2);line-height:1.2}.ranks .me small{color:#c9d0d7}.ranks .nmc svg{flex:none}
 
 /* the game on the home screen */

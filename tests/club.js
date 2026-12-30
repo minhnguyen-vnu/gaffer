@@ -59,4 +59,22 @@ for (const cut of [1, 30, 50, 80]) {
   seed = now; Y.run();
   check(JSON.stringify([Y.h.goals, Y.a.goals, Y.ev]) === one, `and it ends as it would have: ${X.h.goals}-${X.a.goals}`);
 }
+
+// ---------- another club calls ----------
+begin('Brighton');
+check(G.Fame.suitor() === null, 'nobody calls a manager who has only just begun');
+let call = null;
+while (!call && G.W.cal[G.W.step].k !== 'end') { M.playStep(null); Object.assign(G.W, { conf: 90, career: { p: 40, w: 30, d: 6, l: 4 } }); G.Days.reach(); call = G.W.inbox.find(m => m.id === 'call') || null; if (!call) G.W.inbox = []; }
+check(!!call, 'a manager who wins gets a call');
+if (call) {
+  const c = G.club(call.o), old = G.W.me, at = S.position(c.id);
+  check(c.id !== old && c.rep > me().rep && c.rep <= G.Fame.level() && at > 4, `${c.n} (${Math.round(c.rep)}), who stand ${at}., call the manager of ${me().n} (${Math.round(me().rep)})`);
+  check(G.Fame.suitor() === null, 'for some months nobody else does');
+  check(/let their manager go/.test(M.eventOf(call).body) && G.Save.read(G.Save.pack(G.W)).inbox.some(m => m.id === 'call' && m.o === c.id), 'the call is kept with the career');
+  M.takeJob(c.id);
+  check(G.W.me === c.id && !G.W.inbox.length && L.book().c === c.id && c.xi.length === 11, 'he starts there with a team and with books of his own'); adds('the new club');
+  while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
+  const r = S.closeSeason(); S.rollover();
+  check(r.club === c.n && G.W.me === c.id, 'and finishes the season with them'); adds('the summer after');
+}
 process.exit(failed ? 1 : 0);

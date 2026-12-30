@@ -22,7 +22,7 @@
   const line = ({ club, season, p, w, d, l, t }) => [club, season, p, w, d, l, ...t].join('.');
 
   // ---------- other clubs ----------
-  const SETTLED = 12, HAPPY = 62, STEP = 1.2, REACH = 9, WAITS = 90;
+  const SETTLED = 12, HAPPY = 62, STEP = 1.2, REACH = 9, WAITS = 150;
   /** How big a club may be that wants him: the better his results and the more he has won, the bigger. */
   function level() {
     const W = G.W, c = G.club(W.me), k = W.career, share = (k.w + k.d / 3) / Math.max(1, k.p), won = W.trophies.slice(-6).reduce((s, [n]) => s + WORTH[kindOf(n)] / 100, 0);

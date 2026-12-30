@@ -84,6 +84,39 @@ Lang.add('vi', {
   "Your squad": "Đội của bạn",
   "A goalkeeper needs other strengths than the rest.": "Thủ môn cần những chỉ số khác với cầu thủ còn lại.",
 
+  // a picture to send
+  "Share": "Chia sẻ",
+  "Share as a picture": "Chia sẻ thành ảnh",
+  "Send the picture": "Gửi ảnh",
+  "Save the picture": "Lưu ảnh",
+  "Or press and hold the picture.": "Hoặc nhấn giữ vào ảnh.",
+  "Press and hold the picture to save it.": "Nhấn giữ vào ảnh để lưu.",
+  "That did not work. Press and hold the picture to save it.": "Chưa gửi được. Hãy nhấn giữ vào ảnh để lưu.",
+  "Look for the picture among your downloads.": "Ảnh nằm trong thư mục tải xuống của bạn.",
+  "There is no picture of that.": "Không có ảnh cho mục này.",
+  "This browser cannot make the picture.": "Trình duyệt này không tạo được ảnh.",
+  "Player of the season": "Cầu thủ hay nhất mùa",
+  "Best in the team": "Hay nhất đội",
+  "In the league": "Thứ hạng",
+  "Most goals": "Ghi nhiều bàn nhất",
+  "Most assists": "Kiến tạo nhiều nhất",
+
+  // another club calls
+  "Another club wants you": "Một CLB khác muốn mời bạn",
+  "{} have let their manager go. They stand {} in the {} and want you at once.": "{} vừa chia tay HLV. Họ đang đứng thứ {} tại {} và muốn mời bạn về ngay.",
+  "{} want you as their manager.": "{} muốn mời bạn làm HLV.",
+  "Look at the offer": "Xem lời mời",
+  "Stay here": "Ở lại",
+  "The board and your players are glad that you stay.": "Ban lãnh đạo và các cầu thủ mừng vì bạn ở lại.",
+  "You leave {} today and do not come back this season.": "Bạn rời {} ngay hôm nay và mùa này không quay lại nữa.",
+  "Go to {}": "Về {}",
+  "Think about it": "Để tôi nghĩ thêm",
+  "You leave {} for {}. The board wants: {}.": "Bạn rời {} để đến {}. Ban lãnh đạo muốn: {}.",
+  "Welcome to {}.": "Chào mừng đến {}.",
+  "In the table": "Trên bảng xếp hạng",
+  "The board wants": "Ban lãnh đạo muốn",
+  "For transfers": "Tiền mua người",
+
   // looking after the account
   "Change the password": "Đổi mật khẩu",
   "Password now": "Mật khẩu hiện tại",
@@ -101,6 +134,25 @@ Lang.add('vi', {
   "Signed out on {#} other devices.": "Đã đăng xuất {} máy khác.",
   "Signed out on 1 other device.": "Đã đăng xuất 1 máy khác.",
   "You are signed in nowhere else.": "Bạn không đăng nhập ở máy nào khác.",
+
+  // the news
+  "September": "tháng 9",
+  "September {#}": "tháng 9/{}",
+  "All news": "Tất cả tin",
+  "Everything": "Tất cả",
+  "Your club": "CLB của bạn",
+  "Season {}": "Mùa {}",
+
+  // a note to us
+  "Tell us": "Góp ý",
+  "What is broken, or what do you miss?": "Có gì bị lỗi, hay bạn thấy thiếu gì?",
+  "We also see your username, the page you are on and the size of your screen.": "Chúng tôi cũng thấy tên đăng nhập, trang bạn đang mở và cỡ màn hình.",
+  "We also see the page you are on and the size of your screen.": "Chúng tôi cũng thấy trang bạn đang mở và cỡ màn hình.",
+  "Write a few words first.": "Hãy viết vài chữ đã.",
+  "Thank you. We read every note.": "Cảm ơn bạn. Góp ý nào chúng tôi cũng đọc.",
+  "That was too often. Wait {#} minutes, then try again.": "Bạn làm việc này nhiều lần quá. Hãy đợi {} phút rồi thử lại.",
+  "That was too often. Wait one minute, then try again.": "Bạn làm việc này nhiều lần quá. Hãy đợi một phút rồi thử lại.",
+  "Send": "Gửi",
 
   // the ranking of managers
   "Ranking of managers": "Bảng xếp hạng HLV",

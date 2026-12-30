@@ -158,8 +158,8 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 2
 @media(prefers-reduced-motion:reduce){.face .eyes{animation:none}}
 
 /* dialogs: a window on a computer, the whole screen on a phone. What can be done stays in a bar at the bottom. */
-.sheet{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;overflow:auto;overscroll-behavior:contain;background:#11161dd9}.gf:has(>.sheet){overflow:hidden}
-.card{--x:24px;--y:20px;position:relative;display:flex;flex-direction:column;width:min(880px,100%);padding:var(--y) var(--x);background:#fff;border-radius:4px}.card.slim{width:min(520px,100%)}.card:focus{outline:none;box-shadow:none}
+.sheet{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;background:#11161dd9}.gf:has(>.sheet){overflow:hidden}
+.card{--x:24px;--y:20px;position:relative;display:flex;flex-direction:column;width:min(880px,100% - 48px);margin:24px;padding:var(--y) var(--x);background:#fff;border-radius:4px}.card.slim{width:min(520px,100% - 48px)}.card:focus{outline:none;box-shadow:none}
 .card>*{flex:none}
 .card .x{position:sticky;top:8px;z-index:3;align-self:flex-end;width:44px;height:44px;margin:-8px -12px -36px 0;border-radius:50%;background:var(--soft);font-size:18px;text-align:center}
 /* once its title has gone up, a dialog keeps the name beside the cross */
@@ -170,7 +170,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 2
 .foot{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;margin:14px calc(var(--x)*-1) calc(var(--y)*-1);padding:12px var(--x);background:#fff;border-top:1px solid var(--line);border-radius:0 0 4px 4px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(var(--bars) + 14px);z-index:30;width:fit-content;max-width:560px;margin:auto;padding:12px 18px;border-radius:4px;background:var(--ink);color:#fff;font-weight:600;text-align:center;pointer-events:none;box-shadow:0 0 0 2px #fff}
 @media(max-width:700px),(max-height:480px){
-  .sheet{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);place-items:stretch}.card,.card.slim{--x:16px;--y:14px;width:100%;height:max-content;min-height:100%;border-radius:0}.card.slim:not(.acct,.choice){min-height:0;margin-top:auto}
+  .sheet{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);place-items:stretch}.card,.card.slim{--x:16px;--y:14px;width:100%;margin:0;height:max-content;min-height:100%;border-radius:0}.card.slim:not(.acct,.choice){min-height:0;margin-top:auto}
   .card>div:last-child:not(.foot){flex:1 0 auto;display:flex;flex-direction:column}.foot{margin-top:auto;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-radius:0}.foot>*{flex:1 1 auto}
 }
 

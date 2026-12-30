@@ -1,7 +1,7 @@
 // Gaffer, part 4: transfers, contracts, the board, dressing-room decisions, and moving time forward.
 {
   const G = Gaffer, { clamp, rnd, pick, sum, money } = G, S = G.Season;
-  const MIN_SQUAD = 17, MAX_SQUAD = 40, REPLACE = 250;
+  const MIN_SQUAD = 17, MAX_SQUAD = 40, REPLACE = 250, NEWS = 160; // pieces of news that are kept
 
   // ---------- price tags ----------
   /** What a club asks for a player, in thousands of euros. Stable: the same player shows the same tag until something changes. */
@@ -168,7 +168,7 @@
     G.W.inbox = G.W.inbox.filter(x => x !== m);
     return out;
   }
-  function news(t, me = 0) { const W = G.W; W.news.unshift({ t, me, w: W.step, s: W.season }); if (W.news.length > 70) W.news.length = 70; }
+  function news(t, me = 0) { const W = G.W; W.news.unshift({ t, me, w: W.step, s: W.season, d: W.day }); if (W.news.length > NEWS) W.news.length = NEWS; }
 
   // ---------- the board ----------
   const PRIZE = { L: 1, E: 1.6, K: 3, C: .8 };

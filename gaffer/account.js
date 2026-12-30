@@ -311,6 +311,9 @@
   });
   const ranking = async () => { const r = await call('GET', '/api/ranking'); return r.ok && Array.isArray(r.data?.top) ? r.data : { error: r.error || 'error' }; };
 
+  /** A note to the people who make the game. A guest may write too. */
+  const write = async (text, about) => { const r = await call('POST', '/api/note', JSON.stringify({ text, about })); return r.ok && r.data ? {} : { error: r.error || 'error', wait: r.wait }; };
+
   // ---------- the answer of the player ----------
   /** The copy that was possible when the question came up is not any more: the player has to know before anything is lost. */
   function noCopy() { choice = { ...choice, copy: false }; return no(); }
@@ -376,7 +379,7 @@
   }
 
   const Account = {
-    ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}),
+    write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}),
     renew: (password, fresh) => about('/api/password', { password, fresh }), alone: () => about('/api/alone', {}), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,
     get on() { return on; }, get user() { return user; }, get state() { return state(); }, get savedAt() { return savedAt; }, get choice() { return choice; },
