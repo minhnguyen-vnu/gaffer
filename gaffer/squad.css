@@ -5,7 +5,7 @@
 
 /* the bar above the pitch: the squad, the shape and the chance to win; while a man is held, what the change would bring */
 .brd{position:sticky;top:60px;z-index:4;height:56px;background:var(--ink);color:#fff}.live .brd{top:0}
-.idle,.duel{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 10px}.busy .idle{visibility:hidden}
+.idle,.trial{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 10px}.busy .idle{visibility:hidden}
 .pick{flex:0 1 auto}.pick span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .brd select{margin:0;color:#fff;font-weight:600;border-color:#ffffff66;background:#0000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}.brd option{color:var(--ink);background:#fff}
 .shape{flex:none;font:700 22px/44px var(--display)}button.shape{min-width:44px;height:44px;padding:0 30px 0 12px;border:1px solid #ffffff66;border-radius:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center}
@@ -13,8 +13,8 @@
 .brd .win{flex:none;margin-inline-start:auto;text-align:right;white-space:nowrap}.win small{display:block;font-size:13px;line-height:1.1;color:#c9d0d7}.win b{display:block;font:700 22px/1.1 var(--display)}
 .brd :is(.up,.dn){color:#7fdc9d}.brd .dn{color:#ffa79d}
 .back{flex:none;display:grid;place-items:center;min-width:52px;height:48px;font-size:13px;font-weight:600;line-height:1}.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.back:disabled{opacity:.4;cursor:default}
-.duel p{margin:0;font-weight:600;line-height:1.25}.both{flex:1 1 auto;display:grid;gap:3px;font-size:15px;line-height:1.2}.both>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.both i{font-style:normal;color:#c9d0d7}.both strong{font:700 18px/1 var(--display)}.both small{font-size:14px;line-height:1.2;color:#c9d0d7}
-.duel .link{flex:none;line-height:1.15;text-decoration-color:#ffffff80}.duel p+.link,.duel p+.round{margin-inline-start:auto}
+.trial p{margin:0;font-weight:600;line-height:1.25}.both{flex:1 1 auto;display:grid;gap:3px;font-size:15px;line-height:1.2}.both>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.both i{font-style:normal;color:#c9d0d7}.both strong{font:700 18px/1 var(--display)}.both small{font-size:14px;line-height:1.2;color:#c9d0d7}
+.trial .link{flex:none;line-height:1.15;text-decoration-color:#ffffff80}.trial p+.link,.trial p+.round{margin-inline-start:auto}
 .brd :focus-visible{outline-color:#fff}
 
 .pitch{position:relative;container-type:size;width:100%;aspect-ratio:7/7.6;max-height:max(480px,calc(100dvh - 330px));overflow:hidden;background:repeating-linear-gradient(var(--grass) 0 10%,var(--grass2) 10% 20%)}

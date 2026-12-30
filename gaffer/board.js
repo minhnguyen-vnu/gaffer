@@ -18,7 +18,7 @@
   /** The bench. `at` is the position somebody is wanted for: then the number says how good each man is there. */
   const strip = (men, c, act, at) => `<div class="strip" id="gf-strip">${men.map(p => { const ps = at && (p.pos === 'GK') === (at === 'GK') ? at : p.pos, r = N.worth(p, ps); return `<button class="chip ${st().sel === p.i ? 'on' : ''} ${G.ready(p) ? '' : 'out'}" data-do="${act}:${p.i}" data-p="${p.i}" aria-label="${esc(p.n)}, ${G.POS_NAME[ps]}, ${r}">${U.portrait(p, c, true)}<i class="num">${r}</i><b>${esc(surname(p.n))}</b><em>${G.ready(p) ? p.pos : p.inj ? 'injured' : 'banned'}</em>${low(U.legs(p))}</button>`; }).join('')}</div>`;
   /** The bar above the pitch. While somebody is held it compares, otherwise it shows `head`. */
-  const bar = head => `<div class="brd" id="gf-brd"><div class="idle">${head}</div><div class="duel" id="gf-duel" role="status" hidden></div></div>`;
+  const bar = head => `<div class="brd" id="gf-brd"><div class="idle">${head}</div><div class="trial" id="gf-duel" role="status" hidden></div></div>`;
 
   // ---------- what a change would bring ----------
   const nodes = () => [...document.querySelectorAll('.pitch .slot, .strip .chip')], idOf = el => +el.dataset.do.split(':')[1];

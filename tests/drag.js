@@ -181,6 +181,9 @@ async function match(browser, size) {
   if (keeper) { await page.click(chip(keeper)); await page.click(slot(3)); await page.waitForTimeout(60); now = await see(); check(!now.on.includes(keeper), `${at}: the reserve keeper does not play in the field`); await page.keyboard.press('Escape'); }
   const was = (await see()).pos; await hold(page, slot(5), await grass(page, 50, 52)); await drop(page); now = await see();
   check(now.pos.filter(p => p === 'GK').length === 1 && now.pos.join() !== was.join(), `${at}: a man goes to a free spot`);
+  await page.click('[data-do="lvtab:stats"]');
+  const box = await page.evaluate(() => [...document.querySelectorAll('#lv-d, #lv-d .duel')].map(el => { const r = el.getBoundingClientRect(); return [r.top, r.bottom, r.height].map(Math.round); }));
+  check(box.length === 2 && box[1][2] > 200 && box[1][0] >= box[0][0] && box[1][1] <= box[0][1], `${at}: the statistics stand in their own place, not on top of the match ${JSON.stringify(box)}`);
   check(!errors.length, `${at}: no errors ${errors.slice(0, 3)}`);
   await page.context().close();
 }
