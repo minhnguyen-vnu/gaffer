@@ -155,7 +155,7 @@ Lang.add('vi', {
 
   // the board: dragging, comparing, taking back
   "Undo": "Hoàn tác",
-  ".duel@Team": "Cả đội",
+  ".trial@Team": "Cả đội",
   "to the bench": "ra dự bị",
   "The others come back by themselves.": "Những người kia sẽ tự trở lại.",
   "Now tap a place.": "Giờ chạm chỗ muốn đến.",
