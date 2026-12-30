@@ -335,8 +335,6 @@ Lang.add('vi', {
   "Nobody has this job.": "Chưa ai làm việc này.",
   "{} has left.": "{} đã rời đi.",
   "Your chief scout thinks they would let him go for about {}.": "Trưởng tuyển trạch đoán họ sẽ bán với giá khoảng {}.",
-  "{}, {}/week. {} Now {}.": "{}, {}/tuần. {} Hiện tại {}.",
-  "{}/week, {}": "{}/tuần, {}",
 
   // finding somebody
   "Find a player or a club": "Tìm cầu thủ hoặc CLB",

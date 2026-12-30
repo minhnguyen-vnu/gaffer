@@ -38,7 +38,7 @@
   function hire(k, name) {
     const x = Object.hasOwn(JOBS, k) && choice(k).find(q => q.n === name), was = men()[k];
     if (!x) return { text: 'Nobody like that is free any more.' };
-    if (x.w - (was?.w || 0) > G.Market.room()) return { text: `You have no room for a wage of ${money(x.w)} a week.` };
+    if (x.w > (was?.w || 0) && x.w - (was?.w || 0) > G.Market.room()) return { text: `You have no room for a wage of ${money(x.w)} a week.` };
     if (was) { const r = go(k); if (!r.ok) return r; }
     G.W.staff = { c: G.W.me, l: { ...men(), [k]: x } };
     return { ok: true, text: `${x.n} works for you now.` };

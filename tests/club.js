@@ -142,6 +142,9 @@ if (call) {
   check(T.go('f').ok && !T.go('f').ok && !T.stars('f'), 'and somebody can go'); adds('somebody left');
   G.W.staff = { c: G.W.me, l: { d: { n: 'A Doctor', s: 5, w: Math.round(G.wages(G.W.me) * .12) } } }; me().wageCap = 1; G.W.euNext = { ucl: [], uel: [] }; G.setupClubSeason(me(), 0);
   check(M.room() > 0, `after the summer the room for wages counts the staff: ${M.room()}`);
+  me().wageCap = 1; me().budget = 1e9; check(M.room() < 0 && T.hire('d', T.choice('d').at(-1).n).ok, 'somebody cheaper may come although there is no room');
+  check(!T.hire('y', T.choice('y')[0].n).ok, 'but nobody new');
+  const left = G.W.me; M.takeJob(G.W.clubs.find(c => c.lg === me().lg && c.id !== left).id, true); G.W.me = left; check(!T.wages(), 'whoever comes back to an old club does not find the old staff');
 }
 
 // ---------- friendlies ----------

@@ -112,8 +112,8 @@ async function careers({ page, at }) {
   await play(2); await toFront(); await page.waitForSelector('.shelf .row'); l = await shelf(); check(l.length === 1 && /Hải Phòng/.test(l[0]), `${at}: and now the second one waits`);
   await page.reload(); await page.waitForSelector('.shelf .row'); await page.click('.shelf [data-do^=takeup]'); await page.waitForSelector('.top'); check(await now() === second, `${at}: also after a refresh`);
   await toFront(); await page.waitForSelector('.shelf .row'); l = await shelf(); check(l.length === 1, `${at}: a career that has gone on takes the place of its earlier self (${l.length})`);
-  await page.click('.shelf [data-do^=throwaway]'); check((await shelf()).length === 1, `${at}: one tap deletes nothing`);
-  await page.click('.shelf [data-do^=throwaway]'); await page.waitForTimeout(100); check((await shelf()).length === 1, `${at}: nor does a double tap`);
+  await page.evaluate(() => { const b = document.querySelector('.shelf [data-do^=throwaway]'); b.click(); b.click(); }); await page.waitForTimeout(100); // both in the page: a slow computer would make two taps of them
+  check((await shelf()).length === 1, `${at}: a double tap deletes nothing`);
   await page.waitForTimeout(500); await page.click('.shelf [data-do^=throwaway]'); await page.waitForFunction(() => !document.querySelector('.shelf')); check(true, `${at}: the second one does`);
 }
 // ---------- what must never cost a career ----------
@@ -143,6 +143,12 @@ async function harm({ page, at }) {
   const change = async id => { await page.evaluate(() => { window.Gaffer.save(); window.Gaffer.UI.title(true); }); await page.waitForSelector('.shelf .row'); const k = await page.evaluate(async i => (await window.Gaffer.Shelf.list()).find(m => m.id === i).k, id); await page.click(`.shelf [data-do="takeup:${k}"]`); await page.waitForSelector('.top'); };
   const one = (await ids()).now, first = await live(), two = (await ids()).shelf[0]; await change(two); const second = await live(); await change(one);
   check(first && second && await page.evaluate(() => window.Gaffer.Halted.waiting()?.X.min) >= 20, `${at}: a match that was left goes on, also after one of another career (${first}, ${second})`);
+  await page.evaluate(async () => { const { Save, UI } = window.Gaffer, real = Save.ask1; Save.ask1 = () => Promise.reject(new Error('no answer')); UI.title(true); await new Promise(ok => setTimeout(ok, 100)); Save.ask1 = real; UI.actions.resume(); });
+  await change(two); check(await page.evaluate(() => window.Gaffer.Halted.waiting()?.X.min) >= 20, `${at}: and also after storage did not answer`);
+  // another tab opens another career, and this one keeps its own
+  const tab = await page.context().newPage(); await tab.goto(URL); await tab.waitForSelector('.shelf .row'); await tab.click('.shelf [data-do^=takeup]'); await tab.waitForSelector('.top');
+  await page.bringToFront(); await page.evaluate(() => { window.Gaffer.save(); window.Gaffer.Save.ask(); }); await page.click('.clash [data-do=keepmine]'); await page.waitForFunction(() => !document.querySelector('.clash')); await page.waitForTimeout(300);
+  const kept = await ids(); check(kept.now === two && full(kept), `${at}: two tabs with two careers: all four are there (${kept.shelf.length + 1})`); await tab.close();
   // the text of the present career is damaged
   const before = await ids(); await page.evaluate(() => { window.Gaffer.save = () => true; }); await page.evaluate(() => { localStorage.setItem('arcade.gaffer.save', '{"v":1,"season":'); }); await page.reload();
   await page.waitForSelector('.shelf .row, [data-do^="preview:"]'); if (!await page.locator('.shelf .row').count()) await page.evaluate(() => window.Gaffer.UI.title()); await page.waitForSelector('.shelf .row');

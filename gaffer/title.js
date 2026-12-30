@@ -39,7 +39,6 @@
   /** The other careers of this browser. */
   async function listShelf() {
     const all = await G.Shelf.list().catch(() => []), box = document.getElementById('gf-shelf'), { clubs } = G.W || pool();
-    if (G.W && all.length < G.Shelf.MOST) G.Halted.tidy(all.map(m => m.id));
     if (!box || !box.isConnected) return;
     box.innerHTML = all.length ? `<section class="panel shelf"><h3>Your other careers</h3>${all.map(m => `<div class="row">${clubs[m.c] ? crest(clubs[m.c], 36) : ''}<span><b>${esc(m.n)}</b><small>${S.seasonName(m.s)}, ${U.many(m.p, 'match', 'matches')}${m.t ? `, ${U.many(m.t, 'trophy', 'trophies')}` : ''}</small></span><button class="btn alt" data-do="takeup:${m.k}">Play</button><button class="btn alt bin" data-do="throwaway:${m.k}" aria-label="Delete ${esc(m.n)}">${BIN}</button></div>`).join('')}<p class="fine">They are only in this browser. ${G.Account.user ? 'Your account keeps the one you play.' : ''}</p></section>` : '';
   }
@@ -115,7 +114,7 @@
   }
   // what the pages remember about what was looked at: another career starts without it
   const LOOKED = ['sel', 'sq', 'club', 'comp', 'compview', 'euview', 'matchday', 'lead', 'day', 'month', 'mapFrom', 'talk', 'fx', 'mk', 'rsort', 'rline', 'fq', 'fpos', 'flg', 'fwho', 'fmax', 'fage', 'fsort', 'fn', 'fopen'];
-  const enter = () => { Object.assign(st(), Object.fromEntries(LOOKED.map(k => [k, null])), { summer: false }); goOn(); };
+  const enter = () => { G.Live.reset(); Object.assign(st(), Object.fromEntries(LOOKED.map(k => [k, null])), { summer: false }); goOn(); };
   /** Opens the career in memory on a page. When the season is over, or the job is lost, that comes first. */
   const goOn = (tab = 'home') => { const old = !G.W.book || !G.W.annals; G.Honours.book(); G.Annals.book(); if (!G.W.closed && ((G.W.day === undefined && G.Cups.draws()) || old)) G.save(); if (G.W.closed) G.Pages.seasonEnd(); else if (M.sacked()) G.Pages.jobs(); else U.show(tab); };
 
@@ -180,7 +179,7 @@
       } catch (e) { U.toast(e?.code === 'declined' ? 'Saved in this browser. No file was written.' : kept ? 'Saved in this browser, but the file could not be written.' : 'The career could not be saved.'); }
     },
     latest() { U.closeSheet(); G.load(); enter(); },
-    keepmine() { G.Save.claim(); U.closeSheet(); U.toast('Saved. This tab is now your career.'); },
+    async keepmine() { await G.Shelf.spare(() => G.Save.claim()); U.closeSheet(); U.toast('Saved. This tab is now your career.'); },
     restart: () => { st().playing = false; choose(); },
   });
   G.Save.onFull = () => setTimeout(() => U.toast('This browser will not store your career. Open the menu and save it to a file.'), 300);

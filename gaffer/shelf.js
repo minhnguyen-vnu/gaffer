@@ -16,7 +16,7 @@
   const meta = (w, k, now) => ({ k, id: w.id, c: w.me, n: w.clubs[w.me].n, s: w.season, p: w.career.p, t: w.trophies.length, at: Save.when() || now });
   /**
    * Lays the present career on the shelf, over an earlier state of itself if there is one. 'ok', or 'full', or 'no' when this browser has no room. `taken` is the one that is about to leave the shelf: it does not count.
-   * A career in which nothing has been played is not kept, nor a text that nobody can read: save.js puts that aside.
+   * A career in which nothing has been played is not kept, nor a text that nobody can read: it must not lock the others up.
    */
   async function lay(taken) {
     const text = Save.newest(), now = Date.now(), k = `${now.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
@@ -37,6 +37,14 @@
   }
   /** The same, but nobody waits long for it. */
   const layBy = () => Promise.race([lay(), new Promise(ok => setTimeout(ok, WAIT, 'no'))]);
+  /** Two tabs: another one has stored another career, and `claim` stores the one of this tab over it. The other one goes to the shelf, and this one, which that tab had put there, leaves it. */
+  async function spare(claim) {
+    const other = () => { try { return JSON.parse(Save.text()).id !== G.W.id; } catch { return false; } };
+    if (other()) await layBy();
+    claim();
+    if (Save.failed || !G.W.id) return;
+    try { for (const m of await list()) if (m.id === G.W.id && Save.follows(G.W, await raw(m.k))) await drop(m.k); } catch { /* then it is there twice: nothing is lost */ }
+  }
   const drop = k => alter((s, all) => { s.delete(at(k)); return all.filter(m => m.k !== k); });
   /** Takes a career from the shelf and plays it. The present one goes to the shelf first; without a place for it nothing happens. 'ok', 'full', 'no' or 'bad'. */
   async function open(k) {
@@ -49,5 +57,5 @@
     if (!Save.failed) await drop(k).catch(() => { /* it stays on the shelf as well: nothing is lost */ });
     return 'ok';
   }
-  Object.assign(G, { Shelf: { MOST, list, lay: layBy, open, drop } });
+  Object.assign(G, { Shelf: { MOST, list, lay: layBy, spare, open, drop } });
 }
