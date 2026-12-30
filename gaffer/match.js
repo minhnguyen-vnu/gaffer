@@ -2,7 +2,8 @@
 {
   const G = Gaffer, { clamp, sum, weighted, pick, gauss } = G;
   const { CLOCK, spotKick } = G.Referee, PENS = .115;      // the share of big attacks that end in a penalty
-  const SCORE = { ST: 1, LW: .66, RW: .66, AM: .56, CM: .3, DM: .14, LB: .08, RB: .08, CB: .08, GK: 0 };
+  const SCORE = { ST: .9, LW: .68, RW: .68, AM: .56, CM: .3, DM: .14, LB: .08, RB: .08, CB: .08, GK: 0 };
+  const HELP = { ST: .5, LW: 1, RW: 1, AM: 1, CM: .62, DM: .36, LB: .62, RB: .62, CB: .1, GK: 0 }; // who plays the last pass
   const T = G.Tactics, { ATT, DEF, MID, lanes, last, power, expected } = T;
 
   const LINES = {
@@ -41,14 +42,18 @@
     return buildSide(c, T.aiTac(c, other), G.autoXI(G.squad(c.id), c.tac));
   }
 
-  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg] } */
-  function create(home, away, opts = {}) {
+  /** A side as plain data, with numbers instead of the club and its players, and back again. */
+  const freeze = s => { const men = l => l.map(x => ({ ...x, p: x.p.i })); return { ...s, c: s.c.id, on: men(s.on), off: men(s.off), bench: s.bench.map(p => p.i), pow: null }; };
+  function thaw(s, c) { const men = l => l.map(x => ({ ...x, p: G.player(x.p) })), side = { ...s, c, on: men(s.on), off: men(s.off), bench: s.bench.map(G.player) }; side.pow = power(side); return side; }
+  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg] }. `kept`: a match that was cut short, as `freeze` gave it. */
+  function create(home, away, opts = {}, kept = null) {
     const me = G.W.me, side = (c, o) => c.id === me ? buildSide(c, c.tac, G.repairXI(c)) : aiSide(c, o);
-    const M = { h: side(home, away), a: side(away, home), min: 0, ev: [], opts, done: false, plus: 0, add: 0, breaks: [], poss: 0, ticks: 0, end: 90, pens: null, ball: 50, on: 0, via: [[0, 0, 0], [0, 0, 0]], keep: [], flow: [], boost: null, shouted: -99, said: {} };
+    const M = kept ? { ...kept, h: thaw(kept.h, home), a: thaw(kept.a, away), opts } : { h: side(home, away), a: side(away, home), min: 0, ev: [], opts, done: false, plus: 0, add: 0, breaks: [], poss: 0, ticks: 0, end: 90, pens: null, ball: 50, on: 0, via: [[0, 0, 0], [0, 0, 0]], keep: [], flow: [], boost: null, shouted: -99, said: {} };
     let assist = !!opts.auto;    // the assistant makes the changes when nobody is watching
     M.assist = () => { assist = true; };
     const sides = [M.h, M.a], human = home.id === me ? 0 : away.id === me ? 1 : -1;
-    sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
+    if (!kept) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
+    M.freeze = () => ({ ...M, h: freeze(M.h), a: freeze(M.a) }); // for JSON: what the match can do is left out there
     M.lam = expected(M.h, M.a, opts.neutral);
     const add = (t, i, text, extra = {}) => { const e = { m: M.min, x: M.plus, n: M.ticks, t, i, text, ...extra }; M.ev.push(e); return e; };
     const rethink = () => { sides.forEach(s => { s.pow = power(s); }); M.lam = expected(M.h, M.a, opts.neutral); };
@@ -60,7 +65,7 @@
       return { lane: l, how: FROM[s.tac.s] && Math.random() < .55 ? FROM[s.tac.s] : side };
     }
     const near = (x, l) => .45 + lanes(x.x)[l], by = (x, l) => .8 + .5 * lanes(x.x)[l]; // the pass comes from that side; the finish can come from anywhere
-    const feeder = (s, who, l) => weighted(s.on.filter(x => x !== who && x.pos !== 'GK'), x => (MID[x.pos] + ATT[x.pos] * .7 + .03) * near(x, l) ** 1.5 * (x.p.a[2] / 80) ** 5 * (x.p.a[3] / 80) ** 2);
+    const feeder = (s, who, l) => weighted(s.on.filter(x => x !== who && x.pos !== 'GK'), x => HELP[x.pos] * near(x, l) ** 1.5 * (x.p.a[2] / 80) ** 5 * (x.p.a[3] / 80) ** 2);
     const keeper = i => { const s = sides[i]; return s.on.find(x => x.pos === 'GK') || s.on[0]; };
     /** How the attack ends: the kind of finish, and the set piece it comes from, if any. */
     function finish(r, pen) {
@@ -77,7 +82,7 @@
       const s = sides[i], o = sides[1 - i], way = route(i), l = way.lane, end = finish(Math.random(), PENS), { kind, set } = end, at = { pen: 1, head: 5, long: 1, goal: 1 }[kind];
       earn(i, end);
       const who = set === 'pen' ? law.taker(i, 'p') : kind === 'long' && set ? law.taker(i, 'f')
-        : weighted(s.on, x => (kind === 'head' ? SCORE[x.pos] + (x.pos === 'CB' ? .3 : 0) : kind === 'long' ? Math.sqrt(SCORE[x.pos]) * .4 : SCORE[x.pos]) * by(x, l) * (x.p.a[at] / 80) ** 3.6);
+        : weighted(s.on, x => (kind === 'head' ? SCORE[x.pos] + (x.pos === 'CB' ? .3 : 0) : kind === 'long' ? Math.sqrt(SCORE[x.pos]) * .4 : SCORE[x.pos]) * by(x, l) * (x.p.a[at] / 80) ** 3.1);
       if (set === 'pen') { const k = keeper(1 - i); if (Math.random() > clamp(.79 + (spotKick(who) - 80) * .004 - ((k.pos === 'GK' ? k.p.a[0] : 50) - 80) * .002, .6, .92)) return missed(i, who, k); }
       let helper = null;
       if (kind === 'head' && set) helper = law.taker(i, 'c', who); else if (!set && Math.random() < .76) helper = feeder(s, who, l);
@@ -263,7 +268,7 @@
         p.form = clamp(p.form * .72 + x.r * .28, 4.5, 9.5);
         p.mor = clamp(p.mor + res * 1.6 + .8, 10, 100);
         p.fit = clamp(p.fit - x.mins / 90 * (x.pos === 'GK' ? 6 : s.tac.s === 'press' ? 26 : 19) * (1.45 - p.a[7] / 180), 25, 100);
-        if (x.hurt) p.inj = p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m))) : x.hurt;
+        if (x.hurt) p.inj = p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m) * G.Staff.healing())) : x.hurt;
         if (x.red) p.ban = x.straight ? 3 : 1;
         else if (x.y1 && competition === 'L' && ++p.y % 5 === 0) p.ban = 1;
       }

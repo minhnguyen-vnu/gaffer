@@ -1,7 +1,7 @@
 // Part 5, the ways to lose a career that a review found: one test for each. The numbers go on from the others.
 // account.js and save.js run as they are, in browsers made for Node, against the real server.
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { closeDatabase, rows, serve } = require('./helper'), { Browser, pass, quiet, SAVE } = require('./browser');
+const { closeDatabase, rows, serve } = require('./helper'), { Browser, pass, quiet, time, SAVE, CLOUD } = require('./browser');
 const { prepare, MINH, LAN, GATHER, LONG, ours, theirs, cloud, same, holds, plain, state, card, shown, copyOf, person, played } = require('./careers');
 const REPLACED = 'replaced', AUTO = 'auto', AUTO2 = 'auto2', OTHER = 'other', OTHER2 = 'other2', NO = { ok: false, error: 'error' };
 /** A new career at another club than those of `ours` and `theirs`, begun as the front page does it. */
@@ -285,4 +285,29 @@ test('126. with full storage a new career or a file leaves a copy of what was in
     same(c.text, one.memory, why);
     one.close(); two.close();
   }
+});
+test('127. an account is deleted and somebody else takes its name: the career that is still on another device does not go over theirs', async t => {
+  const s = await serve(t), first = await person(s), b = await played(s, first, { text: ours[1] });
+  const gone = await s.post(`/api/remove?user=${MINH.username}`, { password: MINH.password }, first.cookie);
+  assert.equal(gone.status, 200);
+  const SECOND = { ...MINH, password: 'mot-mat-khau-khac' }, second = await person(s, SECOND, theirs[2]); // version 1 again, like the old one
+  b.put(ours[3], time());
+  const tab = await b.tab();
+  assert.equal(tab.A.user, null, 'the old session is over');
+  await tab.A.enter(SECOND);
+  await quiet(); await pass(GATHER);
+  assert.equal(tab.A.choice?.kind, 'two', 'the player is asked');
+  await holds(second, theirs[2], 1);
+  same(b.text, ours[3], 'and the career here is still there');
+});
+test('128. a link from before accounts had numbers is still good', async t => {
+  const s = await serve(t), minh = await person(s), b = await played(s, minh, { text: ours[1] });
+  const { id, ...old } = JSON.parse(b.storage.get(CLOUD));
+  assert.ok(id > 0);
+  b.storage.set(CLOUD, JSON.stringify(old));
+  b.put(ours[2], time());
+  const tab = await b.tab();
+  await quiet(); await pass(GATHER);
+  assert.deepEqual([tab.A.choice, b.link.id], [null, id]);
+  await holds(minh, ours[2], 2);
 });

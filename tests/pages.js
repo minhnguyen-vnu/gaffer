@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), { webkit } = require('playwrig
 const ROOT = path.join(__dirname, '..'), URL = `file://${ROOT}/index.html`, SMALL = [320, 640], PHONE = [390, 844], SCREEN = [1280, 900], TABS = ['home', 'squad', 'market', 'calendar', 'comps', 'club'];
 const VISITS = [...[SMALL, PHONE, SCREEN].flatMap(size => ['en', 'vi'].map(lang => ({ size, lang, league: 'ENG' }))), { size: PHONE, lang: 'vi', league: 'VIE' }, { size: SMALL, lang: 'en', league: 'ENG2' }];
 /** The parts of the tabs: what to press, and what the page is called in the results. */
-const PARTS = { squad: ['squadview:men', 'squadview:stats', 'squadview:sets'], market: ['view:all', 'view:star', 'view:mine'], comps: ['compview:fixtures', 'compview:players', 'lead:all', 'lead:mine', 'compview:tables'], club: ['clubtab:deals', 'clubtab:build', 'clubtab:career'] };
+const PARTS = { squad: ['squadview:men', 'squadview:stats', 'squadview:sets'], market: ['view:all', 'view:star', 'view:mine'], comps: ['compview:rounds', 'compview:fixtures', 'compview:players', 'lead:all', 'lead:mine', 'compview:tables'], club: ['clubtab:money', 'clubtab:deals', 'clubtab:build', 'clubtab:staff', 'clubtab:career'] };
 const NEAR = 60; // so many pixels a page may be off after a refresh
 let failed = 0;
 const check = (ok, text) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${text}\n`); };
@@ -41,6 +41,7 @@ async function visit(browser, { size: [width, height], lang, league }, words) {
   await page.goto(URL);
   const look = async name => {
     check(await page.evaluate(() => { const r = document.querySelector('.gf'); return r.scrollWidth <= r.clientWidth; }), `${at}: ${name} fits`);
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.slide [aria-pressed=true]')].filter(b => { const r = b.getBoundingClientRect(), s = b.closest('.slide').getBoundingClientRect(); return r.left < s.left - 1 || r.right > s.right + 1; }).map(b => b.textContent)); check(!cut.length, `${at}: ${name} shows the chosen tab ${cut.join(' | ')}`);
     const small = await page.evaluate(tooSmall); check(!small.length, `${at}: ${name} can be pressed and read ${small.slice(0, 3).join(' | ')}`);
     if (lang === 'vi' && await page.evaluate(() => !!window.Gaffer.W)) { const left = await page.evaluate(leftovers, words); check(!left.length, `${at}: ${name} is translated ${left.slice(0, 3).join(' | ')}`); }
   };
@@ -59,9 +60,11 @@ async function visit(browser, { size: [width, height], lang, league }, words) {
     const was = await page.evaluate(place); await page.reload(); await page.waitForSelector('.top'); const is = await page.evaluate(place);
     check(is.tab === was.tab && Math.abs(is.y - was.y) <= NEAR && is.words === was.words, `${at}: ${tab} comes back after a refresh ${was.tab} ${was.y}, ${is.tab} ${is.y}`);
   }
+  await page.click('nav [data-do="tab:home"]'); await page.evaluate(() => window.Gaffer.UI.actions.papers()); await look('the news'); await page.evaluate(() => window.Gaffer.UI.closeSheet());
   await page.click('nav [data-do="tab:squad"]');
   await page.evaluate(() => window.Gaffer.UI.actions.player(window.Gaffer.squad(window.Gaffer.W.me)[3].i));
   await look('a player');
+  await page.click('.sheet [data-do^="versus:"]'); await look('two players side by side');
   await page.evaluate(() => { window.Gaffer.UI.closeSheet(); window.Gaffer.UI.actions.menu(); }); await look('the menu');
   await page.click('.sheet [data-do="from:exit"]'); await page.waitForSelector('[data-do=resume]'); await page.reload();
   check(await page.locator('[data-do=resume]').isVisible(), `${at}: the career is there after a reload`);

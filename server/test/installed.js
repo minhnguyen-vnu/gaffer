@@ -12,7 +12,7 @@ function installed(t, dotenv) {
     for (const stop of running) await stop(); // first, or Windows does not let go of the folder
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 50 });
   });
-  for (const part of ['index.html', 'gaffer', 'js']) fs.cpSync(path.join(GAME, part), path.join(root, part), { recursive: true });
+  for (const part of ['index.html', 'manifest.webmanifest', 'sw.js', 'gaffer', 'js', 'icons']) fs.cpSync(path.join(GAME, part), path.join(root, part), { recursive: true });
   fs.mkdirSync(cwd);
   for (const f of fs.readdirSync(path.join(GAME, 'server'))) if (/\.(js|json|sql)$/.test(f)) fs.copyFileSync(path.join(GAME, 'server', f), path.join(cwd, f));
   if (dotenv) fs.writeFileSync(path.join(cwd, '.env'), Object.entries(dotenv).map(([k, v]) => `${k}='${v}'\n`).join(''));

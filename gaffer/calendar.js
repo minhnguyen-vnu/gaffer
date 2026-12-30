@@ -35,7 +35,7 @@
     U.sheet(`<h2>${esc(h.n)} ${m.s[0]}-${m.s[1]} ${esc(a.n)}</h2><p>${esc(m.label)}, ${S.when(m.date, { weekday: 'long', day: 'numeric', month: 'long' })}${m.pens ? `. ${m.pens[0]}-${m.pens[1]} on penalties` : ''}</p>
       <ul class="news">${l.ev.map(([m, goal, i, p, s, x]) => `<li>${G.Referee.when({ m, x: Number.isInteger(x) ? x : 0 })} ${goal ? `<b>${who(p)}</b>${s >= 0 ? ` (assist ${who(s)})` : ''}` : `${who(p)} sent off`}, ${esc(i ? a.n : h.n)}</li>`).join('') || '<li>No goals.</li>'}</ul>
       <p>Possession ${l.n[0]}-${100 - l.n[0]}%, shots ${l.n[1]}-${l.n[2]}, expected goals ${l.n[3]}-${l.n[4]}.</p>
-      <ul class="rates">${[...l.r].sort((x, y) => y[2] - x[2]).map(([p, ps, r, g, as]) => `<li>${pos(ps)}<span>${who(p)}${g || as ? `<small>${[g && `${g} ${g > 1 ? 'goals' : 'goal'}`, as && `${as} ${as > 1 ? 'assists' : 'assist'}`].filter(Boolean).join(', ')}</small>` : ''}</span><b>${r.toFixed(1)}</b></li>`).join('')}</ul>`, true);
+      <ul class="rates">${[...l.r].sort((x, y) => y[2] - x[2]).map(([p, ps, r, g, as]) => `<li>${pos(ps)}<span>${who(p)}${g || as ? `<small>${[g && `${g} ${g > 1 ? 'goals' : 'goal'}`, as && `${as} ${as > 1 ? 'assists' : 'assist'}`].filter(Boolean).join(', ')}</small>` : ''}</span><b>${r.toFixed(1)}</b></li>`).join('')}</ul><div class="btns"><button class="btn alt" data-do="share:match:${step}">Share as a picture</button></div>`, true);
   }
 
   // ---------- facilities and loans on the club page ----------

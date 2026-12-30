@@ -4,7 +4,22 @@
 <meta charset="utf-8">
 <title>Gaffer</title>
 <meta name="claude:search" content="Gaffer, a football manager game in the browser with the real 2026/27 clubs, players and ages of fifteen leagues, from the Premier League and four other big leagues with their second divisions to Portugal, the Netherlands, Belgium, Turkey and Vietnam's V.League: pick a club, haggle over transfers and contracts, drag players into any formation, live through the season day by day, and play simulated league, cup and Champions League matches. Every player's numbers are kept season by season. In English and Vietnamese. The career is saved in the browser.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11161d">
+<meta name="description" content="Game quản lý bóng đá trên trình duyệt, với CLB và cầu thủ thật mùa 2026/27 của 15 giải đấu, có V.League. Miễn phí, không cần cài.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gaffer">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://gaffer.io.vn/">
+<meta property="og:title" content="Gaffer: làm huấn luyện viên ngay trên trình duyệt">
+<meta property="og:description" content="CLB và cầu thủ thật mùa 2026/27, 15 giải đấu, có V.League. Miễn phí, không cần cài.">
+<meta property="og:image" content="https://gaffer.io.vn/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-title" content="Gaffer">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap">
 <style>
 :root{--display:'Barlow Condensed','Arial Narrow',sans-serif;--body:Barlow,system-ui,sans-serif}
@@ -37,11 +52,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 <script src="js/vi-gaffer-4.js"></script>
 <script src="js/vi-gaffer-5.js"></script>
 <script src="js/vi-gaffer-6.js"></script>
+<script src="js/vi-gaffer-7.js"></script>
 <script src="gaffer/world.js"></script>
 <script src="gaffer/sound.js"></script>
 <script src="gaffer/tactics.js"></script>
 <script src="gaffer/squads.js"></script>
 <script src="gaffer/save.js"></script>
+<script src="gaffer/shelf.js"></script>
 <script src="gaffer/faces.js"></script>
 <script src="gaffer/referee.js"></script>
 <script src="gaffer/match.js"></script>
@@ -52,23 +69,37 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 <script src="gaffer/market.js"></script>
 <script src="gaffer/stance.js"></script>
 <script src="gaffer/deals.js"></script>
+<script src="gaffer/ledger.js"></script>
 <script src="gaffer/club.js"></script>
+<script src="gaffer/staff.js"></script>
 <script src="gaffer/people.js"></script>
 <script src="gaffer/honours.js"></script>
 <script src="gaffer/annals.js"></script>
 <script src="gaffer/youth.js"></script>
+<script src="gaffer/friendly.js"></script>
 <script src="gaffer/moments.js"></script>
 <script src="gaffer/assistant.js"></script>
+<script src="gaffer/lineup.js"></script>
+<script src="gaffer/fame.js"></script>
+<script src="gaffer/medals.js"></script>
 <script src="gaffer/account.js"></script>
 <script src="gaffer/ui.js"></script>
+<script src="gaffer/back.js"></script>
 <script src="gaffer/title.js"></script>
 <script src="gaffer/login.js"></script>
+<script src="gaffer/keeper.js"></script>
 <script src="gaffer/talks.js"></script>
 <script src="gaffer/screens.js"></script>
 <script src="gaffer/home.js"></script>
 <script src="gaffer/finale.js"></script>
+<script src="gaffer/papers.js"></script>
 <script src="gaffer/bracket.js"></script>
 <script src="gaffer/comps.js"></script>
+<script src="gaffer/rounds.js"></script>
+<script src="gaffer/ranking.js"></script>
+<script src="gaffer/friends.js"></script>
+<script src="gaffer/letter.js"></script>
+<script src="gaffer/purse.js"></script>
 <script src="gaffer/leaders.js"></script>
 <script src="gaffer/profiles.js"></script>
 <script src="gaffer/briefing.js"></script>
@@ -80,8 +111,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 <script src="gaffer/guide.js"></script>
 <script src="gaffer/goals.js"></script>
 <script src="gaffer/scouting.js"></script>
+<script src="gaffer/roster.js"></script>
+<script src="gaffer/versus.js"></script>
+<script src="gaffer/postcard.js"></script>
 <script src="gaffer/stats.js"></script>
 <script src="gaffer/board.js"></script>
+<script src="gaffer/drag.js"></script>
+<script src="gaffer/team.js"></script>
+<script src="gaffer/shapes.js"></script>
 <script src="gaffer/setpieces.js"></script>
 <script src="gaffer/play.js"></script>
 <script src="gaffer/pitch.js"></script>
@@ -89,9 +126,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 <script src="gaffer/calendar.js"></script>
 <script src="gaffer/touchline.js"></script>
 <script src="gaffer/datebook.js"></script>
+<script src="gaffer/invite.js"></script>
+<script src="gaffer/find.js"></script>
+<script src="gaffer/bench.js"></script>
+<script src="gaffer/halted.js"></script>
 <script src="gaffer/live.js"></script>
 <script src="gaffer/breaks.js"></script>
 <script src="gaffer/liveboard.js"></script>
+<script src="gaffer/install.js"></script>
 <script src="gaffer/place.js"></script>
 <script src="gaffer/main.js"></script>
 </body>

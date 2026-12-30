@@ -77,6 +77,20 @@ function reserves() {
   G.W = G.Save.read(text);
 }
 
+/** The end of a season for managers whose club changes its division, out of the last league too: it closes once, and everything in the report is of the league they have just played in. */
+function movers() {
+  const text = G.Save.pack(G.W);
+  for (const [k, pts, to] of [['ENG2', 999, 'ENG'], ['ENG', -99, 'ENG2'], ['ENG2', -99, null], ['VIE', -99, null], ['VIE', 999, 'VIE']]) {
+    const W = G.W = G.Save.read(text), before = W.lg[k].teams, c = G.club(before.find(i => G.club(i).own === undefined && i !== W.me)), games = W.history.length, had = W.trophies.length, t = W.lg[k].tab[c.id];
+    W.me = c.id; t.pts = pts; if (pts > 0) t.l = 0;
+    let r = {}, wrong = ''; try { r = S.closeSeason(); } catch (e) { wrong = e.message; }
+    const men = new Set(before.map(i => G.club(i).n));
+    check(!wrong && c.lg === to && W.closed === 1 && W.history.length === games + 1 && r.pos === (pts > 0 ? 1 : before.length) && W.trophies.length === had + r.won.length && r.won.includes(G.LEAGUES[k].name) === pts > 0 && men.has(r.boot[2]) && men.has(r.maker[2]) && !!W.medals.clean === pts > 0, `${c.n}, ${pts > 0 ? 'first' : 'last'} of ${G.LEAGUES[k].name}: the season closes, best scorer ${r.boot} ${wrong}`);
+    if (c.lg && !wrong) { S.rollover(); check(G.W.closed !== 1 && G.W.lg[to].teams.includes(c.id) && G.W.target, `${c.n} begin the next one in ${G.LEAGUES[to].name}`); }
+  }
+  G.W = G.Save.read(text);
+}
+
 if (what !== 'old') {
   const D = G.parse(), names = D.players.map(p => `${p.n}|${p.dob}`);
   check(new Set(D.clubs.map(c => c.n)).size === D.clubs.length && new Set(names).size === names.length, `${D.clubs.length} clubs and ${names.length} players, nobody twice`);
@@ -85,7 +99,7 @@ if (what !== 'old') {
   check(JSON.stringify(Object.entries(sizes()).sort()) === JSON.stringify(Object.entries(SIZES).sort()), 'every league has its real number of clubs');
   check(G.W.cup.VIE.alive.length === 16 && G.Cups.tree('cVIE').first === 1 && G.W.cup.ENG.alive.length === 32, 'a small country has a cup of 16');
   for (let n = 0; n < SEASONS; n++) {
-    if (!n) { while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; } reserves(); }
+    if (!n) { while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; } reserves(); movers(); }
     season();
   }
 }

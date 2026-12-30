@@ -1,9 +1,9 @@
 // Gaffer: the events of the calendar. What stands in the diary before it happens, what happens on a day, and the decisions that belong to a date.
 {
   const G = Gaffer, S = G.Season, D = G.Days, M = G.Market, { clamp, rnd, pick, money } = G;
-  const DRAW_AFTER = 2, BIG_GAP = 9, SURPRISE = .085, PRE = 45, YOUTH = [2, 15], BOARD = [[10, 10], [1, 10]], XMAS = [11, 24], STAY = 14;
+  const DRAW_AFTER = 2, BIG_GAP = 9, SURPRISE = .085, PRE = 45, YOUTH = [2, 15], BOARD = [[10, 10], [1, 10]], XMAS = [11, 24], STAY = 14, CALL = 7;
   const mine = () => G.squad(G.W.me), mood = d => mine().forEach(p => { p.mor = clamp(p.mor + d, 10, 100); }), board = d => { G.W.conf = clamp(G.W.conf + d, 0, 100); };
-  const cash = k => { const c = G.club(G.W.me); c.budget = Math.max(0, c.budget + k); }, scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
+  const cash = k => G.Ledger.pay(k < 0 ? 'other' : 'deal', k), scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
   const legs = d => mine().forEach(p => { p.fit = clamp(p.fit + d, 20, 100); }), form = (l, d) => l.forEach(p => { p.form = clamp(p.form + d, 4, 9.5); });
   const games = () => S.schedule().map(m => ({ ...m, d: D.index(m.date), o: G.club(m.h === G.W.me ? m.a : m.h) }));
 
@@ -18,6 +18,8 @@
       o: [['"We will reach the target"', () => { board(4); G.W.brag = 1; return 'They like to hear that. Win the next match, or they will remember it.'; }], ['"I need money for the team"', () => { if (Math.random() < G.W.conf / 100) { cash(scale() * 3); return `They agree and add ${money(scale() * 3)}.`; } board(-3); return 'Not now, they say.'; }], ['"Thank the players, not me"', () => { mood(5); return 'Your players hear about it and smile.'; }]] },
     xmas: { fixed: 1, t: 'Christmas', b: () => 'The players would like to be at home with their families for two days.',
       o: [['Two days off', () => { for (const d of [1, 2]) D.setPlan(D.now() + d, 'rest'); mood(7); return 'The training ground is quiet. Everybody comes back happy.'; }], ['One day off', () => { D.setPlan(D.now() + 1, 'rest'); mood(2); return 'A short Christmas, but a Christmas.'; }], ['Training as usual', () => { form(mine(), .1); mood(-7); return 'They train well. Nobody sings.'; }]] },
+    call: { fixed: 1, t: 'Another club wants you', b: (p, m) => { const c = other(m); return `${c.n} have let their manager go. They stand ${S.ordinal(S.position(c.id))} in the ${G.LEAGUES[c.lg]?.name || 'league'} and want you at once.`; },
+      o: [['Stay here', () => { board(6); mood(3); return 'The board and your players are glad that you stay.'; }]] },
     late: { who: () => pick(mine().filter(p => p.age < 26 && !p.inj)), t: 'Late again', b: p => `${p.n} came late to training for the third time.`,
       o: [['He pays a fine', p => { p.mor -= 6; form([p], .1); return 'He pays, and he is on time from now on.'; }], ['A quiet word', p => { const ok = Math.random() < .6; if (ok) p.mor += 6; else mood(-2); return ok ? 'A sick child at home. He thanks you for asking.' : 'The others think you are too soft.'; }], ['Extra laps', p => { p.fit = clamp(p.fit - 12, 20, 100); p.a[7] = Math.min(99, p.a[7] + .5); G.refresh(p); return 'Ten rounds in the rain. He gets the message.'; }]] },
     row: { who: () => pick(mine().filter(p => p.o > 72 && !p.inj)), t: 'A row in training', b: p => `${p.n} and a team-mate went for each other after a hard tackle.`,
@@ -37,7 +39,7 @@
   });
   /** A decision for the manager. It can be answered until the day `till`; after that nobody waits for it any more. */
   const card = (id, till, extra = {}) => { const E = M.EVENTS[id]; G.W.inbox = [{ k: 'event', id, p: -1, t: E.t, till, ...extra }, ...G.W.inbox]; D.note('talk', E.t); };
-  const expire = d => { const W = G.W; if (W.inbox.some(m => m.k === 'event' && m.till < d)) W.inbox = W.inbox.filter(m => !(m.k === 'event' && m.till < d)); };
+  const expire = d => { const W = G.W; if (W.inbox.some(m => m.k === 'event' && m.till < d)) W.inbox = W.inbox.filter(m => !(m.k === 'event' && m.till < d)); if (W.inbox.some(m => m.k === 'youth') && !G.Youth.boys().length) W.inbox = W.inbox.filter(m => m.k !== 'youth'); };
   /** In his first weeks a new manager gets to his first match without being stopped. */
   const newcomer = () => !G.W.career.p;
 
@@ -59,18 +61,17 @@
     for (const m of list) if ((m.neutral || G.Stance.rivals(me, m.o) || G.W.cal[m.step].k === 'K') && m.d - was >= BIG_GAP) { out.push([m.d - 1, m]); was = m.d; }
     return out;
   }
-  const friend = d => { const me = G.club(G.W.me), l = G.W.clubs.filter(c => c.ctry !== me.ctry && Math.abs(c.rep - me.rep) < 9 && G.squad(c.id).length > 16); return l.length ? l[(G.W.season * 7 + d * 13) % l.length] : null; };
   /** Players with a birthday: the date of birth is kept, the age changes in summer. */
   const birthdays = () => mine().filter(p => /^\d{4}-\d\d-\d\d$/.test(p.dob || '')).map(p => [D.at(+p.dob.slice(5, 7) - 1, +p.dob.slice(8)), p]);
 
   /** The diary of the whole season as { day: [[kind, text]] }, without the matches. Worked out once per day. */
   let memo = {};
   function diary() {
-    const W = G.W, key = `${W.season}|${W.step}|${W.me}|${W.day}|${mine().length}|${W.build?.k}${W.build?.left}`;
+    const W = G.W, key = `${W.season}|${W.step}|${W.me}|${W.day}|${mine().length}|${W.build?.k}${W.build?.left}|${JSON.stringify(W.mates || 0)}`;
     if (memo.key === key && memo.W === W) return memo.days;
     const days = {}, add = (d, k, t) => { (days[d] ||= []).push([k, t]); }, me = G.club(W.me), end = D.stepDay(W.cal.at(-1));
     D.windows().forEach(([a, b], i) => { if (i) add(a, 'window', 'The transfer window opens.'); add(b, 'deadline', 'Deadline day: the transfer window closes tonight.'); });
-    if (D.date(0) && W.cal[0].k === 'pre') { add(0, 'window', 'The transfer window is open.'); add(D.CAMP, 'camp', 'Training camp'); for (const d of D.FRIENDLIES) { const o = friend(d); if (o) add(d, 'friendly', `Friendly against ${o.n}`); } }
+    if (D.date(0) && W.cal[0].k === 'pre') { add(0, 'window', 'The transfer window is open.'); add(D.CAMP, 'camp', 'Training camp'); for (const d of D.FRIENDLIES) { const o = G.Friendly.opponent(d); if (o) add(d, 'friendly', `Friendly against ${o.n}`); } }
     draws().forEach(([d, t]) => add(d, 'draw', t));
     pressDays().forEach(([d, m]) => add(d, 'press', `Press conference before the match against ${m.o.n}`));
     BOARD.forEach(b => add(D.at(...b), 'board', 'Meeting with the board'));
@@ -100,13 +101,6 @@
     if (W.inbox.length > had) D.note('offer', W.inbox.at(-1).t);
     if (last) { D.note('deadline', 'Deadline day: the transfer window closes tonight.'); stop(); }
   }
-  function friendly(d) {
-    const W = G.W, o = friend(d), me = G.club(W.me);
-    if (!o) return;
-    const X = G.Match.create(me, o, { auto: true, neutral: true }).run(), a = X.h.goals, b = X.a.goals, played = [...X.h.on, ...X.h.off].map(x => x.p);
-    form(played, a > b ? .15 : a < b ? -.1 : .05); played.forEach(p => { p.fit = clamp(p.fit - 6, 20, 100); });
-    D.note('friendly', `Friendly: ${me.n} ${a}-${b} ${o.n}`); M.news(`Friendly: ${me.n} ${a}-${b} ${o.n}.`, 1);
-  }
   function comeBack() {
     const men = mine().filter(p => D.called(p) && !p.inj);
     if (!men.length) return;
@@ -125,9 +119,10 @@
     G.Club.keepers();
     if (D.date(d).getDate() === 1 && W.step) { const n = W.news.length ? W.news[0] : null; G.Honours.close(W.cal[W.step - 1], W.cal[W.step]); for (const x of W.news.slice(0, 2)) if (x !== n && /of the month/.test(x.t)) D.note('award', x.t); }
     market(d);
+    if (D.date(d).getDate() === 1 && W.step && !W.inbox.some(m => m.k === 'event')) { const c = G.Fame.suitor(); if (c) { G.Fame.wooed(); card('call', d + CALL, { o: c.id }); M.news(`${c.n} want you as their manager.`, 1); stop(); } }
     if (has('window')) say('window');
     if (has('camp')) { if (newcomer()) say('camp'); else card('camp', D.stepDay(W.cal[W.step + 1]) - 1); }
-    if (has('friendly')) friendly(d);
+    if (has('friendly')) G.Friendly.play(d);
     if (has('draw')) { const top = W.news[0]; if (G.Cups.draws()) { memo = {}; D.redraw(); const own = W.news.slice(0, W.news.indexOf(top) < 0 ? 4 : W.news.indexOf(top)).filter(x => x.me); if (own.length) { own.forEach(x => D.note('draw', x.t)); stop(); } else say('draw'); } }
     if (has('press')) { const m = pressDays().find(x => x[0] === d); if (m && d === D.due() - 1) card('talk', D.due(), { o: m[1].o.id }); }
     if (has('board')) card('report', d + STAY);

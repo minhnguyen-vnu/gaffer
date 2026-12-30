@@ -81,10 +81,12 @@ window.Gaffer = (() => {
     if (y < 74) return x < 28 ? 'LW' : x > 72 ? 'RW' : 'AM';
     return x < 30 ? 'LW' : x > 70 ? 'RW' : 'ST';
   }
-  /** "4-3-3" and so on, read off the pitch. */
+  /** "4-3-3" and so on. One of the formations has its own name, in whatever order its men are listed; any other shape is read off the pitch. */
   function shapeName(slots) {
+    const here = new Set(slots.map(q => q.join())), known = Object.keys(FORMATIONS).find(f => here.size === FORMATIONS[f].length && FORMATIONS[f].every(q => here.has(q.join())));
+    if (known) return known.split(' ')[0];
     const lines = [0, 0, 0, 0];
-    for (const [pos, , y] of slots.slice(1)) lines[/B$/.test(pos) && y < 40 ? 0 : pos === 'DM' || pos === 'CM' || /B$/.test(pos) || (/W$/.test(pos) && y < 63) ? 1 : pos === 'AM' ? 2 : 3]++;
+    for (const [pos, , y] of slots.slice(1)) lines[/B$/.test(pos) && y < 40 ? 0 : pos === 'DM' || pos === 'CM' || /B$/.test(pos) || (/W$/.test(pos) && y < 63) ? 1 : pos === 'AM' || (/W$/.test(pos) && y < 72) ? 2 : 3]++; // wide men level with an AM belong to his line
     return lines.filter(Boolean).join('-');
   }
 
@@ -116,6 +118,9 @@ window.Gaffer = (() => {
   }
   const refresh = p => { p.o = Math.round(rate(p)); return p; };
   /** Rating on the day: fitness, form and morale included. */
+  // Names as they are typed on a keyboard that lacks the letters of other languages.
+  const LETTERS = { đ: 'd', ð: 'd', ø: 'o', ł: 'l', ı: 'i', ß: 'ss', æ: 'ae', þ: 'th' };
+  const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[đðøłıßæþ]/g, x => LETTERS[x]);
   const today = (p, pos) => rate(p, pos) * (.87 + .13 * window.Gaffer.fit(p) / 100) + (p.form - 6.7) * 1.3 + (p.mor - 60) * .025;
   const ready = p => !p.inj && !p.ban;
 
@@ -207,7 +212,7 @@ window.Gaffer = (() => {
   const STYLES = ['balanced', 'possession', 'press', 'counter', 'direct'];
   function newWorld(me, name, relaxed) {
     const { clubs, players } = parse();
-    W = { v: 1, rev: 2, leagues: Object.keys(LEAGUES), season: 2026, step: 0, me, boss: name || 'The Gaffer', relaxed: !!relaxed, clubs, players, news: [], inbox: [], history: [], shortlist: [], talks: {}, conf: 60, seen: {}, trophies: [], career: { p: 0, w: 0, d: 0, l: 0 }, train: 'balanced' };
+    W = { v: 1, rev: 2, id: Date.now().toString(36), medals: {}, leagues: Object.keys(LEAGUES), season: 2026, step: 0, me, boss: name || 'The Gaffer', relaxed: !!relaxed, clubs, players, news: [], inbox: [], history: [], shortlist: [], talks: {}, conf: 60, seen: {}, trophies: [], career: { p: 0, w: 0, d: 0, l: 0 }, train: 'balanced' };
     link();
     for (const c of W.clubs) setupClub(c);
     for (const p of W.players) p.w = wageFor(p, club(p.c));
@@ -233,7 +238,7 @@ window.Gaffer = (() => {
     ATTR, GK_ATTR, WEIGHTS, POS, POS_NAME, LEAGUES, FIRST_LEAGUES, leagues, divisionOf, coin, wageRoom, FORMATIONS, FORMATION_NOTE, STYLES, slotsOf, detect, shapeName, correct,
     clamp, rnd, pick, gauss, sum, shuffle, weighted,
     get W() { return W; }, set W(w) { W = w; if (w) link(); },
-    rate, today, ready, refresh, club, squad, move, player, autoXI, repairXI, bench, familiar,
+    plain, rate, today, ready, refresh, club, squad, move, player, autoXI, repairXI, bench, familiar,
     wageFor, worth, money, wages, reputation, setupClub, parse, newWorld, link, index,
   };
 })();

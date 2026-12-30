@@ -22,6 +22,17 @@
     return `<section class="panel"><h3>Ask the board</h3>${body}</section>`;
   }
 
+  // ---------- milestones ----------
+  const TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.500l4 4L16 6"/></svg>';
+  const stone = m => { const S = G.Season, when = m.at && m.at[0] ? `<small>${m.at[0]}/${String((m.at[0] + 1) % 100).padStart(2, '0')}, ${esc(U.shortName(G.club(m.at[1])))}</small>` : '', bar = !m.at && m.goal > 1 ? `<span class="far"><i style="width:${Math.round(m.now / m.goal * 100)}%"></i></span><small>${m.now}/${m.goal}</small>` : '';
+    return `<li class="${m.at ? 'got' : ''}"><i class="dot">${TICK}</i><div><b>${m.name}</b><span>${m.what}</span></div><div class="when">${when}${bar}</div></li>`; };
+  /** On the career page: how many, the newest ones, and those that are nearest. */
+  function milestones() {
+    const all = G.Medals.all(), got = all.filter(m => m.at), next = all.filter(m => !m.at).sort((a, b) => b.now / b.goal - a.now / a.goal), last = [...got].sort((a, b) => b.at[0] - a.at[0]).slice(0, 2);
+    return `<section class="panel"><div class="sh"><h3>Milestones</h3><b class="fine">${got.length} of ${all.length}</b></div><ul class="stones">${[...last, ...next.slice(0, 3)].map(stone).join('')}</ul><button class="btn alt wide" data-do="stones">See all milestones</button></section>`;
+  }
+  actions.stones = () => { const all = G.Medals.all(); U.sheet(`<h2>Milestones</h2><p>${all.filter(m => m.at).length} of ${all.length} reached.</p>${Object.entries(G.Medals.GROUPS).map(([k, t]) => `<h3>${t}</h3><ul class="stones">${all.filter(m => m.group === k).map(stone).join('')}</ul>`).join('')}`); };
+
   // ---------- the end of a season ----------
   function best(team) {
     const l = Array.isArray(team) ? team.filter(x => x && typeof x.n === 'string' && G.club(x.c) && [x.r, x.x, x.y].every(Number.isFinite)) : [];
@@ -30,5 +41,5 @@
     return `<section class="panel"><h3>Team of the season</h3><p>The best marks in your league${mine ? `, with ${U.many(mine, 'player')} of yours` : ''}.</p><div class="minip tots">${l.map(x => `<span class="${x.c === G.W.me ? 'me' : ''}" style="left:${x.x}%;top:${95 - x.y * .97}%"><i>${x.r.toFixed(1)}</i>${esc(last(x.n))}<small>${esc(U.shortName(G.club(x.c)))}</small></span>`).join('')}</div></section>`;
   }
   Object.assign(actions, { askboard(k) { const t = C.ask(k); U.show('club', true); U.toast(t); G.save(); } });
-  Object.assign(U, { awards, records, requests, seasonTeam: best });
+  Object.assign(U, { awards, records, milestones, requests, seasonTeam: best });
 }

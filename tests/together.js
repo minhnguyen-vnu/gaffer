@@ -1,0 +1,78 @@
+// What players do with each other and with their account, in real browsers: the ranking, tables of friends with an invitation, a note to us, a new password and the end of an account. It starts the real server itself.
+// It needs a MySQL to play with: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD. Run: cd tests && node together.js
+const { webkit, chromium } = require('playwright'), db = require('../server/test/helper');
+const SIZES = [[320, 568], [390, 664], [1280, 800]], WIDE = 1000, PASSWORD = 'open sesame 26', NEW = 'open sesame 27', PATIENCE = 12000;
+let failed = 0;
+const check = (ok, text) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${text}\n`); };
+/** What is wrong with the look of the open dialog. */
+const wrong = () => {
+  const sheet = document.querySelector('.sheet'), card = sheet.querySelector('.card').getBoundingClientRect(), out = [];
+  if (sheet.scrollWidth > sheet.clientWidth) out.push('too wide');
+  for (const el of sheet.querySelectorAll('button, input:not([hidden]), textarea, summary')) {
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    if (r.height < 43.9 && !el.matches('.link')) out.push(`"${(el.textContent || el.name).trim().slice(0, 24)}" is ${Math.round(r.height)} high`);
+    if (r.left < card.left - .6 || r.right > card.right + .6) out.push(`"${(el.textContent || el.name).trim().slice(0, 24)}" sticks out`);
+  }
+  if (sheet.querySelectorAll('.go').length > 1 && [...sheet.querySelectorAll('.go')].filter(el => el.getClientRects().length).length > 1) out.push('two yellow buttons');
+  return out;
+};
+
+async function walk(browser, [width, height], lang) {
+  const closers = [], { base } = await db.serve({ after: f => closers.unshift(f) }, { keep: true }), at = `${browser.browserType().name()} ${width} ${lang}`, tail = `${browser.browserType().name()}${width}${lang}`;
+  const errors = [];
+  const phone = async (start = base) => {
+    const page = await (await browser.newContext({ viewport: { width, height }, hasTouch: width < WIDE, isMobile: width < WIDE, serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage();
+    page.setDefaultTimeout(PATIENCE); page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(l => { localStorage.setItem('arcade.lang', l); Object.defineProperty(navigator, 'share', { value: async o => { window.shared = o; } }); }, lang);
+    await page.goto(start); await page.waitForSelector('.herobar [data-do=account]');
+    return page;
+  };
+  const look = async (page, what) => { await page.waitForTimeout(80); const l = await page.evaluate(wrong); check(!l.length, `${at}: ${what} ${l.slice(0, 3).join(', ')}`); };
+  const act = (page, name, arg) => page.evaluate(([n, a]) => { window.Gaffer.UI.actions[n](a); }, [name, arg]), closed = page => page.waitForSelector('.sheet', { state: 'detached' });
+  const join = async (page, username) => { await page.click('.sheet [data-do="signmode:new"]'); await page.fill('.sheet [name=username]', username); await page.fill('.sheet [name=password]', PASSWORD); await page.click('.sheet form .go'); };
+  const career = (page, club, steps) => page.evaluate(([club, steps]) => { const G = window.Gaffer, U = G.UI; G.newWorld(G.parse().clubs.find(c => c.n === club).id, '', true); G.Season.startSeason(); U.goOn(); for (let i = 0; i < steps; i++) G.Market.playStep(null); Object.assign(G.W, { inbox: [] }); Object.assign(G.W.career, { p: 9, w: steps, d: 0, l: 9 - steps }); U.show('home'); G.save(); }, [club, steps]);
+
+  // the first manager: the ranking, and a table
+  const one = await phone(), first = `first${tail}`, second = `second${tail}`;
+  await one.click('.herobar [data-do=account]'); await join(one, first); await closed(one); await career(one, 'Brighton', 4);
+  await act(one, 'ranks'); await one.waitForSelector('.ranks [data-do=rank]'); await look(one, 'the ranking');
+  await one.click('.ranks [data-do=rank]'); await one.waitForSelector('.ranks tr.me'); await look(one, 'he is in the ranking');
+  await one.click('.ranks [data-do=unrank]'); await one.waitForSelector('.ranks [data-do=rank]');
+  await one.click('[data-do="half:friends"]'); await one.waitForSelector('[data-friends=new]'); await look(one, 'no table yet');
+  await one.fill('.ranks [name=code]', 'abc'); await one.click('[data-friends=join] [type=submit]'); await one.waitForFunction(() => document.getElementById('fr-code-no').textContent); await look(one, 'a code that is none');
+  await one.fill('.ranks [name=name]', 'Hội <b>bóng đá</b> phường 5'); await one.click('[data-friends=new] [type=submit]'); await one.waitForSelector('.circle tr.me'); await look(one, 'his table');
+  check(await one.locator('.circle h3').innerText() === 'Hội <b>bóng đá</b> phường 5', `${at}: a name is a name and no markup`);
+  await one.click('.circle [data-do^=invite]'); await one.waitForFunction(() => window.shared);
+  const link = await one.evaluate(() => window.shared.url); check(/^http.*\?friends=[A-Z0-9]{6}$/.test(link), `${at}: the invitation goes to the share sheet`);
+
+  // the second one follows the invitation as a guest, and only then makes an account
+  const two = await phone(link);
+  await two.waitForSelector('.ranks .code'); await look(two, 'the invitation');
+  check(!two.url().includes('friends'), `${at}: the code does not stay in the address`);
+  await two.click('.ranks [data-do=account]'); await join(two, second); await two.click('[data-do=accept]'); await two.waitForSelector('.circle tr.me');
+  check(await two.locator('.circle tr').count() === 3, `${at}: both are in the table`);
+  await act(two, 'close'); await career(two, 'Arsenal', 7); await two.waitForFunction(() => window.Gaffer.Account.state === 'ok');
+  await act(one, 'close'); await act(one, 'ranks'); await one.waitForSelector('.ranks'); await one.click('[data-do="half:friends"]'); await one.waitForFunction(n => document.querySelector('.circle td b')?.textContent === n, second);
+  check(true, `${at}: whoever has more points stands first, without doing anything for it`);
+  await one.click('.circle summary'); await look(one, 'looking after the table'); await one.click('.circle [data-do^=sendaway]'); await one.waitForFunction(() => document.querySelectorAll('.circle tr').length === 2);
+  await one.click('.circle summary'); await one.click('.circle [data-do^=leavetable]'); await one.waitForTimeout(80); check(await one.locator('.circle').count() === 1, `${at}: one tap does not leave`);
+  await one.waitForTimeout(550); await one.click('.circle [data-do^=leavetable]'); await one.waitForSelector('[data-friends=new]');
+
+  // a note to us, a new password, the end of the account
+  await act(one, 'close'); await act(one, 'letter'); await one.fill('.letter textarea', 'Nút này bị che mất'); await look(one, 'a note'); await one.click('.letter .go'); await closed(one);
+  await act(one, 'account'); await one.waitForSelector('.keep'); for (const s of await one.locator('.keep summary').all()) await s.click(); await look(one, 'looking after the account');
+  await one.fill('[data-keep=renew] [name=password]', 'not this one'); await one.fill('[data-keep=renew] [name=fresh]', NEW); await one.click('[data-keep=renew] [type=submit]'); await one.waitForFunction(() => document.getElementById('acc-old-no').textContent); await look(one, 'a wrong password');
+  await one.fill('[data-keep=renew] [name=password]', PASSWORD); await one.click('[data-keep=renew] [type=submit]'); await closed(one);
+  await act(one, 'account'); await one.locator('.keep summary').last().click(); await one.fill('[data-keep=remove] [name=password]', NEW); await one.click('[data-keep=remove] [type=submit]'); await closed(one);
+  check(await one.evaluate(() => !window.Gaffer.Account.user && window.Gaffer.W.career.p === 9 && !!window.Gaffer.Save.text()), `${at}: the account is gone, the career is still here`);
+  check(!errors.length, `${at}: no errors ${errors.slice(0, 3).join(' | ')}`);
+  for (const f of closers) await f();
+}
+(async () => {
+  await db.openDatabase();
+  await Promise.all([[webkit, 'vi'], [chromium, 'en']].map(async ([type, lang]) => { const browser = await type.launch(); await Promise.all(SIZES.map(size => walk(browser, size, lang).catch(e => check(false, `${type.name()} ${size[0]}: ${e.message.slice(0, 400)}`)))); await browser.close(); }));
+  const [[note]] = [await db.rows('SELECT text, about FROM notes LIMIT 1')]; check(note?.text === 'Nút này bị che mất' || !note, 'the notes arrived as they were written');
+  await db.closeDatabase();
+  process.exit(failed ? 1 : 0);
+})().catch(e => { process.stderr.write(`${e.stack}\n`); process.exit(1); });

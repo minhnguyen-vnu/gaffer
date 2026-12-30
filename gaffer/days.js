@@ -58,7 +58,7 @@
   function gain(p, d) {
     const base = 2.5 + p.a[7] / 60;
     if (p.c !== G.W.me) return base;
-    const k = plan(d), care = 1 + .04 * G.Club.levels().m;
+    const k = plan(d), care = (1 + .04 * G.Club.levels().m) * G.Staff.legs();
     return base * care * (G.W.train === 'fitness' ? 1.3 : 1) * (k === 'match' ? 1 : away(p) ? AWAY : PLANS[k].fit);
   }
   /**
@@ -66,9 +66,9 @@
    * Internationals (`duty`) recover less while they are away, and come back tired: `home` is what they get after that.
    */
   function span() {
-    const W = G.W, a = ahead, med = G.Club.levels().m;
+    const W = G.W, a = ahead, med = (1 + .04 * G.Club.levels().m) * G.Staff.legs();
     if (a.W === W && a.step === W.step && a.day === W.day && a.drill === W.drill && a.train === W.train && a.me === W.me && a.med === med) return a;
-    const from = now() + 1, to = target(), care = (1 + .04 * med) * (W.train === 'fitness' ? 1.3 : 1), back = breaks().map(b => b[1]).filter(d => d >= from && d <= to).at(-1);
+    const from = now() + 1, to = target(), care = med * (W.train === 'fitness' ? 1.3 : 1), back = breaks().map(b => b[1]).filter(d => d >= from && d <= to).at(-1);
     let own = 0, prep = 0, duty = 0, home = 0;
     for (let d = from; d <= to; d++) {
       const k = plan(d), v = (k === 'match' ? 1 : PLANS[k].fit) * care, w = onDuty(d) ? AWAY * care : v;

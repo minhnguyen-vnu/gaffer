@@ -1,7 +1,7 @@
 // Gaffer: the home page. The next match in the colours of both clubs, what needs an answer, the week, the table and the news.
 {
   const G = Gaffer, U = G.UI, S = G.Season, M = G.Market, { money, LEAGUES } = G, { esc, crest, rt, meter, actions, screens } = U, st = () => U.state;
-  const NEWS = 3, OLDER = 24, NAMES = 3, ROWS = 5;
+  const NEWS = 3, NAMES = 3, ROWS = 5, LATE = 28; // LATE: the week from which the end of the loans is near
 
   // ---------- what needs an answer ----------
   function inboxCard(m, i) {
@@ -10,8 +10,8 @@
       return `<div class="msg"><b>${esc(m.t)}</b>${p ? `<p>${rt(p.o)} ${p.age} years old, worth ${money(p.v)}. You do not have to sell.</p>` : ''}<div class="btns"><button class="btn" data-do="answer:${i}:yes">Accept</button><button class="btn alt" data-do="bargain:${i}">Negotiate</button><button class="btn alt" data-do="answer:${i}:no">Reject</button></div></div>`;
     }
     if (m.k === 'youth') return `<div class="msg"><b>Youth day</b><p>${U.many(G.Youth.boys().length, 'boy')} from your academy would like to sign for you. Have a look at them.</p><div class="btns"><button class="btn" data-do="youth">Meet the boys</button></div></div>`;
-    const e = M.eventOf(m);
-    return `<div class="msg"><b>${e.t}</b><p>${esc(e.body)}</p><div class="btns">${e.opts.map((o, k) => `<button class="btn alt" data-do="decide:${i}:${k}">${esc(o)}</button>`).join('')}</div></div>`;
+    const e = M.eventOf(m), offer = m.id === 'call' && G.club(m.o)?.lg ? `<button class="btn" data-do="offer:${i}">Look at the offer</button>` : '';
+    return `<div class="msg"><b>${e.t}</b><p>${esc(e.body)}</p><div class="btns">${offer}${e.opts.map((o, k) => `<button class="btn alt" data-do="decide:${i}:${k}">${esc(o)}</button>`).join('')}</div></div>`;
   }
   const inboxCards = () => G.W.inbox.map(inboxCard).join('');
   /** Contracts that run out, from the middle of the season on. */
@@ -20,8 +20,8 @@
     return s.w >= 19 && s.k !== 'end' ? G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0).sort((a, b) => b.o - a.o) : [];
   }
   function needs() {
-    const W = G.W, me = G.club(W.me), out = leaving(), shop = W.cal[W.step].k === 'pre' && !G.Guide.fresh();
-    const rows = `${shop ? `<button class="row" data-do="tab:market"><span>The transfer window is open<small>${money(me.budget)} to spend, ${money(Math.max(0, M.room()))} a week for wages</small></span></button>` : ''}${out.length ? `<button class="row" data-do="clubtab:deals"><span>${U.many(out.length, 'contract')} running out in June<small>${out.slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}${out.length > NAMES ? ` and ${out.length - NAMES} more` : ''}</small></span></button>` : ''}`;
+    const W = G.W, me = G.club(W.me), out = leaving(), shop = W.cal[W.step].k === 'pre' && !G.Guide.fresh(), test = shop ? G.Days.FRIENDLIES.find(d => G.Friendly.open(d) && G.Friendly.opponent(d)) : null;
+    const rows = `${shop ? `<button class="row" data-do="tab:market"><span>The transfer window is open<small>${money(me.budget)} to spend, ${money(Math.max(0, M.room()))} a week for wages</small></span></button>` : ''}${out.length ? `<button class="row" data-do="clubtab:deals"><span>${U.many(out.length, 'contract')} running out in June<small>${out.slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}${out.length > NAMES ? ` and ${out.length - NAMES} more` : ''}</small></span></button>` : ''}${G.People.options().length && W.cal[W.step].w >= LATE ? `<button class="row" data-do="clubtab:deals"><span>${G.People.options().slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}<small>On loan until the summer. You can still buy.</small></span></button>` : ''}${test ? `<button class="row" data-do="guests:${test}"><span>Friendly against ${esc(G.Friendly.opponent(test).n)}<small>In ${U.many(test - G.Days.now(), 'day')}. You can still choose somebody else.</small></span></button>` : ''}`;
     const lost = G.Save.failed ? '<div class="msg"><b>This browser no longer stores your career</b><p>Save it to a file now, or what you play from here on is lost when this page closes.</p><div class="btns"><button class="btn" data-do="savefile">Save to a file</button></div></div>' : ''; // a short message at the edge of the screen is too little for that
     return lost || W.inbox.length || rows ? `<section class="panel needs"><h3>Needs you</h3>${lost}${inboxCards()}${rows}</section>` : '';
   }
@@ -52,7 +52,7 @@
   const standing = () => `<section class="panel"><button class="row" data-do="tab:club"><span>${trust()}<small>They want: ${G.W.target.text.toLowerCase()}</small></span>${gauge()}</button>${U.cupRows()}</section>`;
   function news() {
     const l = G.W.news, line = n => `<li class="${n.me ? 'me' : ''}">${esc(n.t)}</li>`;
-    return `<section class="panel late"><h3>News</h3><ul class="news">${l.slice(0, NEWS).map(line).join('') || '<li>Quiet so far.</li>'}</ul>${l.length > NEWS ? `<details><summary>Older news</summary><ul class="news">${l.slice(NEWS, NEWS + OLDER).map(line).join('')}</ul></details>` : ''}</section>`;
+    return `<section class="panel late"><div class="sh"><h3>News</h3>${l.length > NEWS ? '<button class="link" data-do="papers">All news</button>' : ''}</div><ul class="news">${l.slice(0, NEWS).map(line).join('') || '<li>Quiet so far.</li>'}</ul></section>`;
   }
   // On a phone both columns become one: the match, what needs an answer, the week, the table, the board, the news.
   screens.home = () => {

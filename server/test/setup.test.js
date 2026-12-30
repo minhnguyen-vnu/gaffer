@@ -1,11 +1,11 @@
 // Part 4: `npm run setup`, run as a real process in a copy of the game. The numbers are those of the agreed list.
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), argon2 = require('argon2'), crypto = require('crypto'), zlib = require('zlib');
 const { NAME, SCHEMA, startOver, openDatabase, closeDatabase, rows, serve, session } = require('./helper'), { installed, good, freePort } = require('./installed');
-const REGISTER = '/api/register', LOGIN = '/api/login', ME = '/api/me', SAVE = '/api/save', TABLES = ['saves', 'sessions', 'users'];
+const REGISTER = '/api/register', LOGIN = '/api/login', ME = '/api/me', SAVE = '/api/save', TABLES = ['circle_members', 'circles', 'managers', 'notes', 'saves', 'sessions', 'users'];
 const MINH = { username: 'minh123', password: 'mat-khau-tot' }, LAN = { username: 'lan456', password: 'mat-khau-khac' }, CAREER = '{"v":1,"clubs":[],"players":[]}';
 /** The tables as the database describes them, without the next id. */
 const outline = async () => Object.fromEntries(await Promise.all(TABLES.map(async name => [name, (await rows(`SHOW CREATE TABLE ${name}`))[0]['Create Table'].replace(/ AUTO_INCREMENT=\d+/, '')])));
-const contents = async (users = '*') => [await rows(`SELECT ${users} FROM users ORDER BY id`), await rows('SELECT * FROM sessions ORDER BY token_hash'), await rows('SELECT * FROM saves ORDER BY user_id')];
+const contents = async (users = '*') => [await rows(`SELECT ${users} FROM users ORDER BY id`), await rows('SELECT * FROM sessions ORDER BY token_hash'), await rows('SELECT * FROM saves ORDER BY user_id'), await rows('SELECT * FROM managers ORDER BY user_id').catch(() => [])]; // the first schema had no ranking
 
 before(openDatabase);
 after(closeDatabase);
@@ -22,8 +22,9 @@ test('66. npm run setup makes the tables, and running it again loses nothing', a
   const s = await serve(t), mine = session(await s.post(REGISTER, { ...MINH, gmail: 'minh@gmail.com' })), save = `${SAVE}?user=minh123`;
   assert.equal((await s.send('PUT', `${save}&version=0`, { cookie: mine, body: CAREER })).status, 200);
   await s.post(REGISTER, LAN);
+  assert.equal((await s.post('/api/ranking?user=minh123', { tally: '4.2026.10.5.3.2.0.0.0.0.0' }, mine)).status, 200);
   const was = await contents();
-  assert.deepEqual(was.map(l => l.length), [2, 2, 1]);
+  assert.deepEqual(was.map(l => l.length), [2, 2, 1, 1]);
   const second = await here.setup();
   assert.equal(second.code, 0, second.out);
   assert.deepEqual(await contents(), was);
@@ -71,7 +72,7 @@ test('67. setup adds gmail to the tables of the original schema and keeps every 
   await rows("INSERT INTO sessions VALUES (?, 3, '2026-12-01 08:00:00', UTC_TIMESTAMP() + INTERVAL 30 DAY)", [crypto.createHash('sha256').update(token).digest()]);
   await rows("INSERT INTO saves VALUES (3, ?, 41, '2026-12-02 09:00:00')", [zlib.gzipSync(CAREER)]);
   const was = await contents(OLD), here = installed(t, good(NAME));
-  assert.deepEqual(was.map(l => l.length), [3, 1, 1]);
+  assert.deepEqual(was.map(l => l.length), [3, 1, 1, 0]);
   for (const time of ['first', 'second']) {
     const r = await here.setup();
     assert.equal(r.code, 0, r.out);
@@ -80,7 +81,7 @@ test('67. setup adds gmail to the tables of the original schema and keeps every 
     assert.deepEqual(await outline(), wanted, 'the tables are as they would be new, the unique key included');
   }
   const s = await serve(t, { keep: true }), mine = `iam_token=${token}`;
-  assert.deepEqual((await s.get(ME, mine)).data, { user: { username: 'minh123', gmail: null }, save: { version: 41, at: Date.UTC(2026, 11, 2, 9) } });
+  assert.deepEqual((await s.get(ME, mine)).data, { user: { id: 3, username: 'minh123', gmail: null }, save: { version: 41, at: Date.UTC(2026, 11, 2, 9) } });
   assert.equal((await s.get(`${SAVE}?user=minh123`, mine)).text, CAREER);
   assert.equal((await s.post(LOGIN, MINH)).status, 200);
   assert.equal((await s.post(LOGIN, LAN)).data.user?.username, 'Lan456');

@@ -78,7 +78,7 @@
       return own || [...field].sort((a, b) => SKILL[k](b) - SKILL[k](a))[0] || s.on[0];
     }
 
-    let from = 0;                                      // the first event of the running half
+    let from = M.ev.findLastIndex(e => e.t === 'add') + 1;                                      // the first event of the running half
     /** How long the referee lets them play on. Goals, changes, injuries and cards cost time. */
     function added() {
       const half = M.ev.slice(from), n = t => half.filter(e => t.includes(e.t)).length, late = M.min >= 90;

@@ -3,7 +3,7 @@
 {
   const G = Gaffer, { Save } = G, { imul } = Math, CLOUD = 'arcade.gaffer.cloud', SAVE = 'arcade.gaffer.save', OTHER = 'other', AUTO = 'auto', APART = -1;
   const GATHER = 5000, SOONEST = 10000, LATEST = 60000, FRESH = 60000, PATIENCE = 20000, LONG = 90000, TURNS = 6; // milliseconds, and how often one attempt may begin again
-  const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'down', 'error'];
+  const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'name', 'no-table', 'table-full', 'tables-full', 'not-yours', 'down', 'error'];
   let started = false, elsewhere = false; // elsewhere: this host has no accounts, so nobody asks again
   let on = false, user = null, savedAt = null, choice = null;
   let there = null;    // the career of the account behind a question: { user, version, at, text, w }
@@ -42,7 +42,8 @@
   }
   /** What is known about the stored career holds for the one in memory only while no other tab has stored something else. */
   const mark = L => { if (Save.current) own = L; };
-  function setLink(L) { kept = null; try { localStorage.setItem(CLOUD, JSON.stringify(L)); } catch { kept = { L, over: linkText() }; } }
+  /** `id` is the number of the account: a name can be given up and taken by somebody else, the number cannot. */
+  function setLink(L) { if (user?.id && L.user === user.username) L = { ...L, id: user.id }; kept = null; try { localStorage.setItem(CLOUD, JSON.stringify(L)); } catch { kept = { L, over: linkText() }; } }
   /** A short sign for a long text (cyrb53). Two different careers never share one in practice. */
   function sign(text) {
     let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -68,7 +69,7 @@
     try {
       const r = await fetch(url, { method, body, signal: stop.signal, cache: 'no-store', headers: body === undefined ? {} : { 'Content-Type': type } }), text = await r.text();
       let data = null;
-      if (text.length < 10000) try { data = JSON.parse(text); } catch { /* not from our server */ }
+      if (text.length < 30000) try { data = JSON.parse(text); } catch { /* not from our server */ }
       return { ok: r.ok, status: r.status, headers: r.headers, text, data, wait: data?.wait, error: CODES.includes(data?.error) ? data.error : r.status >= 500 ? 'down' : 'error' };
     } catch { return { ok: false, status: 0, data: null, error: 'offline' }; } finally { clearTimeout(clock); }
   }
@@ -131,15 +132,16 @@
     if (r.ok && ours) { on = true; trouble = false; return arrive(r.data.user, r.data.save, turns); }
     if (!ours && !on && !before) { elsewhere = r.status > 0 && r.status < 500; return; }
     on = true; // there are accounts here, only not now
-    user ??= before ? { username: L.user, gmail: null } : null; // as far as this browser knows
+    user ??= before ? { username: L.user, gmail: null, id: L.id } : null; // as far as this browser knows
     later();
   }
   /** This is who is signed in, and this is the career of the account: { version, at } or null. */
   async function arrive(who, save, turns = 0) {
     if (!who) { if (user) { bye(); tell(); each(over); } return; }
-    const L = link(), other = user?.username !== who.username;
+    if (who.id && link().id && link().user === who.username && link().id !== who.id) { setLink({ ...link(), user: `${who.username} (${link().id})`, sent: undefined }); mark(link()); } // the account was deleted and somebody has taken its name: what is stored here is not his
+    const L = link(), other = user?.username !== who.username || (!!user.id && !!who.id && user.id !== who.id);
     if (other) { choice = there = null; dirty = true; if (loose?.user !== who.username) loose = null; }
-    if (other || user.gmail !== (who.gmail ?? null)) { user = { username: who.username, gmail: who.gmail ?? null }; tell(); }
+    if (other || user.gmail !== (who.gmail ?? null) || user.id !== who.id) { user = { username: who.username, gmail: who.gmail ?? null, id: who.id }; tell(); }
     if (L.user && L.user !== who.username && L.out == null) setLink({ ...L, out: Save.when() }); // whatever happens here from now on is not his any more
     await settle(save, turns);
   }
@@ -165,7 +167,7 @@
     if (s === 'later') { if (L.out != null) setLink({ ...L, out: undefined }); return send(version, turns); } // signed in again: from here on it is his
     if (s !== 'same') return null;
     const now = { user: L.user, version, at: Save.when(), sum: L.sum };
-    if (L.at !== now.at || L.out != null || L.sent) setLink(now);
+    if (L.at !== now.at || L.out != null || L.sent || L.id !== user.id) setLink(now);
     mark(now);
     return calm();
   }
@@ -182,7 +184,7 @@
     if ((!text && !G.W) || (hurt && mine && L.at === at)) return take(T);
     if (mine && T.version > L.version && same(L, text, at) && !Save.failed && !begun && !G.W?.closed && !busy()) {
       if (Save.follows(T.w, text)) return take(T);
-      if (await Save.keep(AUTO, text)) return at === Save.when() && !busy() ? take(T) : settle(T, turns + 1); // another career altogether: whoever began it has a copy of this one, but not here
+      if (await Save.keep(AUTO, text) && (await G.Shelf?.lay(), true)) return at === Save.when() && !busy() ? take(T) : settle(T, turns + 1); // another career altogether: whoever began it has a copy of this one, but not here
     }
     return ask('two', T);
   }
@@ -220,13 +222,15 @@
     const sent = { user: me, at, sum: sign(text) };
     released?.();
     setLink({ ...L, sent });
-    const packed = await zip(text), r = await call('PUT', `/api/save?user=${me}&version=${version}`, packed || text, packed ? 'application/gzip' : 'application/json', LONG);
+    const packed = await zip(text), r = await call('PUT', `/api/save?user=${me}&version=${version}${tally()}`, packed || text, packed ? 'application/gzip' : 'application/json', LONG);
     if (r.ok && Number.isInteger(r.data?.version)) { arrived(r.data.version, sent, L); savedAt = Date.parse(r.headers.get('date')) || Date.now(); calm(); if (Save.when() !== at) moved(); return { ok: true }; }
     if (r.status === 409 && r.data) await settle(r.data.save, turns + 1);
     else if (r.status === 401) await look(turns + 1);
     else { later(); return no(r.error); }
     return no();
   }
+  /** For the ranking of managers: the server only looks at it when he is in it. */
+  function tally() { try { return G.W?.cal && !G.W.closed ? `&tally=${G.Fame.line(G.Fame.tally())}` : ''; } catch { return ''; } }
   /** The account has what was sent. Another tab may have changed the link since: what it says about somebody else stays, and so does a new `out`. */
   function arrived(version, sent, was) {
     const L = link(), ours = L.sent?.user === sent.user;
@@ -290,6 +294,27 @@
     bye();
     return { ok: true };
   });
+
+  // ---------- looking after the account ----------
+  /** One request about the account of the player: what the server answers, or { error }. When it says that nobody is signed in, that is looked into. */
+  async function about(url, body) {
+    if (!user) return { error: 'error' };
+    const r = await call(body ? 'POST' : 'GET', `${url}?user=${user.username}`, body && JSON.stringify(body));
+    if (r.status === 401) check();
+    return r.ok && r.data ? r.data : { error: r.ok ? 'error' : r.error, wait: r.wait };
+  }
+  /** Takes the account away. The career stays in this browser and is nobody's. */
+  const remove = password => alone(async () => {
+    const r = await about('/api/remove', { password });
+    if (r.error) return r;
+    if (link().user === user?.username) { own = NOBODY; setLink(NOBODY); }
+    loose = null; bye();
+    return { ok: true };
+  });
+  const ranking = async () => { const r = await call('GET', '/api/ranking'); return r.ok && Array.isArray(r.data?.top) ? r.data : { error: r.error || 'error' }; };
+
+  /** A note to the people who make the game. A guest may write too. */
+  const write = async (text, about) => { const r = await call('POST', '/api/note', JSON.stringify({ text, about })); return r.ok && r.data ? {} : { error: r.error || 'error', wait: r.wait }; };
 
   // ---------- the answer of the player ----------
   /** The copy that was possible when the question came up is not any more: the player has to know before anything is lost. */
@@ -356,6 +381,8 @@
   }
 
   const Account = {
+    write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}), friends: (what, body) => about(`/api/friends${what}`, body),
+    renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,
     get on() { return on; }, get user() { return user; }, get state() { return state(); }, get savedAt() { return savedAt; }, get choice() { return choice; },
     onChange(f) { changed.push(f); }, onTake(f) { taken.push(f); }, onOver(f) { over.push(f); },

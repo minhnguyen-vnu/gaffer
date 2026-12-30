@@ -60,6 +60,8 @@ Gaffer.UI = (() => {
     if (U.passing) return ['Stop', ''];
     if (!G.Days.left() && W.cal[W.step].k === 'end') return ['See how it ended', ''];
     if (!fx) return ['Continue', ''];
+    const cut = fx.now && G.Halted.waiting();
+    if (cut) return ['Back to the match', `${cut.X.h.goals}-${cut.X.a.goals}, ${cut.X.min}'`];
     return fx.now ? ['Play match', `against ${o}`] : [W.career.p ? `To the ${o} match` : 'To your first match', S.when(fx.date, { weekday: 'short', day: 'numeric', month: 'short' })];
   }
   function shell(body) {
@@ -81,9 +83,16 @@ Gaffer.UI = (() => {
     if (at) [...root.querySelectorAll('.top [data-do]')].find(el => el.dataset.do === at)?.focus({ preventScroll: true }); // the keyboard stays on the button
     if (G.Save.blocked) G.Save.ask(); // the question about the other tab is still open
     G.Login.offer(); // and so may be the one about the account
+    const reached = G.Medals.news(); if (reached.length) toast(`Milestone: ${reached.join(', ')}.`);
     root.scrollTop = y;
-    for (const el of root.querySelectorAll('.slide')) { const on = el.querySelector('[aria-pressed=true]'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - 60; } // rows that slide sideways start at the chosen button
+    G.Back.changed();
+    queueMicrotask(slide); // after the translation, which makes the words longer
   }
+  /** Rows that slide sideways start at the chosen button. */
+  const slide = () => { for (const el of root.querySelectorAll('.slide')) { const on = el.querySelector('[aria-pressed=true]'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - 60; more(el); } };
+  /** Says on which sides of the row there is more. */
+  const more = el => { const rest = el.scrollWidth - el.clientWidth, x = el.scrollLeft; el.dataset.more = `${x > 6 ? 'l' : ''}${rest - x > 6 ? 'r' : ''}`; };
+
   let toastTimer = 0;
   function toast(t) {
     root.querySelector('.toast')?.remove();
@@ -105,6 +114,8 @@ Gaffer.UI = (() => {
     const card = el.firstElementChild, title = card.querySelector('h2,h3');
     if (title) { title.id ||= 'gf-title'; card.setAttribute('aria-labelledby', title.id); }
     card.focus({ preventScroll: true });
+    G.Back.changed();
+    el.addEventListener('scroll', () => { const down = !!title && title.getBoundingClientRect().bottom < 8; if (down) { card.firstElementChild.dataset.title = title.textContent; card.style.setProperty('--w', `${card.offsetWidth}px`); } card.classList.toggle('down', down); }, { passive: true });
   }
   let opener = null; // the button that opened the sheet: the keyboard goes back to it
   const closers = [];
@@ -113,7 +124,7 @@ Gaffer.UI = (() => {
   function closeSheet() {
     const el = root.querySelector('.sheet');
     if (!el) return;
-    el.remove(); closers.forEach(f => f());
+    el.remove(); closers.forEach(f => f()); G.Back.changed();
     if (opener && document.activeElement === document.body) [...root.querySelectorAll('[data-do]')].find(b => b.dataset.do === opener)?.focus({ preventScroll: true });
     opener = null;
   }
@@ -126,7 +137,7 @@ Gaffer.UI = (() => {
     tab(k) { Object.assign(state, { sel: null, sq: 'team', club: 'sum', day: null, month: null }); show(k); },
     close: closeSheet,
     /** Everything that is not a page of the game. */
-    menu() { sheet(`<h2>Menu</h2><div class="kinds">${[['help', 'Help for this page', ''], ['account'], ['savefile', 'Save to a file', 'The game also saves by itself after every match.'], ['sound', G.Sound.on ? 'Turn the sound off' : 'Turn the sound on', ''], ['exit', 'Main menu', 'Your career is saved.']].map(([k, t, d]) => k === 'account' ? G.Login.place('menu') : `<button data-do="from:${k}"><b>${t}</b>${d}</button>`).join('')}</div><h3 class="sub">Language</h3>${Lang.picker('dark')}`, true); },
+    menu() { sheet(`<h2>Menu</h2><div class="finder">${U.findField()}</div><div id="gf-menu"><div class="kinds">${[['help', 'Help for this page', ''], ['account'], ['savefile', 'Save to a file', 'The game also saves by itself after every match.'], ['sound', G.Sound.on ? 'Turn the sound off' : 'Turn the sound on', ''], ...(G.Install.can() ? [['install', 'Put Gaffer on your home screen', 'It opens like an app, also without a network.']] : []), ['letter'], ['exit', 'Main menu', 'Your career is saved.']].map(([k, t, d]) => k === 'account' ? G.Login.place('menu') : k === 'letter' ? G.Login.place('letter') : `<button data-do="from:${k}"><b>${t}</b>${d}</button>`).join('')}</div><h3 class="sub">Language</h3>${Lang.picker('dark')}</div>`, true); },
     from(k) { closeSheet(); actions[k](); },
   });
   const refresh = () => { if (root.querySelector('.top')) show(state.tab, true); };
@@ -153,9 +164,17 @@ Gaffer.UI = (() => {
       if (e.key === 'Escape') closeSheet();
       else if (e.target.matches('tr[data-do]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.target.click(); } // a row is no button by itself
     });
+    root.addEventListener('scroll', e => { if (e.target.classList?.contains('slide')) more(e.target); }, { capture: true, passive: true });
+    addEventListener('resize', () => root.querySelectorAll('.slide').forEach(more));
     if (!G.Place.back()) U.title();
     return root;
   }
-  const U = { mount, show, shell, sheet, closeSheet, onClose, icon, toast, refresh, screens, actions, portrait, strengths, legs, today, roundBtn, SOUND, crest, pos, rt, many, meter, formDots, esc, on, lum, kits, onInk, safeColor, group, get root() { return root; }, get state() { return state; } };
+  /** For what cannot be undone: the first tap asks, a later one counts. The second half of a double tap does not. */
+  function sure(el, question) {
+    const since = Date.now() - el.dataset.sure;
+    if (!(since >= 0)) { el.dataset.sure = Date.now(); el.classList.add('bad'); el.textContent = question; }
+    return since > 500;
+  }
+  const U = { mount, sure, show, shell, sheet, closeSheet, onClose, icon, toast, refresh, screens, actions, portrait, strengths, legs, today, roundBtn, SOUND, crest, pos, rt, many, meter, formDots, esc, on, lum, kits, onInk, safeColor, group, get root() { return root; }, get state() { return state; } };
   return U;
 })();
