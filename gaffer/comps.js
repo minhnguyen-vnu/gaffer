@@ -32,13 +32,13 @@
     return r ? `<p class="hintline"><b>${r.state === 'won' ? 'Champions!' : r.state === 'out' ? 'You are out.' : 'You:'}</b> ${esc(r.text)}</p>` : '';
   }
   screens.comps = () => {
-    const cur = current(), E = G.W.eu[cur], view = ['fixtures', 'players'].includes(st().compview) ? st().compview : E ? st().euview || (E.ko.length ? 'map' : 'table') : 'tables';
-    const tabs = [...(E ? [['euview:table', 'table', 'League table'], ['euview:map', 'map', 'Knockout map']] : [['compview:tables', 'tables', G.W.lg[cur] ? 'Table' : 'Knockout map']]), ['compview:fixtures', 'fixtures', 'My matches'], ['compview:players', 'players', 'Best players']];
-    const body = { fixtures: U.fixtures, players: () => U.scorers(cur), table: () => road(cur) + europe(cur), map: () => road(cur) + U.cupMap(cur), tables: () => G.W.lg[cur] ? league(cur) : road(cur) + U.cupMap(cur) }[view];
+    const cur = current(), E = G.W.eu[cur], view = ['fixtures', 'players'].includes(st().compview) || (st().compview === 'rounds' && (E || G.W.lg[cur])) ? st().compview : E ? st().euview || (E.ko.length ? 'map' : 'table') : 'tables';
+    const tabs = [...(E ? [['euview:table', 'table', 'League table'], ['euview:map', 'map', 'Knockout map']] : [['compview:tables', 'tables', G.W.lg[cur] ? 'Table' : 'Knockout map']]), ...(E || G.W.lg[cur] ? [['compview:rounds', 'rounds', 'Matchdays']] : []), ['compview:fixtures', 'fixtures', 'My matches'], ['compview:players', 'players', 'Best players']];
+    const body = { fixtures: U.fixtures, rounds: () => U.rounds(cur), players: () => U.scorers(cur), table: () => road(cur) + europe(cur), map: () => road(cur) + U.cupMap(cur), tables: () => G.W.lg[cur] ? league(cur) : road(cur) + U.cupMap(cur) }[view];
     return `<div class="panel choose">${chooser(cur)}<div class="seg slide" role="group" aria-label="What to show">${tabs.map(([act, k, t]) => `<button data-do="${act}" aria-pressed="${k === view}">${t}</button>`).join('')}</div></div>${body()}`;
   };
   Object.assign(actions, {
-    comp(v) { Object.assign(st(), { comp: v, euview: null, mapFrom: null }); U.show('comps', true); },
+    comp(v) { Object.assign(st(), { comp: v, euview: null, mapFrom: null, matchday: null }); U.show('comps', true); },
     compview(k) { st().compview = k; U.show('comps', true); },
     euview(k) { Object.assign(st(), { compview: 'tables', euview: k }); U.show('comps', true); },
     /** From the home page straight to the map of one cup. */

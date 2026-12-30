@@ -371,7 +371,7 @@ Lang.add('vi', {
   "Which squad plays when": "Đội hình nào đá giải nào",
   "Set this once and the right squad is ready before each match.": "Đặt một lần, trước mỗi trận sẽ có đúng đội hình.",
   "Free kicks": "Đá phạt",
-  "No special squad": "Không có đội hình riêng",
+  "No special squad": "Không đặt riêng",
   "Same as last time": "Như lần trước",
   "{} plays for {} ({}).": "{} đá thay {} ({}).",
   "Your team is ready.": "Đội của bạn đã sẵn sàng.",

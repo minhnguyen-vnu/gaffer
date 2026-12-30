@@ -68,7 +68,7 @@
     try {
       const r = await fetch(url, { method, body, signal: stop.signal, cache: 'no-store', headers: body === undefined ? {} : { 'Content-Type': type } }), text = await r.text();
       let data = null;
-      if (text.length < 10000) try { data = JSON.parse(text); } catch { /* not from our server */ }
+      if (text.length < 30000) try { data = JSON.parse(text); } catch { /* not from our server */ }
       return { ok: r.ok, status: r.status, headers: r.headers, text, data, wait: data?.wait, error: CODES.includes(data?.error) ? data.error : r.status >= 500 ? 'down' : 'error' };
     } catch { return { ok: false, status: 0, data: null, error: 'offline' }; } finally { clearTimeout(clock); }
   }
@@ -220,13 +220,15 @@
     const sent = { user: me, at, sum: sign(text) };
     released?.();
     setLink({ ...L, sent });
-    const packed = await zip(text), r = await call('PUT', `/api/save?user=${me}&version=${version}`, packed || text, packed ? 'application/gzip' : 'application/json', LONG);
+    const packed = await zip(text), r = await call('PUT', `/api/save?user=${me}&version=${version}${tally()}`, packed || text, packed ? 'application/gzip' : 'application/json', LONG);
     if (r.ok && Number.isInteger(r.data?.version)) { arrived(r.data.version, sent, L); savedAt = Date.parse(r.headers.get('date')) || Date.now(); calm(); if (Save.when() !== at) moved(); return { ok: true }; }
     if (r.status === 409 && r.data) await settle(r.data.save, turns + 1);
     else if (r.status === 401) await look(turns + 1);
     else { later(); return no(r.error); }
     return no();
   }
+  /** For the ranking of managers: the server only looks at it when he is in it. */
+  function tally() { try { return G.W?.cal && !G.W.closed ? `&tally=${G.Fame.line(G.Fame.tally())}` : ''; } catch { return ''; } }
   /** The account has what was sent. Another tab may have changed the link since: what it says about somebody else stays, and so does a new `out`. */
   function arrived(version, sent, was) {
     const L = link(), ours = L.sent?.user === sent.user;
@@ -290,6 +292,24 @@
     bye();
     return { ok: true };
   });
+
+  // ---------- looking after the account ----------
+  /** One request about the account of the player: what the server answers, or { error }. When it says that nobody is signed in, that is looked into. */
+  async function about(url, body) {
+    if (!user) return { error: 'error' };
+    const r = await call('POST', `${url}?user=${user.username}`, JSON.stringify(body));
+    if (r.status === 401) check();
+    return r.ok && r.data ? r.data : { error: r.ok ? 'error' : r.error, wait: r.wait };
+  }
+  /** Takes the account away. The career stays in this browser and is nobody's. */
+  const remove = password => alone(async () => {
+    const r = await about('/api/remove', { password });
+    if (r.error) return r;
+    if (link().user === user?.username) { own = NOBODY; setLink(NOBODY); }
+    loose = null; bye();
+    return { ok: true };
+  });
+  const ranking = async () => { const r = await call('GET', '/api/ranking'); return r.ok && Array.isArray(r.data?.top) ? r.data : { error: r.error || 'error' }; };
 
   // ---------- the answer of the player ----------
   /** The copy that was possible when the question came up is not any more: the player has to know before anything is lost. */
@@ -356,6 +376,8 @@
   }
 
   const Account = {
+    ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}),
+    renew: (password, fresh) => about('/api/password', { password, fresh }), alone: () => about('/api/alone', {}), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,
     get on() { return on; }, get user() { return user; }, get state() { return state(); }, get savedAt() { return savedAt; }, get choice() { return choice; },
     onChange(f) { changed.push(f); }, onTake(f) { taken.push(f); }, onOver(f) { over.push(f); },

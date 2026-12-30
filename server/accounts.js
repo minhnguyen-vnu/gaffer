@@ -12,11 +12,16 @@ const DEVICES = 20;                              // sessions of one account at t
 const composed = password => password.normalize('NFC'); // keyboards build accents in different ways
 const sha256 = token => crypto.createHash('sha256').update(token).digest();
 
+/** A new password as it is hashed. */
+function secretOf(password) {
+  const secret = typeof password === 'string' ? composed(password) : '', size = [...secret].length;
+  if (size < SHORTEST || size > LONGEST) throw new Refusal(400, 'password');
+  return secret;
+}
 /** What somebody filled in for a new account, checked. */
 function newcomer({ username, password, gmail }) {
   if (typeof username !== 'string' || !USERNAME.test(username)) throw new Refusal(400, 'username');
-  const secret = typeof password === 'string' ? composed(password) : '', size = [...secret].length;
-  if (size < SHORTEST || size > LONGEST) throw new Refusal(400, 'password');
+  const secret = secretOf(password);
   if (gmail != null && typeof gmail !== 'string') throw new Refusal(400, 'gmail');
   const address = gmail?.trim().toLowerCase() || null;
   if (address && (address.length > GMAIL_MOST || !GMAIL.test(address))) throw new Refusal(400, 'gmail');
@@ -62,8 +67,22 @@ function accounts(pool) {
     return user || null;
   }
   const close = token => pool.execute('DELETE FROM sessions WHERE token_hash = ?', [sha256(token)]);
+  /** Is this the password of the account? Asked again before anything that cannot be undone. */
+  async function prove(id, password) {
+    const [[user]] = await pool.execute('SELECT password_hash FROM users WHERE id = ?', [id]);
+    if (typeof password !== 'string' || !user || !await argon2.verify(user.password_hash, composed(password))) throw new Refusal(403, 'wrong');
+  }
+  /** Signs out every device but the one with this token. Gives how many there were. */
+  async function alone(id, token) { const [r] = await pool.execute('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?', [id, sha256(token)]); return r.affectedRows; }
+  /** A new password. Whoever knew the old one is signed out everywhere else. */
+  async function renew(id, password, token) {
+    await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [await argon2.hash(password, HASH), id]);
+    return alone(id, token);
+  }
+  /** Takes the account away, and with it its sessions, its career and its place in the ranking. */
+  const remove = id => pool.execute('DELETE FROM users WHERE id = ?', [id]);
   /** Clears away the sessions that are over. */
   const sweep = () => pool.execute('DELETE FROM sessions WHERE expires_at <= UTC_TIMESTAMP()');
-  return { register, login, open, whose, close, sweep };
+  return { register, login, open, whose, close, prove, alone, renew, remove, sweep };
 }
-module.exports = { accounts, newcomer, visitor, LIFE };
+module.exports = { accounts, newcomer, visitor, secretOf, LIFE };

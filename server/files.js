@@ -1,8 +1,8 @@
-// Hands out the game: the page, its scripts and its styles, and nothing else that lies beside them.
+// Hands out the game: the page, its scripts, styles and icons, and nothing else that lies beside them.
 const fs = require('fs/promises'), path = require('path'), crypto = require('crypto'), zlib = require('zlib'), { promisify } = require('util'), Refusal = require('./refusal');
 const gzip = promisify(zlib.gzip), GAME = path.join(__dirname, '..');
-const NAMES = /^\/(index\.html|gaffer\/[a-z0-9-]+\.(js|css)|js\/[a-z0-9-]+\.js)?$/; // what may be seen, not what may not: .env, .git and this server are in the same folder
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const NAMES = /^\/(index\.html|manifest\.webmanifest|sw\.js|gaffer\/[a-z0-9-]+\.(js|css)|js\/[a-z0-9-]+\.js|icons\/[a-z0-9-]+\.png)?$/; // what may be seen, not what may not: .env, .git and this server are in the same folder
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const MISSING = ['ENOENT', 'EISDIR', 'ENOTDIR'], SETTLED = 2000; // milliseconds after which a file is no longer being written
 
 /** Whether the browser takes gzip: it says so, and not with a weight of 0. */
@@ -39,7 +39,7 @@ module.exports = (root = GAME) => {
     res.setHeader('Vary', 'Accept-Encoding');
     if (has(req.headers['if-none-match'], tag)) return res.writeHead(304).end();
     let body = plain;
-    if (zips(req.headers['accept-encoding'])) {
+    if (!name.endsWith('.png') && zips(req.headers['accept-encoding'])) { // a picture is packed already
       body = now.zipped ??= await gzip(plain);
       res.setHeader('Content-Encoding', 'gzip');
     }

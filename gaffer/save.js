@@ -111,7 +111,7 @@
     if (!leaguesSound(w) || !cupsSound(w)) bad('That save is damaged and cannot be opened.');
     for (const c of w.clubs) c.tac = G.Tactics.clean(c.tac);
     neat(w);
-    G.Annals.clean(w);
+    G.Annals.clean(w); G.Ledger.clean(w);
     return upgrade(w);
   }
   /** Bring an older career up to date: the December 2026 ability review is applied to the players as they are now, so growth is kept. */

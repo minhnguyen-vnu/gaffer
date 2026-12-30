@@ -33,7 +33,7 @@
     U.sheet(`<div class="pl"><div class="man"><span class="pic">${U.portrait(p, c)}</span><div><h2>${esc(p.n)}</h2><p>${G.POS_NAME[p.pos]}, ${p.age}</p><p>${esc(c.n)}</p></div>${rt(p.o)}</div>
       ${p.inj || p.ban ? `<p><span class="tag bad">${p.inj ? `Injured, ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}` : 'Suspended'}</span></p>` : ''}${note ? `<p class="answer" role="status">${esc(note)}</p>` : ''}
       <div class="two even"><div>${powers(p)}${good.length ? `<p class="good">${good.join(', ')}</p>` : ''}${U.compare(p)}${facts(p, own)}</div><div>${act.say}${U.chance(p)}${U.personal(p)}${act.more}</div></div>
-      <details class="years"><summary>Season by season</summary>${U.career(p)}</details>${act.foot ? `<div class="foot">${act.foot}</div>` : ''}</div>`);
+      ${U.canCompare(p) ? `<p><button class="btn alt" data-do="versus:${p.i}">Compare with another player</button></p>` : ''}<details class="years"><summary>Season by season</summary>${U.career(p)}</details>${act.foot ? `<div class="foot">${act.foot}</div>` : ''}</div>`);
     if (y) U.root.querySelector('.sheet').scrollTop = y;
     if (note) U.root.querySelector('.sheet .answer').scrollIntoView({ block: 'nearest' }); // and it must not land below the edge
   }

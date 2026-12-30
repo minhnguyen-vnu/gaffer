@@ -2,7 +2,7 @@
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const { openDatabase, closeDatabase, serve } = require('./helper');
 const ROOT = path.join(__dirname, '../..'), read = name => fs.readFileSync(path.join(ROOT, name)), PAGE = read('index.html');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const BROWSER = { 'Accept-Encoding': 'gzip, deflate, br, zstd' };
 const same = (r, bytes, why) => assert.ok(r.body.equals(bytes), `${why}: ${r.body.length} bytes, not the ${bytes.length} of the file`); // not assert.deepEqual: it would print them all
 
@@ -53,6 +53,18 @@ test('58. every script and style the page asks for is there, and gaffer/data.js'
     assert.equal(r.headers['content-length'], String(r.body.length));
     same(r, read(name), name);
   }
+});
+test('58b. what a phone needs to put the game on its home screen is there', async t => {
+  const { raw } = await serve(t), manifest = JSON.parse(read('manifest.webmanifest')), pictures = [...PAGE.toString().matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^":]+)"/g)].map(m => m[1]), shared = /property="og:image" content="https:\/\/[^/]+\/([^"]+)"/.exec(PAGE)[1];
+  assert.equal(pictures.length, 2);
+  for (const name of ['manifest.webmanifest', 'sw.js', shared, ...pictures, ...manifest.icons.map(i => i.src)]) {
+    const r = await raw(`/${name}`, { headers: BROWSER });
+    assert.equal(r.status, 200, name);
+    assert.equal(r.headers['content-type'], TYPES[path.extname(name)], name);
+    same({ body: r.headers['content-encoding'] ? zlib.gunzipSync(r.body) : r.body }, read(name), name);
+    if (name.endsWith('.png')) assert.equal(r.headers['content-encoding'], undefined, 'a picture does not get smaller');
+  }
+  await nothingThere(await serve(t), ['/icons', '/icons/', '/icons/none.png', '/icons/../server/.env', '/icons/icon-192.svg', '/other.webmanifest', '/server/sw.js', '/icons/.png']);
 });
 test('59. what is not part of the game is not there', async t => {
   await nothingThere(await serve(t), ['/server/.env', '/.env', '/.git/config', '/CLAUDE.md', '/server/app.js', '/server/package.json', '/tests/logic.js', '/.gitignore', '/gaffer/nothing.js']);

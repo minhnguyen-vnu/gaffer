@@ -2,7 +2,7 @@
 {
   const G = Gaffer, U = G.UI, KEY = 'arcade.gaffer.place'; // in sessionStorage: every tab has its own place, and a new tab starts at the front page
   /** What the pages remember about themselves in `U.state`. Open sheets and half-made choices are not among it. */
-  const KEPT = ['tab', 'sq', 'comp', 'compview', 'euview', 'mapFrom', 'month', 'day', 'so', 'sc', 'sy', 'club', 'lead', 'mk', 'fq', 'fpos', 'flg', 'fwho', 'fmax', 'fage', 'fsort', 'fn', 'fopen'];
+  const KEPT = ['tab', 'sq', 'comp', 'compview', 'euview', 'matchday', 'mapFrom', 'month', 'day', 'so', 'sc', 'sy', 'club', 'lead', 'mk', 'rsort', 'rline', 'fq', 'fpos', 'flg', 'fwho', 'fmax', 'fage', 'fsort', 'fn', 'fopen'];
   let fresh = false; // the page has just come back, and nobody has touched it yet
 
   const read = () => { try { const p = JSON.parse(sessionStorage.getItem(KEY)); return p && typeof p === 'object' ? p : null; } catch { return null; } };
@@ -26,7 +26,7 @@
       else if (known) U.root.scrollTop = p.y || 0;
     } catch { U.actions.resume(); } // a page that cannot be shown again must not keep him out of his career
     fresh = true;
-    if (p.live) U.toast('The match was not finished. It starts again from the beginning.');
+    if (p.live && known) { if (G.Halted.waiting()) U.actions.go(); else U.toast('The match was not finished. It starts again from the beginning.'); }
     return true;
   }
   addEventListener('pagehide', note);

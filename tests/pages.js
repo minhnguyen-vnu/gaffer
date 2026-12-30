@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), { webkit } = require('playwrig
 const ROOT = path.join(__dirname, '..'), URL = `file://${ROOT}/index.html`, SMALL = [320, 640], PHONE = [390, 844], SCREEN = [1280, 900], TABS = ['home', 'squad', 'market', 'calendar', 'comps', 'club'];
 const VISITS = [...[SMALL, PHONE, SCREEN].flatMap(size => ['en', 'vi'].map(lang => ({ size, lang, league: 'ENG' }))), { size: PHONE, lang: 'vi', league: 'VIE' }, { size: SMALL, lang: 'en', league: 'ENG2' }];
 /** The parts of the tabs: what to press, and what the page is called in the results. */
-const PARTS = { squad: ['squadview:men', 'squadview:stats', 'squadview:sets'], market: ['view:all', 'view:star', 'view:mine'], comps: ['compview:fixtures', 'compview:players', 'lead:all', 'lead:mine', 'compview:tables'], club: ['clubtab:deals', 'clubtab:build', 'clubtab:career'] };
+const PARTS = { squad: ['squadview:men', 'squadview:stats', 'squadview:sets'], market: ['view:all', 'view:star', 'view:mine'], comps: ['compview:rounds', 'compview:fixtures', 'compview:players', 'lead:all', 'lead:mine', 'compview:tables'], club: ['clubtab:money', 'clubtab:deals', 'clubtab:build', 'clubtab:career'] };
 const NEAR = 60; // so many pixels a page may be off after a refresh
 let failed = 0;
 const check = (ok, text) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${text}\n`); };
@@ -62,6 +62,7 @@ async function visit(browser, { size: [width, height], lang, league }, words) {
   await page.click('nav [data-do="tab:squad"]');
   await page.evaluate(() => window.Gaffer.UI.actions.player(window.Gaffer.squad(window.Gaffer.W.me)[3].i));
   await look('a player');
+  await page.click('.sheet [data-do^="versus:"]'); await look('two players side by side');
   await page.evaluate(() => { window.Gaffer.UI.closeSheet(); window.Gaffer.UI.actions.menu(); }); await look('the menu');
   await page.click('.sheet [data-do="from:exit"]'); await page.waitForSelector('[data-do=resume]'); await page.reload();
   check(await page.locator('[data-do=resume]').isVisible(), `${at}: the career is there after a reload`);

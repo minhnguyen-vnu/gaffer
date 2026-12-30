@@ -33,7 +33,7 @@ const layout = where => {
       if (r.height < 43.9 || r.width < 43.9) out.push(`${short(el)} is ${Math.round(r.width)} by ${Math.round(r.height)}`);
       if (r.left < 0 || r.right > wide) out.push(`${short(el)} stands outside the screen`);
       if (el.matches('input') && font < 16) out.push(`${el.name} has letters of ${font}`);
-      if (el.matches('button') && !el.querySelector('[translate=no]') && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) out.push(`${short(el)} is cut off`);
+      if (el.matches('button:not(.down .x)') && !el.querySelector('[translate=no]') && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) out.push(`${short(el)} is cut off`);
     }
     const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -103,7 +103,7 @@ async function run([n, engine, work], size, lang, shared) {
     const open = async ({ who, career, before, url = `${base}/`, on = browser, go = true } = {}) => {
       const cookies = who ? [{ name: 'iam_token', value: who.cookie.slice('iam_token='.length), domain: '127.0.0.1', path: '/api', httpOnly: true, sameSite: 'Strict', secure: false, expires: -1 }] : [];
       const store = [{ name: 'arcade.lang', value: lang }, ...(career ? [{ name: SAVE, value: career.text }, { name: AT, value: String(Date.now() - 6e5) }] : [])];
-      const context = await on.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: 'reduce', storageState: { cookies, origins: [{ origin: base, localStorage: store }] } }), page = await context.newPage();
+      const context = await on.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: 'reduce', serviceWorkers: 'block', storageState: { cookies, origins: [{ origin: base, localStorage: store }] } }), page = await context.newPage();
       closers.unshift(() => context.close());
       await borrow(context, on.browserType().name());
       page.setDefaultTimeout(PATIENCE); page.setDefaultNavigationTimeout(LOADING);

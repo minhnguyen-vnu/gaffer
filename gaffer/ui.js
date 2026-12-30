@@ -60,6 +60,8 @@ Gaffer.UI = (() => {
     if (U.passing) return ['Stop', ''];
     if (!G.Days.left() && W.cal[W.step].k === 'end') return ['See how it ended', ''];
     if (!fx) return ['Continue', ''];
+    const cut = fx.now && G.Halted.waiting();
+    if (cut) return ['Back to the match', `${cut.X.h.goals}-${cut.X.a.goals}, ${cut.X.min}'`];
     return fx.now ? ['Play match', `against ${o}`] : [W.career.p ? `To the ${o} match` : 'To your first match', S.when(fx.date, { weekday: 'short', day: 'numeric', month: 'short' })];
   }
   function shell(body) {
@@ -82,6 +84,7 @@ Gaffer.UI = (() => {
     if (G.Save.blocked) G.Save.ask(); // the question about the other tab is still open
     G.Login.offer(); // and so may be the one about the account
     root.scrollTop = y;
+    G.Back.changed();
     for (const el of root.querySelectorAll('.slide')) { const on = el.querySelector('[aria-pressed=true]'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - 60; } // rows that slide sideways start at the chosen button
   }
   let toastTimer = 0;
@@ -105,6 +108,8 @@ Gaffer.UI = (() => {
     const card = el.firstElementChild, title = card.querySelector('h2,h3');
     if (title) { title.id ||= 'gf-title'; card.setAttribute('aria-labelledby', title.id); }
     card.focus({ preventScroll: true });
+    G.Back.changed();
+    el.addEventListener('scroll', () => { const down = !!title && title.getBoundingClientRect().bottom < 8; if (down) { card.firstElementChild.dataset.title = title.textContent; card.style.setProperty('--w', `${card.offsetWidth}px`); } card.classList.toggle('down', down); }, { passive: true });
   }
   let opener = null; // the button that opened the sheet: the keyboard goes back to it
   const closers = [];
@@ -113,7 +118,7 @@ Gaffer.UI = (() => {
   function closeSheet() {
     const el = root.querySelector('.sheet');
     if (!el) return;
-    el.remove(); closers.forEach(f => f());
+    el.remove(); closers.forEach(f => f()); G.Back.changed();
     if (opener && document.activeElement === document.body) [...root.querySelectorAll('[data-do]')].find(b => b.dataset.do === opener)?.focus({ preventScroll: true });
     opener = null;
   }
@@ -126,7 +131,7 @@ Gaffer.UI = (() => {
     tab(k) { Object.assign(state, { sel: null, sq: 'team', club: 'sum', day: null, month: null }); show(k); },
     close: closeSheet,
     /** Everything that is not a page of the game. */
-    menu() { sheet(`<h2>Menu</h2><div class="kinds">${[['help', 'Help for this page', ''], ['account'], ['savefile', 'Save to a file', 'The game also saves by itself after every match.'], ['sound', G.Sound.on ? 'Turn the sound off' : 'Turn the sound on', ''], ['exit', 'Main menu', 'Your career is saved.']].map(([k, t, d]) => k === 'account' ? G.Login.place('menu') : `<button data-do="from:${k}"><b>${t}</b>${d}</button>`).join('')}</div><h3 class="sub">Language</h3>${Lang.picker('dark')}`, true); },
+    menu() { sheet(`<h2>Menu</h2><div class="kinds">${[['help', 'Help for this page', ''], ['account'], ['savefile', 'Save to a file', 'The game also saves by itself after every match.'], ['sound', G.Sound.on ? 'Turn the sound off' : 'Turn the sound on', ''], ...(G.Install.can() ? [['install', 'Put Gaffer on your home screen', 'It opens like an app, also without a network.']] : []), ['exit', 'Main menu', 'Your career is saved.']].map(([k, t, d]) => k === 'account' ? G.Login.place('menu') : `<button data-do="from:${k}"><b>${t}</b>${d}</button>`).join('')}</div><h3 class="sub">Language</h3>${Lang.picker('dark')}`, true); },
     from(k) { closeSheet(); actions[k](); },
   });
   const refresh = () => { if (root.querySelector('.top')) show(state.tab, true); };

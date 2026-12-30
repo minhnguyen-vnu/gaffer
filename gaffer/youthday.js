@@ -14,7 +14,7 @@
   }
   Object.assign(actions, {
     youth() { shown = Y.boys(); draw('', 0); },
-    signboy(i) { const p = shown[+i], t = Y.sign(p), ok = p && !Y.boys().includes(p); y = U.root.querySelector('.sheet')?.scrollTop || 0; U.show(U.state.tab, true); G.save(); draw(ok ? '' : t, ok ? y : 0); },
+    signboy(i) { const p = shown[+i], t = Y.sign(p), ok = p && !Y.boys().includes(p), y = U.root.querySelector('.sheet')?.scrollTop || 0; U.show(U.state.tab, true); G.save(); draw(ok ? '' : t, ok ? y : 0); },
     youthend() { Y.finish(); shown = []; U.closeSheet(); U.show(U.state.tab, true); G.save(); },
   });
 }

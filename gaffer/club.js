@@ -21,7 +21,7 @@
     if (!FACILITIES[k] || levels()[k] >= TOP) return 'There is nothing left to improve there.';
     if (W.build) return `The builders are still busy with the ${FACILITIES[W.build.k][0].toLowerCase()}.`;
     if (price > c.budget) return `That costs ${money(price)}. You have ${money(c.budget)}.`;
-    c.budget -= price;
+    G.Ledger.pay('build', -price);
     W.build = { k, c: c.id, left: WEEKS };
     return `Work on the ${FACILITIES[k][0].toLowerCase()} has started. It takes ${WEEKS} rounds.`;
   }
@@ -58,7 +58,7 @@
     const fits = W.clubs.filter(q => q.id !== c.id && q.rep < c.rep && q.rep > p.o - 5 && q.rep < p.o + 5 && G.squad(q.id).length < 30).sort((a, b) => Math.abs(a.rep - p.o + 1) - Math.abs(b.rep - p.o + 1));
     const to = G.pick(fits.slice(0, 6));
     if (!to) return { text: 'No club has a place for him right now.' };
-    p.listed = 0; p.mor = Math.min(100, p.mor + 6);
+    p.listed = 0; p.mor = Math.min(100, p.mor + 6); G.Ledger.moved('l', p, to.id);
     G.move(p, to.id); p.lp = c.id;
     M.news(`${p.n} goes to ${to.n} on loan until the summer.`, 1);
     return { ok: true, text: `${p.n} will play at ${to.n} until the summer. You keep an eye on him under Club.` };
@@ -83,7 +83,7 @@
     yes(); trust(-4);
     if (k === 'wages') { c.wageCap = Math.round(c.wageCap * 1.05); return `They agree: you can pay ${money(c.wageCap)} a week in wages now.`; }
     const base = Math.max(0, c.rep - 66), sum = Math.max(1000, Math.round((base * base * .42 + 4) * .15 * (c.lg ? G.LEAGUES[c.lg].rich : 1) * 2) * 500);
-    c.budget += sum;
+    G.Ledger.pay('deal', sum);
     return `They agree: ${money(sum)} more for transfers.`;
   }
   const away = () => G.W.players.filter(p => p.lp === G.W.me && p.c !== G.W.me);

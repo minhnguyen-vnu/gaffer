@@ -27,3 +27,19 @@ CREATE TABLE IF NOT EXISTS saves (
   updated_at  DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- The ranking of managers. Whoever is not in it did not ask to be, or has left it.
+CREATE TABLE IF NOT EXISTS managers (
+  user_id     BIGINT UNSIGNED PRIMARY KEY,
+  club        SMALLINT UNSIGNED NOT NULL,       -- its place in gaffer/data.js
+  season      SMALLINT UNSIGNED NOT NULL,       -- the year it began
+  played      SMALLINT UNSIGNED NOT NULL,
+  won         SMALLINT UNSIGNED NOT NULL,
+  drawn       SMALLINT UNSIGNED NOT NULL,
+  lost        SMALLINT UNSIGNED NOT NULL,
+  trophies    VARCHAR(30) CHARACTER SET ascii NOT NULL, -- how many of each kind: see ranking.js
+  points      INT UNSIGNED NOT NULL,
+  updated_at  DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  KEY managers_points_idx (points),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;

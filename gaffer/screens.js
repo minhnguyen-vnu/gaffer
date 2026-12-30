@@ -110,6 +110,7 @@
         <section class="panel"><h3>${U.trust()}</h3>${U.gauge()}<p class="fine">They want: <b>${W.target.text.toLowerCase()}</b>.${at ? ` You are ${S.ordinal(S.position(c.id))} now.` : ''} ${W.relaxed ? 'Relaxed career: only dropping out of the leagues of this game costs you the job.' : 'Wins fill this bar, defeats empty it.'}</p></section>${U.requests()}</div>
         <div>${U.aims()}${U.savePanel()}</div></div>${CREDITS()}`;
     }],
+    money: ['Money', () => U.purse()],
     deals: ['Contracts', () => {
       const W = G.W, l = G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0).sort((a, b) => b.o - a.o);
       return `<section class="panel"><h3>Contracts running out</h3><p>${l.length ? 'These players leave for nothing in June. Tap one to offer him a new contract.' : 'Everyone is signed beyond next summer.'}</p>${l.length ? `<div class="scroll"><table>${l.map(p => `<tr data-do="player:${p.i}" tabindex="0"><td>${pos(p.pos)}</td><td class="nmc">${esc(p.n)}<small>${p.age} years old</small></td><td class="n">${money(p.w)}/week</td><td class="n">${rt(p.o)}</td></tr>`).join('')}</table></div>` : ''}</section>${U.loans()}`;
@@ -117,8 +118,8 @@
     build: ['Buildings', () => U.facilities()],
     career: ['Career', () => {
       const W = G.W, k = W.career;
-      return `<div class="two even"><div><section class="panel"><h3>Your career</h3><dl class="nums"><div><dt>Matches</dt><dd>${k.p}</dd></div><div><dt>Won</dt><dd>${k.w}</dd></div><div><dt>Drawn</dt><dd>${k.d}</dd></div><div><dt>Lost</dt><dd>${k.l}</dd></div></dl>${W.trophies.length ? `<ul class="aims">${W.trophies.map(t => `<li class="ok"><b>${esc(t[0])}</b> ${t[1]}</li>`).join('')}</ul>` : '<p>The trophy cabinet is empty. For now.</p>'}${U.awards()}</section></div>
-        <div>${U.records()}${W.history.length ? `<section class="panel"><h3>Past seasons</h3><div class="scroll"><table>${W.history.map(h => `<tr ${U.statsKnown(h.season, h.club) ? `data-do="statsof:${h.season.slice(0, 4)}" tabindex="0"` : ''}><td>${h.season}</td><td class="nmc">${esc(h.club)}${h.won.length ? `<small>${h.won.join(', ')}</small>` : ''}</td><td class="n">${S.ordinal(h.pos)}</td></tr>`).join('')}</table></div></section>` : ''}</div></div>`;
+      return `<div class="two even"><div><section class="panel"><h3>Your career</h3><dl class="nums tight"><div><dt>Matches</dt><dd>${k.p}</dd></div><div><dt>Won</dt><dd>${k.w}</dd></div><div><dt>Drawn</dt><dd>${k.d}</dd></div><div><dt>Lost</dt><dd>${k.l}</dd></div></dl>${W.trophies.length ? `<ul class="aims">${W.trophies.map(t => `<li class="ok"><b>${esc(t[0])}</b> ${t[1]}</li>`).join('')}</ul>` : '<p>The trophy cabinet is empty. For now.</p>'}${U.awards()}</section></div>
+        <div>${G.Login.place('ranks')}${U.records()}${W.history.length ? `<section class="panel"><h3>Past seasons</h3><div class="scroll"><table>${W.history.map(h => `<tr ${U.statsKnown(h.season, h.club) ? `data-do="statsof:${h.season.slice(0, 4)}" tabindex="0"` : ''}><td>${h.season}</td><td class="nmc">${esc(h.club)}${h.won.length ? `<small>${h.won.join(', ')}</small>` : ''}</td><td class="n">${S.ordinal(h.pos)}</td></tr>`).join('')}</table></div></section>` : ''}</div></div>`;
     }],
   };
   screens.club = () => {

@@ -107,6 +107,7 @@
     W.split = W.season; // from here on goals are also counted per competition
     for (const c of W.clubs) while (G.squad(c.id).length < FEWEST_MEN) academy(c); // a few small clubs are short of players in the data
     W.target = target(W.me);
+    G.Ledger.book(); // a new career, too, begins its books with the season
     G.Cups.draws();
     G.People.mark(true);
     G.Days.season(true);
@@ -305,7 +306,7 @@
       if (retire) { if (p.c === me) news.push(`${p.n} has retired.`); p.gone = 1; G.move(p, -1); continue; }
       if (pillars.has(p.i) && p.c >= 0 && p.c !== me && p.age < 34 && p.ct - W.season <= 1 && Math.random() < RENEW) p.ct = W.season + 3 + Math.floor(rnd(2)); // clubs do not let the contracts of their best men run out
       if (p.c >= 0 && p.ct < W.season) {
-        if (p.c === me) { news.push(`${p.n} left on a free transfer: his contract ran out.`); G.move(p, -1); p.free = 1; }
+        if (p.c === me) { news.push(`${p.n} left on a free transfer: his contract ran out.`); G.Ledger.moved('e', p, -1); G.move(p, -1); p.free = 1; }
         else if (Math.random() < .86) p.ct = W.season + 1 + Math.floor(rnd(4)); else { p.free = 1; G.move(p, -1); }
       }
       if (p.c >= 0) { const target = G.worth(p); p.v = Math.round((p.v * .45 + target * .55) / 50) * 50; }
@@ -338,6 +339,7 @@
     G.setupClub(c);
     if (mine) { c.tac = tac; c.tac.f = f; c.budget = Math.round(Math.max(3000 * G.coin(c), c.budget * .75 + left * .7 + bonus)); c.wageCap = Math.max(Math.round(G.wages(c.id) * 1.08), c.wageCap || 0); }
     for (const p of G.squad(c.id)) if (!mine) p.w = G.wageFor(p, c);
+    if (mine) G.Ledger.book(); // the new season begins with this budget
   };
 
   Object.assign(G, { Season: { ROUNDS: Object.keys(OFF).map(Number), EU, EU_NAMES, CUP_NAMES, startSeason, matches, schedule, nextFixture, sorted, position, ordinal, roundOf, date, when, seasonName, inWindow, develop, closeSeason, rollover, academy, enrol, target } });

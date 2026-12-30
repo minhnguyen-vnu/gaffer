@@ -5,9 +5,11 @@ const PARTS = [ // in the order of their groups
   { group: 0, name: 'server, database and sync', cwd: SERVER, args: ['--test', '--test-reporter=spec', 'test/*.test.js'], needs: ['database'] },
   { group: 0, name: 'rules of the game', cwd: TESTS, args: ['logic.js'], needs: [] },
   { group: 0, name: 'rules of the board', cwd: TESTS, args: ['lineup.js'], needs: [] },
+  { group: 0, name: 'rules of the club', cwd: TESTS, args: ['club.js'], needs: [] },
   { group: 1, name: 'pages in a browser', cwd: TESTS, args: ['pages.js'], needs: ['webkit'] },
   { group: 1, name: 'leagues, a new career', cwd: TESTS, args: ['leagues.js', 'new'], needs: [] },
   { group: 1, name: 'leagues, an older career', cwd: TESTS, args: ['leagues.js', 'old'], needs: [] },
+  { group: 1, name: 'the game on a phone', cwd: TESTS, args: ['phone.js'], needs: ['webkit', 'chromium'] },
   { group: 2, name: 'accounts in browsers', cwd: TESTS, args: ['login.js'], needs: ['database', 'webkit', 'chromium'] },
   { group: 3, name: 'the board in browsers', cwd: TESTS, args: ['drag.js'], needs: ['webkit', 'chromium'] },
 ];

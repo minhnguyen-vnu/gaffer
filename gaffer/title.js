@@ -19,6 +19,7 @@
   let unsaved = false;
   function title(kept = false) {
     unsaved = kept;
+    G.Back.changed();
     const w = kept ? G.W : G.load();
     st().playing = false;
     if (!w) { choose(); if (G.Save.stored()) lost(); return; }
@@ -26,7 +27,7 @@
     U.root.style.setProperty('--c1', U.safeColor(c.c1)); U.root.style.setProperty('--on', U.on(U.safeColor(c.c1)));
     U.root.innerHTML = `${front(`${crest(c, 72)}<h1>${esc(c.n)}</h1>`, best(G.squad(c.id)).map(p => [p, c]), 'mine')}
       <main class="front">${G.Login.place('note')}<section class="panel saved"><p>${where(w)}. ${pos}${w.trophies.length ? `${w.trophies.length} ${w.trophies.length > 1 ? 'trophies' : 'trophy'} so far.` : ''}</p><button class="go wide" data-do="resume">Go on with your career</button><p class="fine">${loose ? 'Not stored in this browser. Save it to a file before you close this page.' : at ? `Saved in this browser on ${clock(at)}` : 'Saved in this browser'}</p>
-      <div class="btns">${loose ? '<button class="btn alt" data-do="savefile">Save to a file</button>' : ''}<button class="btn alt" data-do="choose">New career</button>${LOAD}</div></section><div id="gf-copies"></div></main>`;
+      <div class="btns">${loose ? '<button class="btn alt" data-do="savefile">Save to a file</button>' : ''}<button class="btn alt" data-do="choose">New career</button>${LOAD}</div></section>${G.Login.place('ranks')}<div id="gf-copies"></div></main>`;
     listCopies();
     G.Login.offer();
   }
@@ -75,7 +76,7 @@
     U.root.innerHTML = `${front('<h1>Pick your club</h1><p>Real clubs and players of the 2026/27 season.</p>', best(men).map(p => [p, s.pool.clubs[p.c]]))}
       <main class="front">${G.Login.place('note')}<section class="panel start"><button class="go" data-do="lucky">Pick one for me</button>${G.W ? '<button class="btn alt" data-do="front">Back to my career</button>' : LOAD}<input type="search" data-in="findclub" placeholder="Find a club" aria-label="Find a club"></section>
       <div class="picker"><div class="lands" role="group" aria-label="Country">${lands.map(([k, land]) => `<button data-do="choose:${k}" aria-pressed="${k === ctry}">${flag(k)}<span>${land}</span></button>`).join('')}</div>
-      <section class="panel"><div class="seg" role="group" aria-label="League">${mine.map(k => `<button data-do="choose:${k}" aria-pressed="${k === cur}">${G.LEAGUES[k].name}</button>`).join('')}</div><div class="clubs" id="gf-clubs">${clubs(cur)}</div></section></div></main>`;
+      <section class="panel"><div class="seg" role="group" aria-label="League">${mine.map(k => `<button data-do="choose:${k}" aria-pressed="${k === cur}">${G.LEAGUES[k].name}</button>`).join('')}</div><div class="clubs" id="gf-clubs">${clubs(cur)}</div></section></div>${G.Login.place('ranks')}</main>`;
     U.root.scrollTop = 0;
     G.Login.offer();
   }
@@ -95,7 +96,7 @@
       ${G.W ? `<p>Your career at ${esc(G.club(G.W.me).n)} will be kept as a safety copy.</p>` : ''}${relaxSwitch()}<div class="foot"><button class="go" data-do="hire:${id}">Take the job</button></div>`);
   }
   // what the pages remember about what was looked at: another career starts without it
-  const LOOKED = ['sel', 'sq', 'club', 'comp', 'compview', 'euview', 'lead', 'day', 'month', 'mapFrom', 'talk', 'fx', 'mk', 'fq', 'fpos', 'flg', 'fwho', 'fmax', 'fage', 'fsort', 'fn', 'fopen'];
+  const LOOKED = ['sel', 'sq', 'club', 'comp', 'compview', 'euview', 'matchday', 'lead', 'day', 'month', 'mapFrom', 'talk', 'fx', 'mk', 'rsort', 'rline', 'fq', 'fpos', 'flg', 'fwho', 'fmax', 'fage', 'fsort', 'fn', 'fopen'];
   const enter = () => { Object.assign(st(), Object.fromEntries(LOOKED.map(k => [k, null])), { summer: false }); goOn(); };
   /** Opens the career in memory on a page. When the season is over, or the job is lost, that comes first. */
   const goOn = (tab = 'home') => { const old = !G.W.book || !G.W.annals; G.Honours.book(); G.Annals.book(); if (!G.W.closed && ((G.W.day === undefined && G.Cups.draws()) || old)) G.save(); if (G.W.closed) G.Pages.seasonEnd(); else if (M.sacked()) G.Pages.jobs(); else U.show(tab); };

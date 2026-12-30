@@ -3,7 +3,7 @@
   const G = Gaffer, S = G.Season, D = G.Days, M = G.Market, { clamp, rnd, pick, money } = G;
   const DRAW_AFTER = 2, BIG_GAP = 9, SURPRISE = .085, PRE = 45, YOUTH = [2, 15], BOARD = [[10, 10], [1, 10]], XMAS = [11, 24], STAY = 14;
   const mine = () => G.squad(G.W.me), mood = d => mine().forEach(p => { p.mor = clamp(p.mor + d, 10, 100); }), board = d => { G.W.conf = clamp(G.W.conf + d, 0, 100); };
-  const cash = k => { const c = G.club(G.W.me); c.budget = Math.max(0, c.budget + k); }, scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
+  const cash = k => G.Ledger.pay(k < 0 ? 'other' : 'deal', k), scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
   const legs = d => mine().forEach(p => { p.fit = clamp(p.fit + d, 20, 100); }), form = (l, d) => l.forEach(p => { p.form = clamp(p.form + d, 4, 9.5); });
   const games = () => S.schedule().map(m => ({ ...m, d: D.index(m.date), o: G.club(m.h === G.W.me ? m.a : m.h) }));
 

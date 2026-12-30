@@ -39,7 +39,7 @@
   function sell(p, to, fee) {
     const W = G.W, me = G.club(W.me);
     if (G.squad(me.id).length <= MIN_SQUAD || !G.Club.spare(p)) return false;
-    me.budget += fee; to.budget = Math.max(0, to.budget - fee);
+    G.Ledger.pay('sold', fee); G.Ledger.moved('o', p, to.id, fee); to.budget = Math.max(0, to.budget - fee);
     const star = G.squad(me.id).filter(q => q.o > p.o).length < 3;
     p.listed = 0; delete p.role; p.ct = W.season + 3 + Math.floor(rnd(2)); p.w = G.wageFor(p, to); p.mor = 72;
     G.move(p, to.id);
@@ -53,7 +53,7 @@
     if (G.squad(me.id).length <= MIN_SQUAD) return { text: 'You need at least 17 players.' };
     if (!G.Club.spare(p)) return { text: 'He is your last goalkeeper. Find another one first.' };
     if (cost > me.budget) return { text: `Paying off his contract costs ${money(cost)}.` };
-    me.budget -= cost; p.free = 1; G.move(p, -1);
+    G.Ledger.pay('off', -cost); G.Ledger.moved('r', p, -1); p.free = 1; G.move(p, -1);
     return { ok: true, text: `Released. The pay-off cost ${money(cost)}.` };
   }
 
@@ -123,7 +123,7 @@
   const mine = () => G.squad(G.W.me);
   const mood = (d, who = () => true) => mine().filter(who).forEach(p => { p.mor = clamp(p.mor + d, 10, 100); });
   const board = d => { G.W.conf = clamp(G.W.conf + d, 0, 100); };
-  const cash = k => { const c = G.club(G.W.me); c.budget = Math.max(0, c.budget + k); };
+  const cash = (k, kind = k < 0 ? 'other' : 'deal') => G.Ledger.pay(kind, k);
   const scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
   // `who` picks a player for the event; without a match the event is skipped.
   const EVENTS = {
@@ -176,8 +176,8 @@
     const W = G.W, home = M.h.c.id === W.me, us = home ? M.h : M.a, them = home ? M.a : M.h, d = us.goals - them.goals;
     const res = d > 0 ? 'W' : d < 0 ? 'L' : 'D', gap = us.c.rep - them.c.rep + (home ? 1.5 : -1.5);
     board({ W: 2.6 - gap * .13, D: -.4 - gap * .16, L: -2.8 - gap * .2 }[res]);
-    if (res === 'W') cash(Math.round(scale() * .16 * PRIZE[comp]));
-    if (home) cash(Math.round(us.c.cap * .012 * (1 + .15 * G.Club.levels().s) * G.coin(us.c)));
+    if (res === 'W') cash(Math.round(scale() * .16 * PRIZE[comp]), 'win');
+    if (home) cash(Math.round(us.c.cap * .012 * (1 + .15 * G.Club.levels().s) * G.coin(us.c)), 'tix');
     if (W.brag && res !== 'D') { W.brag = 0; board(res === 'W' ? 3 : -5); news(res === 'W' ? 'You promised more than the target, and you won. The board likes that.' : 'You promised more than the target, and then you lost. The board has not forgotten.', 1); }
     W.career.p++; W.career[res.toLowerCase()]++;
     return res;

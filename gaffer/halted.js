@@ -1,0 +1,40 @@
+// Gaffer: a match that was cut short. A phone may close the page at any moment, so every minute is written down, and the match goes on where it stopped.
+{
+  const G = Gaffer, KEY = 'arcade.gaffer.live', BREAKS = ['ht', 'et', 'eh', 'pk'];
+  /** Which match of which career: anything else that is found there is of no use. */
+  const mark = m => { const W = G.W; return [W.season, W.step, W.me, W.career.p, m.comp, m.h, m.a].join('|'); };
+  const read = () => { try { const k = JSON.parse(localStorage.getItem(KEY)); return k && typeof k === 'object' ? k : null; } catch { return null; } };
+  function clear() { try { localStorage.removeItem(KEY); } catch { /* nothing was kept either */ } }
+  /** Writes the match down as it is now. `half`: the break the manager is in, or one that has begun but not been seen. */
+  function note(L = G.Live?.L) {
+    if (!L || L.done || L.quiet) return;
+    const half = L.half || L.P.left?.find(e => BREAKS.includes(e.t))?.t || null;
+    try { localStorage.setItem(KEY, JSON.stringify({ mark: mark(L.m), half, plan: L.plan ?? null, kickers: L.kickers || null, X: L.X.freeze() })); } catch { /* no room left: then the match starts again, as it did before */ }
+  }
+  /** Everybody who is in it still has to be at his club. */
+  const whole = X => [X.h, X.a].every(s => [...s.on, ...s.off].every(x => G.player(x.p)?.c === s.c) && s.bench.every(i => G.player(i)?.c === s.c) && s.on.length > 6);
+  /** The match `m` as it was left, or null. */
+  function find(m) {
+    const k = m && G.W ? read() : null;
+    try { return k?.mark === mark(m) && whole(k.X) ? k : null; } catch { return null; }
+  }
+  /** The match of today that waits for the manager to come back, for the yellow button. */
+  function waiting() {
+    const W = G.W, step = W?.cal?.[W.step];
+    if (!step || W.closed || step.k === 'end' || step.k === 'pre' || G.Days.left()) return null;
+    return find(G.Season.matches(step).find(x => x.h === W.me || x.a === W.me));
+  }
+  /** Brings a new screen to where the old one was: the ends the teams play to, the score, and what has been said. */
+  function carryOn(L, k) {
+    const { X, P } = L, gone = X.ev.filter(e => BREAKS.includes(e.t)).map(e => e.t);
+    if (k.half) gone.pop(); // this one is still to come
+    for (const b of gone) if (b !== 'pk') P.half(b === 'et' ? 0 : 1, true);
+    X.ev.forEach(e => { e.shown = true; });
+    L.score = [X.h.goals, X.a.goals]; L.plan = k.plan; L.kickers = k.kickers || undefined; L.half = k.half || false; L.shoot = gone.includes('pk');
+    P.sync();
+    if (P.due) Object.assign(P.due, { title: 'ON WE GO', sub: G.Breaks.way(L) });
+  }
+  addEventListener('pagehide', () => note());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') note(); });
+  Object.assign(G, { Halted: { note, find, waiting, carryOn, clear } });
+}

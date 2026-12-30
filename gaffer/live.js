@@ -2,6 +2,7 @@
 {
   const G = Gaffer, U = G.UI, S = G.Season, M = G.Market, T = G.Tactics, { esc, crest, actions, pos } = U, { last } = T;
   const SPEEDS = [['1×', 1], ['2×', 2], ['4×', 4], ['Key moments', 1.4]], KEY = 3, SKIM = .07, CARDED = { yellow: 'gets a yellow card', red: 'is sent off', injury: 'is hurt' };
+  const SURE = 3000; // milliseconds in which the second tap counts
   const OURS = '#7fcf97', THEIRS = '#8b97a5'; // the bars of who is on top
   let L = null;                // the live match on screen
   let speed = 0;
@@ -24,7 +25,7 @@
   // ---------- kick-off ----------
   function kickOff(m) {
     G.Club.keepers();
-    const W = G.W, X = G.Match.create(G.club(m.h), G.club(m.a), m.opts);
+    const W = G.W, kept = G.Halted.find(m), X = G.Match.create(G.club(m.h), G.club(m.a), m.opts, kept?.X);
     G.Pitch.forget();
     L = { m, X, run: true, kits: U.kits(X.h.c, X.a.c), half: false, mine: m.h === W.me ? 0 : 1, done: false, score: [0, 0], skim: 0, on: null, quiet: false, plan: W.plan };
     L.P = G.Play.create(X, seen);
@@ -32,11 +33,29 @@
     Object.assign(L.P.due, { title: 'KICK-OFF', sub: G.Breaks.way(L) });
     L.P.onKick = (i, ok) => { L.kicks = L.P.pens.map(k => k.filter(Boolean).length); board(); if (ok && !L.quiet) roar(i === L.mine); };
     U.state.live = true;
+    if (kept) G.Halted.carryOn(L, kept);
     draw();
+    G.Back.changed();
     G.Touch.start();
+    awake(true);
+    if (kept) return goOn();
     if (G.Guide.fresh()) { L.wait = true; L.run = false; buttons(); } // the first match begins when the manager says so
     feed([{ m: 0, t: 'ko', i: -1, text: `${m.label} at ${m.opts.neutral ? 'a neutral ground' : X.h.c.ground}. We are under way.` }]);
   }
+  /** A match that was cut short: it waits until the manager is ready, or is in the break it was in. */
+  function goOn() {
+    feed(L.X.ev);
+    if (L.X.done) return finish();
+    L.run = false; L.wait = !L.half; board(); buttons();
+    if (L.half) G.Breaks.show();
+  }
+  /** A phone must not go dark while nobody touches it. The lock is lost with the page, so it is asked for again when the page comes back. */
+  let lock = null;
+  function awake(on) {
+    lock?.then(l => l?.release()).catch(() => {}); lock = null;
+    if (on && document.visibilityState === 'visible') lock = navigator.wakeLock?.request('screen').catch(() => null) ?? null;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && L && !L.done && L.cv?.isConnected) awake(true); });
   const whistle = n => { for (let i = 0; i < n; i++) G.Sound.tone({ f: 2300, to: 2200, t: .22, type: 'square', v: .05, at: i * .28 }); };
   const roar = big => { G.Sound.crowd({ t: big ? 2.2 : .8, v: big ? .3 : .12, f: 700, to: 420, q: .5 }); if (big) [60, 64, 67, 72].forEach((n, i) => G.Sound.note(n, { at: i * .09, t: .5, v: .1, type: 'triangle', wet: true })); };
 
@@ -91,7 +110,7 @@
     $('lv-t').hidden = !L.wait && (spot || L.done);
     const pace = `<label class="pace"><b>${speed === KEY ? '★' : SPEEDS[speed][0]}</b><span>Speed</span><select data-in="lvspeed" aria-label="Speed">${SPEEDS.map(([n], i) => `<option value="${i}" ${i === speed ? 'selected' : ''}>${n}</option>`).join('')}</select></label><div class="paces" role="group" aria-label="Speed">${SPEEDS.map(([n], i) => `<button data-do="lvspeed:${i}" aria-pressed="${i === speed}">${n}</button>`).join('')}</div>`;
     const again = L.film ? '<button class="again" data-do="lvlive">Back to the match</button>' : L.clips?.length ? `<button class="again" data-do="lvagain:${L.clips.length - 1}">See the goal again</button>` : '';
-    const html = L.wait ? G.Guide.coach() : L.X.done && !L.P.busy ? '' : `<div class="ctls">${L.half ? '' : cell('lvpause', L.run ? 'pause' : 'play', L.run ? 'Pause' : 'Play on')}${pace}${spot ? '' : cell('lvchange', 'subs', 'Subs')}${cell('lvskip', 'end', 'To the end')}</div>${again}`;
+    const html = L.wait ? L.X.min ? '<button class="go wide" data-do="lvplay">Play on</button>' : G.Guide.coach() : L.X.done && !L.P.busy ? '' : `<div class="ctls">${L.half ? '' : cell('lvpause', L.run ? 'pause' : 'play', L.run ? 'Pause' : 'Play on')}${pace}${spot ? '' : cell('lvchange', 'subs', 'Subs')}${cell('lvend', 'end', L.sure ? 'Tap again' : 'To the end')}</div>${again}`;
     if (el.drawn !== html) el.innerHTML = el.drawn = html; // an open list stays open
   }
   function feed(list) {
@@ -131,6 +150,7 @@
       L.run = false; board(); buttons();
       return G.Breaks.show();
     }
+    G.Halted.note(L);
     if (L.stop) { L.stop = false; P.sync(); L.run = false; buttons(); changes('An injury. Do you want to change anything?'); }
   }
   // ---------- changes during the match ----------
@@ -164,6 +184,8 @@
     lvout(v) { const s = mySide(), slot = s.on.find(x => x.p.i === +v); if (slot) $('lv-in').innerHTML = incoming(s, slot); },
     lvsub() { const n = L.X.ev.length; if (L.X.sub(+$('lv-out').value, +$('lv-in').value)) { told(L.X.ev.slice(n)); adjust(() => {}); L.was = null; } },
     lvtalk(i) { const [, k] = L.lines[+i]; if (!L.half) return; L.X.talk(Math.random() < .72 ? k : 2 - k); $('lv-p').innerHTML = ''; G.Breaks.resume(L); buttons(); },
+    /** One tap would end the match for good, so it takes two. */
+    lvend() { if (!L || L.done) return; if (L.sure) return actions.lvskip(); const now = L; L.sure = true; buttons(); setTimeout(() => { now.sure = false; if (L === now && !L.done) buttons(); }, SURE); },
     lvskip() {
       if (L.done) return;
       G.Replay.flush(L); L.wait = false; L.film = null; L.half = false; L.quiet = true; L.stop = false; $('lv-p').innerHTML = '';
@@ -193,7 +215,8 @@
   }
   function finish() {
     if (L.done) return;
-    L.done = true; L.run = false; L.half = false;
+    L.done = true; L.run = false; L.half = false; awake(false);
+    G.Halted.clear();
     const { X } = L, W = G.W, best = G.Match.best(X), step = W.cal[W.step], m = L.m, s = mySide(), o = theirs(), report = verdict(s, o);
     L.score = [X.h.goals, X.a.goals];
     whistle(3);

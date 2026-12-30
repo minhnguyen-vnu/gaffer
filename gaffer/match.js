@@ -41,14 +41,18 @@
     return buildSide(c, T.aiTac(c, other), G.autoXI(G.squad(c.id), c.tac));
   }
 
-  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg] } */
-  function create(home, away, opts = {}) {
+  /** A side as plain data, with numbers instead of the club and its players, and back again. */
+  const freeze = s => { const men = l => l.map(x => ({ ...x, p: x.p.i })); return { ...s, c: s.c.id, on: men(s.on), off: men(s.off), bench: s.bench.map(p => p.i), pow: null }; };
+  function thaw(s, c) { const men = l => l.map(x => ({ ...x, p: G.player(x.p) })), side = { ...s, c, on: men(s.on), off: men(s.off), bench: s.bench.map(G.player) }; side.pow = power(side); return side; }
+  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg] }. `kept`: a match that was cut short, as `freeze` gave it. */
+  function create(home, away, opts = {}, kept = null) {
     const me = G.W.me, side = (c, o) => c.id === me ? buildSide(c, c.tac, G.repairXI(c)) : aiSide(c, o);
-    const M = { h: side(home, away), a: side(away, home), min: 0, ev: [], opts, done: false, plus: 0, add: 0, breaks: [], poss: 0, ticks: 0, end: 90, pens: null, ball: 50, on: 0, via: [[0, 0, 0], [0, 0, 0]], keep: [], flow: [], boost: null, shouted: -99, said: {} };
+    const M = kept ? { ...kept, h: thaw(kept.h, home), a: thaw(kept.a, away), opts } : { h: side(home, away), a: side(away, home), min: 0, ev: [], opts, done: false, plus: 0, add: 0, breaks: [], poss: 0, ticks: 0, end: 90, pens: null, ball: 50, on: 0, via: [[0, 0, 0], [0, 0, 0]], keep: [], flow: [], boost: null, shouted: -99, said: {} };
     let assist = !!opts.auto;    // the assistant makes the changes when nobody is watching
     M.assist = () => { assist = true; };
     const sides = [M.h, M.a], human = home.id === me ? 0 : away.id === me ? 1 : -1;
-    sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
+    if (!kept) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
+    M.freeze = () => ({ ...M, h: freeze(M.h), a: freeze(M.a) }); // for JSON: what the match can do is left out there
     M.lam = expected(M.h, M.a, opts.neutral);
     const add = (t, i, text, extra = {}) => { const e = { m: M.min, x: M.plus, n: M.ticks, t, i, text, ...extra }; M.ev.push(e); return e; };
     const rethink = () => { sides.forEach(s => { s.pow = power(s); }); M.lam = expected(M.h, M.a, opts.neutral); };

@@ -1,0 +1,100 @@
+// The game on a phone: dialogs that are longer than the screen, the back button, a phone on its side, and a match that goes on after the page was closed. Run: node tests/phone.js
+const path = require('path'), { webkit, chromium } = require('playwright'), URL = `file://${path.join(__dirname, '../index.html')}`;
+const UPRIGHT = [[320, 568], [390, 664]], SIDEWAYS = [[667, 330], [844, 340]], NEAR = 2, STEP = 300;
+let failed = 0;
+const check = (ok, text) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${text}\n`); };
+
+/** A page with a career in it, at the first match of the season. */
+async function open(browser, [width, height]) {
+  const page = await (await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true })).newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.setDefaultTimeout(15000);
+  await page.goto(URL); await page.waitForSelector('[data-do^="preview:"]');
+  await page.evaluate(() => { const G = window.Gaffer, U = G.UI; G.newWorld(G.parse().clubs.find(c => c.n === 'Brighton').id, '', false); G.Season.startSeason(); U.goOn(); U.pace = 0; U.toMatch(); G.save(); U.show('home'); });
+  return { page, errors, at: `${browser.browserType().name()} ${width}x${height}` };
+}
+const act = (page, name, arg) => page.evaluate(([n, a]) => { window.Gaffer.UI.actions[n](a); }, [name, arg]);
+
+// ---------- dialogs ----------
+/** What is wrong with the open dialog: the white card has to reach to its last line, and the bar at the top to both its edges. */
+const wrong = () => {
+  const sheet = document.querySelector('.sheet'), card = sheet.querySelector('.card'), out = [], c = card.getBoundingClientRect();
+  if (sheet.scrollWidth > sheet.clientWidth) out.push(`${sheet.scrollWidth - sheet.clientWidth} pixels too wide`);
+  if (card.scrollHeight > card.offsetHeight + 1) out.push(`its content ends ${card.scrollHeight - card.offsetHeight} pixels below the card`);
+  const x = card.querySelector('.x'), r = x.getBoundingClientRect(), on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  if (!x.contains(on)) out.push('the way out is covered');
+  if (card.classList.contains('down')) {
+    const bar = getComputedStyle(x, '::before'), right = r.right - parseFloat(bar.right), left = right - parseFloat(bar.width);
+    if (Math.abs(left - c.left) > 1 || Math.abs(right - c.right) > 1) out.push(`the bar goes from ${left} to ${right}, the card from ${c.left} to ${c.right}`);
+    if (bar.color === bar.backgroundColor || !bar.content || bar.content === 'none') out.push('the bar has no title');
+  }
+  return out;
+};
+async function dialogs({ page, at }) {
+  const ids = await page.evaluate(() => { const G = window.Gaffer, W = G.W; return { mine: G.squad(W.me)[3].i, other: W.players.find(p => p.c >= 0 && p.c !== W.me && p.o > 75 && p.o < 79).i, club: W.clubs.find(c => c.lg && c.id !== W.me).id }; });
+  for (const [name, arg] of [['clubsheet', ids.club], ['player', ids.mine], ['player', ids.other], ['versus', String(ids.other)], ['help'], ['menu'], ['briefing'], ['aide'], ['shapes'], ['install']]) {
+    await act(page, name, arg); await page.waitForSelector('.sheet');
+    const found = [...await page.evaluate(wrong)];
+    for (const share of [.5, 1]) { await page.evaluate(s => { const el = document.querySelector('.sheet'); el.scrollTop = el.scrollHeight * s; }, share); await page.waitForTimeout(60); found.push(...await page.evaluate(wrong)); }
+    check(!found.length, `${at}: the dialog "${name}" ${found.slice(0, 2).join(', ')}`);
+    await act(page, 'close');
+  }
+}
+
+// ---------- the back button ----------
+async function back({ page, at }) {
+  const where = () => page.evaluate(() => [!!document.querySelector('.sheet'), document.querySelector('nav [aria-current]')?.dataset.do || (document.querySelector('.live') ? 'live' : 'front')].join(' ')), go = async () => { await page.goBack().catch(() => {}); await page.waitForTimeout(STEP); return where(); };
+  await page.click('nav [data-do="tab:market"]'); await page.locator('main tr[data-do]').first().click(); await page.waitForSelector('.sheet'); await page.waitForTimeout(STEP);
+  let now = await go(); check(now === 'false tab:market', `${at}: back closes the dialog and stays on the page (${now})`);
+  now = await go(); check(now === 'false tab:home', `${at}: back again leads home (${now})`);
+  await page.click('.top [data-do=go]'); await page.waitForSelector('.live'); await page.waitForTimeout(STEP);
+  now = await go(); check(now === 'false live', `${at}: back does not throw the manager out of a match (${now})`);
+}
+
+// ---------- a match that is cut short ----------
+async function cut({ page, at }) {
+  const score = () => page.evaluate(() => { const { X } = window.Gaffer.Live.L; return `${X.min}' ${X.h.goals}-${X.a.goals}, ${X.ev.length} events`; });
+  if (!await page.locator('.live').count()) { await page.click('.top [data-do=go]'); await page.waitForSelector('.live'); }
+  await page.evaluate(() => { const G = window.Gaffer; G.UI.actions.lvplay(); const { L } = G.Live; if (L.run) G.UI.actions.lvpause(); L.P.cut(); while (L.X.min < 27) L.X.step().forEach(e => { e.shown = true; }); L.score = [L.X.h.goals, L.X.a.goals]; G.Halted.note(); });
+  const was = await score();
+  await page.reload(); await page.waitForSelector('.live');
+  check(await score() === was, `${at}: the match goes on where it was: ${was}, ${await score()}`);
+  const other = await page.context().newPage(); await other.goto(URL); await other.click('[data-do=resume]'); await other.waitForSelector('.top');
+  const word = (await other.innerText('.top .go')).replace(/\s+/g, ' '); check(/2[78]'/.test(word), `${at}: another tab offers to go on with it: ${word}`);
+  await other.close();
+  await page.click('[data-do=lvplay]'); await page.click('[data-do=lvend]'); await page.waitForTimeout(100);
+  check(await page.evaluate(() => !window.Gaffer.Live.L.done), `${at}: one tap does not end the match`);
+  await page.click('[data-do=lvend]'); await page.waitForFunction(() => window.Gaffer.Live.L.done);
+  await act(page, 'lvdone'); await page.waitForSelector('.top');
+  check(await page.evaluate(() => localStorage.getItem('arcade.gaffer.live') === null && window.Gaffer.W.career.p === 1), `${at}: a finished match is not kept, and counts once`);
+}
+
+// ---------- a phone on its side ----------
+async function sideways({ page, at }) {
+  for (const tab of ['home', 'squad', 'market', 'calendar', 'comps', 'club']) {
+    await page.click(`nav [data-do="tab:${tab}"]`);
+    const found = await page.evaluate(() => {
+      const box = q => document.querySelector(q).getBoundingClientRect(), nav = box('nav'), main = box('main'), go = box('.top .go'), root = document.querySelector('.gf'), out = [];
+      if (root.scrollWidth > root.clientWidth) out.push('too wide');
+      if (nav.right > main.left + parseFloat(getComputedStyle(document.querySelector('main')).paddingLeft) + 1) out.push('the pages lie on top of the page');
+      if (go.bottom > 60 || go.width < 100) out.push('the next step is not in the header');
+      if (innerHeight - box('.top').height < innerHeight * .75) out.push('little room is left');
+      return out;
+    });
+    check(!found.length, `${at}: ${tab} ${found.join(', ')}`);
+  }
+}
+/** `only`: a word after the name of this file runs only the parts with that name. */
+const only = process.argv[2];
+async function run(type, sizes, all) {
+  const parts = all.filter(f => !only || f.name === only);
+  if (!parts.length) return;
+  const browser = await type.launch();
+  try { await Promise.all(sizes.map(async size => { const p = await open(browser, size); for (const part of parts) await part(p); check(!p.errors.length, `${p.at}: no errors ${p.errors.slice(0, 3).join(' | ')}`); })); }
+  catch (e) { check(false, `${type.name()} ${e.message.slice(0, 300)}`); }
+  await browser.close();
+}
+(async () => {
+  await Promise.all([run(webkit, UPRIGHT, [dialogs, back, cut]), run(chromium, UPRIGHT, [dialogs, back, cut]), run(webkit, SIDEWAYS, [dialogs, sideways]), run(chromium, SIDEWAYS, [sideways])]);
+  process.exit(failed ? 1 : 0);
+})();

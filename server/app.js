@@ -1,11 +1,12 @@
 // The server of Gaffer: accounts and careers under /api, and the files of the game. No framework.
-const http = require('http'), net = require('net'), { accounts, newcomer, visitor, LIFE } = require('./accounts'), { saves, career, versionOf, MOST_SENT } = require('./saves'), limiter = require('./limiter'), files = require('./files'), { down } = require('./db'), Refusal = require('./refusal');
+const http = require('http'), net = require('net'), { accounts, newcomer, visitor, secretOf, LIFE } = require('./accounts'), { ranking, tallyOf, newEntry } = require('./ranking'), { saves, career, versionOf, MOST_SENT } = require('./saves'), limiter = require('./limiter'), files = require('./files'), { down } = require('./db'), Refusal = require('./refusal');
 const MOST_FORM = 4096, HOUR = 36e5, JOINS = 10; // bytes in a form; new accounts an hour from one address
 const QUARTER = 9e5, TRIES = 10, GUESSES = 50; // wrong passwords in a quarter of an hour from one address: for one name, and for all names together
+const LOOKS = 60; // times in five minutes that one address may ask for the ranking
 const SPAN = 3e5, STORES = 90; // saves in five minutes for one account. The game sends at most one every five seconds
 // Scripts only from here, and no other site may show the game inside its own page. The game has styles in the page, Google Fonts, and drawings in its style sheet.
 const HEADERS = new Map([
-  ['Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"],
+  ['Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"],
   ['X-Content-Type-Options', 'nosniff'], ['X-Frame-Options', 'DENY'],
 ]);
 
@@ -51,7 +52,7 @@ const orGiveBack = (work, ...tries) => work.catch(e => { if (!(e instanceof Refu
 
 /** `secure`: players come over https, so the cookie may only travel that way. `proxy`: they come through a proxy that sets X-Forwarded-For. `root`: where the game is. */
 function createApp(pool, { now = Date.now, secure = false, proxy = false, root } = {}) {
-  const A = accounts(pool), S = saves(pool), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root);
+  const A = accounts(pool), S = saves(pool), R = ranking(pool, now), looks = limiter(LOOKS, SPAN, now), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root);
   /** Where a request comes from. A proxy adds the address it sees at the end of X-Forwarded-For; what stands before that can be made up. */
   const addressOf = req => network((proxy && (req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '');
   const setCookie = (res, token, age) => res.setHeader('Set-Cookie', `iam_token=${token}; Path=/api; Max-Age=${age}; HttpOnly; SameSite=Strict${secure ? '; Secure' : ''}`);
@@ -65,7 +66,46 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root }
     if (!user || user.username !== asked(req).get('user')) throw new Refusal(401, 'session');
     return user;
   }
+  /** The same, and he has just typed his password: for what cannot be undone. A stolen session must not be enough to guess it, so tries count here too. */
+  async function sure(req) {
+    const user = await owner(req), o = await form(req), key = `${user.id} proves`, mine = tries.take(key);
+    await orGiveBack(A.prove(user.id, o.password), mine);
+    tries.forget(key);
+    return { user, o };
+  }
   const routes = {
+    async 'POST /api/password'(req, res) {
+      const { user, o } = await sure(req);
+      json(res, 200, { others: await A.renew(user.id, secretOf(o.fresh), tokenOf(req)) });
+    },
+    async 'POST /api/alone'(req, res) {
+      const { id } = await owner(req);
+      await form(req);
+      json(res, 200, { others: await A.alone(id, tokenOf(req)) });
+    },
+    async 'POST /api/remove'(req, res) {
+      const { user } = await sure(req);
+      await A.remove(user.id);
+      setCookie(res, '', 0);
+      json(res, 200, {});
+    },
+    async 'GET /api/ranking'(req, res) {
+      looks.take(addressOf(req));
+      const user = await A.whose(tokenOf(req) || '');
+      json(res, 200, await R.show(user?.id));
+    },
+    async 'POST /api/ranking'(req, res) {
+      const { id } = await owner(req), x = newEntry(await form(req));
+      stores.take(id);
+      await R.enter(id, x);
+      json(res, 200, await R.show(id));
+    },
+    async 'POST /api/unrank'(req, res) {
+      const { id } = await owner(req);
+      await form(req);
+      await R.leave(id);
+      json(res, 200, await R.show(id));
+    },
     async 'POST /api/register'(req, res) {
       const who = newcomer(await form(req)), joined = joins.take(addressOf(req)); // only what gets as far as the database counts, not a slip of the keyboard
       await welcome(res, 201, await orGiveBack(A.register(who), joined));
@@ -96,7 +136,9 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root }
     async 'PUT /api/save'(req, res) {
       const { id } = await owner(req), version = versionOf(asked(req).get('version'));
       stores.take(id); // all of this before the body is read. What is refused later was work too
-      json(res, 200, { version: await S.store(id, version, await career(await bodyOf(req, MOST_SENT), req.headers['content-type'])) });
+      const stored = await S.store(id, version, await career(await bodyOf(req, MOST_SENT), req.headers['content-type'])), x = tallyOf(asked(req).get('tally'));
+      if (x) await R.update(id, x).catch(e => process.stderr.write(`${new Date().toISOString()} The ranking was not brought up to date: ${e.code || ''} ${e.message}\n`)); // the career is safe: that is what counts
+      json(res, 200, { version: stored });
     },
   };
   async function answer(req, res) {

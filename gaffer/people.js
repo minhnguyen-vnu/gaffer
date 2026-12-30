@@ -55,7 +55,8 @@
   function borrow(p) {
     const no = refuses(p), me = G.club(G.W.me), from = G.club(p.c);
     if (no) return { text: no };
-    me.budget -= fee(p); from.budget += fee(p);
+    const cost = fee(p);
+    G.Ledger.pay('loan', -cost); G.Ledger.moved('b', p, from.id, cost); from.budget += cost;
     delete G.W.talks[p.i]; p.listed = 0; delete p.role; delete p.tr; p.mor = 74; p.b = p.o;
     G.move(p, me.id); p.lp = from.id; p.bor = G.W.season;
     G.W.shortlist = G.W.shortlist.filter(i => i !== p.i);

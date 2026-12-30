@@ -45,6 +45,8 @@
     club: () => `<div class="acc">${A.user ? `<b translate="no">${esc(A.user.username)}</b>` : ''}${line()}<div class="btns">${A.choice ? `<button class="btn" data-do="which">${asking().open}</button>` : ''}<button class="btn ${A.user ? 'alt' : ''}" data-do="account">${A.user ? 'Your account' : 'Sign in'}</button></div></div>`,
     /** In the menu of a phone. */
     menu: () => `<button data-do="from:account"><b>${A.user ? 'Your account' : 'Sign in'}</b>${state()[0]} ${state()[1]}</button>`,
+    /** The way to the ranking of managers. */
+    ranks: () => '<section class="panel"><button class="row" data-do="ranks"><span>Ranking of managers<small>Your results beside those of everybody else</small></span></button></section>',
     /** The changing part of the account sheet. */
     account: () => `${line()}${A.savedAt ? `<p class="when">Last saved there on ${U.clock(A.savedAt)}</p>` : ''}${A.choice ? `<button class="go" data-do="which">${asking().open}</button>` : ''}`,
   };
@@ -154,7 +156,7 @@
   }
 
   // ---------- the account ----------
-  const account = () => open('account', esc(A.user.username), A.user.gmail ? `<p translate="no">${esc(A.user.gmail)}</p>` : '', `${place('account')}<p class="hint">When you sign out, your career stays in this browser.</p><p class="oops" role="alert"></p><button class="btn alt" data-do="signout">Sign out</button>`);
+  const account = () => open('account', esc(A.user.username), A.user.gmail ? `<p translate="no">${esc(A.user.gmail)}</p>` : '', `${place('account')}<p class="hint">When you sign out, your career stays in this browser.</p><p class="oops" role="alert"></p><button class="btn alt" data-do="signout">Sign out</button>${G.Keeper.part()}`).addEventListener('submit', G.Keeper.send);
 
   // ---------- which career? ----------
   const ASK = {
@@ -228,5 +230,5 @@
   A.onTake(() => { U.state.pool = null; if (G.W && U.state.playing) actions.resume(); else U.title(!!G.W && A.state === 'full'); }); // without room in this browser the career is only here, and what is stored is an old one
   A.onOver(() => U.toast('You have been signed out. Sign in again to save to your account.'));
   Lang.onChange(() => { if (U.root?.isConnected) redraw(); }); // the dates
-  G.Login = { place, offer };
+  G.Login = { place, offer, trouble };
 }

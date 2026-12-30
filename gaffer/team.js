@@ -96,7 +96,6 @@
   const shapeOf = c => c.tac.slots ? G.shapeName(c.tac.slots) : c.tac.f.split(' ')[0];
 
   // ---------- the page ----------
-  const ORDER = Object.fromEntries(G.POS.map((p, i) => [p, i]));
   const TRAIN = [['balanced', 'Balanced'], ['attack', 'Attack'], ['defence', 'Defence'], ['passing', 'Passing'], ['fitness', 'Fitness']];
   const PARTS = [['team', 'Team'], ['men', 'Players'], ['stats', 'Statistics'], ['sets', 'Saved squads']];
   const BACK = '<path d="M7.500 4L3.500 8l4 4M4 8h7.500a4.500 4.500 0 0 1 0 9H7"/>';
@@ -125,15 +124,11 @@
     return B.bar(head(c)) + B.field(G.slotsOf(c.tac).map(([ps, x, y], s) => { const p = G.player(xi[s]); return p && { s, p, ps, x, y, r: N.worth(p, ps), fit: p.fit, then: G.fit(p) }; }).filter(Boolean), c, 'slot') + bench(c);
   }
   screens.squad = () => {
-    const W = G.W, c = me(), xi = G.repairXI(c), { squadHead, row } = G.Pages, view = PARTS.some(([k]) => k === st().sq) ? st().sq : 'team';
+    const W = G.W, c = me(), view = PARTS.some(([k]) => k === st().sq) ? st().sq : 'team';
     const tabs = `<div class="seg tabs slide" role="group" aria-label="Parts of this page">${PARTS.map(([k, t]) => `<button data-do="squadview:${k}" aria-pressed="${k === view}">${t}</button>`).join('')}</div>`;
     if (view === 'stats') return `${tabs}<section class="panel">${U.teamStats()}</section>`;
     if (view === 'sets') return `${tabs}${U.planSettings()}`;
-    if (view === 'men') {
-      const list = [...G.squad(W.me)].sort((a, b) => ORDER[a.pos] - ORDER[b.pos] || b.o - a.o), rows = f => `<div class="scroll"><table class="mans">${squadHead(true)}${list.filter(f).map(p => row(p, true)).join('')}</table></div>`;
-      return `${tabs}<section class="panel"><div class="opts short">${seg('train', 'Training focus', TRAIN, W.train)}</div><h3>In the team</h3>${rows(p => xi.includes(p.i))}</section>
-      <section class="panel"><h3>On the bench and in the stands</h3>${rows(p => !xi.includes(p.i))}</section>`;
-    }
+    if (view === 'men') return `${tabs}${U.roster(seg('train', 'Training focus', TRAIN, W.train))}`;
     queueMicrotask(B.mark); // when the page stands: a chosen man is still chosen
     return `${tabs}<div class="team"><section class="panel field1">${board(c)}<div class="under">${under(c)}</div></section>
       <section class="panel odds1">${U.standIns()}${U.chances()}</section>

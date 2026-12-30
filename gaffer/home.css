@@ -1,7 +1,7 @@
 /* Gaffer: the front page, the club picker, the home page, and the end of a season. */
 
 /* the front pages: ink, the name of the game, some faces */
-.hero{background:var(--ink);color:#fff;padding:0 max(20px,calc(50% - 620px))}
+.hero{background:var(--ink);color:#fff;padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right),calc(50% - 620px)) 0 max(20px,env(safe-area-inset-left),calc(50% - 620px))}
 .hero>div{max-width:1240px}
 .herobar{display:flex;align-items:center;gap:4px 8px;min-height:60px}.herobar>b{font:700 26px/1 var(--display);margin-inline-end:auto}
 .lead1{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.lead1>div:first-child{padding:20px 0 24px}.lead1 p{margin:8px 0 0;color:#c9d0d7}.lead1 .crest{margin-bottom:12px}
@@ -13,16 +13,16 @@
 main.front{padding-bottom:40px}main.front .saved{max-width:720px}.saved>.fine{margin:10px 0 14px}
 .start{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:center}.start input{margin:0;max-width:340px;justify-self:end}
 .picker{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}
-.lands{background:#fff}.lands button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;border-top:1px solid var(--line);font-weight:600}.lands button:first-child{border:0}.lands button:hover{background:var(--soft)}
+.lands{background:#fff}.lands button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;border-top:1px solid var(--line);font-weight:600}.lands button:first-child{border:0}@media(hover:hover){.lands button:hover{background:var(--soft)}}
 .lands svg{flex:none;width:26px;height:18px;box-shadow:0 0 0 1px #11161d33}.lands [aria-pressed=true],.lands [aria-pressed=true]:hover{background:var(--ink);color:#fff}
 .clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 28px}
-.clubs button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}.clubs button:hover{background:var(--soft)}
+.clubs button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}@media(hover:hover){.clubs button:hover{background:var(--soft)}}
 .clubs b,.clubs small{display:block;line-height:1.25}.clubs small{color:var(--ink2)}.clubs i{font:700 24px/1 var(--display)}
 .clubs em{font-style:normal;font-weight:600;color:var(--yes)}.clubs .l1{color:var(--warn)}.clubs .l2{color:var(--red)}
 .card .saved{display:flex;gap:16px;align-items:center;margin-bottom:14px}
 main.ended{padding-bottom:40px}.ended>.panel{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}.ended>.panel p{margin:0;font-size:17px}
 @media(max-width:900px){
-  main.front,main.ended{padding-bottom:24px}.hero{padding-inline:16px}.lead1{gap:8px}.lead1>div:first-child{padding:12px 0 18px}.faces svg{width:74px;margin-inline-start:-20px}.faces svg:nth-child(n+4){display:none}
+  main.front,main.ended{padding-bottom:24px}.hero{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}.lead1{gap:8px}.lead1>div:first-child{padding:12px 0 18px}.faces svg{width:74px;margin-inline-start:-20px}.faces svg:nth-child(n+4){display:none}
   .start{grid-template-columns:1fr 1fr}.start input{grid-column:1/-1;max-width:none}
   .picker{grid-template-columns:minmax(0,1fr);gap:0}.lands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:1px}
   .lands button{flex-direction:column;justify-content:center;gap:6px;min-height:62px;padding:4px 3px;font-size:13px;line-height:1.1;text-align:center;border:0}
@@ -43,7 +43,7 @@ main.ended{padding-bottom:40px}.ended>.panel{display:flex;flex-wrap:wrap;gap:14p
 .needs .msg:first-of-type{border-top:0;padding-top:0}
 .tab5 td{height:40px}
 .wk .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.week button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:84px;padding:6px 1px;border-top:3px solid var(--line);text-align:center}.week button:hover{background:var(--soft)}
+.week button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:84px;padding:6px 1px;border-top:3px solid var(--line);text-align:center}@media(hover:hover){.week button:hover{background:var(--soft)}}
 .week small{font-size:13px;line-height:1.1;color:var(--ink2)}.week i{font:700 20px/1 var(--display)}.week b{margin-top:auto;font:700 15px/1.05 var(--display);overflow-wrap:anywhere}.week .calm{color:var(--ink2)}.week .own{color:var(--red)}
 .week [aria-current]{border-color:var(--ink)}.week .game,.week .game:hover{background:var(--ink);color:#fff;border-color:var(--ink)}.week .game small{color:#fff}.week .game .crest{margin-top:auto}.week .game b{margin-top:2px}
 .homeg .row .meter{flex:none;width:92px}

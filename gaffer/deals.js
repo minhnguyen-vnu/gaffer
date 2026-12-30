@@ -26,7 +26,7 @@
     if (q.age > 31) k *= .8;
     if (q.ct <= G.W.season) k *= .75;
     if (same.length > 4) k *= .85;
-    return round(q.v * k);
+    return round((q.paid ? Math.min(q.v, Math.max(q.paid * 1.1, q.v * .2)) : q.v) * k); // as when he is sold: whoever has just come for little is not worth more to anybody
   }
   /** Why one of your players will not go there, or null when he will. */
   function refuses(q, seller) {
@@ -133,14 +133,16 @@
     const going = own ? [] : t.deal.swap.map(G.player);
     if (going.some(q => !q || q.c !== W.me)) { t.stage = 'club'; return say(t, 'One of the players in the exchange has left. Make a new offer.'); }
     const cost = own ? 0 : offerValue(p, t.deal); // before anybody moves: cash and the players given
-    me.budget -= (own ? 0 : t.deal.cash) + d.bonus;
+    if (!own && t.deal.cash) G.Ledger.pay('buy', -t.deal.cash);
+    if (d.bonus) G.Ledger.pay('sign', -d.bonus);
     p.w = d.wage; p.ct = W.season + d.years - 1; p.role = d.role; p.listed = 0; p.free = 0;
     if (own) p.mor = clamp(p.mor + 10, 0, 100);
     else {
       if (from) from.budget += Math.round(t.deal.cash * .8);
       p.mor = 80; p.paid = Math.max(1, Math.round(cost)); p.b = p.o; delete p.tr;
       G.Honours.bought(p, Math.round(cost));
-      for (const q of going) { q.listed = 0; delete q.role; q.ct = W.season + 3; q.w = G.wageFor(q, from); q.mor = 70; q.paid = 1; G.move(q, from.id); }
+      G.Ledger.moved(from ? 'i' : 's', p, from?.id, t.deal.cash);
+      for (const q of going) { q.listed = 0; delete q.role; q.ct = W.season + 3; q.w = G.wageFor(q, from); q.mor = 70; q.paid = 1; G.Ledger.moved('x', q, from.id); G.move(q, from.id); }
       G.move(p, me.id);
       W.shortlist = W.shortlist.filter(i => i !== p.i);
       W.deals = (W.deals || 0) + 1;
