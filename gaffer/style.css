@@ -33,7 +33,7 @@ nav i{font:600 13px/20px var(--body);min-width:20px;text-align:center;background
 .round{flex:none;width:44px;height:44px;display:grid;place-items:center;align-self:center;border-radius:4px}
 .round svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .top .go{display:grid;align-content:center;gap:4px;height:100%;border-radius:0;padding:0 24px;margin-inline-start:8px}
-.top .go small{font:600 14px/1 var(--body)}
+.top .go small{font:600 14px/1 var(--body);white-space:nowrap}
 @media(max-width:1180px){nav button{padding-inline:9px}.cash span:last-child{display:none}.top .go{padding:0 16px}}
 /* narrower: the pages and the next step are at the bottom, where the thumb is */
 @media(max-width:1040px){
@@ -48,7 +48,7 @@ nav i{font:600 13px/20px var(--body);min-width:20px;text-align:center;background
   nav .lg{display:none}nav .sm{display:inline}nav i{position:absolute;top:2px;left:calc(50% + 5px);line-height:18px;min-width:18px;background:var(--red);color:#fff}
   .top .go{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));z-index:7;width:100%;height:44px;min-height:44px;margin:0;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 }
-@media(max-width:350px){.who b{font-size:18px}.who>div{gap:7px;padding:0 23px 0 8px}.cash{padding:0}nav button{letter-spacing:-.02em}}
+@media(max-width:350px){.top .go{padding:0 12px;gap:8px;text-align:left;line-height:1.05}.top .go b{font-size:18px}.who b{font-size:18px}.who>div{gap:7px;padding:0 23px 0 8px}.cash{padding:0}nav button{letter-spacing:-.02em}}
 
 /* a phone on its side: no height to give away, so the pages stand at the left and the next step in the header */
 @media(max-width:1040px) and (max-height:480px){

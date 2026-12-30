@@ -14,6 +14,7 @@
   }
   /** What can be done with him: { say, more, foot }. The buttons of `foot` stay at the bottom of the screen. */
   function choices(p, own) {
+    if (G.People.optional(p)) return { say: `<p class="cmp">On loan from ${esc(G.club(p.lp).n)} until the summer. Until then you can buy him for ${money(p.opt)}.</p>`, more: '', foot: `<button class="go" data-do="keephim:${p.i}">Buy him for ${money(p.opt)}</button>` };
     if (p.lp >= 0) return { say: `<p class="cmp">On loan from ${esc(G.club(p.lp).n)} until the summer. Not for sale.</p>`, more: '', foot: '' };
     if (own) return { say: '', foot: `<button class="go" data-do="talk:${p.i}">New contract</button><button class="btn alt" data-do="list:${p.i}">${p.listed ? 'Take off the list' : 'Put up for sale'}</button>`,
       more: `<details ${st().sure === String(p.i) ? 'open' : ''}><summary>Loan out or release</summary><div class="btns">${G.Club.canLoan(p) ? `<button class="btn alt" data-do="loanout:${p.i}">Loan out until the summer</button>` : ''}<button class="btn bad" data-do="release:${p.i}">Release</button></div></details>` };

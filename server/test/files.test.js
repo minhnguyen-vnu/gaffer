@@ -3,6 +3,7 @@ const { test, before, after } = require('node:test'), assert = require('node:ass
 const { openDatabase, closeDatabase, serve } = require('./helper');
 const ROOT = path.join(__dirname, '../..'), read = name => fs.readFileSync(path.join(ROOT, name)), PAGE = read('index.html');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const unpack = r => r.headers['content-encoding'] === 'br' ? zlib.brotliDecompressSync(r.body) : zlib.gunzipSync(r.body);
 const BROWSER = { 'Accept-Encoding': 'gzip, deflate, br, zstd' };
 const same = (r, bytes, why) => assert.ok(r.body.equals(bytes), `${why}: ${r.body.length} bytes, not the ${bytes.length} of the file`); // not assert.deepEqual: it would print them all
 
@@ -61,7 +62,7 @@ test('58b. what a phone needs to put the game on its home screen is there', asyn
     const r = await raw(`/${name}`, { headers: BROWSER });
     assert.equal(r.status, 200, name);
     assert.equal(r.headers['content-type'], TYPES[path.extname(name)], name);
-    same({ body: r.headers['content-encoding'] ? zlib.gunzipSync(r.body) : r.body }, read(name), name);
+    same({ body: r.headers['content-encoding'] ? unpack(r) : r.body }, read(name), name);
     if (name.endsWith('.png')) assert.equal(r.headers['content-encoding'], undefined, 'a picture does not get smaller');
   }
   await nothingThere(await serve(t), ['/icons', '/icons/', '/icons/none.png', '/icons/../server/.env', '/icons/icon-192.svg', '/other.webmanifest', '/server/sw.js', '/icons/.png']);
@@ -89,27 +90,38 @@ test('61. a file is the same with and without gzip', async t => {
     for (const accept of ['gzip', 'gzip, deflate, br, zstd', 'br;q=1.0, gzip;q=0.8', 'GZIP', 'deflate,gzip']) for (let visit = 0; visit < 2; visit++) {
       const r = await raw(url, { headers: { 'Accept-Encoding': accept } });
       assert.equal(r.status, 200);
-      assert.equal(r.headers['content-encoding'], 'gzip', accept);
+      if (/br/.test(accept)) assert.match(r.headers['content-encoding'], /^(gzip|br)$/, accept); else assert.equal(r.headers['content-encoding'], 'gzip', accept);
       assert.equal(r.headers['content-length'], String(r.body.length));
       assert.ok(r.body.length < file.length / 2);
-      same({ body: zlib.gunzipSync(r.body) }, file, `${url} with ${accept}`);
+      same({ body: unpack(r) }, file, `${url} with ${accept}`);
       assert.match(r.headers.vary, /^accept-encoding$/i);
     }
     for (const accept of [undefined, '', 'identity', 'br', 'gzip;q=0', 'br, gzip; q=0.0', 'notgzip']) {
       const r = await raw(url, { headers: accept === undefined ? {} : { 'Accept-Encoding': accept } });
       assert.equal(r.status, 200);
-      assert.equal(r.headers['content-encoding'], undefined, accept);
-      same(r, file, `${url} with ${accept}`);
+      const packed = /br/.test(accept) && r.headers['content-encoding'] === 'br'; // it is, once an earlier visitor has made the server pack it
+      if (!packed) assert.equal(r.headers['content-encoding'], undefined, accept);
+      same(packed ? { body: unpack(r) } : r, file, `${url} with ${accept}`);
       assert.match(r.headers.vary, /^accept-encoding$/i); // or a cache on the way gives gzip to whoever cannot read it
     }
   }
+});
+test('61b. the second visitor gets less to load, and whoever cannot read it does not get it', async t => {
+  const { raw } = await serve(t), url = '/gaffer/world.js', file = read('gaffer/world.js'), first = await raw(url, { headers: BROWSER });
+  let next = first;
+  for (let i = 0; i < 100 && next.headers['content-encoding'] !== 'br'; i++) { await new Promise(ok => setTimeout(ok, 20)); next = await raw(url, { headers: BROWSER }); }
+  assert.deepEqual([first.headers['content-encoding'], next.headers['content-encoding'], first.headers.etag], ['gzip', 'br', next.headers.etag]);
+  assert.ok(next.body.length < first.body.length);
+  same({ body: unpack(next) }, file, url);
+  assert.equal((await raw(url, { headers: { 'Accept-Encoding': 'gzip, br;q=0' } })).headers['content-encoding'], 'gzip');
+  assert.equal((await raw(url, { headers: { ...BROWSER, 'If-None-Match': next.headers.etag } })).status, 304);
 });
 test('62. a file that has not changed is not sent again, and one that has is', async t => {
   const game = smallGame(t), { raw } = await serve(t, { root: game.root });
   for (const [url, name, was, now] of [['/', 'index.html', '<h1>Gaffer</h1>', '<h1>Goffer</h1>'], ['/gaffer/ui.js', 'gaffer/ui.js', 'let ui = 1;', 'let ui = 2;'], ['/gaffer/style.css', 'gaffer/style.css', 'body{}', 'main{}']]) {
     for (const headers of [BROWSER, {}]) {
       game.write(name, was);
-      const { mtime } = fs.statSync(game.file(name)), visit = tag => raw(url, { headers: { ...headers, ...(tag && { 'If-None-Match': tag }) } }), text = r => (r.headers['content-encoding'] ? zlib.gunzipSync(r.body) : r.body).toString();
+      const { mtime } = fs.statSync(game.file(name)), visit = tag => raw(url, { headers: { ...headers, ...(tag && { 'If-None-Match': tag }) } }), text = r => (r.headers['content-encoding'] ? unpack(r) : r.body).toString();
       const first = await visit(), tag = first.headers.etag;
       assert.equal(first.status, 200);
       assert.equal(text(first), was);
@@ -177,7 +189,7 @@ test('130. a file is read once and not for every visit, but a change shows at on
   const promises = require('fs/promises'), game = smallGame(t), { raw } = await serve(t, { root: game.root }), url = '/gaffer/ui.js', file = game.file('gaffer/ui.js'), { readFile } = promises, wait = ms => new Promise(ok => setTimeout(ok, ms));
   let reads = 0;
   t.mock.method(promises, 'readFile', (...a) => { reads++; return readFile(...a); });
-  const visit = async (headers = {}, method) => { const r = await raw(url, { method, headers }); return { ...r, text: (r.body.length && r.headers['content-encoding'] ? zlib.gunzipSync(r.body) : r.body).toString() }; };
+  const visit = async (headers = {}, method) => { const r = await raw(url, { method, headers }); return { ...r, text: (r.body.length && r.headers['content-encoding'] ? unpack(r) : r.body).toString() }; };
   const shows = async (text, why) => { for (const headers of [{}, BROWSER, {}]) { const r = await visit(headers); assert.equal(r.status, 200, why); assert.equal(r.text, text, why); } };
   await wait(2500); // a file that was only just written is read again, in case it is being written still
   await shows('let ui = 1;');

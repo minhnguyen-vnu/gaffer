@@ -80,10 +80,10 @@
     }
     reach(ids); check();
   }
-  /** At the end of a season, before anybody moves. `rep` is its report. */
-  function season(rep) {
-    const W = G.W, c = G.club(W.me), tab = W.lg[c.lg].tab[c.id], ids = [];
-    if (rep.pos === 1 && tab.l === 0) ids.push('clean');
+  /** At the end of a season. `rep` is its report, `lost` how many league matches were lost: by now the club may be in another league, or in none. */
+  function season(rep, lost) {
+    const W = G.W, ids = [];
+    if (rep.pos === 1 && lost === 0) ids.push('clean');
     if (rep.boot[3] === W.me) ids.push('boot');
     if (G.squad(W.me).some(p => p.st[1] >= MANY_GOALS)) ids.push('goals');
     if (W.target.pos - rep.pos >= ABOVE) ids.push('over');

@@ -108,4 +108,32 @@ if (call) {
   G.Medals.check();
   check(has('win') && has('w50') && has('league') && !has('w200') && G.W.news.length === 1 && !G.Medals.news().length, 'an older career gets those of its past, with one piece of news');
 }
+// ---------- borrowing with the right to buy ----------
+{
+  const P = G.People, find = () => G.W.players.find(p => p.c >= 0 && p.c !== G.W.me && !P.refuses(p) && p.v > 800 && P.fixed(p) < me().budget - P.dearer(p));
+  begin('Brighton'); const p = find(), from = G.club(p.c), sum = P.fixed(p), had = me().budget, cost = P.dearer(p), r = P.borrow(p, true);
+  check(r.ok && p.c === G.W.me && p.lp === from.id && p.opt === sum && me().budget === had - cost && cost > P.fee(p) && P.options().includes(p), `${p.n} is borrowed from ${from.n} for ${cost}, to be bought for ${sum}`); adds('a loan with the right to buy');
+  p.v *= 3; const w = G.Save.read(G.Save.pack(G.W)); check(w.players.find(x => x.i === p.i).opt === sum, 'the price is saved, and does not change with his value');
+  const budget = me().budget; me().budget = sum - 1; check(!P.keep(p).ok && p.lp === from.id, 'not without the money'); me().budget = budget; p.mor = 10; check(!P.keep(p).ok, 'not when he is unhappy'); p.mor = 70;
+  const k = P.keep(p); check(k.ok && p.c === G.W.me && p.lp === -1 && p.opt === undefined && p.ct > G.W.season && me().budget === budget - sum && !P.keep(p).ok, `${k.text}`); adds('and he is bought');
+  const q = find(), home = q.c; P.borrow(q, true); const s = find(); if (s) { P.borrow(s); check(!P.optional(s) && !P.keep(s).ok, 'an ordinary loan gives no right'); }
+  while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; } S.closeSeason(); S.rollover();
+  check(p.c === G.W.me && (q.gone || q.c === home || q.c < 0) && q.opt === undefined, 'in summer the one who was bought stays, and the other one goes back');
+}
+
+// ---------- friendlies ----------
+{
+  const F = G.Friendly;
+  begin('Hải Phòng'); G.W.players.forEach(p => { p.lp = -1; }); while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; } S.closeSeason(); S.rollover(); G.W.inbox = [];
+  const [d, other] = G.Days.FRIENDLIES, usual = F.opponent(d), g = F.guests(d), all = Object.values(g).flat(), pick = g.hard[0], text = d => G.Diary.on(d).find(e => e[0] === 'friendly')?.[1] || '';
+  check(all.length >= 6 && new Set(all).size === all.length && all.every(c => F.may(c) && c.lg !== me().lg) && all.every(c => Object.keys(g).find(k => g[k].includes(c)) === F.kind(c)), `clubs to invite: ${Object.entries(g).map(([k, l]) => `${k} ${l.map(c => c.n).join(', ')}`).join('; ')}`);
+  check(text(d).includes(usual.n) && F.ask(d, pick.id) && F.opponent(d) === pick && text(d).includes(pick.n) && F.opponent(other) !== pick, `${pick.n} come instead of ${usual.n}, and the diary knows`);
+  const top = [...G.W.clubs].sort((a, b) => b.rep - a.rep)[0], near = G.W.clubs.find(c => c.lg === me().lg && c.id !== me().id);
+  check(!F.ask(d, top.id) && !F.ask(d, near.id) && !F.ask(d, me().id) && !F.ask(d + 1, pick.id) && !F.ask(d, 1e6), `${top.n}, a club of the own league and nonsense do not come`);
+  check(F.find('ha noi').length === 0 && F.find(' ARSEN')[0]?.n === 'Arsenal' && !F.find('  ').length, 'clubs are found by a part of their name');
+  const again = G.Save.read(G.Save.pack(G.W)); check(again.mates[1][d] === pick.id, 'the choice is saved');
+  for (const bad of [5, [1], [1, []], ['a', {}], [1, { [d]: 1e9, 99: 3, x: 1 }], null]) { const w = { mates: bad, clubs: G.W.clubs }; F.clean(w); check(w.mates === undefined || !Object.keys(w.mates[1]).length, `nonsense is thrown away: ${JSON.stringify(bad)}`); }
+  const before = G.club(G.W.me).budget; while (G.Days.now() < d) G.Days.live(); G.W.inbox = [];
+  check(G.W.news.some(n => n.t.startsWith('Friendly:') && n.t.includes(pick.n)) && !F.ask(d, usual.id) && me().budget > before, `played: ${G.W.news.find(n => n.t.startsWith('Friendly:')).t}`); adds('a friendly');
+}
 process.exit(failed ? 1 : 0);

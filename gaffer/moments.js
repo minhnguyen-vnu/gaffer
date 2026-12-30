@@ -61,18 +61,17 @@
     for (const m of list) if ((m.neutral || G.Stance.rivals(me, m.o) || G.W.cal[m.step].k === 'K') && m.d - was >= BIG_GAP) { out.push([m.d - 1, m]); was = m.d; }
     return out;
   }
-  const friend = d => { const me = G.club(G.W.me), l = G.W.clubs.filter(c => c.ctry !== me.ctry && Math.abs(c.rep - me.rep) < 9 && G.squad(c.id).length > 16); return l.length ? l[(G.W.season * 7 + d * 13) % l.length] : null; };
   /** Players with a birthday: the date of birth is kept, the age changes in summer. */
   const birthdays = () => mine().filter(p => /^\d{4}-\d\d-\d\d$/.test(p.dob || '')).map(p => [D.at(+p.dob.slice(5, 7) - 1, +p.dob.slice(8)), p]);
 
   /** The diary of the whole season as { day: [[kind, text]] }, without the matches. Worked out once per day. */
   let memo = {};
   function diary() {
-    const W = G.W, key = `${W.season}|${W.step}|${W.me}|${W.day}|${mine().length}|${W.build?.k}${W.build?.left}`;
+    const W = G.W, key = `${W.season}|${W.step}|${W.me}|${W.day}|${mine().length}|${W.build?.k}${W.build?.left}|${JSON.stringify(W.mates || 0)}`;
     if (memo.key === key && memo.W === W) return memo.days;
     const days = {}, add = (d, k, t) => { (days[d] ||= []).push([k, t]); }, me = G.club(W.me), end = D.stepDay(W.cal.at(-1));
     D.windows().forEach(([a, b], i) => { if (i) add(a, 'window', 'The transfer window opens.'); add(b, 'deadline', 'Deadline day: the transfer window closes tonight.'); });
-    if (D.date(0) && W.cal[0].k === 'pre') { add(0, 'window', 'The transfer window is open.'); add(D.CAMP, 'camp', 'Training camp'); for (const d of D.FRIENDLIES) { const o = friend(d); if (o) add(d, 'friendly', `Friendly against ${o.n}`); } }
+    if (D.date(0) && W.cal[0].k === 'pre') { add(0, 'window', 'The transfer window is open.'); add(D.CAMP, 'camp', 'Training camp'); for (const d of D.FRIENDLIES) { const o = G.Friendly.opponent(d); if (o) add(d, 'friendly', `Friendly against ${o.n}`); } }
     draws().forEach(([d, t]) => add(d, 'draw', t));
     pressDays().forEach(([d, m]) => add(d, 'press', `Press conference before the match against ${m.o.n}`));
     BOARD.forEach(b => add(D.at(...b), 'board', 'Meeting with the board'));
@@ -102,13 +101,6 @@
     if (W.inbox.length > had) D.note('offer', W.inbox.at(-1).t);
     if (last) { D.note('deadline', 'Deadline day: the transfer window closes tonight.'); stop(); }
   }
-  function friendly(d) {
-    const W = G.W, o = friend(d), me = G.club(W.me);
-    if (!o) return;
-    const X = G.Match.create(me, o, { auto: true, neutral: true }).run(), a = X.h.goals, b = X.a.goals, played = [...X.h.on, ...X.h.off].map(x => x.p);
-    form(played, a > b ? .15 : a < b ? -.1 : .05); played.forEach(p => { p.fit = clamp(p.fit - 6, 20, 100); });
-    D.note('friendly', `Friendly: ${me.n} ${a}-${b} ${o.n}`); M.news(`Friendly: ${me.n} ${a}-${b} ${o.n}.`, 1);
-  }
   function comeBack() {
     const men = mine().filter(p => D.called(p) && !p.inj);
     if (!men.length) return;
@@ -130,7 +122,7 @@
     if (D.date(d).getDate() === 1 && W.step && !W.inbox.some(m => m.k === 'event')) { const c = G.Fame.suitor(); if (c) { G.Fame.wooed(); card('call', d + CALL, { o: c.id }); M.news(`${c.n} want you as their manager.`, 1); stop(); } }
     if (has('window')) say('window');
     if (has('camp')) { if (newcomer()) say('camp'); else card('camp', D.stepDay(W.cal[W.step + 1]) - 1); }
-    if (has('friendly')) friendly(d);
+    if (has('friendly')) G.Friendly.play(d);
     if (has('draw')) { const top = W.news[0]; if (G.Cups.draws()) { memo = {}; D.redraw(); const own = W.news.slice(0, W.news.indexOf(top) < 0 ? 4 : W.news.indexOf(top)).filter(x => x.me); if (own.length) { own.forEach(x => D.note('draw', x.t)); stop(); } else say('draw'); } }
     if (has('press')) { const m = pressDays().find(x => x[0] === d); if (m && d === D.due() - 1) card('talk', D.due(), { o: m[1].o.id }); }
     if (has('board')) card('report', d + STAY);

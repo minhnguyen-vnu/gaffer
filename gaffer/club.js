@@ -89,5 +89,7 @@
   }
   const away = () => G.W.players.filter(p => p.lp === G.W.me && p.c !== G.W.me);
 
-  Object.assign(G, { Club: { FACILITIES, TOP, levels, cost, build, works, keepers, spare, canLoan, loanOut, away, ASKS, ask, waits, wishes } });
+  /** What the tickets of a usual home match of the manager's club `c` bring. */
+  const tickets = c => Math.round(c.cap * .012 * (1 + .15 * levels().s) * G.coin(c));
+  Object.assign(G, { Club: { tickets, FACILITIES, TOP, levels, cost, build, works, keepers, spare, canLoan, loanOut, away, ASKS, ask, waits, wishes } });
 }

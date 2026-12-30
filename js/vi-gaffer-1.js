@@ -300,7 +300,7 @@ Lang.add('vi', {
   "{}% today{}": "hôm nay {}%{}",
   "{}% on {}": "{}% vào {}",
   "Your team will know the match plan very well.": "Đội sẽ nắm rất vững kế hoạch trận đấu.",
-  "Your team will have practised the match plan.": "Đội sẽ được tập trước kế hoạch trận đấu.",
+  "Your team will have practised the match plan.": "Đội sẽ kịp tập kế hoạch cho trận đấu.",
   "Your internationals are with their national teams. The others train as usual.": "Các tuyển thủ đang lên đội tuyển. Những người còn lại tập như thường.",
   "Training on this day": "Buổi tập ngày này",
   "chosen by your assistant": "trợ lý chọn",

@@ -52,16 +52,43 @@
     if (fee(p) > me.budget) return `The loan costs ${money(fee(p))}.`;
     return null;
   }
-  function borrow(p) {
+  // The right to buy: the price is fixed on the day he comes, and it holds until he goes back in summer. Such a loan costs more.
+  const RIGHT = 1.08, DEARER = 1.6, YEARS = 3, HAPPY = 35;
+  const dearer = p => Math.round(fee(p) * DEARER / 50) * 50, fixed = p => G.Deals.round(M.price(p) * RIGHT);
+  /** Is he here on loan, and can he be bought for a price that was agreed? */
+  const optional = p => p.c === G.W.me && p.lp >= 0 && Number.isFinite(p.opt) && p.opt > 0;
+  const options = () => G.squad(G.W.me).filter(optional).sort((a, b) => b.o - a.o);
+  const keepWage = p => Math.max(p.w, G.wageFor(p, G.club(G.W.me)));
+  /** Why he cannot be bought now, or null. */
+  function hinders(p) {
+    const me = G.club(G.W.me);
+    if (!optional(p)) return 'There is no such agreement.';
+    if (p.mor < HAPPY) return `${p.n} is not happy here and does not want to stay.`;
+    if (p.opt > me.budget) return `He costs ${money(p.opt)}, and you have ${money(me.budget)}.`;
+    if (keepWage(p) - p.w > M.room()) return `You have no room for his wage of ${money(keepWage(p))} a week.`;
+    return null;
+  }
+  function keep(p) {
+    const no = hinders(p), W = G.W, me = G.club(W.me), from = G.club(p.lp), sum = p.opt;
+    if (no) return { text: no };
+    G.Ledger.pay('buy', -sum); G.Ledger.moved('i', p, p.lp, sum); if (from) from.budget += Math.round(sum * .8);
+    p.w = keepWage(p); p.lp = -1; p.ct = W.season + YEARS; p.paid = sum; p.mor = clamp(p.mor + 8, 10, 100); p.listed = 0; delete p.opt;
+    G.Honours.bought(p, sum); W.deals = (W.deals || 0) + 1;
+    M.news(`${me.n} keep ${p.n} for ${money(sum)}.`, 1);
+    return { ok: true, text: `${p.n} is yours until June ${p.ct + 1}.` };
+  }
+  /** Borrows him until the summer. `right`: with the right to buy him. */
+  function borrow(p, right) {
     const no = refuses(p), me = G.club(G.W.me), from = G.club(p.c);
     if (no) return { text: no };
-    const cost = fee(p);
+    const cost = right ? dearer(p) : fee(p), sum = fixed(p);
+    if (cost > me.budget) return { text: `The loan costs ${money(cost)}.` };
     G.Ledger.pay('loan', -cost); G.Ledger.moved('b', p, from.id, cost); from.budget += cost;
     delete G.W.talks[p.i]; p.listed = 0; delete p.role; delete p.tr; p.mor = 74; p.b = p.o;
-    G.move(p, me.id); p.lp = from.id; p.bor = G.W.season;
+    G.move(p, me.id); p.lp = from.id; p.bor = G.W.season; if (right) p.opt = sum; else delete p.opt;
     G.W.shortlist = G.W.shortlist.filter(i => i !== p.i);
     M.news(`${me.n} borrow ${p.n} from ${from.n} until the summer.`, 1);
-    return { ok: true, text: `${p.n} plays for you until the summer. Then he goes back to ${from.n}.` };
+    return { ok: true, text: right ? `${p.n} plays for you until the summer. Until then you can buy him for ${money(sum)}.` : `${p.n} plays for you until the summer. Then he goes back to ${from.n}.` };
   }
-  Object.assign(G, { People: { LOANS, focus, train, grown, mark, word, waits, borrow, borrowed, refuses, fee } });
+  Object.assign(G, { People: { LOANS, focus, train, grown, mark, word, waits, borrow, borrowed, refuses, fee, dearer, fixed, optional, options, hinders, keep } });
 }

@@ -3,7 +3,7 @@
 {
   const G = Gaffer, { Save } = G, { imul } = Math, CLOUD = 'arcade.gaffer.cloud', SAVE = 'arcade.gaffer.save', OTHER = 'other', AUTO = 'auto', APART = -1;
   const GATHER = 5000, SOONEST = 10000, LATEST = 60000, FRESH = 60000, PATIENCE = 20000, LONG = 90000, TURNS = 6; // milliseconds, and how often one attempt may begin again
-  const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'down', 'error'];
+  const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'name', 'no-table', 'table-full', 'tables-full', 'not-yours', 'down', 'error'];
   let started = false, elsewhere = false; // elsewhere: this host has no accounts, so nobody asks again
   let on = false, user = null, savedAt = null, choice = null;
   let there = null;    // the career of the account behind a question: { user, version, at, text, w }
@@ -141,7 +141,7 @@
     if (who.id && link().id && link().user === who.username && link().id !== who.id) { setLink({ ...link(), user: `${who.username} (${link().id})`, sent: undefined }); mark(link()); } // the account was deleted and somebody has taken its name: what is stored here is not his
     const L = link(), other = user?.username !== who.username || (!!user.id && !!who.id && user.id !== who.id);
     if (other) { choice = there = null; dirty = true; if (loose?.user !== who.username) loose = null; }
-    if (other || user.gmail !== (who.gmail ?? null)) { user = { username: who.username, gmail: who.gmail ?? null, id: who.id }; tell(); }
+    if (other || user.gmail !== (who.gmail ?? null) || user.id !== who.id) { user = { username: who.username, gmail: who.gmail ?? null, id: who.id }; tell(); }
     if (L.user && L.user !== who.username && L.out == null) setLink({ ...L, out: Save.when() }); // whatever happens here from now on is not his any more
     await settle(save, turns);
   }
@@ -299,7 +299,7 @@
   /** One request about the account of the player: what the server answers, or { error }. When it says that nobody is signed in, that is looked into. */
   async function about(url, body) {
     if (!user) return { error: 'error' };
-    const r = await call('POST', `${url}?user=${user.username}`, JSON.stringify(body));
+    const r = await call(body ? 'POST' : 'GET', `${url}?user=${user.username}`, body && JSON.stringify(body));
     if (r.status === 401) check();
     return r.ok && r.data ? r.data : { error: r.ok ? 'error' : r.error, wait: r.wait };
   }
@@ -381,7 +381,7 @@
   }
 
   const Account = {
-    write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}),
+    write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}), friends: (what, body) => about(`/api/friends${what}`, body),
     renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,
     get on() { return on; }, get user() { return user; }, get state() { return state(); }, get savedAt() { return savedAt; }, get choice() { return choice; },

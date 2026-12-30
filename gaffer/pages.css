@@ -10,6 +10,8 @@
 }
 @media(max-width:900px){.filters:not(.open){display:none}.filters{grid-template-columns:1fr 1fr}.market td{height:56px}.nfs{display:inline-block;max-width:80px;font-size:14px;line-height:1.15;white-space:normal}}
 
+@media(max-width:560px){.market .n:not(.hide){width:58px}.market .n:last-child{width:78px}.stats td:first-child .pos{display:none}}
+@media(max-width:350px){.market .n:not(.hide){width:44px}.market .n:last-child{width:68px}.market td:has(>.pos){width:36px}}
 /* the calendar: only the days with a match have a colour */
 .cal{align-items:start}#cal-m{background:#fff;padding:10px var(--pad) 12px;margin-bottom:16px}#cal-m .fine{margin:10px 0 0}
 .monthbar{display:flex;align-items:center;justify-content:space-between;margin:0 -10px 4px}.monthbar h2{margin:0;font-size:24px;text-align:center}.monthbar .round{font:700 30px/1 var(--display)}.monthbar .round:disabled{opacity:.3}

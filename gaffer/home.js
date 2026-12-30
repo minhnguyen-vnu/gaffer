@@ -1,7 +1,7 @@
 // Gaffer: the home page. The next match in the colours of both clubs, what needs an answer, the week, the table and the news.
 {
   const G = Gaffer, U = G.UI, S = G.Season, M = G.Market, { money, LEAGUES } = G, { esc, crest, rt, meter, actions, screens } = U, st = () => U.state;
-  const NEWS = 3, NAMES = 3, ROWS = 5;
+  const NEWS = 3, NAMES = 3, ROWS = 5, LATE = 28; // LATE: the week from which the end of the loans is near
 
   // ---------- what needs an answer ----------
   function inboxCard(m, i) {
@@ -20,8 +20,8 @@
     return s.w >= 19 && s.k !== 'end' ? G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0).sort((a, b) => b.o - a.o) : [];
   }
   function needs() {
-    const W = G.W, me = G.club(W.me), out = leaving(), shop = W.cal[W.step].k === 'pre' && !G.Guide.fresh();
-    const rows = `${shop ? `<button class="row" data-do="tab:market"><span>The transfer window is open<small>${money(me.budget)} to spend, ${money(Math.max(0, M.room()))} a week for wages</small></span></button>` : ''}${out.length ? `<button class="row" data-do="clubtab:deals"><span>${U.many(out.length, 'contract')} running out in June<small>${out.slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}${out.length > NAMES ? ` and ${out.length - NAMES} more` : ''}</small></span></button>` : ''}`;
+    const W = G.W, me = G.club(W.me), out = leaving(), shop = W.cal[W.step].k === 'pre' && !G.Guide.fresh(), test = shop ? G.Days.FRIENDLIES.find(d => G.Friendly.open(d) && G.Friendly.opponent(d)) : null;
+    const rows = `${shop ? `<button class="row" data-do="tab:market"><span>The transfer window is open<small>${money(me.budget)} to spend, ${money(Math.max(0, M.room()))} a week for wages</small></span></button>` : ''}${out.length ? `<button class="row" data-do="clubtab:deals"><span>${U.many(out.length, 'contract')} running out in June<small>${out.slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}${out.length > NAMES ? ` and ${out.length - NAMES} more` : ''}</small></span></button>` : ''}${G.People.options().length && W.cal[W.step].w >= LATE ? `<button class="row" data-do="clubtab:deals"><span>${G.People.options().slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}<small>On loan until the summer. You can still buy.</small></span></button>` : ''}${test ? `<button class="row" data-do="guests:${test}"><span>Friendly against ${esc(G.Friendly.opponent(test).n)}<small>In ${U.many(test - G.Days.now(), 'day')}. You can still choose somebody else.</small></span></button>` : ''}`;
     const lost = G.Save.failed ? '<div class="msg"><b>This browser no longer stores your career</b><p>Save it to a file now, or what you play from here on is lost when this page closes.</p><div class="btns"><button class="btn" data-do="savefile">Save to a file</button></div></div>' : ''; // a short message at the edge of the screen is too little for that
     return lost || W.inbox.length || rows ? `<section class="panel needs"><h3>Needs you</h3>${lost}${inboxCards()}${rows}</section>` : '';
   }

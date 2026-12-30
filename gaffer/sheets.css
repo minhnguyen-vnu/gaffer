@@ -77,3 +77,12 @@ input[aria-invalid=true]{border:2px solid var(--red)}
 @media(max-width:350px){.herobar .pill svg{display:none}}
 @media(max-width:350px){.man{gap:10px}.man .pic{width:64px}.man h2{font-size:22px;hyphens:auto}.man .rt{font-size:34px}}
 @media(max-width:400px){.pill{gap:6px;padding:0 6px}.band{gap:12px}.card .band h2:not(.long){font-size:23px}}
+.ranks.both .seg{margin-bottom:12px}.ranks .seg button{flex:1 1 0;text-align:center}.ranks .how{margin-top:14px;border-top:1px solid var(--line)}.code{font:700 20px/1 var(--display);letter-spacing:.08em;user-select:all;-webkit-user-select:all}
+.circle{margin-bottom:20px}.circle .sh{align-items:baseline;margin-bottom:6px}.circle .sh h3{min-width:0;overflow-wrap:anywhere}.circle .sh span{white-space:nowrap}.circle>:is(.go,.btn){width:100%;margin-top:12px}.away{list-style:none;margin:0 0 12px;padding:0}.away li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.away b{min-width:0;overflow-wrap:anywhere}
+.ranks form{margin-bottom:18px}.ranks form :is(.go,.btn){width:100%}.ranks input{width:100%}.ranks [name=code]{text-transform:uppercase}
+/* a phone on its side: the dialogs of a deal are lower, so that the figure is on the screen together with the buttons */
+@media(max-height:480px) and (max-width:1040px){.man,.bh{margin-bottom:8px}.man .pic{width:56px}.man .rt{font-size:32px}.tbl .man .rt{align-self:center}.tbl h2{margin-bottom:4px}.tbl .man .pic{width:40px}.tbl .man b{font-size:20px}.speech{padding:6px 12px;margin-bottom:6px;font-size:16px}.mood{margin-bottom:4px}.foot{margin-top:6px;padding-block:6px calc(6px + env(safe-area-inset-bottom))}.foot .btn,.foot .go{min-height:44px;padding-block:0}}
+.guests .row{min-height:56px}.guests .row>span{flex:1;min-width:0}.guests .row :is(b,small){display:block;overflow-wrap:anywhere}.guests .row:disabled{opacity:.55}.guests h3{margin-top:18px}.guests h3+p{margin:0 0 6px;color:var(--ink2)}
+.lendb{margin:10px 0 8px}.lendb+.fine{margin:0 0 12px}
+.finder{margin:0 0 8px}.finder .row{min-height:52px}.finder .row>span:not([class]){flex:1;min-width:0}.finder .row>.pos{flex:0 0 32px}.finder .row :is(b,small){display:block;overflow-wrap:anywhere}#gf-found:not(:empty){margin-top:8px}
+@media(max-width:700px),(max-height:480px){.card.slim:has(.finder){min-height:100%;margin-top:0}} /* the field stays where it is, above the keyboard of the phone */

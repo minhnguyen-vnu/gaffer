@@ -51,7 +51,7 @@
   const sorted = l => l.map(p => [SORT[f('sort')](p), p]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   /** The players of a search. A text when nobody can be borrowed at all. */
   function results() {
-    const W = G.W, plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = plain(f('q').trim()), purse = G.club(W.me).budget, who = q && f('who') === 'get' ? '' : f('who'), most = Math.min(+f('max') || Infinity, who === 'get' ? purse : Infinity);
+    const W = G.W, { plain } = G, q = plain(f('q').trim()), purse = G.club(W.me).budget, who = q && f('who') === 'get' ? '' : f('who'), most = Math.min(+f('max') || Infinity, who === 'get' ? purse : Infinity);
     const lent = who === 'loan' && U.lenders();
     if (typeof lent === 'string') return lent;
     return sorted((lent || W.players).filter(p => {
@@ -113,7 +113,7 @@
     money: ['Money', () => U.purse()],
     deals: ['Contracts', () => {
       const W = G.W, l = G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0).sort((a, b) => b.o - a.o);
-      return `<section class="panel"><h3>Contracts running out</h3><p>${l.length ? 'These players leave for nothing in June. Tap one to offer him a new contract.' : 'Everyone is signed beyond next summer.'}</p>${l.length ? `<div class="scroll"><table>${l.map(p => `<tr data-do="player:${p.i}" tabindex="0"><td>${pos(p.pos)}</td><td class="nmc">${esc(p.n)}<small>${p.age} years old</small></td><td class="n">${money(p.w)}/week</td><td class="n">${rt(p.o)}</td></tr>`).join('')}</table></div>` : ''}</section>${U.loans()}`;
+      return `<section class="panel"><h3>Contracts running out</h3><p>${l.length ? 'These players leave for nothing in June. Tap one to offer him a new contract.' : 'Everyone is signed beyond next summer.'}</p>${l.length ? `<div class="scroll"><table>${l.map(p => `<tr data-do="player:${p.i}" tabindex="0"><td>${pos(p.pos)}</td><td class="nmc">${esc(p.n)}<small>${p.age} years old</small></td><td class="n">${money(p.w)}/week</td><td class="n">${rt(p.o)}</td></tr>`).join('')}</table></div>` : ''}</section>${U.options()}${U.loans()}`;
     }],
     build: ['Buildings', () => U.facilities()],
     career: ['Career', () => {

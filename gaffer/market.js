@@ -177,7 +177,7 @@
     const res = d > 0 ? 'W' : d < 0 ? 'L' : 'D', gap = us.c.rep - them.c.rep + (home ? 1.5 : -1.5);
     board({ W: 2.6 - gap * .13, D: -.4 - gap * .16, L: -2.8 - gap * .2 }[res]);
     if (res === 'W') cash(Math.round(scale() * .16 * PRIZE[comp]), 'win');
-    if (home) cash(Math.round(us.c.cap * .012 * (1 + .15 * G.Club.levels().s) * G.coin(us.c)), 'tix');
+    if (home) cash(G.Club.tickets(us.c), 'tix');
     if (W.brag && res !== 'D') { W.brag = 0; board(res === 'W' ? 3 : -5); news(res === 'W' ? 'You promised more than the target, and you won. The board likes that.' : 'You promised more than the target, and then you lost. The board has not forgotten.', 1); }
     W.career.p++; W.career[res.toLowerCase()]++;
     return res;

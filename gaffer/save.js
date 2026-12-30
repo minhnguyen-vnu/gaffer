@@ -28,6 +28,8 @@
     } finally { d.close(); }
   }
   const PATIENCE = 10000;     // some browsers now and then never answer when asked for their storage
+  /** One question to the storage for shelf.js, or something to write. */
+  const ask1 = (work, write) => inTime(store(write ? 'readwrite' : 'readonly', work));
   const inTime = work => { let clock; return Promise.race([work, new Promise((_, no) => { clock = setTimeout(no, PATIENCE, new Error('no answer')); })]).finally(() => clearTimeout(clock)); };
   // `replaced` is only for what the player replaced himself. What the game puts aside on its own goes to `auto`.
   const NAMES = {
@@ -112,7 +114,7 @@
     if (!leaguesSound(w) || !cupsSound(w)) bad('That save is damaged and cannot be opened.');
     for (const c of w.clubs) c.tac = G.Tactics.clean(c.tac);
     neat(w);
-    G.Annals.clean(w); G.Ledger.clean(w); G.Medals.clean(w);
+    G.Annals.clean(w); G.Ledger.clean(w); G.Medals.clean(w); G.Friendly.clean(w);
     return upgrade(w);
   }
   /** Bring an older career up to date: the December 2026 ability review is applied to the players as they are now, so growth is kept. */
@@ -249,5 +251,5 @@
     return name;
   }
 
-  Object.assign(G, { save, soon, load, wipe: shelve, Save: { ask: () => { if (blocked) onClash(); }, read, adopt, copies, restore, toFile, prepare, claim, pack, when: stamp, stored: () => !!raw(), keep, room, put, aside, foreign, follows, flush, newest, text: raw, get failed() { return failed; }, get current() { return stamp() === base; }, set onWrite(f) { onWrite = f; }, set onLoad(f) { onLoad = f; }, set onBegin(f) { onBegin = f; }, set onClash(f) { onClash = f; }, set onFull(f) { onFull = f; }, get blocked() { return blocked; } } });
+  Object.assign(G, { save, soon, load, wipe: shelve, Save: { ask: () => { if (blocked) onClash(); }, read, adopt, copies, restore, toFile, prepare, claim, pack, when: stamp, stored: () => !!raw(), keep, room, put, aside, foreign, follows, ask1, flush, newest, text: raw, get failed() { return failed; }, get current() { return stamp() === base; }, set onWrite(f) { onWrite = f; }, set onLoad(f) { onLoad = f; }, set onBegin(f) { onBegin = f; }, set onClash(f) { onClash = f; }, set onFull(f) { onFull = f; }, get blocked() { return blocked; } } });
 }

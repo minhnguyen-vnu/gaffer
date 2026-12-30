@@ -72,4 +72,4 @@
 .stats th{padding:0}.stats th button{width:100%;min-width:44px;min-height:44px;padding:0 8px;font-weight:600;color:var(--ink2);white-space:nowrap}.stats th[aria-sort$=ending] button{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
 .stats :is(th,td):first-child{position:sticky;left:0;z-index:1;background:#fff}.stats td:first-child>span{display:flex;align-items:center;gap:8px}.stats td:first-child .pos{flex:none}@media(hover:hover){.stats tr[data-do]:hover td{background:var(--soft)}}
 .stats td.lead{font-weight:600;color:var(--yes)}.stats th.n button{text-align:right}
-@media(max-width:700px){.stats td:first-child{min-width:132px;max-width:152px;white-space:normal;box-shadow:1px 0 0 var(--line)}.stats th{vertical-align:bottom}.stats th button{padding:0 6px;white-space:normal;line-height:1.15}}
+@media(max-width:700px){.stats td:first-child{min-width:124px;max-width:152px;white-space:normal;box-shadow:1px 0 0 var(--line)}.stats th{vertical-align:bottom}.stats th button{padding:0 6px;white-space:normal;line-height:1.15}}

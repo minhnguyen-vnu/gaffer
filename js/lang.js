@@ -34,7 +34,7 @@ window.Lang = (() => {
 
   // ---------- one text ----------
   const tidy = s => s.replace(/€([\d.,]+)m\b/g, '€$1tr').replace(/€([\d.,]+)bn\b/g, '€$1 tỷ').replace(/\b(\d+)(?:st|nd|rd|th)\b/g, 'hạng $1').replace(/Premier League/g, 'Ngoại hạng Anh').replace(/FA Cup/g, 'Cúp FA');
-  const JOIN = [[/(?<=[.!?]["”]?) +(?=\S)/, ' '], [/ · /, ' · '], [/, /, ', '], [/ and /, ' và ']];
+  const JOIN = [[/(?<=[.!?]["”]?) +(?!Bundesliga)(?=\S)/, ' '], [/ · /, ' · '], [/, /, ', '], [/ and /, ' và ']];
   function fill(g, m, depth) {
     let i = 0;
     const out = g.to.replace(/\{(\d?)\}/g, (_, n) => { const v = m[n ? +n : ++i] || ''; return v.trim() && v.replace(v.trim(), () => look(v.trim(), depth + 1)); });
@@ -46,7 +46,7 @@ window.Lang = (() => {
     for (const w of seen) for (const g of book.by.get(w) || []) if (g.keys.every(k => seen.has(k) || low.includes(k))) list.push(g);
     return list.sort((a, b) => b.size - a.size).map(g => [g, g.re.exec(s)]).filter(x => x[1]);
   }
-  const neat = ([, m]) => m.slice(1).every((v, i, l) => !/[.!?] /.test(v) && (i === l.length - 1 || !/[.!?]$/.test(v))); // nothing filled in runs over the end of a sentence
+  const neat = ([, m]) => m.slice(1).every((v, i, l) => !/[.!?] (?!Bundesliga)/.test(v) && (i === l.length - 1 || !/[.!?]$/.test(v))); // nothing filled in runs over the end of a sentence
   /** Several sentences: the longest runs the book knows, the others one by one. `all`: it knew every one. */
   function sentences(s, depth) {
     const run = s.split(JOIN[0][0]), out = [];

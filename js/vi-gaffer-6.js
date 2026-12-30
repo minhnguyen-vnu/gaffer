@@ -39,7 +39,7 @@ Lang.add('vi', {
   ".week@Draw": "Bốc thăm",
   ".week@Last day": "Hạn chót",
   ".week@Youth": "Lò trẻ",
-  ".week@Camp": "Tập huấn",
+  ".week@Camp": "Trại",
   ".week@Friendly": "Giao hữu",
   ".week@Board": "Họp",
   ".week@Xmas": "Giáng sinh",

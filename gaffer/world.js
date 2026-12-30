@@ -118,6 +118,9 @@ window.Gaffer = (() => {
   }
   const refresh = p => { p.o = Math.round(rate(p)); return p; };
   /** Rating on the day: fitness, form and morale included. */
+  // Names as they are typed on a keyboard that lacks the letters of other languages.
+  const LETTERS = { đ: 'd', ð: 'd', ø: 'o', ł: 'l', ı: 'i', ß: 'ss', æ: 'ae', þ: 'th' };
+  const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[đðøłıßæþ]/g, x => LETTERS[x]);
   const today = (p, pos) => rate(p, pos) * (.87 + .13 * window.Gaffer.fit(p) / 100) + (p.form - 6.7) * 1.3 + (p.mor - 60) * .025;
   const ready = p => !p.inj && !p.ban;
 
@@ -235,7 +238,7 @@ window.Gaffer = (() => {
     ATTR, GK_ATTR, WEIGHTS, POS, POS_NAME, LEAGUES, FIRST_LEAGUES, leagues, divisionOf, coin, wageRoom, FORMATIONS, FORMATION_NOTE, STYLES, slotsOf, detect, shapeName, correct,
     clamp, rnd, pick, gauss, sum, shuffle, weighted,
     get W() { return W; }, set W(w) { W = w; if (w) link(); },
-    rate, today, ready, refresh, club, squad, move, player, autoXI, repairXI, bench, familiar,
+    plain, rate, today, ready, refresh, club, squad, move, player, autoXI, repairXI, bench, familiar,
     wageFor, worth, money, wages, reputation, setupClub, parse, newWorld, link, index,
   };
 })();

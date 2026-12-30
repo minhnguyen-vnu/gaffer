@@ -12,6 +12,7 @@ const PARTS = [ // in the order of their groups
   { group: 1, name: 'the game on a phone', cwd: TESTS, args: ['phone.js'], needs: ['webkit', 'chromium'] },
   { group: 1, name: 'the game without a network', cwd: TESTS, args: ['offline.js'], needs: ['chromium'] },
   { group: 2, name: 'accounts in browsers', cwd: TESTS, args: ['login.js'], needs: ['database', 'webkit', 'chromium'] },
+  { group: 3, name: 'players with each other', cwd: TESTS, args: ['together.js'], needs: ['database', 'webkit', 'chromium'] },
   { group: 3, name: 'the board in browsers', cwd: TESTS, args: ['drag.js'], needs: ['webkit', 'chromium'] },
 ];
 const say = text => process.stdout.write(`${text}\n`), line = (word, seconds, name) => `${word.padEnd(8)}${seconds.padStart(6)}  ${name}`;

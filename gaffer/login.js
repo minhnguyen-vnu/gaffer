@@ -48,7 +48,7 @@
     /** A note to us, from the menu. */
     letter: () => '<button data-do="from:letter"><b>Tell us</b>What is broken, or what do you miss?</button>',
     /** The way to the ranking of managers. */
-    ranks: () => '<section class="panel"><button class="row" data-do="ranks"><span>Ranking of managers<small>Your results beside those of everybody else</small></span></button></section>',
+    ranks: () => '<section class="panel"><button class="row" data-do="ranks"><span>Ranking of managers<small>Your results beside those of your friends and everybody else</small></span></button></section>',
     /** The changing part of the account sheet. */
     account: () => `${line()}${A.savedAt ? `<p class="when">Last saved there on ${U.clock(A.savedAt)}</p>` : ''}${A.choice ? `<button class="go" data-do="which">${asking().open}</button>` : ''}`,
   };

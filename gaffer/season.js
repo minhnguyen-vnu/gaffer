@@ -241,6 +241,10 @@
     const W = G.W, me = G.club(W.me), rep = { season: seasonName(), club: me.n, pos: position(), of: W.lg[me.lg].teams.length, league: LEAGUES[me.lg].name, target: W.target.text, won: [], champs: [], down: [], up: [] };
     rep.met = rep.pos <= W.target.slack;
     rep.team = G.Honours.eleven(me.lg); // before anybody goes up or down
+    // The best of the manager's own league. Goals are counted for each competition since December 2026; the season in which an older career came along has only all together.
+    const { teams, tab } = W.lg[me.lg], league = W.players.filter(p => teams.includes(p.c)), own = W.split === W.season, count = i => p => own ? p.by?.L?.[i] || 0 : p.st[i + 1], top = (f, l) => [...l].sort((a, b) => f(b) - f(a))[0];
+    [rep.boot, rep.maker] = [0, 1].map(i => (p => [p.n, count(i)(p), G.club(p.c).n, p.c])(top(count(i), league)));
+    const lost = tab[W.me].l;
     const next = { ucl: [], uel: [] };
     if (W.eu.ucl.win != null) next.ucl.push(W.eu.ucl.win);
     if (W.eu.uel.win != null && !next.ucl.includes(W.eu.uel.win)) next.ucl.push(W.eu.uel.win);
@@ -259,17 +263,14 @@
     while (next.ucl.length < 36 && abroad.length) next.ucl.push(abroad.shift());
     while (next.uel.length < 36 && abroad.length) next.uel.push(abroad.shift());
     W.euNext = { ucl: next.ucl.slice(0, 36), uel: next.uel.slice(0, 36) };
-    const mine = G.squad(W.me).filter(p => p.st[0] > 9), top = (f, l = W.players) => [...l].sort((a, b) => f(b) - f(a))[0];
+    const mine = G.squad(W.me).filter(p => p.st[0] > 9);
     rep.star = mine.length ? (p => [p.n, (p.st[3] / p.st[0]).toFixed(2)])(top(p => p.st[3] / p.st[0], mine)) : null;
     const men = G.Annals.lines([G.Annals.years()[0]]), most = i => (x => [x.n, x.v[i]])([...men].sort((a, b) => b.v[i] - a.v[i])[0]);
     if (men.length) rep.best = [most(G.Annals.GOALS), most(G.Annals.ASSISTS)];
-    // The best of the manager's own league. Goals are counted for each competition since December 2026; the season in which an older career came along has only all together.
-    const { teams } = W.lg[me.lg], league = W.players.filter(p => teams.includes(p.c)), own = W.split === W.season, count = i => p => own ? p.by?.L?.[i] || 0 : p.st[i + 1];
-    [rep.boot, rep.maker] = [0, 1].map(i => (p => [p.n, count(i)(p), G.club(p.c).n, p.c])(top(count(i), league)));
     rep.won.forEach(t => W.trophies.push([t, rep.season, me.n]));
     W.history.unshift(rep);
-    G.Medals.season(rep);
     W.closed = 1;
+    G.Medals.season(rep, lost);
     return rep;
   }
   const FIRST = ['Luca', 'Noah', 'Mateo', 'Hugo', 'Leo', 'Adam', 'Theo', 'Oscar', 'Samuel', 'Marco', 'Jonas', 'Elias', 'Rafael', 'Ivan', 'Enzo', 'Tom', 'Milan', 'Nico', 'Felix', 'Amir', 'Daniel', 'Victor', 'Pablo', 'Karim', 'Emil'];
@@ -306,7 +307,7 @@
     const pillars = new Set(W.clubs.filter(c => c.id !== me).flatMap(c => [...G.squad(c.id)].sort((a, b) => Math.max(b.o, b.age < 22 ? b.pot - 5 : 0) - Math.max(a.o, a.age < 22 ? a.pot - 5 : 0)).slice(0, PILLARS)).map(p => p.i));
     for (const p of [...W.players]) {
       p.age++; p.paid = 0;
-      if (p.lp >= 0) { const back = p.lp; p.lp = -1; if (back !== p.c && G.club(back)) { if (back === me) G.Ledger.moved('h', p, p.c); else if (p.c === me) G.Ledger.moved('g', p, back); G.move(p, back); } }
+      if (p.lp >= 0) { const back = p.lp; p.lp = -1; delete p.opt; if (back !== p.c && G.club(back)) { if (back === me) G.Ledger.moved('h', p, p.c); else if (p.c === me) G.Ledger.moved('g', p, back); G.move(p, back); } }
       const retire = p.age > 40 || (p.age > 34 && Math.random() < (p.age - 34) * (p.o > 78 ? .06 : .14));
       if (retire) { if (p.c === me) { news.push(`${p.n} has retired.`); G.Ledger.moved('t', p, -1); } p.gone = 1; G.move(p, -1); continue; }
       if (pillars.has(p.i) && p.c >= 0 && p.c !== me && p.age < 34 && p.ct - W.season <= 1 && Math.random() < RENEW) p.ct = W.season + 3 + Math.floor(rnd(2)); // clubs do not let the contracts of their best men run out

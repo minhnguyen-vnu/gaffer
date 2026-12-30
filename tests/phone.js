@@ -97,6 +97,39 @@ async function sideways({ page, at }) {
   const cutOff = await page.evaluate(() => { const r = document.querySelector('[data-do=lvplay]').getBoundingClientRect(); return Math.round(r.bottom - innerHeight); });
   check(cutOff <= 0, `${at}: "Play on" can be seen as a whole (${cutOff})`);
 }
+// ---------- careers side by side ----------
+async function careers({ page, at }) {
+  const toFront = () => page.evaluate(() => { const G = window.Gaffer; G.save(); G.UI.actions.exit(); }), shelf = () => page.locator('.shelf .row').allInnerTexts(), play = n => page.evaluate(n => { const G = window.Gaffer; for (let i = 0; i < n; i++) { G.Market.playStep(null); G.W.inbox = []; } G.save(); }, n);
+  const begin = async club => { await page.evaluate(() => window.Gaffer.UI.actions.choose('VIE')); await page.locator('.clubs button', { hasText: club }).click(); await page.click('.sheet .go'); await page.waitForSelector('.top'); if (await page.locator('.sheet').count()) await act(page, 'close'); };
+  const now = () => page.evaluate(() => { const { W, club } = window.Gaffer; return `${club(W.me).n} ${W.career.p}`; });
+  await play(8); const first = await now();
+  await toFront(); check(!(await shelf()).length, `${at}: one career, nothing on the shelf`);
+  await begin('Hải Phòng'); await toFront(); await page.waitForSelector('.shelf .row');
+  let l = await shelf(); check(l.length === 1 && /Brighton/.test(l[0]), `${at}: the first career waits on the shelf (${l.join(' | ').replace(/\s+/g, ' ')})`);
+  await act(page, 'resume'); await page.waitForSelector('.top'); await play(9); const second = await now(); await toFront();
+  await page.waitForSelector('.shelf .row'); check(await page.evaluate(() => { const r = document.querySelector('.gf'); return r.scrollWidth <= r.clientWidth; }), `${at}: the front page with the shelf fits`);
+  await page.click('.shelf [data-do^=takeup]'); await page.waitForSelector('.top'); check(await now() === first, `${at}: the first one goes on where it was (${first}, ${await now()})`);
+  await play(2); await toFront(); await page.waitForSelector('.shelf .row'); l = await shelf(); check(l.length === 1 && /Hải Phòng/.test(l[0]), `${at}: and now the second one waits`);
+  await page.reload(); await page.waitForSelector('.shelf .row'); await page.click('.shelf [data-do^=takeup]'); await page.waitForSelector('.top'); check(await now() === second, `${at}: also after a refresh`);
+  await toFront(); await page.waitForSelector('.shelf .row'); l = await shelf(); check(l.length === 1, `${at}: a career that has gone on takes the place of its earlier self (${l.length})`);
+  await page.click('.shelf [data-do^=throwaway]'); check((await shelf()).length === 1, `${at}: one tap deletes nothing`);
+  await page.click('.shelf [data-do^=throwaway]'); await page.waitForFunction(() => !document.querySelector('.shelf')); check(true, `${at}: the second one does`);
+}
+// ---------- finding somebody, a friendly, a loan with the right to buy ----------
+async function wishes({ page, at }) {
+  const type = async q => { await page.fill('[data-in=find]', q); return page.locator('#gf-found .row').allInnerTexts(); }, fits = () => page.evaluate(() => { const r = document.querySelector('.sheet'); return r.scrollWidth <= r.clientWidth && [...document.querySelectorAll('.sheet button, .sheet input')].every(b => !b.offsetParent || b.getBoundingClientRect().height >= 43.5); });
+  await act(page, 'menu'); let l = await type('dang van');
+  check(l.length > 1 && l.every(t => /Đặng Văn/.test(t)) && await fits() && !await page.isVisible('#gf-menu'), `${at}: names are found without their accents (${l.length})`);
+  check((await type('MANCHESTER')).length >= 2 && !(await type('xqzw')).length && await page.isVisible('#gf-found p'), `${at}: clubs too, and whoever is not there is not`);
+  check(!(await type('')).length && await page.isVisible('#gf-menu'), `${at}: without letters the menu is back`);
+  await type('dang van'); await page.locator('#gf-found .row').first().click(); check(/Đặng Văn/.test(await page.innerText('.sheet .man')), `${at}: a tap opens the player`); await act(page, 'close');
+  await page.evaluate(() => { const G = window.Gaffer; const p = G.W.players.find(p => p.c >= 0 && p.c !== G.W.me && !G.People.refuses(p) && p.v > 800 && G.People.fixed(p) < G.club(G.W.me).budget / 2); window.him = p.i; G.UI.actions.player(p.i); });
+  await page.click('.sheet [data-do$=":right"]'); check(await page.evaluate(() => window.Gaffer.People.options().some(p => p.i === window.him)), `${at}: borrowed with the right to buy`);
+  await page.evaluate(() => window.Gaffer.UI.actions.player(window.him)); await page.click('.sheet [data-do^=keephim]'); check(await page.evaluate(() => { const p = window.Gaffer.player(window.him); return p.lp === -1 && p.c === window.Gaffer.W.me; }), `${at}: and bought`);
+  await page.evaluate(() => { const G = window.Gaffer; while (G.W.cal[G.W.step].k !== 'end') G.Market.playStep(null); G.Season.closeSeason(); G.Season.rollover(); G.W.inbox = []; G.save(); G.UI.show('calendar'); G.UI.actions.openday(G.Days.FRIENDLIES[1]); });
+  await page.click('[data-do^="guests:"]'); await page.waitForSelector('.guests .row'); const name = await page.locator('.guests .row:not([aria-pressed=true]) b').first().innerText(); check(await fits(), `${at}: the clubs that would come`);
+  await page.locator('.guests .row:not([aria-pressed=true])').first().click(); check((await page.innerText('#cal-d')).includes(name), `${at}: ${name} come for a friendly`);
+}
 /** `only`: a word after the name of this file runs only the parts with that name. */
 const only = process.argv[2];
 async function run(type, sizes, all) {
@@ -108,6 +141,6 @@ async function run(type, sizes, all) {
   await browser.close();
 }
 (async () => {
-  await Promise.all([run(webkit, UPRIGHT, [dialogs, back, cut]), run(chromium, UPRIGHT, [dialogs, back, cut]), run(webkit, SIDEWAYS, [dialogs, sideways]), run(chromium, SIDEWAYS, [sideways]), run(webkit, COMPUTER, [dialogs])]);
+  await Promise.all([run(webkit, UPRIGHT, [dialogs, back, cut]), run(chromium, UPRIGHT, [dialogs, back, cut]), run(webkit, SIDEWAYS, [dialogs, sideways]), run(chromium, SIDEWAYS, [sideways]), run(webkit, COMPUTER, [dialogs]), run(webkit, UPRIGHT, [careers]), run(chromium, UPRIGHT, [careers]), run(webkit, UPRIGHT, [wishes]), run(chromium, SIDEWAYS, [wishes])]);
   process.exit(failed ? 1 : 0);
 })();
