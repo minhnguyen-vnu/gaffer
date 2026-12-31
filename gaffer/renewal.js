@@ -22,7 +22,7 @@
   /** Whoever has a contract with the manager plays until it ends: nobody signs in May and stops in June. */
   const bound = p => p.c === G.W.me && p.ct >= G.W.season;
   /** Does he stop this summer? Good men play on for longer, and a man without a club does not wait for ever. */
-  const stops = p => p.age > 40 || (!bound(p) && ages(p));
+  const stops = p => !!p.bye || p.age > 40 || (!bound(p) && ages(p));
   const ages = p => drops(p) || (p.age > STOPS && Math.random() < (p.age - STOPS - (p.pos === 'GK' ? 2 : 0)) * (p.o > GOOD ? .06 : .14)) || (p.c < 0 && p.age > 31 && Math.random() < .5);
   /** Talent speeds a boy up: whoever can become a star gets there in four or five years. */
   const speed = p => p.age < 23 ? 1 + clamp(p.pot - 80, 0, 15) * .05 : 1;

@@ -17,7 +17,7 @@
   /** Contracts that run out, from the middle of the season on. */
   function leaving() {
     const W = G.W, s = W.cal[W.step];
-    return s.w >= 19 && s.k !== 'end' ? G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0).sort((a, b) => b.o - a.o) : [];
+    return s.w >= 19 && s.k !== 'end' ? G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0 && !p.bye).sort((a, b) => b.o - a.o) : [];
   }
   function needs() {
     const W = G.W, me = G.club(W.me), out = leaving(), shop = W.cal[W.step].k === 'pre' && !G.Guide.fresh(), test = shop ? G.Days.FRIENDLIES.find(d => G.Friendly.open(d) && G.Friendly.opponent(d)) : null;

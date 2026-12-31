@@ -312,7 +312,7 @@
     for (const p of [...W.players]) {
       p.age++; p.paid = 0;
       if (p.lp >= 0) { const back = p.lp; p.lp = -1; delete p.opt; if (back !== p.c && G.club(back)) { if (back === me) G.Ledger.moved('h', p, p.c); else if (p.c === me) G.Ledger.moved('g', p, back); G.move(p, back); } }
-      if (G.Renewal.stops(p)) { if (p.c === me) { news.push(`${p.n} has retired.`); G.Ledger.moved('t', p, -1); } p.gone = 1; G.move(p, -1); continue; }
+      if (G.Renewal.stops(p)) { if (p.c === me) { news.push(p.bye ? `${p.n} has ended his career, as he said he would.` : `${p.n} has retired.`); G.Ledger.moved('t', p, -1); } p.gone = 1; G.move(p, -1); continue; }
       if (pillars.has(p.i) && p.c >= 0 && p.c !== me && p.age < 34 && p.ct - W.season <= 1 && Math.random() < RENEW) p.ct = W.season + 3 + Math.floor(rnd(2)); // clubs do not let the contracts of their best men run out
       if (p.c >= 0 && p.ct < W.season) {
         if (p.c === me) { news.push(`${p.n} left on a free transfer: his contract ran out.`); G.Ledger.moved('e', p, -1); G.move(p, -1); p.free = 1; }

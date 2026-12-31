@@ -153,24 +153,28 @@
       o: [['"You will get your points"', () => { mood(2); return 'Short and clear. Now the team has to show it.'; }], ['"The players have to do more"', () => { const ok = Math.random() < .4; mood(ok ? 4 : -5); return ok ? 'It is in the papers the next day, and the players take it as a challenge.' : 'It is in the papers the next day. The players do not like it.'; }], ['"It is my fault, not theirs"', () => { mood(5); board(-2); return 'The players will not forget that. The board has heard it, too.'; }]] },
   };
   const GAP = { slump: 8, hot: 24, academy: 36 }, USUAL = 12; // steps of the calendar until the same thing may happen again
-  const again = k => (G.W.seen[k] ?? -99) < G.W.step - (GAP[k] || USUAL);
+  const again = k => (G.W.seen[k] ?? -99) < G.W.step - (GAP[k] || EVENTS[k].gap || USUAL);
+  /** Is there somebody it is about, and is it true today? */
+  const live = E => (!E.so || E.so()) && (!E.who || !!E.who()), NEAR = .6; // how often a story of the team itself comes before an everyday one
   /** Something unexpected, with the given chance. */
   function decide(chance = .34) {
     const W = G.W;
     if (W.inbox.some(m => m.k === 'event')) return;
     const urgent = ['slump', 'hot'].filter(k => EVENTS[k].when() && again(k));
     if (!urgent.length && Math.random() > chance) return;
-    const id = urgent[0] || pick(Object.keys(EVENTS).filter(k => !EVENTS[k].when && !EVENTS[k].fixed && again(k)));
+    const open = Object.keys(EVENTS).filter(k => !EVENTS[k].when && !EVENTS[k].fixed && again(k)), near = open.filter(k => EVENTS[k].near && live(EVENTS[k]));
+    const id = urgent[0] || (near.length && Math.random() < NEAR ? pick(near) : pick(open.filter(k => !EVENTS[k].near)));
     if (!id) return;
     const E = EVENTS[id], p = E.who ? E.who() : null;
     if (E.who && !p) return;
     W.seen[id] = W.step;
-    W.inbox.unshift({ k: 'event', id, p: p ? p.i : -1, t: E.t });
+    W.inbox.unshift({ k: 'event', id, p: p ? p.i : -1, t: E.t, ...E.with?.(p) });
   }
   const eventOf = m => { const E = EVENTS[m.id], p = m.p >= 0 ? G.player(m.p) : null; return { t: E.t, p, body: E.b(p || {}, m), opts: E.o.map(o => o[0]) }; };
   function resolve(m, i) {
-    const p = m.p >= 0 ? G.player(m.p) : null, out = EVENTS[m.id].o[i][1](p, m);
-    if (p) p.mor = clamp(p.mor, 10, 100);
+    const p = m.p >= 0 ? G.player(m.p) : null, away = m.p >= 0 && p?.c !== G.W.me; // he may have been sold in the meantime
+    const out = away ? 'He is no longer with you.' : EVENTS[m.id].o[i][1](p, m);
+    if (p && !away) p.mor = clamp(p.mor, 10, 100);
     G.W.inbox = G.W.inbox.filter(x => x !== m);
     return out;
   }
@@ -231,7 +235,7 @@
     if (step.k !== 'pre' && step.k !== 'end') for (const m of S.matches(step)) {
       const own = m.h === W.me || m.a === W.me;
       const M = own && live ? live : G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true }).run();
-      m.done(M); if (own) G.Speech.keep(M); G.Match.settle(M, m.comp); // promises first: afterwards a ban for this match is already served
+      m.done(M); if (own) { G.Speech.keep(M); G.Stories.after(M); } G.Match.settle(M, m.comp); // promises first: afterwards a ban for this match is already served
       mark(M);
       if (m.comp === 'L' && m.key === G.club(W.me).lg) G.Honours.note(M);
       if (own) { verdict(M, m.comp); G.Honours.own(M); G.Annals.own(M, m.comp); G.Medals.match(M); }
@@ -241,8 +245,8 @@
     if (!next || next.k === 'end') G.Honours.close(step, next);
     G.Days.played(step, out.some(r => r.own));
     G.Diary.expire(G.Days.now() + 1); // the press conference before a match is over when it is played
-    W.inbox = W.inbox.filter(m => !(m.k === 'event' && EVENTS[m.id]?.when && !EVENTS[m.id].when())); // three defeats in a row are no question any more after a win
     W.step++;
+    W.inbox = W.inbox.filter(m => { const E = m.k === 'event' && EVENTS[m.id]; return !E || !((E.when && !E.when()) || (E.so && !E.so()) || (m.p >= 0 && G.player(m.p)?.c !== W.me)); }); // three defeats in a row are no question any more after a win
     if (step.k === 'L' && !step.mid) S.develop(G.Days.effort()); // once a week: on the Wednesdays only the long leagues play
     if (fresh) { trade(26); suitors(); }
     if (!S.inWindow() && W.step % 9 === 0) W.talks = {};

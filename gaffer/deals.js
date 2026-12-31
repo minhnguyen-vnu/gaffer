@@ -114,6 +114,7 @@
     const W = G.W, t = open(p), own = p.c === W.me, k = M.terms(p);
     if (t.shut) return say(t, `${p.n} does not want to talk any more for now.`);
     if (!own && k.no) return say(t, k.no);
+    if (own && p.bye) return say(t, `${p.n} stops in the summer. He has made up his mind.`);
     if (own && p.age > 35 && p.ct > W.season) return say(t, 'He will decide next summer whether to play on.');
     if (own && p.mor < 30) return say(t, `${p.n} is too unhappy to talk about a new contract.`);
     const freed = own ? p.w : sum(t.deal.swap, i => G.player(i)?.w || 0);

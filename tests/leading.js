@@ -92,10 +92,23 @@ begin('Everton');
   delete G.W.script; c.tac.m = usual;
 }
 
+// ---------- stories of the team itself ----------
+begin('Everton');
+{
+  const W = G.W, E = M.EVENTS, c = me(), men = G.squad(c.id), about = (id, p, more) => { const m = { k: 'event', id, p: p ? p.i : -1, t: E[id].t, ...E[id].with?.(p), ...more }; W.inbox = [m]; return m; };
+  const st = men.find(p => p.pos === 'ST'), o = G.club(W.lg[c.lg].teams.find(i => i !== c.id)), X = G.Match.create(c, o), at = X.h.on.find(x => x.pos === 'ST'); at.mins = 90; for (let k = 0; k < 6; k++) G.Stories.after(X);
+  check(E.drought.who()?.i === at.p.i && /6 matches/.test(M.eventOf(about('drought', at.p)).body), `six matches without a goal: ${M.eventOf(about('drought', at.p)).body}`); at.g = 1; G.Stories.after(X); check(!E.drought.who() && !W.dry[at.p.i], 'one goal, and nobody asks any more'); at.g = 0;
+  for (const id of G.Stories.IDS) for (let k = 0; k < 3; k++) { const p = E[id].who ? st : null, m = about(id, p), said = M.eventOf(m); check(said.opts.length === 3 && !/undefined|NaN|null/.test(said.body), `${id}, answer ${k + 1}: ${said.body.slice(0, 60)}`); const out = M.resolve(m, k); if (/undefined|NaN|null/.test(out) || !out || W.inbox.length) check(false, `${id} ${k}: ${out}`); delete st.vow; delete st.bye; st.listed = 0; st.mor = 70; }
+  const old = men.find(p => p.o > 70 && p.pos !== 'GK'); Object.assign(old, { age: 35, ct: W.season }); const step = W.step; W.step = 30; check(E.last.who() === old, 'an old man whose contract ends thinks about stopping'); W.step = step;
+  M.resolve(about('last', old), 0); check(old.bye === 1 && !G.Signed.ending().includes(old) && !G.Deals.contract(old, { wage: 999, years: 1, bonus: 0, role: 2 }).ok && G.Renewal.stops(old), 'he has said that he stops: nobody offers him a contract, and he does');
+  const other = men.find(p => p !== old && p.o > 70), m = about('courted', other), was = other.mor; G.move(other, o.id); check(M.resolve(m, 0) === 'He is no longer with you.' && other.mor === was, 'a man who has been sold gets no answer');
+  for (const [bad, good] of [[{ 5: 3, x: 1, 7: -1, 8: 'a' }, '{"5":3}'], [[1], '{}'], [null, '{}'], [undefined, undefined]]) { const w = { dry: bad, players: [{ bye: 5 }] }; G.Stories.clean(w); check(JSON.stringify(w.dry) === good && w.players[0].bye === undefined, `damaged: ${JSON.stringify(bad)} becomes ${good}`); }
+}
+
 // ---------- one man follows a star ----------
 begin('Everton');
 {
-  const T = G.Shadow, o = G.W.clubs.find(c => c.n === 'Manchester City'), play = mark => { let goals = 0; for (let k = 0; k < 150; k++) { const X = G.Match.create(me(), o), s = T.stars(X, 0)[0]; if (mark) X.shadow(s.p.i); while (!X.done) X.step(); goals += s.g; } return goals / 150; }, free = play(false), held = play(true);
+  const T = G.Shadow, o = G.W.clubs.find(c => c.n === 'Manchester City'), play = mark => { let goals = 0; for (let k = 0; k < 500; k++) { const X = G.Match.create(me(), o), s = T.stars(X, 0)[0]; if (mark) X.shadow(s.p.i); while (!X.done) X.step(); goals += s.g; } return goals / 500; }, free = play(false), held = play(true);
   check(held < free * .85, `their best forward scores ${free.toFixed(2)} a match, ${held.toFixed(2)} when somebody follows him`);
   const X = G.Match.create(me(), o), star = T.stars(X, 0)[0], was = X.outlook(); X.shadow(star.p.i); const by = X.h.on.find(x => x.busy); check(by && by.pos !== 'GK' && star.held > 0 && X.h.guard === star.p.i && X.outlook().them < was.them, `${by?.p.n} follows ${star.p.n}`);
   const Y = G.Match.create(me(), o, {}, JSON.parse(JSON.stringify(X.freeze()))); check(Y.h.guard === star.p.i && Math.abs(Y.outlook().them - X.outlook().them) < 1e-9, 'he still does after a refresh');
@@ -182,9 +195,9 @@ if (call) {
 // ---------- the bench when nobody is looking ----------
 {
   begin('Brighton'); const me = G.club(G.W.me), rival = G.club(G.W.lg.ENG.teams.find(i => i !== G.W.me)), mine = X => X.h.c === me ? X.h : X.a;
-  const until = (X, m) => { while (!X.done && X.min < m) X.step(); return X; }, subs = (X, from = 0) => X.ev.slice(from).filter(e => e.t === 'sub' && e.i === 0 && !/injury/.test(e.text));
+  const until = (X, m) => { while (!X.done && X.min < m) X.step(); return X; }, subs = (X, from = 0) => X.ev.slice(from).filter(e => e.t === 'sub' && e.i === 0 && !/injury/.test(e.text) && G.player(e.p).pos !== 'GK'); // a reserve goalkeeper comes on when the first one is hurt or sent off
   const fresh = (fit, tired = []) => { for (const p of G.squad(me.id)) { p.fit = tired.includes(p.i) ? 48 : fit; p.inj = 0; p.ban = 0; } };
-  fresh(100); let calm = 0, all = 0, most = 0, keepers = 0; for (let k = 0; k < 40; k++) { const X = until(G.Match.create(me, rival), 60); calm += subs(X).length; X.assist(); while (!X.done) X.step(); all += subs(X).length; most = Math.max(most, X.ev.filter(e => e.t === 'sub' && e.i === 0).length); keepers += mine(X).off.filter(x => x.pos === 'GK' && !x.hurt).length; }
+  fresh(100); let calm = 0, all = 0, most = 0, keepers = 0; for (let k = 0; k < 40; k++) { const X = until(G.Match.create(me, rival), 60); calm += subs(X).length; X.assist(); while (!X.done) X.step(); all += subs(X).length; most = Math.max(most, X.ev.filter(e => e.t === 'sub' && e.i === 0).length); keepers += mine(X).off.filter(x => x.p.pos === 'GK' && !x.hurt && !x.red).length; }
   check(calm === 0 && all > 60, `while the manager looks nobody is changed, afterwards the assistant does it (${all / 40} a match)`); check(most <= 5 && !keepers, `never more than five (${most}), and the goalkeeper stays`);
   const legs = me.xi.filter(i => G.player(i).pos !== 'GK').slice(2, 4); let off = 0, at85 = 0; for (let k = 0; k < 20; k++) { fresh(95, legs); const X = until(G.Match.create(me, rival), 85), n = X.ev.length; X.assist(); while (!X.done) X.step(); const gone = new Set(mine(X).off.map(x => x.p.i)); off += legs.every(i => gone.has(i)); at85 += subs(X, n).some(e => /exhausted/.test(e.text)); }
   check(off >= 17 && at85 >= 17, `whoever has nothing left comes off, also when the manager skips the last five minutes (${off} and ${at85} of 20)`);

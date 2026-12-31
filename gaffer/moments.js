@@ -127,7 +127,7 @@
     if (has('press')) { const m = pressDays().find(x => x[0] === d); if (m && d === D.due() - 1) card('talk', D.due(), { o: m[1].o.id }); }
     if (has('board')) card('report', d + STAY);
     if (has('xmas')) card('xmas', d + 1);
-    if (has('paper')) { const n = mine().filter(p => p.ct <= W.season && p.lp < 0).length; if (n) { const t = `${n === 1 ? 'One of your players' : `${n} of your players`} may talk to other clubs from today: ${n === 1 ? 'his contract ends' : 'their contracts end'} in June.`; D.note('paper', t); M.news(t, 1); } }
+    if (has('paper')) { const n = mine().filter(p => p.ct <= W.season && p.lp < 0 && !p.bye).length; if (n) { const t = `${n === 1 ? 'One of your players' : `${n} of your players`} may talk to other clubs from today: ${n === 1 ? 'his contract ends' : 'their contracts end'} in June.`; D.note('paper', t); M.news(t, 1); } }
     if (d >= D.at(...YOUTH)) { const n = W.inbox.length; G.Youth.call(); if (W.inbox.length > n) D.note('youth', 'Youth day: the best boys of your academy'); }
     for (const [a, b] of D.breaks()) { if (d === a) { const n = mine().filter(D.called).length; if (n) { const t = `${n === 1 ? 'One of your players leaves' : `${n} of your players leave`} for the national teams.`; D.note('nation', t); } } if (d === b) comeBack(); }
     for (const e of plan) if (e[0] === 'cake') D.note(...e);
