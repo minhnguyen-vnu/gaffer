@@ -55,7 +55,8 @@
   /** Who plays instead of somebody, on the squad page. */
   function standIns() {
     const out = Q.lineup(Q.active()).why.map(w => `<span>${esc(last(w.inn))} plays for ${esc(last(w.p))} (${w.p.inj ? 'injured' : w.p.ban ? 'banned' : 'tired'})</span>`);
-    return out.length ? `<p class="hintline"><b>Standing in for this match:</b> ${out.join(', ')}. <span>The others come back by themselves.</span></p>` : '';
+    const news = Q.waiting().map(p => [p, Q.fits(p)]).filter(x => x[1]).slice(0, 2);
+    return `${out.length ? `<p class="hintline"><b>Standing in for this match:</b> ${out.join(', ')}. <span>The others come back by themselves.</span></p>` : ''}${news.map(([p, at]) => `<div class="row"><span>${esc(p.n)} is new and has not played yet<small>${G.POS_NAME[at.pos]}, ${G.Lineup.worth(p, at.pos)}. ${esc(last(at.out))} has ${G.Lineup.worth(at.out, at.pos)}.</small></span><button class="btn alt" data-do="putin:${p.i}">Put him in</button></div>`).join('')}`;
   }
   const pick = () => G.W.plans.length > 1 ? `<label for="gf-plan" class="pick"><span>Squad</span><select id="gf-plan" data-in="plan">${options(Q.active().id)}</select></label>` : '';
   function bar() {

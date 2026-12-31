@@ -13,7 +13,8 @@
   // ---------- drawing ----------
   /** The pitch with its men: [{ s, p, ps, x, y, r, fit, then }]. `act` is what a tap does. */
   function field(slots, c, act) {
-    return `<div class="pitch" id="gf-pitch">${LINES}${slots.map(({ s, p, ps, x, y, r, fit, then }) => `<button class="slot ${st().sel === p.i ? 'on' : ''}" style="left:${x}%;top:${top(y)}%" data-do="${act}:${p.i}" data-s="${s}" aria-label="${esc(p.n)}, ${G.POS_NAME[ps]}, ${r}">${U.portrait(p, c, true)}<em class="${ease(p, ps)}">${ps}</em><i class="num">${r}</i><b>${esc(surname(p.n))}</b>${low(U.legs({ fit, then }))}</button>`).join('')}</div>`;
+    const capt = c.id === G.W.me ? G.Captain.wearer(slots.map(x => x.p.i)) : null;
+    return `<div class="pitch" id="gf-pitch">${LINES}${slots.map(({ s, p, ps, x, y, r, fit, then }) => `<button class="slot ${st().sel === p.i ? 'on' : ''}" style="left:${x}%;top:${top(y)}%" data-do="${act}:${p.i}" data-s="${s}" aria-label="${esc(p.n)}, ${G.POS_NAME[ps]}, ${r}">${U.portrait(p, c, true)}${p === capt ? '<i class="cap" role="img" aria-label="Captain">C</i>' : ''}<em class="${ease(p, ps)}">${ps}</em><i class="num">${r}</i><b>${esc(surname(p.n))}</b>${low(U.legs({ fit, then }))}</button>`).join('')}</div>`;
   }
   /** The bench. `at` is the position somebody is wanted for: then the number says how good each man is there. */
   const strip = (men, c, act, at) => `<div class="strip" id="gf-strip">${men.map(p => { const ps = at && (p.pos === 'GK') === (at === 'GK') ? at : p.pos, r = N.worth(p, ps); return `<button class="chip ${st().sel === p.i ? 'on' : ''} ${G.ready(p) ? '' : 'out'}" data-do="${act}:${p.i}" data-p="${p.i}" aria-label="${esc(p.n)}, ${G.POS_NAME[ps]}, ${r}">${U.portrait(p, c, true)}<i class="num">${r}</i><b>${esc(surname(p.n))}</b><em>${G.ready(p) ? p.pos : p.inj ? 'injured' : 'banned'}</em>${low(U.legs(p))}</button>`; }).join('')}</div>`;

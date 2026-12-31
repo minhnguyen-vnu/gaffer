@@ -118,6 +118,14 @@ async function careers({ page, at }) {
 }
 // ---------- what must never cost a career ----------
 async function harm({ page, at }) {
+  // a new career waits for the safety copy of the old one: until then it is only in memory, and the front page must not bring the old one back
+  const quick = await page.evaluate(async () => {
+    const G = window.Gaffer, U = G.UI, hire = n => U.actions.hire(G.parse().clubs.find(c => c.n === n).id), out = [], play = () => { while (!G.W.career.p) G.Market.playStep(null); G.W.inbox = []; G.save(); };
+    await hire('Everton'); play(); const first = G.W.id; await new Promise(ok => setTimeout(ok, 300)); await hire('Chelsea'); const second = G.W.id; play(); U.actions.exit(); out.push(G.W.id === second);
+    await hire('Arsenal'); out.push((await G.Shelf.list()).some(m => m.id === second)); await new Promise(ok => setTimeout(ok, 1500)); out.push(JSON.parse(G.Save.text()).id === G.W.id && G.W.id !== first);
+    for (const m of await G.Shelf.list()) if (m.id === first || m.id === second) await G.Shelf.drop(m.k); return out;
+  });
+  check(quick.every(Boolean), `${at}: back to the front page before a new career is stored: it is still the one, it goes to the shelf, and it is stored (${quick})`);
   const ids = () => page.evaluate(async () => { const G = window.Gaffer; return { now: G.W && G.W.id, shelf: (await G.Shelf.list()).map(m => m.id) }; });
   const all = await page.evaluate(async () => {
     const G = window.Gaffer, out = [];

@@ -1,5 +1,5 @@
 // Tables of friends: a small ranking that only its members see. Whoever has the code can join. The one who has been in it longest looks after it.
-const crypto = require('crypto'), again = require('./again'), Refusal = require('./refusal'), { tallyOf } = require('./ranking');
+const crypto = require('crypto'), allOrNothing = require('./together'), Refusal = require('./refusal'), { tallyOf } = require('./ranking');
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTVWXYZ', LENGTH = 6, CODE = new RegExp(`^[${LETTERS}]{${LENGTH}}$`); // without those that look like others
 const MINE = 5, MEMBERS = 50, SHORTEST = 2, LONGEST = 30, AGAIN = 5; // tables of one manager; managers in a table; characters in its name; tries for a code nobody has
 const newCode = () => Array.from({ length: LENGTH }, () => LETTERS[crypto.randomInt(LETTERS.length)]).join('');
@@ -18,17 +18,7 @@ function codeOf(code) {
 }
 /** `ranking` keeps the results of everybody, those who are only in tables of friends too. */
 function circles(pool, ranking) {
-  /** Several steps that belong together: all of them happen, or none. READ COMMITTED: what is counted after a lock has to be what is there now, and not what was there when the first step began. */
-  const together = work => again(async () => {
-    const db = await pool.getConnection();
-    try {
-      await db.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
-      await db.beginTransaction();
-      const r = await work(db);
-      await db.commit();
-      return r;
-    } catch (e) { await db.rollback().catch(() => {}); throw e; } finally { db.release(); }
-  });
+  const together = work => allOrNothing(pool, work);
   /** Puts somebody in. His own row is locked first and then the table, always in this order, so two requests never wait for each other. */
   async function enter(db, id, circle) {
     const [[{ n }]] = await db.execute('SELECT COUNT(*) AS n FROM circle_members WHERE circle_id = ?', [circle]);

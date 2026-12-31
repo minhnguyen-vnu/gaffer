@@ -241,6 +241,8 @@
     const W = G.W, me = G.club(W.me), rep = { season: seasonName(), club: me.n, pos: position(), of: W.lg[me.lg].teams.length, league: LEAGUES[me.lg].name, target: W.target.text, won: [], champs: [], down: [], up: [] };
     rep.met = rep.pos <= W.target.slack;
     rep.team = G.Honours.eleven(me.lg); // before anybody goes up or down
+    [rep.mvp, rep.young] = G.Honours.prizes(me.lg);
+    for (const [x, title] of [[rep.mvp, 'Player of the season'], [rep.young, 'Young player of the season']]) if (x?.[3] === W.me) G.Honours.award(title, `${x[0]}, ${rep.season}`);
     // The best of the manager's own league. Goals are counted for each competition since December 2026; the season in which an older career came along has only all together.
     const { teams, tab } = W.lg[me.lg], league = W.players.filter(p => teams.includes(p.c)), own = W.split === W.season, count = i => p => own ? p.by?.L?.[i] || 0 : p.st[i + 1], top = (f, l) => [...l].sort((a, b) => f(b) - f(a))[0];
     [rep.boot, rep.maker] = [0, 1].map(i => (p => [p.n, count(i)(p), G.club(p.c).n, p.c])(top(count(i), league)));

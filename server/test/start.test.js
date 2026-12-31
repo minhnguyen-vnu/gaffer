@@ -20,7 +20,7 @@ async function everythingDown(s, cookie, why) {
   }
 }
 async function gameOpens(s) {
-  for (const url of ['/', '/index.html']) { const r = await s.get(url); assert.equal(r.status, 200); assert.ok(r.text === PAGE); }
+  for (const url of ['/', '/index.html']) { const r = await s.get(url); assert.equal(r.status, 200); assert.ok(r.text.replace(/\?v=[\w-]{12}(?=")/g, '') === PAGE); }
   for (const url of ['/gaffer/ui.js', '/gaffer/style.css', '/gaffer/data.js', '/js/lang.js']) assert.equal((await s.get(url)).status, 200, url);
 }
 test('65. without the database the game still opens and the API says 503', async t => {
@@ -108,9 +108,9 @@ test('120. a player who closes the tab during an upload is no error of the serve
   const s = await installed(t, good(NAME)).start(), mine = session(await s.post(REGISTER, MINH)), before = s.said(), logged = () => s.said().slice(before.length).trim().split('\n').filter(Boolean);
   const save = `PUT ${SAVE}?user=minh123&version=0`;
   /** Sends the beginning of an upload and is gone after so many milliseconds. */
-  const breakOff = async (line, after) => {
+  const breakOff = async (line, after, cookie = mine) => {
     const c = net.connect(s.port, '127.0.0.1').on('error', () => {});
-    await new Promise(ok => c.write(`${line} HTTP/1.1\r\nHost: gaffer\r\nCookie: ${mine}\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n{"v":1,`, ok));
+    await new Promise(ok => c.write(`${line} HTTP/1.1\r\nHost: gaffer\r\nCookie: ${cookie}\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n{"v":1,`, ok));
     await wait(after);
     c.destroy();
   };
@@ -122,7 +122,7 @@ test('120. a player who closes the tab during an upload is no error of the serve
   assert.equal((await s.get(`${SAVE}?user=minh123`, mine)).status, 500);
   assert.match(logged().join('\n'), /^\S+ GET \/api\/save: ER_NO_SUCH_TABLE .*$/, 'a real error');
   await rows('DROP TABLE sessions');
-  await breakOff(save, 0);
+  await breakOff(save, 0, `iam_token=${'x'.repeat(43)}`); // a session the server does not remember, so it has to ask
   for (let n = 0; n < 40 && logged().length < 2; n++) await wait(50);
   assert.match(logged()[1] || '', / PUT \/api\/save: ER_NO_SUCH_TABLE /, 'a real error counts too when the player is gone by then');
 });

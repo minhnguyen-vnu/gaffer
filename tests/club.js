@@ -121,6 +121,34 @@ if (call) {
   check(p.c === G.W.me && (q.gone || q.c === home || q.c < 0) && q.opt === undefined, 'in summer the one who was bought stays, and the other one goes back');
 }
 
+// ---------- new men ----------
+// A striker who is bought and never plays must not vanish: he is offered a place, and he is in the numbers of that season for good.
+{
+  const Q = G.Squads, A = G.Annals;
+  begin('Brighton'); me().budget = 200000; me().wageCap *= 3;
+  const buy = pos => { const p = G.W.players.find(q => q.pos === pos && q.c >= 0 && q.c !== G.W.me && q.lp < 0 && q.o > 82 && !M.terms(q).no), t = D.open(p); t.stage = 'player'; t.deal = { cash: 9000, swap: [] }; return D.finish(p, { wage: p.w, years: 4, role: 2, bonus: 0 }).ok ? p : null; };
+  const p = buy('ST'), keeper = buy('GK'), at = Q.fits(p), in11 = () => Q.lineup().xi.includes(p.i);
+  check(p && Q.fresh(p) && Q.waiting().includes(p) && !in11(), `${p.n} is bought and has no place yet: he is waiting`);
+  check(at.gain > 0 && at.s > 0 && at.out.c === G.W.me && Q.fits(keeper)?.s === 0, `the place where he brings the most: ${at.pos}, ${at.gain} better than ${at.out.n}; a goalkeeper only goes in goal`);
+  while (G.W.cal[G.W.step].k !== 'end') { p.inj = 0; if (in11()) Q.edit(Q.lineup().xi.map(i => i === p.i ? at.out.i : i)); p.st = [0, 0, 0, 0]; p.leg = undefined; if (G.W.annals) delete G.W.annals.years[0]?.men[p.i]; M.playStep(null); G.W.inbox = []; }
+  delete p.leg; p.st = [0, 0, 0, 0]; delete A.years()[0].men[p.i];
+  check(A.men(A.years()[0]).some(m => m.id === p.i), 'he is among the men of the season while it lasts');
+  S.closeSeason(); S.rollover();
+  const y = A.years().find(q => q.s === G.W.season - 1), has = q => A.men(q).some(m => m.id === p.i && m.pos === 'ST');
+  check(has(y) && !A.lines([y]).some(m => m.id === p.i) && A.past(p)[0].c === G.W.me && A.past(p)[0].m === 0, 'and afterwards, with no match, in the season and in his career');
+  const w = G.Save.read(G.Save.pack(G.W)); check(w.annals.years.find(q => q.s === y.s).men[p.i] && w.players.find(q => q.i === p.i).past.length === p.past.length, 'a career that is read back still knows it');
+  delete y.men[p.i]; check(has(y), 'a season from before this was written down finds him in the ledger');
+  check(!Q.fresh(p) && !Q.waiting().includes(p), 'a year later he is not new any more');
+  // a new man who stands in for somebody is on the pitch, and nothing is offered
+  begin('Brighton'); me().budget = 200000; me().wageCap *= 3;
+  const q = buy('ST'), hole = Q.fits(q); hole.out.inj = 3; const inn = Q.lineup().xi.includes(q.i);
+  check(inn && Q.fits(q) === null && !Q.waiting().includes(q), `${q.n} stands in for ${hole.out.n}: he is not waiting`);
+  // another club in summer: the season belongs to the club he has led
+  hole.out.inj = 0; while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
+  const old = G.W.me, idle = G.squad(old).filter(x => !x.st[0]).map(x => x.i), to = G.W.clubs.find(c => c.lg === 'ESP').id; S.closeSeason(); G.W.me = to; S.rollover(true); M.takeJob(to);
+  const { years } = G.W.annals; check(idle.length && idle.every(i => years.find(x => x.s === G.W.season - 1 && x.c === old).men[i]) && !years.some(x => x.s === G.W.season - 1 && x.c === to), `the ${idle.length} who never played are in the season of the old club, and the new club has none`);
+}
+
 // ---------- the staff ----------
 {
   const T = G.Staff, D = G.Days;
@@ -161,5 +189,26 @@ if (call) {
   for (const bad of [5, [1], [1, []], ['a', {}], [1, { [d]: 1e9, 99: 3, x: 1 }], null]) { const w = { mates: bad, clubs: G.W.clubs }; F.clean(w); check(w.mates === undefined || !Object.keys(w.mates[1]).length, `nonsense is thrown away: ${JSON.stringify(bad)}`); }
   const before = G.club(G.W.me).budget; while (G.Days.now() < d) G.Days.live(); G.W.inbox = [];
   check(G.W.news.some(n => n.t.startsWith('Friendly:') && n.t.includes(pick.n)) && !F.ask(d, usual.id) && me().budget > before, `played: ${G.W.news.find(n => n.t.startsWith('Friendly:')).t}`); adds('a friendly');
+}
+// ---------- captain, shirts and prizes ----------
+{
+  begin('Brighton'); const C = G.Captain, l = G.squad(G.W.me), nos = () => l.map(C.of);
+  check(new Set(nos()).size === l.length && nos().every(n => n >= 1 && n <= 99), `${l.length} men, ${new Set(nos()).size} numbers`);
+  check(l.some(p => p.pos === 'GK' && p.no === 1) && l.some(p => p.pos === 'ST' && p.no === 9), 'the first goalkeeper has 1 and the first striker 9');
+  const [a, b] = l, was = [a.no, b.no]; C.give(a, b.no); check(a.no === was[1] && b.no === was[0], 'two men change their numbers');
+  check(C.give(a, 0) === null && C.give(a, 100) === null && C.give(G.squad(G.W.me === 0 ? 1 : 0)[0], 7) === null, 'no number that does not exist, and none for the men of others');
+  const xi = G.Squads.lineup().xi, first = C.wearer(xi); check(first && xi.every(i => C.voice(G.player(i)) <= C.voice(first)), `nobody chosen: ${first.n} has the strongest voice`);
+  const one = G.player(xi.find(i => i !== first.i)), two = G.player(xi.find(i => i !== first.i && i !== one.i)); one.mor = two.mor = 60;
+  check(C.name(one) && one.mor === 63 && C.wearer(xi) === one && !C.name(one), 'the chosen one wears it, and is pleased once');
+  check(C.name(two) && one.mor === 58 && C.wearer(xi) === two && C.wearer(xi.filter(i => i !== two.i)) !== two, 'who loses it is hurt, and without the captain somebody else wears it');
+  const side = ids => ({ c: G.club(G.W.me), on: ids.map(i => ({ p: G.player(i), mins: 90 })), off: [] }), w = C.weight(side(xi)); check(w >= .4 && w < 1, `a defeat weighs ${w.toFixed(2)} with him`);
+  check(C.weight({ ...side(xi), c: G.club(G.W.me + 1) }) === 1, 'and as much as ever for the others');
+  const lost = strong => { for (const p of l) { p.age = strong ? 36 : 19; p.mor = 60; } const X = G.Match.create(G.club(G.W.me), G.club(G.W.me + 1), { auto: true }); while (!X.done) X.step(); X.h.goals = 0; X.a.goals = 2; const men = [...X.h.on, ...X.h.off].map(x => x.p); G.Match.settle(X, 'F'); return G.sum(men, p => p.mor - 60) / men.length; };
+  const ages = l.map(p => p.age), [weak, strong] = [lost(false), lost(true)]; l.forEach((p, i) => { p.age = ages[i]; }); check(weak < strong && strong < 0, `a defeat costs ${weak.toFixed(2)} with a weak voice, ${strong.toFixed(2)} with a strong one, and never lifts anybody`);
+  const back = G.Save.read(G.Save.pack(G.W)); check(back.capt === two.i && back.players.find(p => p.i === a.i).no === a.no, 'both are in the saved career');
+  const bad = JSON.parse(G.Save.pack(G.W)); bad.capt = '<b>'; bad.players[0].no = 'x'; bad.players[1].no = 500; const r = G.Save.read(JSON.stringify(bad)); check(r.capt === undefined && r.players[0].no === undefined && r.players[1].no === undefined, 'a damaged file brings neither');
+  G.move(a, G.W.me + 1); check(a.no === undefined, 'who leaves gives the shirt back'); C.number(); G.W.capt = a.i; check(C.chosen() === null, 'and is not the captain any more');
+  while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
+  const rep = S.closeSeason(), best = G.W.players.find(p => p.n === rep.mvp?.[0]); check(best && rep.mvp[3] >= 0 && rep.young, `player of the season: ${rep.mvp}, young player: ${rep.young}`);
 }
 process.exit(failed ? 1 : 0);

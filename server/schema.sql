@@ -74,3 +74,78 @@ CREATE TABLE IF NOT EXISTS notes (
   KEY notes_user_id_idx (user_id),
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- What the career in `saves` is, read off it when it is stored: so nobody has to unpack it to know. A row is missing for careers from before this table.
+CREATE TABLE IF NOT EXISTS career_now (
+  user_id     BIGINT UNSIGNED PRIMARY KEY,
+  career      VARCHAR(16) CHARACTER SET ascii NULL, -- the name the game gives a career; older ones have none
+  club        SMALLINT UNSIGNED NULL,
+  season      SMALLINT UNSIGNED NULL,
+  played      SMALLINT UNSIGNED NULL,
+  facts       INT UNSIGNED NOT NULL DEFAULT 0,  -- the version of the career that `seasons` and `signings` were read from
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Earlier states of the career in `saves`: one for every half day of play, for every new season, and whenever another career takes its place. The newest few are kept.
+CREATE TABLE IF NOT EXISTS save_history (
+  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     BIGINT UNSIGNED NOT NULL,
+  club        SMALLINT UNSIGNED NULL,
+  season      SMALLINT UNSIGNED NULL,
+  played      SMALLINT UNSIGNED NULL,
+  data        MEDIUMBLOB NOT NULL,              -- gzipped career JSON
+  saved_at    DATETIME NOT NULL,                -- when this state was stored
+  KEY save_history_user_id_idx (user_id, id),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- The other careers of a manager, which wait on his shelf.
+CREATE TABLE IF NOT EXISTS shelf (
+  user_id     BIGINT UNSIGNED NOT NULL,
+  career      VARCHAR(16) CHARACTER SET ascii NOT NULL,
+  club        SMALLINT UNSIGNED NOT NULL,
+  season      SMALLINT UNSIGNED NOT NULL,
+  played      SMALLINT UNSIGNED NOT NULL,
+  data        MEDIUMBLOB NOT NULL,              -- gzipped career JSON
+  updated_at  DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  PRIMARY KEY (user_id, career),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Finished seasons of the career in `saves`, for the page of a manager.
+CREATE TABLE IF NOT EXISTS seasons (
+  user_id     BIGINT UNSIGNED NOT NULL,
+  season      SMALLINT UNSIGNED NOT NULL,       -- the year it began
+  club        SMALLINT UNSIGNED NOT NULL,
+  league      VARCHAR(8) CHARACTER SET ascii NOT NULL, -- its name in gaffer/world.js
+  place       TINYINT UNSIGNED NOT NULL,
+  teams       TINYINT UNSIGNED NOT NULL,
+  played      SMALLINT UNSIGNED NOT NULL,
+  won         SMALLINT UNSIGNED NOT NULL,
+  drawn       SMALLINT UNSIGNED NOT NULL,
+  lost        SMALLINT UNSIGNED NOT NULL,
+  trophies    VARCHAR(30) CHARACTER SET ascii NOT NULL, -- how many of each kind: see ranking.js
+  PRIMARY KEY (user_id, season),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- The dearest men the manager has bought in this career.
+CREATE TABLE IF NOT EXISTS signings (
+  user_id     BIGINT UNSIGNED NOT NULL,
+  season      SMALLINT UNSIGNED NOT NULL,
+  player      INT UNSIGNED NOT NULL,
+  name        VARCHAR(80) CHARACTER SET utf8mb4 NOT NULL,
+  fee         INT UNSIGNED NOT NULL,            -- thousands of euros
+  PRIMARY KEY (user_id, season, player),
+  KEY signings_player_idx (player),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- What a manager has chosen in the game: it goes with him to another device.
+CREATE TABLE IF NOT EXISTS settings (
+  user_id     BIGINT UNSIGNED PRIMARY KEY,
+  lang        CHAR(2) CHARACTER SET ascii NULL,
+  sound       BOOLEAN NULL,
+  relaxed     BOOLEAN NULL,
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;

@@ -1,7 +1,7 @@
 // Part 4: `npm run setup`, run as a real process in a copy of the game. The numbers are those of the agreed list.
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), argon2 = require('argon2'), crypto = require('crypto'), zlib = require('zlib');
 const { NAME, SCHEMA, startOver, openDatabase, closeDatabase, rows, serve, session } = require('./helper'), { installed, good, freePort } = require('./installed');
-const REGISTER = '/api/register', LOGIN = '/api/login', ME = '/api/me', SAVE = '/api/save', TABLES = ['circle_members', 'circles', 'managers', 'notes', 'saves', 'sessions', 'users'];
+const REGISTER = '/api/register', LOGIN = '/api/login', ME = '/api/me', SAVE = '/api/save', TABLES = ['career_now', 'circle_members', 'circles', 'managers', 'notes', 'save_history', 'saves', 'seasons', 'sessions', 'settings', 'shelf', 'signings', 'users'];
 const MINH = { username: 'minh123', password: 'mat-khau-tot' }, LAN = { username: 'lan456', password: 'mat-khau-khac' }, CAREER = '{"v":1,"clubs":[],"players":[]}';
 /** The tables as the database describes them, without the next id. */
 const outline = async () => Object.fromEntries(await Promise.all(TABLES.map(async name => [name, (await rows(`SHOW CREATE TABLE ${name}`))[0]['Create Table'].replace(/ AUTO_INCREMENT=\d+/, '')])));

@@ -1,17 +1,17 @@
 // Gaffer without a network: every file comes from the server as before, and a copy is kept for when there is none.
 // The network always comes first, so nobody plays an old version while there is a new one. Accounts (/api) never pass through here.
-const UNNAMED = ['/gaffer/data.js', '/manifest.webmanifest', '/icons/icon-192.png']; // files of the game that index.html does not name
+const UNNAMED = ['/manifest.webmanifest', '/icons/icon-192.png']; // files of the game that index.html does not name
 const KEPT = 'gaffer-files', GAME = /^\/(index\.html|manifest\.webmanifest|(gaffer|js|icons)\/[a-z0-9-]+\.(js|css|png))?$/;
 
 /** Everything the page names, so that the game works without a network from the first visit on. All of it or nothing, and the page last: it must never name a file that is not here. What does not arrive now comes with the next visit. */
 async function gather() {
   const kept = await caches.open(KEPT), page = await fetch('/', { cache: 'no-cache' });
   if (!page.ok) return;
-  const names = [...(await page.clone().text()).matchAll(/(?:src|href)="((?:gaffer|js|icons)\/[a-z0-9-]+\.(?:js|css|png))"/g)].map(m => `/${m[1]}`);
+  const names = [...(await page.clone().text()).matchAll(/(?:src|href)="((?:gaffer|js|icons)\/[a-z0-9-]+\.(?:js|css|png)(?:\?v=[\w-]+)?)"/g)].map(m => `/${m[1]}`);
   const files = await Promise.all([...new Set([...names, ...UNNAMED])].map(async name => {
-    const answer = await fetch(name, { cache: 'no-cache' });
+    const versioned = name.includes('?'), answer = await fetch(name, versioned ? {} : { cache: 'no-cache' }); // with a version the browser has just loaded it, and that copy is right
     if (!answer.ok) throw new Error(name);
-    return [name, new Response(await answer.blob(), { headers: { 'Content-Type': answer.headers.get('Content-Type') || '' } })]; // read to its end
+    return [name.split('?')[0], new Response(await answer.blob(), { headers: { 'Content-Type': answer.headers.get('Content-Type') || '' } })]; // read to its end
   }));
   for (const [name, file] of files) await kept.put(name, file);
   await kept.put('/', page);

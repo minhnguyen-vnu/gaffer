@@ -6,14 +6,14 @@
   const cups = t => { const n = t.reduce((a, b) => a + b, 0); return n ? ` · <span>${U.many(n, 'trophy', 'trophies')}</span>` : ''; };
   function row(x, place) {
     const c = x.club === null ? null : clubOf(x.club), mine = x.name === A.user?.username;
-    return `<tr class="${mine ? 'me' : ''}"><td class="n">${place}</td><td class="nmc">${c ? crest(c, 24) : ''}<span><b translate="no">${esc(x.name)}</b><small>${x.club === null ? '<span>No career yet</span>' : `${c ? `<span>${esc(U.shortName(c))}</span>` : ''}${cups(x.trophies)}`}</small></span></td><td class="n hide">${x.played ?? ''}</td><td class="n hide">${x.won ?? ''}</td><td class="n pts">${Lang.num(x.points ?? 0)}</td></tr>`;
+    return `<tr class="${mine ? 'me' : ''}"><td class="n">${place}</td><td class="nmc"><button class="who" data-do="manager:${esc(x.name)}">${c ? crest(c, 24) : ''}<span><b translate="no">${esc(x.name)}</b><small>${x.club === null ? '<span>No career yet</span>' : `${c ? `<span>${esc(U.shortName(c))}</span>` : ''}${cups(x.trophies)}`}</small></span></button></td><td class="n hide">${x.played ?? ''}</td><td class="n hide">${x.won ?? ''}</td><td class="n pts">${Lang.num(x.points ?? 0)}</td></tr>`;
   }
   const head = '<tr><th></th><th>Manager</th><th class="n hide">P</th><th class="n hide">W</th><th class="n">Points</th></tr>';
   /** What the manager can do: sign in, join, or leave. */
   function foot() {
     if (!A.user) return '<div class="foot"><button class="go" data-do="account">Sign in to take part</button></div>';
     if (list.me) return '<p class="fine">Your results are brought up to date with every match you save. <button class="link" data-do="unrank">Leave the ranking</button></p>';
-    return `<p class="fine">Everybody can see your username, your club and your results.</p><div class="foot"><button class="go" data-do="rank" ${G.W?.cal ? '' : 'disabled'}>Join the ranking</button></div>`;
+    return `<p class="fine">Everybody can see your username, your club, your results and your dearest signings.</p><div class="foot"><button class="go" data-do="rank" ${G.W?.cal ? '' : 'disabled'}>Join the ranking</button></div>`;
   }
   function everybody() {
     if (!list) return '<p>One moment</p>';
@@ -47,5 +47,5 @@
     ranks: (_, el) => ask(A.ranking, el), rank: (_, el) => ask(A.rank, el), unrank: (_, el) => ask(A.unrank, el),
     half(k) { half = k; draw(); if (k === 'all') { if (!list) ask(A.ranking); } else if (A.user) G.Friends.load(); },
   });
-  Object.assign(G, { Ranks: { row, head, draw, shows, open } });
+  Object.assign(G, { Ranks: { clubOf, row, head, draw, shows, open } });
 }

@@ -159,6 +159,16 @@
     },
     mentality(v) { tune('m', +v); }, style(v) { tune('s', v); }, line(v) { tune('l', +v); }, focus(v) { tune('w', v); }, tackle(v) { tune('k', +v); }, tempo(v) { tune('p', +v); },
     train(v) { G.W.train = v; G.save(); },
+    /** A new man gets the place where he brings the most. The way back is the same as for any other change. */
+    putin(id) {
+      const p = G.player(+id), at = p && p.c === G.W.me && G.Squads.fits(p);
+      if (!at) return U.toast(`${p?.n || 'He'} is not available.`);
+      U.closeSheet(); st().sel = null; st().sq = 'team';
+      if (swap(p.i, at.out.i) !== false) tell(`${p.n} plays instead of ${at.out.n}.`);
+      U.show('squad');
+    },
+    /** All players, the new ones marked. */
+    seesquad() { U.closeSheet(); Object.assign(st(), { sel: null, sq: 'men', rline: 'NEW' }); U.show('squad'); },
   });
   // Ctrl+Z, or Cmd+Z on a Mac.
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && !st().live && document.getElementById('gf-pitch') && !U.root.querySelector('.sheet') && !G.Drag.on) { e.preventDefault(); actions.undo(); } });

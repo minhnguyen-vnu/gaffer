@@ -56,6 +56,7 @@
     on = v;
     try { localStorage.setItem(KEY, String(v)); } catch { /* the choice lasts until the page closes */ }
     if (master) master.gain.value = on ? VOLUME : 0;
+    G.Prefs?.chosen('sound', v);
   }
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, open, true);
   Object.assign(G, { Sound: { tone, crowd, note, set, get on() { return on; } } });

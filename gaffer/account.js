@@ -3,7 +3,7 @@
 {
   const G = Gaffer, { Save } = G, { imul } = Math, CLOUD = 'arcade.gaffer.cloud', SAVE = 'arcade.gaffer.save', OTHER = 'other', AUTO = 'auto', APART = -1;
   const GATHER = 5000, SOONEST = 10000, LATEST = 60000, FRESH = 60000, PATIENCE = 20000, LONG = 90000, TURNS = 6; // milliseconds, and how often one attempt may begin again
-  const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'name', 'no-table', 'table-full', 'tables-full', 'not-yours', 'down', 'error'];
+  const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'name', 'no-table', 'table-full', 'older', 'shelf-full', 'no-save', 'no-manager', 'save', 'tables-full', 'not-yours', 'down', 'error'];
   let started = false, elsewhere = false; // elsewhere: this host has no accounts, so nobody asks again
   let on = false, user = null, savedAt = null, choice = null;
   let there = null;    // the career of the account behind a question: { user, version, at, text, w }
@@ -313,6 +313,21 @@
   });
   const ranking = async () => { const r = await call('GET', '/api/ranking'); return r.ok && Array.isArray(r.data?.top) ? r.data : { error: r.error || 'error' }; };
 
+  /** A whole career of the account, one of the shelf (`career=`) or an earlier state (`copy=`): { text } or { error }. */
+  async function bring(what) {
+    if (!user) return { error: 'error' };
+    const r = await call('GET', `/api/career?user=${user.username}&${what}`, undefined, undefined, LONG);
+    return r.ok ? { text: r.text } : { error: r.error };
+  }
+  /** Lays a copy of a career on the shelf of the account: { careers, copies } or { error }. */
+  async function lay(text) {
+    if (!user) return { error: 'error' };
+    const me = user.username, packed = await zip(text), r = await call('PUT', `/api/career?user=${me}`, packed || text, packed ? 'application/gzip' : 'application/json', LONG);
+    return r.ok && r.data ? r.data : { error: r.error || 'error' };
+  }
+  /** The page of a manager, by his name. */
+  const manager = async name => { const r = await call('GET', `/api/manager?name=${encodeURIComponent(name)}`); return r.ok && r.data?.name ? r.data : { error: r.ok ? 'error' : r.error, wait: r.wait }; };
+
   /** A note to the people who make the game. A guest may write too. */
   const write = async (text, about) => { const r = await call('POST', '/api/note', JSON.stringify({ text, about })); return r.ok && r.data ? {} : { error: r.error || 'error', wait: r.wait }; };
 
@@ -381,6 +396,7 @@
   }
 
   const Account = {
+    bring, lay, manager, others: () => about('/api/careers'), discard: career => about('/api/career/drop', { career }), settings: some => about('/api/settings', some),
     write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}), friends: (what, body) => about(`/api/friends${what}`, body),
     renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,
