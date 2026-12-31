@@ -149,12 +149,12 @@ async function finger(browser) {
   await stroke(await middle(page, slot(9)), await on(slot(10))); let now = await see();
   check(now.xi[9] === start.xi[10] && now.fair && !now.ghosts, 'finger: two men change places');
   await page.tap('[data-do=undo]'); await calm(page);
-  const y0 = await top(), [x, y] = await middle(page, slot(6)); await stroke([x, y], [x + 4, y - 190], { wait: 0, steps: 6, pause: 8, rest: 0 }); await page.waitForTimeout(500); now = await see();
+  const y0 = await top(), [x, y] = await middle(page, slot(6)); await stroke([x, y], [x + 4, y - 190], { wait: 0, steps: 6, pause: 8, rest: 0 }); await page.waitForFunction(y => document.querySelector('.gf').scrollTop > y + 100, y0, { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(200); now = await see();
   check(now.state === start.state && await top() > y0 + 100 && !now.ghosts, `finger: a quick stroke over a man scrolls the page (${y0} to ${await top()}) and moves nobody`);
   const [cx, cy] = await middle(page, '.strip .chip >> nth=1'); await stroke([cx, cy], [cx - 200, cy], { wait: 0, rest: 0 }); await page.waitForFunction(() => document.querySelector('.strip').scrollLeft > 90, null, { timeout: 3000 }).catch(() => {}); now = await see();
   const slid = await page.evaluate(() => document.querySelector('.strip').scrollLeft); check(now.state === start.state && slid > 90 && !now.ghosts, `finger: the bench slides sideways, ${slid} pixels, and nobody moves ${now.ghosts || ''}`);
   await page.evaluate(() => { document.querySelector('.strip').scrollLeft = 0; document.querySelector('.gf').scrollTop = 60; });
-  const [bx, by] = await middle(page, '.strip .chip >> nth=1'); await stroke([bx, by], [bx + 5, by - 190], { wait: 0, steps: 6, pause: 8, rest: 0 }); await page.waitForTimeout(500); now = await see();
+  const [bx, by] = await middle(page, '.strip .chip >> nth=1'); await stroke([bx, by], [bx + 5, by - 190], { wait: 0, steps: 6, pause: 8, rest: 0 }); await page.waitForFunction(() => document.querySelector('.gf').scrollTop > 160, null, { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(200); now = await see();
   check(now.state === start.state && await top() > 160 && !now.ghosts, `finger: a quick stroke up from the bench scrolls the page (60 to ${await top()}) and brings nobody on`);
   await page.evaluate(() => { document.querySelector('.gf').scrollTop = 60; });
   const id = await page.evaluate(() => +document.querySelectorAll('.strip .chip')[1].dataset.p), to = await page.evaluate(i => { const G = window.Gaffer, c = G.club(G.W.me), p = G.player(i); return G.slotsOf(c.tac).findIndex(q => q[0] === p.pos); }, id);

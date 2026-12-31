@@ -117,14 +117,16 @@
   const first = (opts, home) => opts?.agg ? (home ? 1 : -1) * (opts.agg[0] - opts.agg[1]) : 0;
   /** How much of its usual danger a side has that leads by `d` goals. */
   const ease = d => d > 1 ? EASE.far : d === 1 ? EASE.ahead : d < 0 ? EASE.behind : 1;
-  /** Chances of winning, drawing and losing when `d` goals ahead with these goals still to be expected. `before`: goals ahead from a first leg. They count for how both sides play, not for the result of this match. */
+  // The other bench does not sleep: it brings fresh men and looks for the weak spot. 13,000 matches, with a manager who follows every hint of his assistant: so much less and more than expected comes of it.
+  const REACT = [.92, 1.1];
+  /** Chances of the manager's team of winning, drawing and losing when `d` goals ahead with these goals still to be expected. `before`: goals ahead from a first leg. They count for how both sides play, not for the result of this match. */
   function odds(us, them, d = 0, before = 0) {
     let p = Array(FAR * 2 + 1).fill(0); p[clamp(d, -FAR, FAR) + FAR] = 1;
     for (let k = 0; k < STEPS; k++) {
       const next = Array(p.length).fill(0);
       p.forEach((v, i) => {
         if (!v) return;
-        const lead = i - FAR, a = us / STEPS * ease(lead + before), b = them / STEPS * ease(-lead - before), up = a * (1 - b), down = b * (1 - a);
+        const lead = i - FAR, a = us * REACT[0] / STEPS * ease(lead + before), b = them * REACT[1] / STEPS * ease(-lead - before), up = a * (1 - b), down = b * (1 - a);
         next[Math.min(i + 1, FAR * 2)] += v * up; next[Math.max(i - 1, 0)] += v * down; next[i] += v * (1 - up - down);
       });
       p = next;
