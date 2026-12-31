@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict'), zlib = require('zlib');
 const { openDatabase, rows, session } = require('./helper'), { Browser, quiet, time } = require('./browser');
 const MINH = { username: 'minh123', password: 'mat-khau-tot' }, LAN = { username: 'lan456', password: 'mat-khau-khac' };
-const GATHER = 5000, LONG = 36e5, COPY = 'other', TITLE = 'The career you did not choose';
+const GATHER = 5000, SPACE = 45000, LONG = 36e5, COPY = 'other', TITLE = 'The career you did not choose';
 /** Careers as the game stores them: `ours[i]` is the same career after so many steps of the calendar, `theirs[i]` one at another club. */
 const ours = [], theirs = [];
 /** An empty database, and the careers. Every file of tests does this first. */
@@ -59,4 +59,4 @@ async function played(s, who, { text = ours[1], here, there, ...options } = {}) 
   b.log.length = 0;
   return b;
 }
-module.exports = { MINH, LAN, GATHER, LONG, COPY, TITLE, ours, theirs, prepare, cloud, same, holds, plain, state, card, shown, copyOf, person, played };
+module.exports = { MINH, LAN, GATHER, SPACE, LONG, COPY, TITLE, ours, theirs, prepare, cloud, same, holds, plain, state, card, shown, copyOf, person, played };

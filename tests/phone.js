@@ -122,7 +122,7 @@ async function harm({ page, at }) {
   const quick = await page.evaluate(async () => {
     const G = window.Gaffer, U = G.UI, hire = n => U.actions.hire(G.parse().clubs.find(c => c.n === n).id), out = [], play = () => { while (!G.W.career.p) G.Market.playStep(null); G.W.inbox = []; G.save(); };
     await hire('Everton'); play(); const first = G.W.id; await new Promise(ok => setTimeout(ok, 300)); await hire('Chelsea'); const second = G.W.id; play(); U.actions.exit(); out.push(G.W.id === second);
-    await hire('Arsenal'); out.push((await G.Shelf.list()).some(m => m.id === second)); await new Promise(ok => setTimeout(ok, 1500)); out.push(JSON.parse(G.Save.text()).id === G.W.id && G.W.id !== first);
+    await hire('Arsenal'); const laid = async () => (await G.Shelf.list()).some(m => m.id === second); for (let i = 0; i < 40 && !await laid(); i++) await new Promise(ok => setTimeout(ok, 250)); /* the game waits 2.5 seconds at most, a busy computer needs longer */ out.push(await laid()); await new Promise(ok => setTimeout(ok, 1500)); out.push(JSON.parse(G.Save.text()).id === G.W.id && G.W.id !== first);
     for (const m of await G.Shelf.list()) if (m.id === first || m.id === second) await G.Shelf.drop(m.k); return out;
   });
   check(quick.every(Boolean), `${at}: back to the front page before a new career is stored: it is still the one, it goes to the shelf, and it is stored (${quick})`);

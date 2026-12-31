@@ -3,8 +3,8 @@ const zlib = require('zlib'), { isUtf8 } = require('buffer'), { promisify } = re
 const gzip = promisify(zlib.gzip), gunzip = promisify(zlib.gunzip);
 const MOST_SENT = 6 * 2 ** 20, MOST_UNPACKED = 12 * 2 ** 20; // bytes; the game itself stays under 3.4 MB
 const LIST = 0x5b; // [
-const COPIES = 6, APART = 12; // earlier states that are kept for one account; hours between two of them
-const SHELF = 12, ROOM = 20 * 2 ** 20; // careers beside the one that is played; bytes for them, and as many again for the earlier states: a real career takes less than one million
+const COPIES = 4, APART = 12, DAYS = 30, STAY = 2; // earlier states that are kept for one account; hours between two of them; after so many days only the newest few stay
+const SHELF = 12, ROOM = 8 * 2 ** 20; // careers beside the one that is played; bytes for them, and as many again for the earlier states: a real career takes less than one million, and the disk of the server is small
 
 /** What a career says about itself: { career, club, season, played }, null for what is not there. It is read off the bytes, without building anything from them. */
 function marksOf(plain, at) {
@@ -42,8 +42,8 @@ function saves(pool) {
     const [[s]] = await pool.execute('SELECT version, updated_at, data FROM saves WHERE user_id = ?', [id]);
     return s ? { ...outline(s), data: s.data } : null;
   }
-  /** Writes down what the career now is. */
-  const mark = (db, id, m) => db.execute('INSERT INTO career_now (user_id, career, club, season, played) VALUES (?, ?, ?, ?, ?) AS n ON DUPLICATE KEY UPDATE career = n.career, club = n.club, season = n.season, played = n.played', [id, m.career, m.club, m.season, m.played]);
+  /** Writes down what the career now is. `facts` goes back to 0 when something has happened in it: then it has to be read again. The line-up alone changes nothing. MySQL works from left to right, so `facts` still sees the old values. */
+  const mark = (db, id, m) => db.execute('INSERT INTO career_now (user_id, career, club, season, played) VALUES (?, ?, ?, ?, ?) AS n ON DUPLICATE KEY UPDATE facts = IF(career_now.career <=> n.career AND career_now.club <=> n.club AND career_now.season <=> n.season AND career_now.played <=> n.played, career_now.facts, 0), career = n.career, club = n.club, season = n.season, played = n.played', [id, m.career, m.club, m.season, m.played]);
   /** Accounts from before `career_now`: what they have stored is looked at once, before it is replaced. */
   async function known(db, id) {
     const [[n]] = await db.execute('SELECT season FROM career_now WHERE user_id = ?', [id]);
@@ -109,6 +109,8 @@ function saves(pool) {
     if (!r) throw new Refusal(404, 'no-save');
     return r.data;
   }
-  return { about, load, store, others, lay, drop, other };
+  /** Earlier states of long ago take room and help nobody: only the newest few of each account stay. */
+  const sweep = () => pool.query(`DELETE h FROM save_history h JOIN (SELECT id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id DESC) AS place FROM save_history) r ON r.id = h.id WHERE r.place > ${STAY} AND h.saved_at < UTC_TIMESTAMP() - INTERVAL ${DAYS} DAY`);
+  return { about, load, store, others, lay, drop, other, sweep };
 }
-module.exports = { saves, career, versionOf, marksIn, MOST_SENT, COPIES, SHELF, ROOM };
+module.exports = { saves, career, versionOf, marksIn, MOST_SENT, COPIES, SHELF, ROOM, STAY };

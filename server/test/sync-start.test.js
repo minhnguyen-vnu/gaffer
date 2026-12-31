@@ -2,7 +2,7 @@
 // account.js and save.js run as they are, in browsers made for Node, against the real server. The numbers are those of the agreed list.
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict');
 const { closeDatabase, rows, serve } = require('./helper'), { Browser, pass, quiet, time, SAVE, AT, CLOUD } = require('./browser');
-const { prepare, MINH, LAN, GATHER, LONG, ours, cloud, same, holds, plain, state, person, played } = require('./careers');
+const { prepare, MINH, LAN, GATHER, SPACE, LONG, ours, cloud, same, holds, plain, state, person, played } = require('./careers');
 
 before(prepare);
 after(closeDatabase);
@@ -45,7 +45,7 @@ test('71. somebody plays as a guest and joins: the career goes to the account', 
     same(b.text, ours[1], 'the career here');
     assert.deepEqual([tab.takes, b.copies.size, b.puts.length], [0, 0, 1]);
     tab.play();
-    await pass(GATHER);
+    await pass(SPACE);
     await holds(who, tab.memory, 2);
     assert.deepEqual([b.link.user, b.link.version, b.link.at], [who.username, 2, b.stamp]);
   }
@@ -127,12 +127,12 @@ test('74. many saves in a row are sent once, after five seconds', async t => {
     let release;
     b.onRequest = r => r.method === 'PUT' && !release ? new Promise(ok => { release = ok; }) : undefined;
     tab.play();
-    await pass(GATHER);
+    await pass(SPACE);
     tab.play();
     await pass(4 * GATHER);
     assert.equal(b.puts.length, 2, 'the one that is still on its way');
     release();
-    await quiet(); await pass(GATHER);
+    await quiet(); await pass(SPACE);
     assert.equal(b.puts.length, 3);
     assert.equal(b.most, 1, 'never two at once');
     await holds(minh, tab.memory, 4);
@@ -210,7 +210,7 @@ test('89. the career of somebody who plays already is found where it was, and re
     await holds(minh, career, 1, name); // as it is: whoever loads it brings it up to date
     assert.deepEqual([mine.A.state, mine.A.choice], ['ok', null], name);
     mine.play();
-    await pass(GATHER);
+    await pass(SPACE);
     await holds(minh, mine.memory, 2, name);
     const other = await new Browser(s.base).carry(await minh.login()).tab();
     same(other.memory, mine.memory, `${name}, on another device`);

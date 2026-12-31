@@ -1,6 +1,6 @@
 // The careers beside the one that is played, earlier states, settings, and what the server reads out of a career by itself.
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), zlib = require('zlib'), fs = require('fs'), path = require('path');
-const { openDatabase, closeDatabase, serve, rows, session } = require('./helper'), { COPIES, SHELF } = require('../saves');
+const { openDatabase, closeDatabase, serve, rows, session } = require('./helper'), { COPIES, SHELF, STAY } = require('../saves');
 const PASSWORD = 'mat-khau-tot';
 /** A small career with a name. */
 const small = (id, { season = 2026, p = 3, me = 0, more = '' } = {}) => `{"v":1,"id":"${id}","season":${season},"me":${me},"clubs":[{"id":0}],"players":[{"i":0}],"career":{"p":${p},"w":1,"d":1,"l":1}${more}}`;
@@ -67,10 +67,10 @@ test('copies and shelf: accounts from before these tables lose nothing with the 
 });
 test('careers: there is an end to how much one account can store', async t => {
   const minh = await join(await serve(t), 'minh123'), big = require('crypto').randomBytes(3.9e6).toString('base64'), sent = []; // nothing can make this smaller than 3.9 MB
-  for (let n = 0; n < 7; n++) sent.push((await minh.lay(small(`big${n}`, { more: `,"x":"${big}"` }))).data);
-  assert.deepEqual(sent.map(r => r.error || 'ok'), ['ok', 'ok', 'ok', 'ok', 'ok', 'shelf-full', 'shelf-full']);
+  for (let n = 0; n < 4; n++) sent.push((await minh.lay(small(`big${n}`, { more: `,"x":"${big}"` }))).data);
+  assert.deepEqual(sent.map(r => r.error || 'ok'), ['ok', 'ok', 'shelf-full', 'shelf-full']);
   for (let n = 0; n < 8; n++) assert.equal((await minh.put(n, small(`p${n}`, { p: 0, more: `,"x":"${big}"` }))).status, 200);
-  assert.equal((await minh.list()).copies.length, 5);
+  assert.equal((await minh.list()).copies.length, 2);
 });
 test('copies: of two devices at the same moment only one gets through, and nothing is kept twice', async t => {
   const minh = await join(await serve(t), 'minh123');
@@ -139,4 +139,19 @@ test('facts: careers from before the tables are read afterwards', async t => {
   await s.server.sweep(); await s.server.idle();
   const [now] = await rows('SELECT facts FROM career_now'); assert.equal(now.facts, 1);
   assert.equal((await minh.list()).copies.length, 0);
+});
+test('facts: a career is read again only when something has happened in it, and what waits is not lost with a restart', async t => {
+  const s = await serve(t, { gather: 36e5 }), minh = await join(s, 'minh123'), facts = async () => (await rows('SELECT facts FROM career_now'))[0].facts;
+  await minh.put(0, small('abc', { p: 3 })); assert.equal(await facts(), 0, 'it waits, and the answer did not');
+  await s.server.idle(); assert.equal(await facts(), 1);
+  await minh.put(1, small('abc', { p: 3, more: ',"x":1' })); await s.server.idle(); assert.equal(await facts(), 1, 'only the line-up has changed');
+  await minh.put(2, small('abc', { p: 4 })); assert.equal(await facts(), 0); s.server.stop();
+  const next = await serve(t, { keep: true }); await next.server.sweep(); await next.server.idle(); assert.equal(await facts(), 3);
+});
+test('copies: after a month only the newest few stay', async t => {
+  const s = await serve(t), minh = await join(s, 'minh123'), lan = await join(s, 'lan4567');
+  for (let n = 0; n < COPIES + 1; n++) for (const who of [minh, lan]) await who.put(n, small(`x${n}`));
+  await rows("UPDATE save_history SET saved_at = UTC_TIMESTAMP() - INTERVAL 40 DAY WHERE user_id = (SELECT id FROM users WHERE username = 'minh123')");
+  const before = (await minh.list()).copies.map(c => c.id); await s.server.sweep();
+  assert.deepEqual((await minh.list()).copies.map(c => c.id), before.slice(0, STAY)); assert.equal((await lan.list()).copies.length, COPIES);
 });

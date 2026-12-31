@@ -6,7 +6,7 @@ const QUARTER = 9e5, TRIES = 10, GUESSES = 50; // wrong passwords in a quarter o
 const LOOKS = 60; // times in five minutes that one address may ask for the ranking
 const TABLES = 20; // tables of friends that one address may begin or try to join in a quarter of an hour, or codes could be guessed
 const PAGE = 6e4, PAGES = 8 * 2 ** 20; // milliseconds the page of a manager is kept; bytes all of them may take
-const SPAN = 3e5, STORES = 90; // saves in five minutes for one account. The game sends at most one every five seconds
+const SPAN = 3e5, STORES = 90; // saves in five minutes for one account. The game sends one in 45 seconds, and one more whenever it is left
 // Scripts only from here, and no other site may show the game inside its own page. The game has styles in the page, Google Fonts, and drawings in its style sheet.
 const HEADERS = new Map([
   ['Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"],
@@ -53,11 +53,11 @@ function network(address) {
 /** Gives tries back when something broke on our side: that was nobody's mistake. */
 const orGiveBack = (work, ...tries) => work.catch(e => { if (!(e instanceof Refusal)) for (const undo of tries) undo(); throw e; });
 
-/** `secure`: players come over https, so the cookie may only travel that way. `proxy`: they come through a proxy that sets X-Forwarded-For. `root`: where the game is. `remember`: see accounts.js. */
-function createApp(pool, { now = Date.now, secure = false, proxy = false, root, remember = 0 } = {}) {
+/** `secure`: players come over https, so the cookie may only travel that way. `proxy`: they come through a proxy that sets X-Forwarded-For. `root`: where the game is. `remember`: see accounts.js. `gather`: see facts.js. */
+function createApp(pool, { now = Date.now, secure = false, proxy = false, root, remember = 0, gather = 0 } = {}) {
   const A = accounts(pool, { remember, now }), S = saves(pool), T = settings(pool), P = profile(pool), R = ranking(pool, now), C = circles(pool, R), N = notes(pool), tables = limiter(TABLES, QUARTER, now), letters = limiter(NOTES, HOUR, now), looks = limiter(LOOKS, SPAN, now), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root);
   const complain = (what, e) => process.stderr.write(`${new Date().toISOString()} ${what}: ${e.code || ''} ${e.message}\n`);
-  const pages = cache({ ttl: PAGE, bytes: PAGES, size: text => text.length * 2, now }), F = facts(pool, R, id => pages.drop(id), complain);
+  const pages = cache({ ttl: PAGE, bytes: PAGES, size: text => text.length * 2, now }), F = facts(pool, R, id => pages.drop(id), complain, gather);
   const packed = (res, data, more = {}) => res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', 'Content-Length': data.length, 'Cache-Control': 'no-store', ...more }).end(data);
   /** Where a request comes from. A proxy adds the address it sees at the end of X-Forwarded-For; what stands before that can be made up. */
   const addressOf = req => network((proxy && (req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '');
@@ -204,7 +204,7 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
       stores.take(id); // all of this before the body is read. What is refused later was work too
       const c = await career(await bodyOf(req, MOST_SENT), req.headers['content-type']), stored = await S.store(id, version, c), x = tallyOf(asked(req).get('tally'));
       if (x) await R.update(id, x).catch(e => complain('The ranking was not brought up to date', e)); // the career is safe: that is what counts
-      F.note(id, stored, c); // the numbers that the player sent are only for the first moment: these are read from his career
+      F.note(id); // the numbers that the player sent are only for the first moment: these are read from his career
       json(res, 200, { version: stored });
     },
   };
@@ -222,6 +222,7 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
     if (no.more.wait) res.setHeader('Retry-After', no.more.wait);
     json(res, no.status, { error: no.code, ...no.more });
   }));
-  return Object.assign(server, { sweep: async () => { await A.sweep(); await C.sweep(); await F.catchUp(); }, idle: F.idle, stop: F.stop, stats: () => ({ sessions: A.stats(), ranking: R.stats(), pages: pages.stats() }) });
+  if (proxy) server.keepAliveTimeout = 125e3; // longer than Caddy keeps a line that is not used: whoever hangs up first must not be this side, or an upload may be lost on its way
+  return Object.assign(server, { sweep: async () => { await A.sweep(); await C.sweep(); await S.sweep(); await F.catchUp(); }, idle: F.idle, stop: F.stop, stats: () => ({ sessions: A.stats(), ranking: R.stats(), pages: pages.stats() }) });
 }
 module.exports = { createApp };

@@ -2,7 +2,7 @@
 // account.js and save.js run as they are, in browsers made for Node, against the real server.
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { closeDatabase, rows, serve } = require('./helper'), { Browser, pass, quiet, time, SAVE, CLOUD } = require('./browser');
-const { prepare, MINH, LAN, GATHER, LONG, ours, theirs, cloud, same, holds, plain, state, card, shown, copyOf, person, played } = require('./careers');
+const { prepare, MINH, LAN, GATHER, SPACE, LONG, ours, theirs, cloud, same, holds, plain, state, card, shown, copyOf, person, played } = require('./careers');
 const REPLACED = 'replaced', AUTO = 'auto', AUTO2 = 'auto2', OTHER = 'other', OTHER2 = 'other2', NO = { ok: false, error: 'error' };
 /** A new career at another club than those of `ours` and `theirs`, begun as the front page does it. */
 async function begin(tab, name = 'Everton') {
@@ -61,7 +61,7 @@ test('122. a second question does not delete the career that was not chosen the 
   assert.deepEqual(plain(await tab.A.decide('there')), { ok: true });
   same(copyOf(b), ours[5]);
   /** Here the career goes on, there it does as well. */
-  async function part(text, version) { tab.play(); await minh.put(text, version); await pass(GATHER); assert.equal(tab.A.choice?.kind, 'two'); return tab.memory; }
+  async function part(text, version) { tab.play(); await minh.put(text, version); await pass(SPACE); assert.equal(tab.A.choice?.kind, 'two'); return tab.memory; }
   const mine = await part(theirs[4], 1);
   b.copyRoom = k => k !== OTHER2; // no room to move the first one
   assert.deepEqual(plain(await tab.A.decide('there')), NO);
@@ -168,7 +168,7 @@ test('124. a career begun or loaded while nobody is signed in does not go over t
     await holds(minh, ours[5], 1, why);
     assert.deepEqual(plain(await tab.A.decide('here')), { ok: true }, why);
     await holds(minh, mine, 2, why);
-    tab.play(); await pass(GATHER); // from here on it is his
+    tab.play(); await pass(SPACE); // from here on it is his
     assert.equal(tab.A.choice, null, why);
     await holds(minh, b.text, 3, why);
     tab.close();
