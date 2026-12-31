@@ -12,7 +12,7 @@
   const line = (season, where, v, cls = '') => `<tr class="${cls}">${season ? `<td>${season}</td><td>${where}</td>` : `<td colspan="2">${where}</td>`}${v.map(x => `<td class="n">${x}</td>`).join('')}</tr>`;
   /** This season: one line for every club, and for the manager's own men one for every competition. */
   function present(p) {
-    const legs = A.legs(p), list = legs.length ? legs : [[p.c, 0, 0, 0, 0]], own = p.c === G.W.me && A.years()[0].men[p.i]?.[2];
+    const legs = A.legs(p), list = legs.some(l => l[0] === p.c) ? legs : [...legs, [p.c, 0, 0, 0, 0]], own = p.c === G.W.me && A.years()[0].men[p.i]?.[2];
     return list.map(([c, m, g, a, r]) => {
       const kept = own && c === G.W.me ? A.COMPS.filter(k => own[k]) : [], parts = G.sum(kept, k => own[k][A.PLAYED]) === m ? kept : []; // only when the lines add up
       return line(label(G.W.season), c >= 0 ? esc(U.shortName(G.club(c))) : c === -1 && p.c >= 0 ? 'Another club' : 'No club', [m, g, a, mark(r, m)], 'now') + (parts.length > 1 ? parts.map(k => { const v = own[k]; return line('', compName(k), [v[A.PLAYED], v[A.GOALS], v[A.ASSISTS], mark(v[A.MARKS], v[A.PLAYED])], 'part'); }).join('') : '');
@@ -52,8 +52,8 @@
   }
   /** What a column shows for a player. Only goalkeepers have clean sheets. */
   const value = (x, c) => c === A.MARKS ? x.rated ? x.v[c] / x.rated : null : c === A.CLEAN && x.pos !== 'GK' ? null : x.v[c];
-  function rows({ list, now, comp, by }) {
-    const got = A.lines(list, comp), idle = now ? G.squad(G.W.me).filter(p => !got.some(x => x.id === p.i)).map(p => ({ id: p.i, n: p.n, pos: p.pos, v: Array(8).fill(0), rated: 0 })) : [];
+  function rows({ list, comp, by }) {
+    const got = A.lines(list, comp), idle = [...new Map(list.flatMap(A.men).filter(m => !got.some(x => x.id === m.id)).map(m => [m.id, { ...m, v: Array(8).fill(0), rated: 0 }])).values()]; // nobody of the team is missing, played or not
     const place = x => ORDER[x.pos] ?? POS.length, size = x => value(x, by) ?? -1;
     return [...got, ...idle].sort((a, b) => (by === NAME ? place(a) - place(b) : size(b) - size(a)) || b.v[A.GOALS] - a.v[A.GOALS] || b.v[A.PLAYED] - a.v[A.PLAYED] || a.n.localeCompare(b.n));
   }

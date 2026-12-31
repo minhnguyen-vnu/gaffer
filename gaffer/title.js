@@ -26,7 +26,7 @@
     const c = G.club(w.me), at = G.Save.when(), pos = c.lg && w.lg[c.lg]?.tab[c.id]?.p ? `${S.ordinal(S.position(c.id))} in the league. ` : '', loose = kept && !w.closed;
     U.root.style.setProperty('--c1', U.safeColor(c.c1)); U.root.style.setProperty('--on', U.on(U.safeColor(c.c1)));
     U.root.innerHTML = `${front(`${crest(c, 72)}<h1>${esc(c.n)}</h1>`, best(G.squad(c.id)).map(p => [p, c]), 'mine')}
-      <main class="front">${G.Login.place('note')}<section class="panel saved"><p>${where(w)}. ${pos}${w.trophies.length ? `${w.trophies.length} ${w.trophies.length > 1 ? 'trophies' : 'trophy'} so far.` : ''}</p><button class="go wide" data-do="resume">Go on with your career</button><p class="fine">${loose ? 'Not stored in this browser. Save it to a file before you close this page.' : at ? `Saved in this browser on ${clock(at)}` : 'Saved in this browser'}</p>
+      <main class="front own">${G.Login.place('note')}<section class="panel saved"><p>${where(w)}. ${pos}${w.trophies.length ? `${w.trophies.length} ${w.trophies.length > 1 ? 'trophies' : 'trophy'} so far.` : ''}</p><button class="go wide" data-do="resume">Go on with your career</button><p class="fine">${loose ? 'Not stored in this browser. Save it to a file before you close this page.' : at ? `Saved in this browser on ${clock(at)}` : 'Saved in this browser'}</p>
       <div class="btns">${loose ? '<button class="btn alt" data-do="savefile">Save to a file</button>' : ''}<button class="btn alt" data-do="choose">New career</button>${LOAD}</div></section><div id="gf-shelf"></div>${G.Login.place('ranks')}<div id="gf-copies"></div></main>`;
     listShelf(); listCopies();
     G.Login.offer();

@@ -401,4 +401,16 @@ Lang.add('vi', {
   "Leave the ranking": "Rời bảng xếp hạng",
   "Everybody can see your username, your club and your results.": "Mọi người sẽ thấy tên đăng nhập, CLB và thành tích của bạn.",
   "Your results are brought up to date with every match you save.": "Thành tích của bạn được cập nhật sau mỗi trận.",
+
+  // new men
+  "New": "Mới",
+  "New this season": "Mới đến mùa này",
+  "Nobody has come this season.": "Mùa này chưa có ai mới đến.",
+  "Put him in the team": "Xếp vào đội hình",
+  "Put him in": "Xếp vào",
+  "He is on the bench. As {} he is better than {} by {#}.": "Cầu thủ này đang ngồi dự bị. Ở vị trí {}, anh hơn {} {} điểm.",
+  "He is on the bench. As {} he would play instead of {}.": "Cầu thủ này đang ngồi dự bị. Ở vị trí {}, anh sẽ đá thay {}.",
+  "{} is new and has not played yet": "{} mới đến và chưa ra sân",
+  "{}, {#}. {} has {#}.": "{}, {} điểm. {} có {} điểm.",
+  "{} plays instead of {}.": "{} đá thay {}.",
 });

@@ -121,6 +121,26 @@ if (call) {
   check(p.c === G.W.me && (q.gone || q.c === home || q.c < 0) && q.opt === undefined, 'in summer the one who was bought stays, and the other one goes back');
 }
 
+// ---------- new men ----------
+// A striker who is bought and never plays must not vanish: he is offered a place, and he is in the numbers of that season for good.
+{
+  const Q = G.Squads, A = G.Annals;
+  begin('Brighton'); me().budget = 200000; me().wageCap *= 3;
+  const buy = pos => { const p = G.W.players.find(q => q.pos === pos && q.c >= 0 && q.c !== G.W.me && q.lp < 0 && q.o > 82 && !M.terms(q).no), t = D.open(p); t.stage = 'player'; t.deal = { cash: 9000, swap: [] }; return D.finish(p, { wage: p.w, years: 4, role: 2, bonus: 0 }).ok ? p : null; };
+  const p = buy('ST'), keeper = buy('GK'), at = Q.fits(p), in11 = () => Q.lineup().xi.includes(p.i);
+  check(p && Q.fresh(p) && Q.waiting().includes(p) && !in11(), `${p.n} is bought and has no place yet: he is waiting`);
+  check(at.gain > 0 && at.s > 0 && at.out.c === G.W.me && Q.fits(keeper)?.s === 0, `the place where he brings the most: ${at.pos}, ${at.gain} better than ${at.out.n}; a goalkeeper only goes in goal`);
+  while (G.W.cal[G.W.step].k !== 'end') { p.inj = 0; if (in11()) Q.edit(Q.lineup().xi.map(i => i === p.i ? at.out.i : i)); p.st = [0, 0, 0, 0]; p.leg = undefined; if (G.W.annals) delete G.W.annals.years[0]?.men[p.i]; M.playStep(null); G.W.inbox = []; }
+  delete p.leg; p.st = [0, 0, 0, 0]; delete A.years()[0].men[p.i];
+  check(A.men(A.years()[0]).some(m => m.id === p.i), 'he is among the men of the season while it lasts');
+  S.closeSeason(); S.rollover();
+  const y = A.years().find(q => q.s === G.W.season - 1), has = q => A.men(q).some(m => m.id === p.i && m.pos === 'ST');
+  check(has(y) && !A.lines([y]).some(m => m.id === p.i) && A.past(p)[0].c === G.W.me && A.past(p)[0].m === 0, 'and afterwards, with no match, in the season and in his career');
+  const w = G.Save.read(G.Save.pack(G.W)); check(w.annals.years.find(q => q.s === y.s).men[p.i] && w.players.find(q => q.i === p.i).past.length === p.past.length, 'a career that is read back still knows it');
+  delete y.men[p.i]; check(has(y), 'a season from before this was written down finds him in the ledger');
+  check(!Q.fresh(p) && !Q.waiting().includes(p), 'a year later he is not new any more');
+}
+
 // ---------- the staff ----------
 {
   const T = G.Staff, D = G.Days;

@@ -96,7 +96,8 @@
     [0, 4, 7, 12].forEach((n, i) => G.Sound.note(67 + n, { at: i * .08, t: .3, v: .13, type: 'triangle', wet: true }));
     U.refresh(); G.save();
     if (own) return playerSheet(p.i, r.text);
-    U.sheet(`<h2>${esc(p.n)} is yours</h2>${plain(p)}<p>${esc(r.text)}</p><div class="foot"><button class="go" data-do="tab:squad">See the squad</button><button class="btn alt" data-do="close">Back to the market</button></div>`, true);
+    const at = G.Squads.fits(p);
+    U.sheet(`<h2>${esc(p.n)} is yours</h2>${plain(p)}<p>${esc(r.text)}</p>${at ? `<p>He is on the bench. ${at.gain > 0 ? `As ${G.POS_NAME[at.pos].toLowerCase()} he is better than ${esc(at.out.n)} by ${at.gain}.` : `As ${G.POS_NAME[at.pos].toLowerCase()} he would play instead of ${esc(at.out.n)}.`}</p>` : ''}<div class="foot">${at ? `<button class="go" data-do="putin:${p.i}">Put him in the team</button>` : ''}<button class="${at ? 'btn alt' : 'go'}" data-do="seesquad">See the squad</button><button class="btn alt" data-do="close">Back to the market</button></div>`, true);
   }
 
   // ---------- bids for your players ----------

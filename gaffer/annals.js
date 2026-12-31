@@ -23,8 +23,23 @@
   const enter = (p, rows) => { if (rows.length) p.past = [...(Array.isArray(p.past) ? p.past : []), ...rows].slice(-MOST_ROWS); };
   /** The season is over: write it into the book of every player. Must run before anybody moves or grows older. */
   function close() {
-    book();
-    for (const p of G.W.players) enter(p, legs(p).map(([c, m, g, a, r]) => [G.W.season, c, m, g, a, two(r / m)]));
+    const W = G.W, y = year();
+    for (const p of W.players) enter(p, legs(p).map(([c, m, g, a, r]) => [W.season, c, m, g, a, two(r / m)]));
+    for (const p of G.squad(W.me)) {
+      if (!y.men[p.i]) y.men[p.i] = [p.n, p.pos, {}];
+      if (!legs(p).some(l => l[0] === W.me)) enter(p, [[W.season, W.me, 0, 0, 0, null]]);
+    }
+  }
+  const CAME = 'isbyh'; // the ways to come: see ledger.js
+  /** Everybody who belonged to the team in this year, whether he played or not: [{ id, n, pos }]. Years from before those who never played were written down know at least who was signed: the ledger does. */
+  function men(y) {
+    const out = new Map(Object.entries(y.men).map(([id, [n, pos]]) => [+id, { id: +id, n, pos }])), wrote = id => !!y.men[id];
+    if (y.s === G.W.season && y.c === G.W.me) for (const p of G.squad(y.c)) out.set(p.i, { id: p.i, n: p.n, pos: p.pos });
+    else for (const [s, way, id, n, , , club] of [...(G.W.moves || [])].reverse()) {
+      if (s !== y.s || club !== y.c || wrote(id)) continue;
+      if (CAME.includes(way)) out.set(id, { id, n, pos: G.player(id)?.pos || '' }); else out.delete(id);
+    }
+    return [...out.values()];
   }
 
   // ---------- the manager's own team ----------
@@ -146,5 +161,5 @@
     if (w.annals) settle(w);
   }
 
-  Object.assign(G, { Annals: { PLAYED, GOALS, ASSISTS, MARKS, BEST, CLEAN, YELLOW, RED, COMPS, WHOLE, FIRST_YEAR, book, own, close, left, legs, past, years, lines, record, clean } });
+  Object.assign(G, { Annals: { PLAYED, GOALS, ASSISTS, MARKS, BEST, CLEAN, YELLOW, RED, COMPS, WHOLE, FIRST_YEAR, book, own, close, men, left, legs, past, years, lines, record, clean } });
 }
