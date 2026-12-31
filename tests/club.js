@@ -52,15 +52,38 @@ const w = G.Save.read(JSON.stringify(wild));
 check(JSON.stringify(w.books) === '[{"s":2026,"c":0,"b":5,"d":0,"k":{"win":4}}]' && JSON.stringify(w.moves) === '[[2026,"i",1,"bx",-1,5,0]]', 'only what the game could have written stays in the books');
 for (const no of [5, 'x', { a: 1 }, null]) { const q = G.Save.read(JSON.stringify({ ...wild, books: no, moves: no })); if (!Array.isArray(q.books) || q.books.length || q.moves.length) check(false, `books that are ${JSON.stringify(no)}`); }
 
+// ---------- contracts that run out ----------
+begin('Everton');
+{
+  const men = G.squad(G.W.me).sort((a, b) => b.o - a.o), D = G.Signed, c = G.club(G.W.me); men.forEach((p, i) => { p.ct = G.W.season + (i % 3 === 0 && p.lp < 0 ? 0 : 2); p.mor = 70; }); men[3].mor = 10;
+  const l = D.advice(), yes = l.filter(a => a.can), room = M.room(), purse = c.budget; check(l.length === D.ending().length && yes.length > 1 && yes.length < l.length && l.every(a => a.why), `the assistant would keep ${yes.length} of ${l.length} whose contracts end`);
+  check(!l.find(a => a.p === men[3])?.can, 'nobody signs who is very unhappy'); check(!Object.keys(G.W.talks).length, 'to look at it changes nothing');
+  const more = G.sum(yes, a => a.ask.wage - a.p.w), signed = D.renew(); check(signed.length === yes.length && signed.every(p => p.ct > G.W.season && p.role === yes.find(a => a.p === p).ask.role && p.listed === 0) && M.room() === room - more && M.room() >= 0 && c.budget === purse - G.sum(yes, a => a.ask.bonus), 'they sign for what they ask, and there is money for all of it');
+  const old = men.find(p => p.lp < 0 && !signed.includes(p) && p.ct > G.W.season); old.age = 36; old.ct = G.W.season; const ask = G.Deals.asks(old); G.Deals.finish(old, ask); check(ask.years === 1 && old.ct === G.W.season + 1, 'one more year means one more year, not until this June');
+  G.W.season++; check(![...Array(200)].some(() => G.Renewal.stops(old)), 'and he plays until it ends'); old.ct = G.W.season - 1; check([...Array(200)].some(() => G.Renewal.stops(old)), 'then he may stop'); G.W.season--;
+  c.wageCap = 0; for (const p of signed) p.ct = G.W.season; check(!D.advice().some(a => a.can && a.ask.wage > a.p.w), 'without room for wages he signs nobody');
+}
+
+// ---------- talks and promises ----------
+begin('Brighton');
+{
+  const T = G.Speech, big = G.W.clubs.find(c => c.n === 'Manchester City'), small = G.W.clubs.find(c => c.n === 'Hull City'), us = G.club(G.W.me), feel = (o, n, min = 0, goals = null) => { let s = 0; for (let k = 0; k < 60; k++) { G.squad(us.id).forEach(p => { p.mor = 65; }); G.W.spoke = []; const X = G.Match.create(us, o); X.min = min; if (goals) [X.h.goals, X.a.goals] = goals; T.say(X, n); s += X.h.talk; } return s / 60; };
+  const under = [0, 1, 2].map(n => feel(big, n)), over = [0, 1, 2].map(n => feel(small, n)); check(under[2] > under[0] && over[0] > over[2] && [...under, ...over].every(v => v > .92 && v < 1.1), `the right words depend on the opponent: ${under.map(v => v.toFixed(3))} against Manchester City, ${over.map(v => v.toFixed(3))} against Hull City`);
+  check(feel(small, 1, 45, [0, 1]) > feel(big, 1, 45, [0, 1]) + .03, 'shouting helps a favourite that is behind, and hurts a team that does its best');
+  G.W.spoke = []; const worn = [0, 0, 0, 0].map(() => { const X = G.Match.create(us, small); const r = T.say(X, 0); return [X.h.talk, T.say(X, 0), r.text]; }); check(worn.every(w => w[1] === null) && /too often/.test(worn[3][2]) && G.W.spoke.length === 4, 'the same words wear out, and nobody hears them twice in one moment');
+  const p = G.squad(us.id).find(q => q.pos !== 'GK' && !G.repairXI(us).includes(q.i)), play = started => { const X = G.Match.create(us, small); if (started) X.h.on[5].p = p; T.keep(X); }; p.mor = 60; T.promise(p); play(false); check(p.vow === 2 && T.waiting()[0] === p && G.Save.read(G.Save.pack(G.W)).players.find(q => q.i === p.i).vow === 2, 'a promise waits, and is saved'); p.inj = 2; play(false); check(p.vow === 2, 'nobody blames you when he is injured'); p.inj = 0;
+  play(true); check(p.vow === undefined && p.mor > 60, 'he starts: a promise kept'); T.promise(p); const had = p.mor; play(false); play(false); play(false); check(p.vow === undefined && p.mor < had - 15, 'three matches without him: a promise broken'); T.promise(p); G.move(p, small.id); check(p.vow === undefined, 'whoever leaves takes no promise along');
+  const w = JSON.parse(G.Save.pack(G.W)); w.spoke = { a: 1 }; w.players[3].vow = 'x'; w.players[4].vow = 99; const r = G.Save.read(JSON.stringify(w)); check(r.spoke === undefined && r.players[3].vow === undefined && r.players[4].vow === undefined, 'nonsense from a file is thrown away');
+}
+
 // ---------- a match that is cut short ----------
-// `lam`, what each side may expect, is worked out again from the tired legs of now: it moves by less than a thousandth.
 begin('Liverpool');
 const fx = () => { while (!S.matches().some(m => m.h === G.W.me || m.a === G.W.me)) M.playStep(null); return S.matches().find(m => m.h === G.W.me || m.a === G.W.me); };
 for (const cut of [1, 30, 50, 80]) {
   const m = fx(), X = G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true });
   while (X.min < cut && !X.done) X.step();
   const text = JSON.stringify(X.freeze()), Y = G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true }, JSON.parse(text)), at = X.min, now = seed;
-  check(JSON.stringify({ ...Y.freeze(), lam: X.lam }) === text && Y.h.on.every(x => x.p === G.player(x.p.i)), `a match that stops at ${at}' is the same when it goes on`);
+  check(JSON.stringify(Y.freeze()) === text && Y.h.on.every(x => x.p === G.player(x.p.i)), `a match that stops at ${at}' is the same when it goes on`);
   X.run(); const one = JSON.stringify([X.h.goals, X.a.goals, X.ev]);
   seed = now; Y.run();
   check(JSON.stringify([Y.h.goals, Y.a.goals, Y.ev]) === one, `and it ends as it would have: ${X.h.goals}-${X.a.goals}`);
@@ -118,7 +141,7 @@ if (call) {
   const k = P.keep(p); check(k.ok && p.c === G.W.me && p.lp === -1 && p.opt === undefined && p.ct > G.W.season && me().budget === budget - sum && !P.keep(p).ok, `${k.text}`); adds('and he is bought');
   const q = find(), home = q.c; P.borrow(q, true); const s = find(); if (s) { P.borrow(s); check(!P.optional(s) && !P.keep(s).ok, 'an ordinary loan gives no right'); }
   while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; } S.closeSeason(); S.rollover();
-  check(p.c === G.W.me && (q.gone || q.c === home || q.c < 0) && q.opt === undefined, 'in summer the one who was bought stays, and the other one goes back');
+  check(p.c === G.W.me && (q.gone || q.c !== G.W.me) && q.lp === -1 && home !== G.W.me && q.opt === undefined, 'in summer the one who was bought stays, and the other one goes back');
 }
 
 // ---------- new men ----------

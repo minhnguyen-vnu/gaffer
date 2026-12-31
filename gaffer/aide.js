@@ -59,10 +59,17 @@
   // ---------- during a match ----------
   const live = () => G.Live.L;
   /** One line under the controls: who should come off now, with one tap. It only changes when the advice changes. */
+  const NEED = { goal: 'We need a goal.', hold: 'We have something to protect.', more: 'There is more in this match for us.' };
+  const DO = { m: G.Tactics.MENTALITY.map(q => q.n), s: { balanced: 'Play a balanced game', possession: 'Pass and keep the ball', press: 'Press them high', counter: 'Hit them on the break', direct: 'Play it long' }, l: ['Drop deeper', 'A normal line', 'Push the line up'] };
+  /** An instruction he would give now, with one tap. */
+  function advice(L) {
+    const [h, a] = L.score, p = A.plan(L.X, L.mine, L.mine ? [a, h] : [h, a]);
+    return p ? `<div class="ltip"><span><b>Your assistant:</b> ${NEED[p.need]} ${G.Guide.hint(p.k, p.v)}</span><button class="btn" data-do="lvdo:${p.k}:${p.v}">${DO[p.k][p.v]}</button></div>` : '';
+  }
   function tips(max = 1) {
     const L = live(), side = L && (L.mine ? L.X.a : L.X.h);
-    if (!L || L.done || L.X.done || (max === 1 && L.X.min < 50)) return '';
-    return A.onPitch(side, max).map(t => `<div class="ltip"><span><b>Your assistant:</b> ${esc(last(t.out))} ${t.why}.</span><button class="btn" data-do="lvtip:${t.out.i}:${t.inn.i}">Bring on ${esc(last(t.inn))}</button></div>`).join('');
+    if (!L || L.done || L.X.done || L.score[0] + L.score[1] !== L.X.h.goals + L.X.a.goals) return ''; // nothing that gives a goal away before it is seen
+    return (max === 1 && L.X.min < 50 ? [] : A.onPitch(side, max)).map(t => `<div class="ltip"><span><b>Your assistant:</b> ${esc(last(t.out))} ${t.why}.</span><button class="btn" data-do="lvtip:${t.out.i}:${t.inn.i}">Bring on ${esc(last(t.inn))}</button></div>`).join('') || advice(L);
   }
   Object.assign(U, { liveTips: tips });
 }

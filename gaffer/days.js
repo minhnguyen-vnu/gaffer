@@ -54,9 +54,11 @@
   }
 
   // ---------- strength ----------
+  /** Energy that comes back in a normal day: about 14 in three days, all of a match in a week. */
+  const rest = p => 3.4 + p.a[7] / 60;
   /** How much a player gets back on a day. `own` players follow the plan of that day. */
   function gain(p, d) {
-    const base = 2.5 + p.a[7] / 60;
+    const base = rest(p);
     if (p.c !== G.W.me) return base;
     const k = plan(d), care = (1 + .04 * G.Club.levels().m) * G.Staff.legs();
     return base * care * (G.W.train === 'fitness' ? 1.3 : 1) * (k === 'match' ? 1 : away(p) ? AWAY : PLANS[k].fit);
@@ -80,7 +82,7 @@
   /** His strength on the day of the manager's next match, if he does what is planned until then. */
   function fitThen(p) {
     if (!G.W?.cal?.[G.W.step]) return p.fit; // no season yet
-    const s = span(), base = 2.5 + p.a[7] / 60, up = (from, days) => Math.min(100, from + base * days);
+    const s = span(), base = rest(p), up = (from, days) => Math.min(100, from + base * days);
     if (!s.n) return p.fit;
     if (p.c !== G.W.me) return up(p.fit, s.others);
     if (p.inj || !called(p)) return up(p.fit, s.own);

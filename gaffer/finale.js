@@ -35,7 +35,7 @@
     U.root.scrollTop = 0;
   }
   Object.assign(actions, {
-    nextseason() { const news = S.rollover(); G.W.conf = Math.max(45, Math.min(75, G.W.conf)); G.W.inbox = []; news.reverse().forEach(t => M.news(t, 1)); M.news(`A new season. The board wants: ${G.W.target.text.toLowerCase()}.`, 1); G.save(); U.show('home'); },
+    nextseason(go) { if (!go && U.lastCall()) return; const news = S.rollover(); G.W.conf = Math.max(45, Math.min(75, G.W.conf)); G.W.inbox = []; news.reverse().forEach(t => M.news(t, 1)); M.news(`A new season. The board wants: ${G.W.target.text.toLowerCase()}.`, 1); G.save(); U.show('home'); },
     jobless() { st().summer = true; jobs(); },
     /** Back from the other clubs to the end of the season. */
     ended() { st().summer = false; seasonEnd(); },

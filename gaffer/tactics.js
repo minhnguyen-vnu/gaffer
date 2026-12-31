@@ -4,7 +4,8 @@
   const ATT = { ST: 1, LW: .85, RW: .85, AM: .8, CM: .4, DM: .15, LB: .25, RB: .25, CB: .05, GK: 0 };
   const DEF = { GK: 1.1, CB: 1, LB: .75, RB: .75, DM: .75, CM: .4, AM: .12, LW: .15, RW: .15, ST: .05 };
   const MID = { CM: 1, DM: .9, AM: .8, LW: .35, RW: .35, LB: .3, RB: .3, ST: .1, CB: .15, GK: 0 };
-  const MENTALITY = [{ n: 'Defensive', a: .78, d: .76 }, { n: 'Balanced', a: 1, d: 1 }, { n: 'Attacking', a: 1.22, d: 1.18 }];
+  const MENTALITY = [{ n: 'Defensive', a: .77, d: .8 }, { n: 'Balanced', a: 1, d: 1 }, { n: 'Attacking', a: 1.22, d: 1.18 }, { n: 'All-out attack', a: 1.42, d: 1.52 }, { n: 'Everyone back', a: .52, d: .68 }]; // the last two came later: careers know them by their number
+  const MOODS = [4, 0, 1, 2, 3], bold = m => [-1, 0, 1, 2, -2][m] ?? 0; // from the most careful to the boldest
   const STYLES = [['balanced', 'Balanced'], ['possession', 'Possession'], ['press', 'High press'], ['counter', 'Counter-attack'], ['direct', 'Direct']];
   const LINES = [[0, 'Deep'], [1, 'Normal'], [2, 'High']];
   const FOCUS = [['mixed', 'Everywhere'], ['left', 'Down the left'], ['middle', 'Through the middle'], ['right', 'Down the right']];
@@ -21,18 +22,18 @@
 
   /** Reduce the players on the pitch to the numbers the simulation needs. */
   function power(side) {
-    const n = { att: 0, def: 0, mid: 0, as: 0, ds: 0, ms: 0, pas: 0, sta: 0, fp: 0, fw: 0, dp: 0, dw: 0, fa: 0, da: 0 }, la = [0, 0, 0], las = [0, 0, 0], ld = [0, 0, 0], lds = [0, 0, 0];
+    const n = { att: 0, def: 0, mid: 0, as: 0, ds: 0, ms: 0, pas: 0, sta: 0, legs: 0, tire: 0, fp: 0, fw: 0, dp: 0, dw: 0, fa: 0, da: 0 }, la = [0, 0, 0], las = [0, 0, 0], ld = [0, 0, 0], lds = [0, 0, 0];
     for (const s of side.on) {
-      const e = G.today(s.p, s.pos) - (s.tired || 0) + (side.prep || 0) * PREP, a = ATT[s.pos], d = DEF[s.pos], m = MID[s.pos], q = s.p.a;
+      const e = (side.live ? G.today(s.p, s.pos, s.p.fit) : G.today(s.p, s.pos)) - (s.tired || 0) + (side.prep || 0) * PREP, a = ATT[s.pos], d = DEF[s.pos], m = MID[s.pos], q = s.p.a;
       n.att += e * a; n.as += a; n.def += e * d; n.ds += d; n.mid += e * m; n.ms += m;
       if (s.pos === 'GK') continue;
-      n.pas += q[2] * m; n.sta += q[7] * m;
+      n.pas += q[2] * m; n.sta += q[7] * m; n.legs += s.p.fit - (s.tired || 0) * 4; n.tire += s.tired || 0;
       n.fp += q[0] * a; n.fa += (q[5] + q[6]) / 2 * a; n.fw += a;
       n.dp += q[0] * d; n.da += (q[5] + q[6]) / 2 * d; n.dw += d;
       lanes(s.x).forEach((w, l) => { la[l] += e * a * w; las[l] += a * w; ld[l] += e * d * w; lds[l] += d * w; });
     }
-    const ms = n.ms || 1;
-    return { att: n.att / (n.as || 1), def: n.def / (n.ds || 1), mid: n.mid / ms, as: n.as, ds: n.ds, ms, pas: n.pas / ms, sta: n.sta / ms, fPace: n.fp / (n.fw || 1), fAir: n.fa / (n.fw || 1), dPace: n.dp / (n.dw || 1), dAir: n.da / (n.dw || 1), la: la.map((v, l) => v / (las[l] || 1)), las, ld: ld.map((v, l) => v / (lds[l] || 1)), lds };
+    const ms = n.ms || 1, men = Math.max(1, side.on.length - 1);
+    return { att: n.att / (n.as || 1), def: n.def / (n.ds || 1), mid: n.mid / ms, as: n.as, ds: n.ds, ms, pas: n.pas / ms, sta: n.sta / ms, legs: n.legs / men, tire: n.tire / men, fPace: n.fp / (n.fw || 1), fAir: n.fa / (n.fw || 1), dPace: n.dp / (n.dw || 1), dAir: n.da / (n.dw || 1), la: la.map((v, l) => v / (las[l] || 1)), las, ld: ld.map((v, l) => v / (lds[l] || 1)), lds };
   }
   /** How dangerous an attack down each side is: our people there against theirs. Our left meets their right. */
   const threat = (A, B) => SIDES.map((_, l) => (A.las[l] < .05 ? .4 : Math.exp(clamp(.085 * (A.la[l] - (B.lds[2 - l] < .05 ? 45 : B.ld[2 - l])), -1, 1.2))) * ((A.las[l] + .3) / (B.lds[2 - l] + .3)) ** .3);
@@ -64,11 +65,12 @@
       if (o.l === 0) add(.92, 1, () => 'They sit deep, so patient passing finds little space.');
     } else if (t.s === 'press') {
       add(1.08 * k((A.sta - B.pas) * .8), 1.04, up => up ? 'Your legs beat their passing: you win the ball high up.' : 'They pass well enough to escape your press.');
+      if (A.legs < 66) { const e = Math.min(30, 66 - A.legs); add(1 - e * .006, 1 + e * .009, () => 'Your legs are too heavy for a high press.'); }
       if (o.s === 'direct') add(.92, 1.08, () => 'Their long balls simply go over your press.');
       if (o.s === 'possession') add(1.06, 1, () => 'They build from the back, which feeds your press.');
     } else if (t.s === 'counter') {
       add(k(A.fPace - B.dPace - QUICK), .94, up => up ? 'Your forwards are quicker than their defence. Breaks will hurt them.' : 'Your forwards are too slow to outrun their defence.');
-      const open = o.m === 2 || o.l === 2, shut = o.l === 0 || o.m === 0;
+      const open = bold(o.m) > 0 || o.l === 2, shut = o.l === 0 || bold(o.m) < 0;
       add(open ? 1.16 : shut ? .84 : o.s === 'possession' ? 1.06 : .95, 1, up => up ? 'They leave space behind them for your breaks.' : 'They stay back, so there is little to counter into.');
     } else if (t.s === 'direct') {
       add(k(A.fAir - B.dAir + TALL), 1, up => up ? 'Your forwards win the high balls.' : 'Their defenders win every high ball.');
@@ -94,18 +96,21 @@
 
   // A shape can be stretched, but not for free: too few defenders or an empty midfield is punished, and a sixth forward adds nothing.
   const thin = Y => (5.3 / Math.min(5.3, Math.max(1.5, Y.ds))) ** 1.25, engine = X => (Math.min(3, Math.max(.5, X.ms)) / 3) ** .5;
+  const HOLES = .035; // tired defenders leave space: so much more goes in for every point of tiredness
   /** Expected goals per 90 minutes for both sides. */
   function expected(h, a, neutral) {
     const A = h.pow, B = a.pow, eh = total(effects(h, a)), ea = total(effects(a, h));
-    const one = (X, Y, x, y, ex, ey, home) => 1.24 * Math.exp(.036 * (X.att - Y.def) + .013 * (X.mid - Y.mid)) * (Math.min(5.4, X.as) / 4.2) ** .45 * thin(Y) * engine(X) / engine(Y) ** .6 * (6.4 / Math.max(3, Y.ds)) ** .45
+    const one = (X, Y, x, y, ex, ey, home) => 1.1 * (1 + HOLES * Y.tire) * Math.exp(.036 * (X.att - Y.def) + .013 * (X.mid - Y.mid)) * (Math.min(5.4, X.as) / 4.2) ** .45 * thin(Y) * engine(X) / engine(Y) ** .6 * (6.4 / Math.max(3, Y.ds)) ** .45
       * MENTALITY[x.tac.m].a * MENTALITY[y.tac.m].d * ex[0] * ey[1] * home * (x.talk || 1);
     return [clamp(one(A, B, h, a, eh, ea, neutral ? 1 : 1.12), .12, 5.5), clamp(one(B, A, a, h, ea, eh, neutral ? 1 : .9), .12, 5.5)];
   }
   const KEEP = { balanced: 0, possession: .08, press: .03, counter: -.07, direct: -.05 };
   /** Share of the ball for the home side. */
   const share = (h, a) => clamp(.5 + (h.pow.mid - a.pow.mid) * .018 + KEEP[h.tac.s] - KEEP[a.tac.s] + ((h.tac.l ?? 1) - (a.tac.l ?? 1)) * .025 + HOLD[h.tac.p ?? 2] - HOLD[a.tac.p ?? 2], .15, .85);
-  /** Tiredness per minute. */
-  const effort = t => .046 + (t.s === 'press' ? .028 : t.s === 'possession' ? -.004 : 0) + (t.l === 2 ? .005 : 0) + (t.k === 2 ? .004 : 0) + [-.007, -.003, 0, .005, .01][t.p ?? 2];
+  /** Tiredness per minute. The last half hour costs more than the first. */
+  const effort = (t, min = 45) => (.075 + (t.s === 'press' ? .034 : t.s === 'possession' ? -.006 : 0) + (t.l === 2 ? .006 : 0) + (t.k === 2 ? .005 : 0) + bold(t.m) * .004 + [-.012, -.006, 0, .008, .016][t.p ?? 2]) * (.7 + min / 150);
+  /** How far up the pitch the match is played because of the two plans: above 0 in the half of `a`. */
+  const ground = (h, a) => { const up = t => ((t.l ?? 1) - 1) * 4 + bold(t.m) * 3 + (t.s === 'press' ? 3 : t.s === 'counter' ? -3 : 0); return up(h.tac) - up(a.tac); };
   /** Chances of winning, drawing and losing when `d` goals ahead with these goals still to be expected. */
   function odds(us, them, d = 0) {
     const p = l => { const r = [Math.exp(-l)]; for (let i = 1; i < 10; i++) r.push(r[i - 1] * l / i); return r; }, a = p(us), b = p(them), o = [0, 0, 0];
@@ -118,7 +123,7 @@
   /** A plan for a club run by the computer: its own style, bolder or more careful with the opponent. */
   function aiTac(c, other) {
     const gap = c.rep - other.rep, s = c.tac.s;
-    return { ...c.tac, m: gap > 5 ? 2 : gap < -5 ? 0 : 1, l: gap < -6 || (s === 'counter' && gap < 2) ? 0 : (s === 'press' || s === 'possession') && gap > -3 ? 2 : 1, w: 'mixed', k: gap < -6 ? 2 : 1 };
+    return { ...c.tac, m: gap > 5 ? 2 : gap < -10 ? 4 : gap < -5 ? 0 : 1, l: gap < -6 || (s === 'counter' && gap < 2) ? 0 : (s === 'press' || s === 'possession') && gap > -3 ? 2 : 1, w: 'mixed', k: gap < -6 ? 2 : 1 };
   }
   /** Good sides look for the weak spot. */
   const scout = (x, y) => { if (x.c.rep > 77) { const [w, v] = bestLane(x.pow, y.pow); if (v > 1.05) x.tac.w = w; } };
@@ -153,8 +158,8 @@
   /** Instructions from a save or an import, with anything unknown put back to normal. */
   function clean(t) {
     const one = (list, v, d) => list.some(q => q[0] === v) ? v : d, ok = Array.isArray(t?.slots) && t.slots.length === 11 && t.slots.every((q, i) => Array.isArray(q) && G.POS.includes(q[0]) && (q[0] === 'GK') === (i === 0) && Number.isFinite(q[1]) && Number.isFinite(q[2]));
-    return { f: Object.hasOwn(G.FORMATIONS, t?.f) ? t.f : '4-3-3', m: [0, 1, 2].includes(t?.m) ? t.m : 1, s: one(STYLES, t?.s, 'balanced'), l: one(LINES, t?.l, 1), w: one(FOCUS, t?.w, 'mixed'), k: one(TACKLE, t?.k, 1), p: one(TEMPO, t?.p, 2), ...(ok ? { slots: t.slots.map(q => [q[0], clamp(q[1], 0, 100), clamp(q[2], 0, 100)]) } : {}) };
+    return { f: Object.hasOwn(G.FORMATIONS, t?.f) ? t.f : '4-3-3', m: MOODS.includes(t?.m) ? t.m : 1, s: one(STYLES, t?.s, 'balanced'), l: one(LINES, t?.l, 1), w: one(FOCUS, t?.w, 'mixed'), k: one(TACKLE, t?.k, 1), p: one(TEMPO, t?.p, 2), ...(ok ? { slots: t.slots.map(q => [q[0], clamp(q[1], 0, 100), clamp(q[2], 0, 100)]) } : {}) };
   }
 
-  Object.assign(G, { Tactics: { ATT, DEF, MID, MENTALITY, STYLES, LINES, FOCUS, TACKLE, TEMPO, SIDES, LANE, PLAN, HIGH, lanes, last, power, threat, mix, bestLane, effects, reasons, expected, share, effort, odds, aiTac, scout, rethink, advise, clean } });
+  Object.assign(G, { Tactics: { ATT, DEF, MID, MENTALITY, MOODS, bold, ground, STYLES, LINES, FOCUS, TACKLE, TEMPO, SIDES, LANE, PLAN, HIGH, lanes, last, power, threat, mix, bestLane, effects, reasons, expected, share, effort, odds, aiTac, scout, rethink, advise, clean } });
 }

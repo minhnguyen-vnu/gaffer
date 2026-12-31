@@ -4,20 +4,23 @@
   const live = () => G.Live.L, mine = L => L.mine ? L.X.a : L.X.h;
   const TABS = [['feed', 'Commentary'], ['men', 'Players'], ['stats', 'Numbers']];
   const SHOUTS = [['on', 'Come on!'], ['calm', 'Stay calm'], ['time', 'Waste time']];
+  const MORE = [['s', 'Style of play', () => T.STYLES], ['l', 'Defensive line', () => T.LINES], ['w', 'Attack', () => T.FOCUS], ['k', 'Tackling', () => T.TACKLE]];
   const energy = x => Math.max(5, Math.round(x.p.fit - x.tired * 4));
   /** Goals and assists of a player, counting only what the manager has already seen on the pitch. */
   const counted = (id, key, word) => { const n = live().X.ev.filter(e => e.t === 'goal' && e.shown && e[key] === id).length; return n ? `${n} ${word}${n > 1 ? 's' : ''}` : ''; };
   const gauge = e => `${meter(e, e < 45 ? 'lo' : e < 65 ? 'md' : '')}<small>${e}%</small>`;
   const deeds = x => [counted(x.p.i, 'p', 'goal'), counted(x.p.i, 's', 'assist'), x.y1 && 'booked'].filter(Boolean).join(', ');
-  let tab = 'feed', open = null;     // the player whose substitutes are shown
+  let tab = 'feed', open = null, more = false;     // the player whose substitutes are shown
 
   /** Controls under the pitch. They work at once, without stopping the match. */
   function controls() {
     const L = live(), t = mine(L).tac;
-    $('lv-t').innerHTML = `<div class="touch"><div class="dial2"><label for="lv-tempo">Possession <output id="lv-tn">${T.TEMPO[t.p ?? 2][1]}</output></label><input type="range" id="lv-tempo" min="0" max="4" step="1" value="${t.p ?? 2}" data-in="lvtempo" aria-valuetext="${T.TEMPO[t.p ?? 2][1]}"><div class="ends"><span>Keep the ball</span><span>Go forward fast</span></div></div>
-      <div><span class="lab">How brave</span><div class="btns">${T.MENTALITY.map((m, i) => `<button class="btn" data-do="lvbrave:${i}" aria-pressed="${t.m === i}">${m.n}</button>`).join('')}</div></div>
+    $('lv-t').innerHTML = `<div class="touch"><div id="lv-word"></div><div class="dial2"><label for="lv-tempo">Possession <output id="lv-tn">${T.TEMPO[t.p ?? 2][1]}</output></label><input type="range" id="lv-tempo" min="0" max="4" step="1" value="${t.p ?? 2}" data-in="lvtempo" aria-valuetext="${T.TEMPO[t.p ?? 2][1]}"><div class="ends"><span>Keep the ball</span><span>Go forward fast</span></div></div>
+      <div class="dial2"><label for="lv-brave">How brave <output id="lv-bn">${T.MENTALITY[t.m].n}</output></label><input type="range" id="lv-brave" min="0" max="${T.MOODS.length - 1}" step="1" value="${T.MOODS.indexOf(t.m)}" data-in="lvbrave" aria-valuetext="${T.MENTALITY[t.m].n}"><div class="ends"><span>Everyone back</span><span>All-out attack</span></div></div>
       <div><span class="lab">Shout</span><div class="btns">${SHOUTS.map(([k, n]) => `<button class="btn" data-do="lvshout:${k}">${n}</button>`).join('')}</div></div>
+      <details id="lv-m"${more ? ' open' : ''}><summary>More instructions</summary><div class="tact">${MORE.map(([k, n, list]) => `<label for="lv-now-${k}">${n}<select id="lv-now-${k}" data-in="lvnow_${k}">${list().map(([v, name]) => `<option value="${v}" ${String(v) === String(t[k]) ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`).join('')}</div></details>
       <p id="lv-e" aria-live="polite"></p><div id="lv-a"></div></div>`;
+    $('lv-m').addEventListener('toggle', e => { more = e.target.open; });
     effect(); advise();
   }
   /** What the ball and the chances look like right now, so that a change can be seen working. */
@@ -25,12 +28,15 @@
     const L = live(), el = $('lv-e');
     if (!L || !el) return;
     const k = L.X.keep, share = k.length ? k.reduce((a, b) => a + b, 0) / k.length : .5, us = Math.round((L.mine ? 1 - share : share) * 100), o = L.X.outlook(), now = T.share(L.X.h, L.X.a);
-    const line = `The ball is yours ${us}% of the time${k.length > 2 ? ` (heading for ${Math.round((L.mine ? 1 - now : now) * 100)}%)` : ''}. Expected goals per match: you ${o.us.toFixed(1)}, them ${o.them.toFixed(1)}.`;
+    const w = L.X.watch?.lam, from = (i, v) => `${w && Math.abs(w[i] - v) >= .05 ? `${w[i].toFixed(1)} → ` : ''}${v.toFixed(1)}`; // while a change is being judged
+    const line = `The ball is yours ${us}% of the time${k.length > 2 ? ` (heading for ${Math.round((L.mine ? 1 - now : now) * 100)}%)` : ''}. Expected goals per match: you ${from(0, o.us)}, them ${from(1, o.them)}.`;
     el.textContent = text ? `${text} ${line}` : line;
   }
 
   /** The assistant's tip. The line is only rebuilt when his advice changes, so a tap never misses. */
-  function advise() { const el = $('lv-a'), t = el && U.liveTips(); if (el && el.dataset.tip !== t) { el.dataset.tip = t; el.innerHTML = t; } }
+  const TALK = 6; // the minute until which the first words still reach them
+  const speech = L => `<div class="sayso"><span class="lab">What do you tell them?</span><div class="btns">${G.Speech.SAY[G.Speech.moment(L.X, L.score)].map(([t], i) => `<button class="btn" data-do="lvsay:${i}">${t}</button>`).join('')}</div></div>`;
+  function advise() { const el = $('lv-a'), L = live(), t = el && U.liveTips(), top = $('lv-word'), first = L?.X.min < TALK && !L.X.heard && !L.X.done; if (top && !first) top.innerHTML = ''; else if (top && !top.innerHTML) top.innerHTML = speech(L); if (el && el.dataset.tip !== t) { el.dataset.tip = t; el.innerHTML = t; } }
 
   // ---------- the tabs beside the pitch ----------
   function tabs() { $('lv-q').innerHTML = TABS.map(([k, n]) => `<button data-do="lvtab:${k}" aria-pressed="${k === tab}">${n}</button>`).join(''); }
@@ -68,13 +74,19 @@
   }
   function start() { tab = 'feed'; open = null; controls(); show(); }
 
-  const tune = (k, v, text) => { const L = live(); if (!L || L.done || L.X.done) return; L.X.retune({ [k]: v }); effect(text); };
+  /** One instruction, at once. What it means is said in the line below. */
+  const tune = (k, v) => { const L = live(); if (!L || L.done || L.X.done) return; L.X.retune({ [k]: v }); effect(G.Guide.hint(k, v)); advise(); };
+  for (const [k] of MORE) actions[`lvnow_${k}`] = v => tune(k, ['l', 'k'].includes(k) ? +v : v);
+  /** A slider and its word. */
+  const slide = (id, el, n) => { $(id).textContent = n; el.setAttribute('aria-valuetext', n); };
   Object.assign(actions, {
     lvtab(k) { tab = k; open = null; show(); },
     lvman(id) { open = open === +id ? null : +id; men(); },
-    lvtempo(v, el) { const n = T.TEMPO[+v][1]; $('lv-tn').textContent = n; el.setAttribute('aria-valuetext', n); tune('p', +v); },
-    lvbrave(v) { tune('m', +v); document.querySelectorAll('[data-do^="lvbrave"]').forEach((b, i) => b.setAttribute('aria-pressed', i === +v)); },
+    lvtempo(v, el) { slide('lv-tn', el, T.TEMPO[+v][1]); tune('p', +v); },
+    lvbrave(v, el) { const m = T.MOODS[+v]; slide('lv-bn', el, T.MENTALITY[m].n); tune('m', m); },
+    /** What the assistant proposes. */
+    lvdo(q) { const [k, v] = q.split(':'), L = live(); if (!L || L.X.done) return; if (L.half || $('lv-out')) { L.X.retune({ [k]: k === 's' ? v : +v }); if (L.half) G.Breaks.show(); else actions.lvchange(); return; } tune(k, k === 's' ? v : +v); const said = $('lv-e').textContent; controls(); $('lv-e').textContent = said; },
     lvshout(k) { const L = live(); if (!L || L.X.done || !L.X.min) return; effect(L.X.shout(k)); },
   });
-  Object.assign(G, { Touch: { start, tick, controls, show, pick, shut() { open = null; } } });
+  Object.assign(G, { Touch: { speech, start, tick, controls, show, pick, shut() { open = null; } } });
 }

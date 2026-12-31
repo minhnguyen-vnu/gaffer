@@ -11,18 +11,20 @@
   /** The change that helps most now, or null: { slot, inn, why }. `late` is 0 before the hour and 1 at the end of the match. */
   function best(M, s, diff) {
     const bench = s.bench.filter(p => p.pos !== 'GK' && G.ready(p)), late = clamp((M.min - 60) / 30, 0, 1), top = [...s.on].map(x => x.p.o).sort((a, b) => b - a)[3] ?? 99, found = [];
+    const now = (p, pos) => G.today(p, pos, p.fit), first = {}; // the best man on the bench for a position, looked up once
+    const reserve = pos => first[pos] ??= bench.reduce((m, p) => { const v = now(p, pos); return !m || v > m.v ? { p, v } : m; }, null) || { p: null };
     for (const x of s.on) {
       if (x.pos === 'GK' || (x.sub && energy(x) >= SPENT)) continue;
-      const inn = [...bench].sort((a, b) => G.today(b, x.pos) - G.today(a, x.pos))[0], e = energy(x);
+      const { p: inn, v } = reserve(x.pos), e = energy(x);
       if (!inn) return null;
-      const gain = G.today(inn, x.pos) - (G.today(x.p, x.pos) - x.tired), front = T.ATT[x.pos] > .6;
+      const gain = v - (now(x.p, x.pos) - x.tired), front = T.ATT[x.pos] > .6;
       const say = (why, worth, least = LEAST.else) => { if (gain >= least) found.push({ slot: x, inn, why, urgent: why === 'exhausted', worth: worth + gain }); };
       if (e < SPENT) say('exhausted', 8 + (SPENT - e) * .2, LEAST.spent);
       if (M.min < FIRST) continue;
       if (diff >= SAFE && x.p.o >= top) say('rested', 5, LEAST.rest);
       if (x.y1 && T.DEF[x.pos] > .5 && diff >= 0) say('one more card would be red', 2.5);
       if (x.r < POOR && x.mins > 40) say('a bad day', 2.5);
-      if (e < HEAVY && G.fit(inn) - e > FRESHER && late) say('heavy legs', 1 + late * 2);
+      if (e < HEAVY && inn.fit - e > FRESHER && late) say('heavy legs', 1 + late * 2);
       if (late) say(diff < 0 && front ? 'fresh legs up front' : 'fresh legs', late + (diff < 0 && front ? 1 : 0), 0);
     }
     return found.sort((a, b) => b.worth - a.worth).find(f => f.worth > ENOUGH) || null;

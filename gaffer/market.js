@@ -128,7 +128,7 @@
   // `who` picks a player for the event; without a match the event is skipped.
   const EVENTS = {
     minutes: { who: () => mine().filter(p => p.lp < 0 && p.o > G.club(G.W.me).rep - 2 && p.mor < 52 && !p.inj).sort((a, b) => a.mor - b.mor)[0], t: 'Knock on the door', b: p => `${p.n} wants to know why he is not playing more.`,
-      o: [['Promise him a start soon', p => { p.mor += 20; return 'He leaves smiling. Now you have to pick him.'; }], ['Tell him to earn it', p => { const hit = Math.random() < .5; p.mor += hit ? 8 : -10; return hit ? 'He takes it well and trains hard.' : 'He is not impressed.'; }], ['Put him up for sale', p => { p.listed = 1; p.mor -= 6; return 'He is on the transfer list.'; }]] },
+      o: [['Promise him a start soon', p => { p.mor += 20; G.Speech.promise(p); return 'He leaves smiling. He wants to start in one of the next three matches.'; }], ['Tell him to earn it', p => { const hit = Math.random() < .5; p.mor += hit ? 8 : -10; return hit ? 'He takes it well and trains hard.' : 'He is not impressed.'; }], ['Put him up for sale', p => { p.listed = 1; p.mor -= 6; return 'He is on the transfer list.'; }]] },
     kid: { who: () => mine().filter(p => p.age < 21 && p.pot > p.o + 6).sort((a, b) => b.pot - a.pot)[0], t: 'The young one', b: p => `Your coaches say ${p.n} (${p.age}) is ready for extra sessions with the first team.`,
       o: [['Give him the sessions', p => { for (let i = 0; i < 8; i++) p.a[i] = Math.min(99, p.a[i] + .8); G.refresh(p); p.fit -= 10; return 'A few steps forward, and heavy legs this week.'; }], ['Protect him, no rush', p => { p.mor += 6; p.pot = Math.min(96, p.pot + 1); return 'Patience. His ceiling just went up.'; }]] },
     tired: { who: () => mine().filter(p => G.fit(p) < 72 && p.o > G.club(G.W.me).rep - 1 && !p.inj)[0], t: 'From the medical room', b: p => `${p.n} is running on empty. The physio wants him rested.`,
@@ -221,7 +221,7 @@
       const M = own && live ? live : G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true }).run();
       m.done(M); G.Match.settle(M, m.comp); mark(M);
       if (m.comp === 'L' && m.key === G.club(W.me).lg) G.Honours.note(M);
-      if (own) { verdict(M, m.comp); G.Honours.own(M); G.Annals.own(M, m.comp); G.Medals.match(M); }
+      if (own) { verdict(M, m.comp); G.Honours.own(M); G.Annals.own(M, m.comp); G.Speech.keep(M); G.Medals.match(M); }
       out.push({ h: m.h, a: m.a, s: [M.h.goals, M.a.goals], pens: M.pens, comp: m.comp, key: m.key, own, win: M.winner() });
     }
     const next = W.cal[W.step + 1];

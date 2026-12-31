@@ -111,10 +111,7 @@
         <div>${U.aims()}${U.savePanel()}</div></div>${CREDITS()}`;
     }],
     money: ['Money', () => U.purse()],
-    deals: ['Contracts', () => {
-      const W = G.W, l = G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0).sort((a, b) => b.o - a.o);
-      return `<section class="panel"><h3>Contracts running out</h3><p>${l.length ? 'These players leave for nothing in June. Tap one to offer him a new contract.' : 'Everyone is signed beyond next summer.'}</p>${l.length ? `<div class="scroll"><table>${l.map(p => `<tr data-do="player:${p.i}" tabindex="0"><td>${pos(p.pos)}</td><td class="nmc">${esc(p.n)}<small>${p.age} years old</small></td><td class="n">${money(p.w)}/week</td><td class="n">${rt(p.o)}</td></tr>`).join('')}</table></div>` : ''}</section>${U.options()}${U.loans()}`;
-    }],
+    deals: ['Contracts', () => `${U.contracts()}${U.options()}${U.loans()}`],
     build: ['Buildings', () => U.facilities()],
     staff: ['Staff', () => U.staffPage()],
     career: ['Career', () => {

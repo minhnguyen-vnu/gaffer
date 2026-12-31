@@ -25,6 +25,8 @@ jobs:
       - run: node tests/logic.js
       - run: node tests/lineup.js
       - run: node tests/club.js
+      - run: node tests/engine.js
+      - run: node tests/years.js
       - run: node tests/words.js
       - run: node tests/leagues.js new
       - run: node tests/leagues.js old

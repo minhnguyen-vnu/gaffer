@@ -133,7 +133,7 @@
     return `${tabs}<div class="team"><section class="panel field1">${board(c)}<div class="under">${under(c)}</div></section>
       <section class="panel odds1">${U.standIns()}${U.chances()}</section>
       <section class="panel tact1"><div class="sh"><h3>Tactics</h3><button class="link" data-do="aide">Ask my assistant</button></div>
-      <div class="tact">${told('mentality', 'Mentality', T.MENTALITY.map((m, i) => [i, m.n]), c.tac.m, 'm')}${told('style', 'Style of play', T.STYLES, c.tac.s, 's')}${told('line', 'Defensive line', T.LINES, c.tac.l, 'l')}${told('focus', 'Attack', T.FOCUS, c.tac.w, 'w')}${told('tackle', 'Tackling', T.TACKLE, c.tac.k, 'k')}${told('tempo', 'Possession', T.TEMPO, c.tac.p ?? 2, 'p')}</div>
+      <div class="tact">${told('mentality', 'Mentality', T.MOODS.map(i => [i, T.MENTALITY[i].n]), c.tac.m, 'm')}${told('style', 'Style of play', T.STYLES, c.tac.s, 's')}${told('line', 'Defensive line', T.LINES, c.tac.l, 'l')}${told('focus', 'Attack', T.FOCUS, c.tac.w, 'w')}${told('tackle', 'Tackling', T.TACKLE, c.tac.k, 'k')}${told('tempo', 'Possession', T.TEMPO, c.tac.p ?? 2, 'p')}</div>
       ${U.reasons()}</section></div>`;
   };
 

@@ -34,7 +34,7 @@
   /** What the scouts know about the other side. */
   function report({ them, mine }) {
     const [lane, v] = T.bestLane(mine.pow, them.pow), star = [...them.on].filter(x => x.pos !== 'GK').sort((a, b) => T.ATT[b.pos] * G.today(b.p, b.pos) - T.ATT[a.pos] * G.today(a.p, a.pos))[0], t = them.tac;
-    return `They play ${G.shapeName(G.slotsOf(t))} with ${T.PLAN[t.s]} and ${T.HIGH[t.l]}${t.m === 2 ? ', and they attack' : t.m === 0 ? ', and they are careful' : ''}. Watch ${esc(last(star.p))}. ${v > 1.03 ? `Their weak side is ${lane === 'middle' ? 'the middle' : `your ${lane}`}.` : 'They have no weak side.'}`;
+    return `They play ${G.shapeName(G.slotsOf(t))} with ${T.PLAN[t.s]} and ${T.HIGH[t.l]}${T.bold(t.m) > 0 ? ', and they attack' : T.bold(t.m) < 0 ? ', and they are careful' : ''}. Watch ${esc(last(star.p))}. ${v > 1.03 ? `Their weak side is ${lane === 'middle' ? 'the middle' : `your ${lane}`}.` : 'They have no weak side.'}`;
   }
   /** The chances at the top of the squad page. */
   function chances() {
