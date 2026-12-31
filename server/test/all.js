@@ -6,6 +6,7 @@ const PARTS = [ // in the order of their groups
   { group: 0, name: 'rules of the game', cwd: TESTS, args: ['logic.js'], needs: [] },
   { group: 0, name: 'rules of the board', cwd: TESTS, args: ['lineup.js'], needs: [] },
   { group: 0, name: 'rules of the club', cwd: TESTS, args: ['club.js'], needs: [] },
+  { group: 0, name: 'leading a team', cwd: TESTS, args: ['leading.js'], needs: [] },
   { group: 0, name: 'the match beside real football', cwd: TESTS, args: ['engine.js'], needs: [] },
   { group: 0, name: 'several seasons in a row', cwd: TESTS, args: ['years.js'], needs: [] },
   { group: 0, name: 'sentences in Vietnamese', cwd: TESTS, args: ['words.js'], needs: [] },
