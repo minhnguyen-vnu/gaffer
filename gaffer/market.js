@@ -241,6 +241,7 @@
     if (!next || next.k === 'end') G.Honours.close(step, next);
     G.Days.played(step, out.some(r => r.own));
     G.Diary.expire(G.Days.now() + 1); // the press conference before a match is over when it is played
+    W.inbox = W.inbox.filter(m => !(m.k === 'event' && EVENTS[m.id]?.when && !EVENTS[m.id].when())); // three defeats in a row are no question any more after a win
     W.step++;
     if (step.k === 'L' && !step.mid) S.develop(G.Days.effort()); // once a week: on the Wednesdays only the long leagues play
     if (fresh) { trade(26); suitors(); }

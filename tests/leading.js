@@ -61,6 +61,14 @@ begin('Everton');
   const Z = G.Match.create(me(), X.a.c); while (Z.min < 30) Z.step(); Z.retune({ m: 2 }); Z.retune({ m: 1 }); Z.h.subs--; for (let k = 0; k < 12; k++) Z.step(); check(!Z.diary, 'nor is a man who had to come on for an injured one'); while (Z.min < 88) Z.step(); Z.retune({ m: 3 }); while (!Z.done) Z.step(); check(Z.diary?.at(-1).list.join() === 'All-out attack', 'a change in the last minutes is in it');
 }
 
+// ---------- a question that has answered itself ----------
+begin('Everton');
+{
+  const W = G.W, c = me(), ask = () => { W.inbox = [{ k: 'event', id: 'slump', p: -1, t: 'x' }]; }; while (W.cal[W.step].k !== 'L') M.playStep(null); let kept = 0, gone = 0;
+  for (let k = 0; k < 30; k++) { ask(); M.playStep(null); const still = c.form.slice(-3).join('') === 'LLL', there = W.inbox.some(m => m.id === 'slump'); if (still !== there) break; if (there) kept++; else gone++; }
+  check(gone > 5 && gone + kept === 30, `three defeats in a row are asked about only while they are true (${gone} times gone, ${kept} kept)`);
+}
+
 // ---------- one man follows a star ----------
 begin('Everton');
 {

@@ -107,7 +107,7 @@
     sum: ['Overview', () => {
       const W = G.W, c = G.club(W.me), l = G.squad(W.me), w = G.wages(W.me) + G.Staff.wages(), at = W.lg[c.lg].tab[c.id].p;
       return `<div class="two even"><div><section class="panel"><h3>Money</h3><dl><div><dt>Transfer budget</dt><dd>${money(c.budget)}</dd></div><div><dt>Squad value</dt><dd>${money(G.sum(l, p => p.v))}</dd></div><div><dt>Players</dt><dd>${l.length} of ${M.MAX_SQUAD} at most</dd></div></dl><p>Wages: <b>${money(w)}</b> of ${money(c.wageCap)} a week</p>${meter(w / c.wageCap * 100, w > c.wageCap ? 'lo' : w > c.wageCap * .94 ? 'md' : '')}</section>
-        <section class="panel"><h3>${U.trust()}</h3>${U.gauge()}<p class="fine">They want: <b>${W.target.text.toLowerCase()}</b>.${at ? ` You are ${S.ordinal(S.position(c.id))} now.` : ''} ${W.relaxed ? 'Relaxed career: only dropping out of the leagues of this game costs you the job.' : 'Wins fill this bar, defeats empty it.'}</p></section>${U.requests()}</div>
+        <section class="panel"><h3>${U.trust()}</h3>${U.gauge()}<p class="fine">They want: <b>${W.target.text.toLowerCase()}</b>.${at ? ` You are ${S.ordinal(S.position(c.id))} now.` : ''} ${W.relaxed ? 'Relaxed career: only dropping out of the leagues of this game costs you the job.' : 'Wins and a good place in the table fill this bar, defeats empty it.'}</p></section>${U.requests()}</div>
         <div>${U.aims()}${U.savePanel()}</div></div>${CREDITS()}`;
     }],
     money: ['Money', () => U.purse()],
