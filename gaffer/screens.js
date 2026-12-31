@@ -45,7 +45,7 @@
   const WHO = [['get', 'Players I could get'], ['', 'Everybody'], ['free', 'Free agents'], ['loan', 'To borrow']];
   const AGES = [['', 'Any age'], [19, '19 or younger'], [21, '21 or younger'], [23, '23 or younger'], [26, '26 or younger'], [29, '29 or younger']];
   const SORTS = [['o', 'Best rating'], ['pot', 'Highest potential'], ['value', 'Best value for money'], ['dear', 'Most expensive'], ['cheap', 'Cheapest'], ['young', 'Youngest']];
-  const VIEWS = [['tips', 'Suggested'], ['all', 'Search'], ['star', 'Shortlist'], ['mine', 'For sale'], ['big', 'Dearest deals']];
+  const VIEWS = [['tips', 'Tips'], ['all', 'Search'], ['star', 'Shortlist'], ['mine', 'For sale'], ['big', 'Top deals']];
   const view = () => VIEWS.some(([k]) => k === st().mk) ? st().mk : 'tips';
   const SORT = { o: p => p.o * 1000 + p.v / 1e4, pot: p => Math.max(p.pot, p.o) * 1000 + p.o, cheap: p => -M.price(p), dear: p => M.price(p), young: p => -p.age * 1000 + p.o, value: p => p.o * 3 - Math.log10(M.price(p) + 100) * 24 };
   const sorted = l => l.map(p => [SORT[f('sort')](p), p]).sort((a, b) => b[0] - a[0]).map(x => x[1]);

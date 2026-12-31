@@ -71,6 +71,7 @@
   function keep(p) {
     const no = hinders(p), W = G.W, me = G.club(W.me), from = G.club(p.lp), sum = p.opt;
     if (no) return { text: no };
+    G.Globe.deal(p, from, me, sum);
     G.Ledger.pay('buy', -sum); G.Ledger.moved('i', p, p.lp, sum); if (from) from.budget += Math.round(sum * .8);
     p.w = keepWage(p); p.lp = -1; p.ct = W.season + YEARS; p.paid = sum; p.mor = clamp(p.mor + 8, 10, 100); p.listed = 0; delete p.opt;
     G.Honours.bought(p, sum); W.deals = (W.deals || 0) + 1;

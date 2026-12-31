@@ -227,6 +227,7 @@ if (call) {
   check(share('GK') < .16, `and seldom a goalkeeper: ${(share('GK') * 100).toFixed(0)}%`);
   const kept = G.Globe.deals(), top = Math.max(...all.map(d => d[3])); check(kept.length === 12 && Math.abs(kept[0][5] - top) < 1 && kept.every((d, i) => !i || d[5] <= kept[i - 1][5]), 'the twelve dearest of them are kept, the dearest first');
   delete W.warn; const rep = S.closeSeason(); check(rep.world.length === 3 && rep.world.every(x => typeof x[0] === 'string' && G.club(x[4])), `the best player in the world: ${rep.world[0].slice(0, 3).join(', ')}`);
+  { const p = W.players.find(q => q.n === rep.world[0][0] && q.c === rep.world[0][4]), was = [p.st, p.leg]; p.leg = [[0, p.st[0] - 3, p.st[1], p.st[2], p.st[3] - 21], ...(p.leg || [])]; p.st = [3, 0, 0, 21]; check(G.Globe.best(rep.champs)[0][0] === p.n, 'also when he changed clubs in January'); [p.st, p.leg] = was; if (!was[1]) delete p.leg; }
   for (const bad of [5, [1], [[1, 2]], [[2026, 1, 'X', 1e9, 0, 5]], null]) { const w = { fees: bad, clubs: W.clubs }; G.Globe.clean(w); check(!w.fees.length, `nonsense is thrown away: ${JSON.stringify(bad)}`); }
   begin('Everton'); const star = G.W.players.find(p => p.c >= 0 && p.c !== G.W.me && p.o > 78); G.W.shortlist = G.W.players.filter(p => p.c >= 0 && p.c !== G.W.me && p.o > 74).map(p => p.i); G.W.news = []; M.trade(30);
   check(star && G.W.news.some(n => n.me && n.t.includes('was on your list')), 'he is told when somebody from his list goes elsewhere');

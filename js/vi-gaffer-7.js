@@ -744,7 +744,7 @@ Lang.add('vi', {
   "{} has ended his career, as he said he would.": "{} đã giải nghệ như đã báo trước.",
   "{} stops in the summer. He has made up his mind.": "{} sẽ giải nghệ vào hè. Anh ấy đã quyết.",
   "stops in the summer": "sẽ giải nghệ vào hè",
-  "Dearest deals": "Vụ đắt nhất",
+  "Top deals": "Vụ lớn",
   "Last season": "Mùa trước",
   "No big transfer yet. Come back when the window is open.": "Chưa có vụ nào lớn. Hãy quay lại khi thị trường mở cửa.",
   "Best player in the world": "Cầu thủ hay nhất thế giới",

@@ -13,11 +13,13 @@
     const now = G.W.season, all = [...deals(), [now, p.i, p.n, from.id, to.id, Math.round(fee)]].filter(d => d[0] > now - SEASONS);
     G.W.fees = [...new Set(all.map(d => d[0]))].sort((a, b) => b - a).flatMap(s => all.filter(d => d[0] === s).sort((a, b) => b[5] - a[5]).slice(0, MOST));
   }
+  /** Matches, goals, assists and marks of this season, those for an earlier club too. */
+  const season = p => (Array.isArray(p.leg) ? p.leg : []).reduce((sum, [, ...l]) => sum.map((v, i) => v + (l[i] || 0)), p.st);
   /** The three best men of the season that ends, the best first: [[name, club, goals, assists, id of the club]]. `champs`: the champions, as [competition, club]. */
   function best(champs) {
     const crown = G.Season.EU.ucl, won = new Set(champs.filter(([t]) => t !== crown && t !== G.Season.EU.uel).map(c => c[1])), king = champs.find(([t]) => t === crown)?.[1];
-    const score = p => { const c = G.club(p.c), n = p.st[0]; return p.st[3] / n + p.st[1] / n * GOAL + p.st[2] / n * HELP + (won.has(c.n) ? TITLE : 0) + (king === c.n ? CROWN : 0) + (G.FIRST_LEAGUES.includes(c.lg) ? STAGE : 0) + (p.o - 85) * .03; };
-    return G.W.players.filter(p => p.c >= 0 && p.st[0] >= ENOUGH && p.o >= GOOD).map(p => [score(p), p]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, p]) => [p.n, G.club(p.c).n, p.st[1], p.st[2], p.c]);
+    const score = (p, [n, goals, assists, marks]) => { const c = G.club(p.c); return marks / n + goals / n * GOAL + assists / n * HELP + (won.has(c.n) ? TITLE : 0) + (king === c.n ? CROWN : 0) + (G.FIRST_LEAGUES.includes(c.lg) ? STAGE : 0) + (p.o - 85) * .03; };
+    return G.W.players.filter(p => p.c >= 0 && p.o >= GOOD).map(p => [p, season(p)]).filter(([, s]) => s[0] >= ENOUGH).map(([p, s]) => [score(p, s), p, s]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, p, s]) => [p.n, G.club(p.c).n, s[1], s[2], p.c]);
   }
   /** What a file brings along. */
   function clean(w) { if (w.fees !== undefined) w.fees = Array.isArray(w.fees) ? w.fees.filter(d => whole(d) && w.clubs[d[3]] && w.clubs[d[4]]).slice(0, MOST * SEASONS) : []; }

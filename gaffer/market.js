@@ -79,7 +79,7 @@
       const list = W.players.filter(p => p.pos === pos && p.c >= 0 && p.c !== W.me && p.c !== c.id && p.lp < 0 && !p.paid && p.o > level && p.o < c.rep + 6 && p.age < 33 && G.Stature.comes(p, c) && G.squad(p.c).length > 20);
       const open = list.sort((a, b) => b.o - a.o).slice(0, 14).filter(q => G.Stance.of(q, c).level < G.Stance.CLOSED), p = open.length && pick(open), fee = p && price(p, c);
       if (!p || fee > G.Stature.most(c)) continue;
-      const from = G.club(p.c), lg = G.club(W.me).lg, eyed = W.shortlist.includes(p.i) || W.talks[p.i];
+      const from = G.club(p.c), lg = G.club(W.me).lg, bid = W.talks[p.i], eyed = W.shortlist.includes(p.i) || bid?.deal || bid?.pat < 4; // on his list, or he has made an offer
       c.budget -= fee; from.budget += Math.round(fee * .8);
       delete W.talks[p.i]; // a price agreed with his old club no longer counts
       p.paid = fee; p.ct = W.season + 4; p.w = G.wageFor(p, c); p.listed = 0;

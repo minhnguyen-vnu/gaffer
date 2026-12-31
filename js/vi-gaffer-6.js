@@ -91,7 +91,7 @@ Lang.add('vi', {
   "A squad remembers its players, shape and tactics.": "Mỗi đội nhớ người, sơ đồ và chiến thuật của mình.",
 
   // transfers
-  "Suggested": "Gợi ý",
+  "Tips": "Gợi ý",
   "Search": "Tìm kiếm",
   "Filters": "Bộ lọc",
   "Filters ({#})": "Bộ lọc ({})",
