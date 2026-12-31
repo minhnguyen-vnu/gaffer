@@ -45,3 +45,7 @@
   .live .two:has(.pitch){grid-template-columns:34% minmax(0,1fr)}.two:has(.pitch) canvas{height:auto;aspect-ratio:3/2}.two:has(.pitch) .ctls{flex-wrap:wrap}.two:has(.pitch) .ctls>*{flex:1 0 40%} /* while men are changed the board needs the room: the match stands still */
   .live .pitch{height:300px}.men li>button{grid-template-columns:28px minmax(0,1fr) 52px 34px}.men .en{grid-template-columns:1fr}.men .en .meter{display:none}
 }
+/* changes that can still be taken back */
+.swaps ul { list-style: none; margin: 8px 0 16px; padding: 0; }
+.swaps li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-top: 1px solid var(--line, #d9dde3); }
+.swaps li > small { max-width: 60%; text-align: right; }

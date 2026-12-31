@@ -127,7 +127,7 @@
   }
   /** What the board asks for. `late`: the manager comes in the middle of a season, and what has happened so far is not his fault. */
   function target(id, late) {
-    const W = G.W, c = G.club(id), teams = W.lg[c.lg].teams, due = [...teams].sort((a, b) => G.club(b).rep - G.club(a).rep).indexOf(id) + 1, n = teams.length, L = W.lg[c.lg];
+    const W = G.W, c = G.club(id), teams = W.lg[c.lg].teams, due = [...teams].sort((a, b) => G.Stature.pull(G.club(b)) - G.Stature.pull(G.club(a))).indexOf(id) + 1, n = teams.length, L = W.lg[c.lg];
     const gone = late ? Math.min(1, L.tab[id].p / L.rounds.length) : 0, rank = Math.max(due, Math.round(due + (position(id) - due) * Math.min(1, gone * 1.4)));
     const safe = n - LEAGUES[c.lg].down, up = c.own === undefined ? LEAGUES[c.lg].up || 0 : 0;
     if (up && rank <= up) return { pos: rank, slack: up, text: 'Win promotion' };

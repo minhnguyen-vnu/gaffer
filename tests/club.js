@@ -74,7 +74,7 @@ while (!call && G.W.cal[G.W.step].k !== 'end') { M.playStep(null); Object.assign
 check(!!call, 'a manager who wins gets a call');
 if (call) {
   const c = G.club(call.o), old = G.W.me, at = S.position(c.id);
-  check(c.id !== old && c.rep > me().rep && c.rep <= G.Fame.level() && at > 4, `${c.n} (${Math.round(c.rep)}), who stand ${at}., call the manager of ${me().n} (${Math.round(me().rep)})`);
+  check(c.id !== old && G.Stature.pull(c) > G.Stature.pull(me()) && G.Stature.pull(c) <= G.Fame.level() && at > 4, `${c.n} (${G.Stature.pull(c).toFixed(1)}), who stand ${at}., call the manager of ${me().n} (${G.Stature.pull(me()).toFixed(1)})`);
   check(G.Fame.suitor() === null, 'for some months nobody else does');
   check(/let their manager go/.test(M.eventOf(call).body) && G.Save.read(G.Save.pack(G.W)).inbox.some(m => m.id === 'call' && m.o === c.id), 'the call is kept with the career');
   const usual = S.target(c.id), eased = S.target(c.id, true);
@@ -210,5 +210,43 @@ if (call) {
   G.move(a, G.W.me + 1); check(a.no === undefined, 'who leaves gives the shirt back'); C.number(); G.W.capt = a.i; check(C.chosen() === null, 'and is not the captain any more');
   while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
   const rep = S.closeSeason(), best = G.W.players.find(p => p.n === rep.mvp?.[0]); check(best && rep.mvp[3] >= 0 && rep.young, `player of the season: ${rep.mvp}, young player: ${rep.young}`);
+}
+// ---------- how big a club is ----------
+{
+  const T = G.Stature, by = n => G.W.clubs.find(c => c.n === n), best = c => G.squad(c.id).sort((a, b) => b.o - a.o);
+  begin('Brighton'); const all = new Set(G.W.clubs.map(c => c.n)), missing = Object.values(T.NAMES).flat().filter(n => !all.has(n)); check(!missing.length, `every club with a name exists ${missing}`);
+  const lost = G.Stance.DERBIES.flat().filter(n => !all.has(n)); check(!lost.length, `and so does every rival ${lost}`);
+  const says = c => best(c).slice(0, 3).flatMap(p => G.Stance.of(p).why.map(x => x[1])).join(' ');
+  check(['Crystal Palace', 'Nottingham Forest', 'Aston Villa', 'Brentford', 'Fenerbahçe'].every(n => !/big club\./.test(says(by(n)))), 'a good team alone does not make a big club');
+  check(['Chelsea', 'Juventus', 'AC Milan', 'Borussia Dortmund', 'Liverpool'].every(n => /big club\./.test(says(by(n)))), 'and the big ones are called so');
+  check(!/need money/.test(says(by('Hà Nội'))), 'a club in Vietnam is not poor because it is in Vietnam');
+  check(!G.Stance.rivals(by('Paris Saint-Germain'), by('Lyon')) && G.Stance.rivals(by('Hamburg'), by('Werder Bremen')) && G.Stance.rivals(by('Arsenal'), by('Liverpool')), 'rivals are near each other, or have always been');
+  const bids = (name, rounds) => { begin(name); const l = []; for (let i = 0; i < rounds; i++) { G.W.inbox = []; M.suitors(1); l.push(...G.W.inbox.map(m => [G.player(m.p), G.club(m.c), m.fee])); } return l; };
+  const c = bids('Chelsea', 600), stars = c.filter(([p]) => p.o >= 84 && p.age < 30); check(stars.length > 20 && stars.every(([, b]) => T.big(b)), `only big clubs want the stars of Chelsea (${stars.length} bids)`);
+  check(c.every(([, b, fee]) => fee <= T.most(b)) && c.every(([, b, fee]) => fee <= b.budget * .75), 'and nobody spends all he has on one man');
+  const v = bids('Hải Phòng', 900); check(v.length > 20 && v.every(([p, b]) => b.ctry === 'VIE' || b.uefa === 0 || p.age < 29), `who is old does not go from Vietnam to Europe (${v.length} bids)`);
+  begin('Brighton'); const small = by('Brentford'), was = T.of(small); G.W.history = Array.from({ length: 4 }, () => ({ champs: [['Premier League', 'Brentford']] })); check(T.of(small) === was + 2, 'four titles make a club bigger'); G.W.history = [];
+  const p = best(by('Crystal Palace'))[0]; G.W.inbox = [{ k: 'offer', p: best(by('Brighton'))[0].i, c: by('Fulham').id, fee: 90000, t: '' }]; check(!M.haggle(G.W.inbox[0], 200000).ok && p, 'an old bid can still be answered');
+}
+// ---------- the bench when nobody is looking ----------
+{
+  begin('Brighton'); const me = G.club(G.W.me), rival = G.club(G.W.lg.ENG.teams.find(i => i !== G.W.me)), mine = X => X.h.c === me ? X.h : X.a;
+  const until = (X, m) => { while (!X.done && X.min < m) X.step(); return X; }, subs = (X, from = 0) => X.ev.slice(from).filter(e => e.t === 'sub' && e.i === 0 && !/injury/.test(e.text));
+  const fresh = (fit, tired = []) => { for (const p of G.squad(me.id)) { p.fit = tired.includes(p.i) ? 48 : fit; p.inj = 0; p.ban = 0; } };
+  fresh(100); let calm = 0, all = 0, most = 0, keepers = 0; for (let k = 0; k < 40; k++) { const X = until(G.Match.create(me, rival), 60); calm += subs(X).length; X.assist(); while (!X.done) X.step(); all += subs(X).length; most = Math.max(most, X.ev.filter(e => e.t === 'sub' && e.i === 0).length); keepers += mine(X).off.filter(x => x.pos === 'GK' && !x.hurt).length; }
+  check(calm === 0 && all > 60, `while the manager looks nobody is changed, afterwards the assistant does it (${all / 40} a match)`); check(most <= 5 && !keepers, `never more than five (${most}), and the goalkeeper stays`);
+  const legs = me.xi.filter(i => G.player(i).pos !== 'GK').slice(2, 4); let off = 0, at85 = 0; for (let k = 0; k < 20; k++) { fresh(95, legs); const X = until(G.Match.create(me, rival), 85), n = X.ev.length; X.assist(); while (!X.done) X.step(); const gone = new Set(mine(X).off.map(x => x.p.i)); off += legs.every(i => gone.has(i)); at85 += subs(X, n).some(e => /exhausted/.test(e.text)); }
+  check(off >= 17 && at85 >= 17, `whoever has nothing left comes off, also when the manager skips the last five minutes (${off} and ${at85} of 20)`);
+}
+// ---------- a change can be taken back until the match goes on ----------
+{
+  begin('Brighton'); const me = G.club(G.W.me), X = G.Match.create(me, G.club(G.W.lg.ENG.teams.find(i => i !== G.W.me))), look = () => JSON.stringify([X.h.on.map(x => [x.p.i, x.pos, x.mins, x.r]), X.h.bench.map(p => p.i).sort(), X.h.off.length, X.h.subs, X.ev.length]);
+  while (X.min < 60) X.step();
+  const [one, two] = X.h.on.filter(x => x.pos !== 'GK').map(x => x.p.i), [a, b, c] = X.h.bench.filter(p => p.pos !== 'GK').map(p => p.i), left = X.h.subs, before = look();
+  check(X.sub(one, a) && X.sub(two, b) && X.h.subs === left - 2 && X.open().length >= 2, 'two changes, none of them final yet');
+  check(X.sub(a, c) && X.h.subs === left - 2 && X.h.on.some(x => x.p.i === c && x.from === one) && X.h.bench.some(p => p.i === a), 'somebody else instead of a man who has just come on costs nothing');
+  check(X.back(c) && X.back(b) && look() === before, 'taken back, everything is as it was');
+  X.sub(one, a); const again = G.Match.create(me, X.a.c, X.opts, JSON.parse(JSON.stringify(X.freeze()))); check(again.open().length === X.open().length && again.back(a), 'also after the page was closed in between');
+  const rest = X.h.subs; X.step(); check(!X.back(a) && !X.open().some(q => q.inn.i === a) && X.h.subs <= rest, 'when the match has gone on it is final');
 }
 process.exit(failed ? 1 : 0);

@@ -34,7 +34,7 @@ window.Lang = (() => {
 
   // ---------- one text ----------
   const tidy = s => s.replace(/€([\d.,]+)m\b/g, '€$1tr').replace(/€([\d.,]+)bn\b/g, '€$1 tỷ').replace(/\b(\d+)(?:st|nd|rd|th)\b/g, 'hạng $1').replace(/Premier League/g, 'Ngoại hạng Anh').replace(/FA Cup/g, 'Cúp FA');
-  const JOIN = [[/(?<=[.!?]["”]?) +(?!Bundesliga)(?=\S)/, ' '], [/ · /, ' · '], [/, /, ', '], [/ and /, ' và ']];
+  const JOIN = [[/(?<=[.!?]["”]?)(?<!\b[JS]r\.) +(?!Bundesliga)(?=\S)/, ' '], [/ · /, ' · '], [/, /, ', '], [/ and /, ' và ']];
   function fill(g, m, depth) {
     let i = 0;
     const out = g.to.replace(/\{(\d?)\}/g, (_, n) => { const v = m[n ? +n : ++i] || ''; return v.trim() && v.replace(v.trim(), () => look(v.trim(), depth + 1)); });
@@ -46,7 +46,7 @@ window.Lang = (() => {
     for (const w of seen) for (const g of book.by.get(w) || []) if (g.keys.every(k => seen.has(k) || low.includes(k))) list.push(g);
     return list.sort((a, b) => b.size - a.size).map(g => [g, g.re.exec(s)]).filter(x => x[1]);
   }
-  const neat = ([, m]) => m.slice(1).every((v, i, l) => !/[.!?] (?!Bundesliga)/.test(v) && (i === l.length - 1 || !/[.!?]$/.test(v))); // nothing filled in runs over the end of a sentence
+  const neat = ([, m]) => m.slice(1).every((v, i, l) => !/(?<!\b[JS]r)[.!?] (?!Bundesliga)/.test(v) && (i === l.length - 1 || !/[.!?]$/.test(v))); // nothing filled in runs over the end of a sentence
   /** Several sentences: the longest runs the book knows, the others one by one. `all`: it knew every one. */
   function sentences(s, depth) {
     const run = s.split(JOIN[0][0]), out = [];
@@ -55,7 +55,7 @@ window.Lang = (() => {
     for (let i = 0; i < run.length;) {
       let j = run.length, hit;
       for (; j > i + 1; j--) { const part = run.slice(i, j).join(' '), g = gapped(part).find(neat); hit = book.whole.get(part) ?? (g && fill(...g, depth)); if (hit !== undefined) break; }
-      if (hit === undefined) { hit = look(run[i], depth + 1); if (hit === run[i] && /[A-Za-z]{3}/.test(hit)) all = false; }
+      if (hit === undefined) { hit = look(run[i], depth + 1); if (hit === run[i] && /[A-Za-z]{3}/.test(hit) && !/[^\x00-\x7f]/.test(hit)) all = false; /* a date is in the other language already */ }
       out.push(out.length ? first(hit, true) : hit); i = j > i + 1 ? j : i + 1;
     }
     return { text: out.join(' '), all };
@@ -63,9 +63,9 @@ window.Lang = (() => {
   /** The translation of a text without spaces around it; the text itself if the book does not know it. */
   function look(s, depth = 0) {
     if (!s || depth > 5 || !/[A-Za-z]/.test(s)) return s;
-    const hit = book.whole.get(s) ?? book.small.get(s.toLowerCase());
+    const hit = book.whole.get(s) ?? book.small.get(s.toLowerCase()) ?? book.whole.get(`${s}.`)?.replace(/\.$/, ''); // the last one: a sentence whose full stop was taken off to join it to others
     if (hit !== undefined) return /^[a-z]/.test(s) && !/^\p{Lu}[\p{Lu}\d]/u.test(hit) && !book.whole.has(s) ? first(hit, false) : hit;
-    const edge = /^([,·:;(] *)?(.*?)([.:)])?$/s.exec(s); // the same words with a comma before or a full stop behind
+    const edge = /^([,·:;(] *)?(.*?)([.,:)])?$/s.exec(s); // the same words with a comma before or a full stop behind
     if ((edge[1] || edge[3]) && edge[2]) { const mid = book.whole.get(edge[2]) ?? book.small.get(edge[2].toLowerCase()); if (mid !== undefined) return (edge[1] || '') + (edge[1] && /^[a-z]/.test(edge[2]) ? first(mid, false) : mid) + (edge[3] || ''); }
     const best = gapped(s).find(neat), bare = (edge[1] || edge[3]) && gapped(edge[2]).find(neat);
     if (bare && bare[0].size > (best?.[0].size || 0)) { const out = (edge[1] || '') + fill(...bare, depth) + (edge[3] || ''); return /^["“(]*\p{Lu}/u.test(s) ? first(out, true) : out; }

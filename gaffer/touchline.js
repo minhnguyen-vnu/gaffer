@@ -45,7 +45,7 @@
     const L = live(), s = mine(L), order = [...s.on].sort((a, b) => a.y - b.y);
     $('lv-w').innerHTML = `<p class="small">Tap a player to take him off. ${s.subs} ${s.subs === 1 ? 'substitution' : 'substitutions'} left. You can also tap him on the pitch.</p><ul class="men">${order.map(x => {
       const e = energy(x), bench = open === x.p.i ? [...s.bench].sort((a, b) => G.today(b, x.pos) - G.today(a, x.pos)).slice(0, 6) : null, did = deeds(x);
-      return `<li><button data-do="lvman:${x.p.i}" data-did="${did}" aria-expanded="${!!bench}">${pos(x.pos)}<span class="nm"><b>${esc(T.last(x.p))}</b>${did ? `<small>${did}</small>` : ''}</span><span class="en">${gauge(e)}</span><strong>${x.r.toFixed(1)}</strong></button>${bench ? `<div class="btns">${s.subs ? bench.map(p => `<button class="btn" data-do="lvswap:${x.p.i}:${p.i}">${esc(T.last(p))}, ${p.pos} ${Math.round(G.today(p, x.pos))}</button>`).join('') || 'Nobody is left on the bench.' : 'You have no substitutions left.'}</div>` : ''}</li>`;
+      return `<li><button data-do="lvman:${x.p.i}" data-did="${did}" aria-expanded="${!!bench}">${pos(x.pos)}<span class="nm"><b>${esc(T.last(x.p))}</b>${did ? `<small>${did}</small>` : ''}</span><span class="en">${gauge(e)}</span><strong>${x.r.toFixed(1)}</strong></button>${bench ? `<div class="btns">${s.subs || L.X.open().some(q => q.inn === x.p) ? bench.map(p => `<button class="btn" data-do="lvswap:${x.p.i}:${p.i}">${esc(T.last(p))}, ${p.pos} ${Math.round(G.today(p, x.pos))}</button>`).join('') || 'Nobody is left on the bench.' : 'You have no substitutions left.'}</div>` : ''}</li>`;
     }).join('')}</ul>`;
   }
   /** After every minute: new numbers in the same rows, so that a tap never lands on a row being rebuilt. */
@@ -72,10 +72,9 @@
   Object.assign(actions, {
     lvtab(k) { tab = k; open = null; show(); },
     lvman(id) { open = open === +id ? null : +id; men(); },
-    lvswap(v) { const L = live(), [a, b] = v.split(':').map(Number), n = L.X.ev.length; if (L.X.done || !L.X.sub(a, b)) return; open = null; G.Live.told(L.X.ev.slice(n)); G.Live.refresh(); men(); effect(); advise(); },
     lvtempo(v, el) { const n = T.TEMPO[+v][1]; $('lv-tn').textContent = n; el.setAttribute('aria-valuetext', n); tune('p', +v); },
     lvbrave(v) { tune('m', +v); document.querySelectorAll('[data-do^="lvbrave"]').forEach((b, i) => b.setAttribute('aria-pressed', i === +v)); },
     lvshout(k) { const L = live(); if (!L || L.X.done || !L.X.min) return; effect(L.X.shout(k)); },
   });
-  Object.assign(G, { Touch: { start, tick, controls, show, pick } });
+  Object.assign(G, { Touch: { start, tick, controls, show, pick, shut() { open = null; } } });
 }

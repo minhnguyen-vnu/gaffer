@@ -1,0 +1,21 @@
+// A substitution during a match, in WebKit: one tap makes it, and until the match goes on it can be taken back. Two phones and a computer. Run: cd tests && node swaps.js
+let failed = 0;
+const { webkit } = require('playwright'), path = require('path');
+(async () => { const b = await webkit.launch(); await Promise.all([[320, 568], [390, 844], [1280, 800]].map(async ([w, h]) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000 }), p = await c.newPage(), say = (ok, t) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${w}: ${t}\n`); }; p.setDefaultTimeout(8000); p.on('pageerror', e => say(false, e.message));
+  await p.goto(`file://${path.join(__dirname, '../index.html')}`); await p.waitForSelector('[data-do^="preview:"]');
+  await p.evaluate(() => { window.Lang.set('vi'); const G = window.Gaffer, U = G.UI; G.newWorld(G.parse().clubs.find(c => c.n === 'Inter').id, '', false); G.Season.startSeason(); U.goOn(); U.pace = 0; U.toMatch(); G.save(); });
+  await p.waitForTimeout(200); await p.evaluate(() => window.Gaffer.UI.actions.close?.()); await p.click('.top [data-do=go]'); await p.waitForSelector('.live');
+  await p.evaluate(() => { const { L } = window.Gaffer.Live, A = window.Gaffer.UI.actions; A.lvplay(); L.P.cut(); L.P.left = null; while (L.X.min < 62) L.X.step().forEach(e => { e.shown = true; }); L.half = false; const s = L.mine ? L.X.a : L.X.h; s.on.forEach(x => { x.r = 5.5; }); window.Gaffer.Touch.tick(); });
+  const st = () => p.evaluate(() => { const { L } = window.Gaffer.Live, s = L.mine ? L.X.a : L.X.h; return { subs: s.subs, on: s.on.map(x => x.p.i).join(), bench: s.bench.length, run: L.run, feed: document.querySelectorAll('#lv-f .sub').length, open: L.X.open().length, min: L.X.min }; });
+  const a = await st(); say(/dưới sức/.test(await p.innerText('.ltip')) && !/having|bad day/.test(await p.innerText('.ltip')), 'the tip of the assistant is all in Vietnamese'); await p.click('[data-do^="lvtip:"]'); const c1 = await st(); say(c1.subs === a.subs - 1 && !c1.run && c1.open === 1, 'one tap brings him on and stops the match');
+  await p.waitForTimeout(700); say((await st()).min === c1.min, 'nothing is played meanwhile');
+  const r = await p.locator('[data-do^="lvback:"]').boundingBox(); say(r.height >= 44 && r.width >= 44, `the button is ${Math.round(r.width)}x${Math.round(r.height)}`);
+  await p.click('[data-do^="lvback:"]'); const c2 = await st(); say(c2.subs === a.subs && c2.on === a.on && c2.bench === a.bench && c2.feed === a.feed, 'taken back: everything as before');
+  await p.click('[data-do=lvchange]'); await p.waitForSelector('#gf-pitch'); await p.click('[data-do=lvsub]'); const c3 = await st(); await p.waitForSelector('.swaps');
+  const other = await p.evaluate(() => { const { L } = window.Gaffer.Live, q = L.X.open()[0], s = L.mine ? L.X.a : L.X.h, m = s.bench.find(x => (x.pos === 'GK') === (q.inn.pos === 'GK')); return window.Gaffer.LiveBoard.desk.swap(q.inn.i, m.i) && L.X.open()[0].inn.i === m.i; }); say(other && (await st()).subs === c3.subs, 'another man instead costs nothing');
+  await p.evaluate(() => { window.Gaffer.LiveBoard.desk.redraw(); }); await p.click('[data-do=lvplay]'); await p.waitForFunction(m => window.Gaffer.Live.L.X.min > m, c3.min, { timeout: 20000 }); const c4 = await st(); say(c4.open === 0 && c4.subs === c3.subs, 'after the match has gone on it is final');
+  const shut = await p.evaluate(() => { const { L } = window.Gaffer.Live, s = L.mine ? L.X.a : L.X.h; return L.X.back(s.on.find(x => x.sub).p.i); }); say(!shut, 'and cannot be taken back');
+  // the same after the page was closed in between
+  await p.evaluate(() => { const G = window.Gaffer, { L } = G.Live, s = L.mine ? L.X.a : L.X.h; L.run = false; L.P.cut(); L.P.left = null; const x = s.on.find(q => q.pos === 'CM' || q.pos === 'ST'), m = s.bench.find(q => q.pos !== 'GK'); G.Swaps.bring(x.p.i, m.i); G.Halted.note(); G.save(); });
+  const c5 = await st(); await p.reload(); await p.waitForSelector('.live'); const c6 = await st(); say(c6.open === 1 && c6.subs === c5.subs, 'a refresh keeps it open');
+  })); await b.close(); process.exit(failed ? 1 : 0); })().catch(e => { process.stdout.write(`FAIL ${e.message.slice(0, 500)}\n`); process.exit(1); });

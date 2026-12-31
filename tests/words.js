@@ -1,0 +1,15 @@
+// Sentences that the game puts together, in Vietnamese, without a browser: none may stay half English. Run: node tests/words.js
+const fs = require('fs'), path = require('path'), vm = require('vm'), DIR = path.join(__dirname, '..', 'js'), books = {};
+const page = vm.createContext({ window: {}, localStorage: { getItem: () => 'vi' }, document: { addEventListener() {}, documentElement: {} }, MutationObserver: class { observe() {} disconnect() {} } });
+vm.runInContext(fs.readFileSync(path.join(DIR, 'lang.js'), 'utf8'), page); page.Lang = page.window.Lang;
+for (const f of fs.readdirSync(DIR).filter(f => f.startsWith('vi-')).sort()) { const text = fs.readFileSync(path.join(DIR, f), 'utf8'); vm.runInContext(text, page); new Function('Lang', text)({ add: (code, pairs) => Object.assign(books, pairs) }); }
+let failed = 0;
+const check = (ok, text) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${text}\n`); };
+const words = s => s.toLowerCase().match(/[\p{L}']+/gu) || [], other = new Set(Object.values(books).flatMap(words)), english = new Set([...Object.keys(books).flatMap(words).filter(w => w.length > 1 && !other.has(w)), 'is', 'having', 'the', 'and', 'or', 'for', 'with', 'has', 'only', 'left', 'in']);
+const PLACES = ['Goalkeeper', 'Right-back', 'Centre-back', 'Left-back', 'Defensive midfielder', 'Central midfielder', 'Attacking midfielder', 'Right winger', 'Left winger', 'Striker'], ROUNDS = ['round of 32', 'round of 16', 'quarter-final', 'semi-final', 'final'];
+const WHY = ['exhausted', 'rested', 'one more card would be red', 'a bad day', 'heavy legs', 'fresh legs up front', 'fresh legs', 'injury'];
+const LINES = ['Bastoni is having a bad day (5.5).', 'Bastoni has only 43% left.', 'Bastoni is tired (61%).', 'Bastoni is out of form (6.1).', 'Bastoni is unhappy.', 'Bastoni is fresh.', 'Bastoni is in form (7.4).', 'Bastoni is fresh and in form (7.4).', 'Bastoni is a little weaker there today.',
+  ...PLACES.map(p => `${p} (46)`), ...ROUNDS.map(r => `FA Cup, ${r}: Bari 3-1 Bologna.`), ...WHY.map(w => `Dumfries on for Bastoni (${w}).`), ...['Main team', 'Rotation', 'All-out attack', 'Protect a lead', 'Young side'].map(n => `${n} 2`),
+  'Lille or Bari', 'Makarić and €50k', '1 goal, sent off', '2 goals, 1 assist, booked', 'The board is pleased.', 'Thứ Hai, 28 tháng 9. Three defeats in a row', 'Thứ Hai, 21 tháng 12. In the newspaper', 'Thứ Hai, 1 tháng 2. Deadline day: the transfer window closes tonight', 'for Bastoni', 'Thứ Bảy, 24 tháng 10. match at home against Levante. The new academy is ready.', 'Chủ Nhật, 20 tháng 9. Bastoni is fit again.', 'Down the left. Big save by Koeman Jr. from Henrique!', 'Thứ Hai, 7 tháng 9. Rodrygo comes back injured.', 'Thứ Sáu, 9 tháng 10. Copa del Rey draw: you meet Getafe in the round of 16.'];
+for (const s of LINES) { const out = page.Lang.t(s), left = words(out).filter(w => english.has(w)); check(!left.length && out !== s, `${s} => ${out}${left.length ? `  [${left.join(' ')}]` : ''}`); }
+process.exit(failed ? 1 : 0);

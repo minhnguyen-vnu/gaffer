@@ -113,6 +113,7 @@
     const html = L.wait ? L.X.min ? '<button class="go wide" data-do="lvplay">Play on</button>' : G.Guide.coach() : L.X.done && !L.P.busy ? '' : `<div class="ctls">${L.half ? '' : cell('lvpause', L.run ? 'pause' : 'play', L.run ? 'Pause' : 'Play on')}${pace}${spot ? '' : cell('lvchange', 'subs', 'Subs')}${cell('lvend', 'end', L.sure ? 'Tap again' : 'To the end')}</div>${again}`;
     if (el.drawn !== html) el.innerHTML = el.drawn = html; // an open list stays open
   }
+  const lines = new WeakMap(); // event -> its line in the commentary
   function feed(list) {
     const ul = $('lv-f');
     for (const e of list) {
@@ -123,7 +124,7 @@
       const c = e.i >= 0 ? [L.X.h, L.X.a][e.i].c : null;
       b.textContent = (e.t === 'goal' ? `GOAL for ${c.n}! ` : e.t === 'sub' || e.t === 'tac' ? `${c.n}: ` : '') + e.text + (e.t === 'goal' && e.s >= 0 ? ` Assist: ${last(G.player(e.s))}.` : '');
       li.append(a, b);
-      ul.prepend(li);
+      ul.prepend(li); lines.set(e, li);
     }
   }
 
@@ -164,8 +165,8 @@
     const pick = (label, act, list, cur) => `<label for="lv-${act}">${label}<select id="lv-${act}" data-in="${act}">${list.map(([v, t]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
     const legs = x => x.p.fit - x.tired * 4 + (x.pos === 'GK' ? 200 : 0) + (x.sub ? 100 : 0), off = [...s.on].sort((a, b) => legs(a) - legs(b));
     const step = (a, b) => old && Math.abs(a - b) >= .05 ? ` <small>(was ${b.toFixed(1)})</small>` : '';
-    $('lv-p').innerHTML = `<div class="panel"><h3>Changes</h3>${note ? `<p><b>${note}</b></p>` : ''}${G.LiveBoard.html()}
-      ${s.subs ? `<div class="opts subs"><label for="lv-out">Off<select id="lv-out" data-in="lvout">${off.map(x => name(x.p, `, legs ${Math.max(5, Math.round(x.p.fit - x.tired * 4))}%`)).join('')}</select></label><label for="lv-in">On<select id="lv-in">${incoming(s, off[0])}</select></label></div><button class="btn alt wide" data-do="lvsub">Make the substitution (${s.subs} left)</button>` : '<p>You have no substitutions left.</p>'}
+    $('lv-p').innerHTML = `<div class="panel"><h3>Changes</h3>${note ? `<p><b>${note}</b></p>` : ''}${G.LiveBoard.html()}${G.Swaps.list()}
+      ${s.subs || L.X.open().length ? `<div class="opts subs"><label for="lv-out">Off<select id="lv-out" data-in="lvout">${off.map(x => name(x.p, `, legs ${Math.max(5, Math.round(x.p.fit - x.tired * 4))}%`)).join('')}</select></label><label for="lv-in">On<select id="lv-in">${incoming(s, off[0])}</select></label></div><button class="btn alt wide" data-do="lvsub">Make the substitution (${s.subs} left)</button>` : '<p>You have no substitutions left.</p>'}
       <h3>Tactics</h3>${U.oddsBar(o.odds)}<div class="look"><div><small>Goals you can expect per match</small><b>${o.us.toFixed(1)}</b>${step(o.us, old?.us)}</div><div><small>Goals they can expect</small><b>${o.them.toFixed(1)}</b>${step(o.them, old?.them)}</div></div>
       <div class="tact">${plans.length > 1 ? pick('Shape and tactics of', 'lvplan', [...(plans.some(p => p.id === L.plan) ? [] : [['', 'My own shape']]), ...plans.map(p => [p.id, esc(p.n)])], L.plan ?? '') : ''}${pick('Formation', 'lvform', shapes, tac.slots ? '' : tac.f)}${pick('Mentality', 'lvset_m', T.MENTALITY.map((m, i) => [i, m.n]), tac.m)}${pick('Style of play', 'lvset_s', T.STYLES, tac.s)}${pick('Defensive line', 'lvset_l', T.LINES, tac.l)}${pick('Attack', 'lvset_w', T.FOCUS, tac.w)}${pick('Tackling', 'lvset_k', T.TACKLE, tac.k)}${pick('Possession', 'lvset_p', T.TEMPO, tac.p ?? 2)}</div>
       <ul class="why">${T.reasons(s, theirs()).slice(0, 3).map(U.reason).join('')}</ul><div class="endbar"><button class="go wide" data-do="lvplay">Back to the match</button></div></div>`;
@@ -183,7 +184,6 @@
     lvplan(id) { const p = G.W.plans.find(q => q.id === +id); if (p) adjust(() => { L.X.reshape(T.clean(p.tac)); L.plan = p.id; }); },
     lvform(f) { if (!f || !Object.hasOwn(G.FORMATIONS, f)) return; adjust(() => { L.X.reshape(T.clean({ ...mySide().tac, f, slots: null })); L.plan = null; }); },
     lvout(v) { const s = mySide(), slot = s.on.find(x => x.p.i === +v); if (slot) $('lv-in').innerHTML = incoming(s, slot); },
-    lvsub() { const n = L.X.ev.length; if (L.X.sub(+$('lv-out').value, +$('lv-in').value)) { told(L.X.ev.slice(n)); adjust(() => {}); L.was = null; } },
     lvtalk(i) { const [, k] = L.lines[+i]; if (!L.half) return; L.X.talk(Math.random() < .72 ? k : 2 - k); $('lv-p').innerHTML = ''; G.Breaks.resume(L); buttons(); },
     /** One tap would end the match for good, so it takes two. */
     lvend() { if (!L || L.done) return; if (L.sure) return actions.lvskip(); const now = L; L.sure = true; buttons(); setTimeout(() => { now.sure = false; if (L === now && !L.done) buttons(); }, SURE); },
@@ -191,7 +191,7 @@
       if (L.done) return;
       G.Replay.flush(L); L.wait = false; L.film = null; L.half = false; L.quiet = true; L.stop = false; $('lv-p').innerHTML = '';
       L.P.cut(); (L.P.left || []).forEach(seen); L.P.left = null;
-      L.X.assist();
+      L.X.assist(); L.left = L.X.ev.length;
       while (!L.X.done) L.X.step().forEach(seen);
       after();
     },
@@ -214,6 +214,11 @@
     const l = [0, 1, 2].map(q => L.X.via[L.mine][q]), n = l[0] + l[1] + l[2], top = l.indexOf(Math.max(...l)), first = T.reasons(s, o)[0], d = s.goals - o.goals, luck = d - (s.xg - o.xg);
     return `<p>${n ? `Most of your attacks came ${top === 1 ? 'through the middle' : `down the ${T.SIDES[top]}`} (${l[top]} of ${n}). ` : ''}${first ? `${first.t} ` : ''}${luck > 1.1 ? 'You took your chances better than they did.' : luck < -1.1 ? 'The chances were there, the finishing was not.' : 'The result was about fair.'}</p>`;
   }
+  /** Who the assistant has changed since the manager skipped to the end, and why. */
+  function relieved() {
+    const l = L.left === undefined ? [] : L.X.ev.slice(L.left).filter(e => e.t === 'sub' && e.i === L.mine);
+    return l.length ? `<div class="panel"><h3>Changes by your assistant</h3><ul class="news">${l.map(e => `<li>${G.Referee.when(e)} ${esc(e.text)}</li>`).join('')}</ul></div>` : '';
+  }
   function finish() {
     if (L.done) return;
     L.done = true; L.run = false; L.half = false; awake(false);
@@ -229,7 +234,7 @@
     board(); numbers(); buttons(); $('lv-o').style.display = 'none';
     const out = m.opts.knockout && X.winner() !== W.me, through = m.opts.knockout && !out, final = step.r === (m.comp === 'C' ? 4 : 8) && (m.comp === 'C' || m.comp === 'K');
     if (through && final) roar(true);
-    $('lv-p').innerHTML = `<div class="endbar"><button class="go wide" data-do="lvdone">Back to the club</button>${U.story(W.cal.indexOf(step)) ? `<button class="btn alt" data-do="share:match:${W.cal.indexOf(step)}">Share</button>` : ''}</div><div class="panel"><h3>${through && final ? 'You won the cup!' : through ? 'You are through' : out ? 'You are out' : 'Full-time'}</h3><p>Best on the pitch: <b>${esc(best.p.n)}</b>, ${best.r.toFixed(1)}</p>${report}${reached.length ? `<p class="cmp"><b>Goal reached:</b> ${reached.join('. ')}. The board is pleased.</p>` : ''}${G.Replay.list(L)}${marks(s)}</div>${same.length ? `<div class="panel"><h3>Other results</h3><ul class="res">${same.map(q => `<li><span>${esc(G.club(q.h).n)}</span><b>${q.s[0]}-${q.s[1]}</b><span>${esc(G.club(q.a).n)}</span></li>`).join('')}</ul></div>` : ''}`;
+    $('lv-p').innerHTML = `<div class="endbar"><button class="go wide" data-do="lvdone">Back to the club</button>${U.story(W.cal.indexOf(step)) ? `<button class="btn alt" data-do="share:match:${W.cal.indexOf(step)}">Share</button>` : ''}</div><div class="panel"><h3>${through && final ? 'You won the cup!' : through ? 'You are through' : out ? 'You are out' : 'Full-time'}</h3><p>Best on the pitch: <b>${esc(best.p.n)}</b>, ${best.r.toFixed(1)}</p>${report}${reached.length ? `<p class="cmp"><b>Goal reached:</b> ${reached.map(t => `<span>${t}</span>`).join('. ')}. <span>The board is pleased.</span></p>` : ''}${G.Replay.list(L)}${marks(s)}</div>${relieved()}${same.length ? `<div class="panel"><h3>Other results</h3><ul class="res">${same.map(q => `<li><span>${esc(G.club(q.h).n)}</span><b>${q.s[0]}-${q.s[1]}</b><span>${esc(G.club(q.a).n)}</span></li>`).join('')}</ul></div>` : ''}`;
     for (const id of ['lv-f', 'lv-w', 'lv-q', 'lv-t', 'lv-h']) $(id).hidden = true;
     $('lv-d').hidden = false;
     U.root.scrollTop = 0;
@@ -266,10 +271,12 @@
   }
   /** Show events that did not come from the running minute, such as a substitution. */
   const told = list => { list.forEach(e => { e.shown = true; }); feed(list); };
+  /** A change was taken back: its line goes as well. */
+  const untold = list => { for (const e of list) { lines.get(e)?.remove(); if (L.P.left) L.P.left = L.P.left.filter(q => q !== e); } };
   /** Bring an open changes panel up to date after a substitution made elsewhere. */
   const refresh = () => { if ($('gf-pitch')) changes(); };
   /** The board is about to change something: remember the chances of this moment, to show them beside the new ones. */
   const mark = () => { L.was = L.X.outlook(L.score); };
   const moved = () => { if (!L || L.done) return; L.P.sync(); changes(); G.Touch.controls(); G.Touch.show(); };
-  G.Live = { frame, told, refresh, buttons, mark, moved, reset() { L = null; }, get L() { return L; } };
+  G.Live = { frame, told, untold, refresh, buttons, mark, moved, reset() { L = null; }, get L() { return L; } };
 }

@@ -50,6 +50,7 @@
     const me = G.W.me, side = (c, o) => c.id === me ? buildSide(c, c.tac, G.repairXI(c)) : aiSide(c, o);
     const M = kept ? { ...kept, h: thaw(kept.h, home), a: thaw(kept.a, away), opts } : { h: side(home, away), a: side(away, home), min: 0, ev: [], opts, done: false, plus: 0, add: 0, breaks: [], poss: 0, ticks: 0, end: 90, pens: null, ball: 50, on: 0, via: [[0, 0, 0], [0, 0, 0]], keep: [], flow: [], boost: null, shouted: -99, said: {} };
     let assist = !!opts.auto;    // the assistant makes the changes when nobody is watching
+    const relief = {};
     M.assist = () => { assist = true; };
     const sides = [M.h, M.a], human = home.id === me ? 0 : away.id === me ? 1 : -1;
     if (!kept) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
@@ -113,10 +114,13 @@
       who.r -= .04;
       return add('miss', i, text(kind === 'head' && fin !== 'post' ? 'headwide' : fin), info);
     }
+    const start = new Map(); // the mark a man begins with: the same when he is taken back and brought on again
+    /** `from` and `since`: for whom he came and when, so that it can be taken back until the match goes on. */
     function takeOff(s, slot, inn, i, why) {
       const at = s.on.indexOf(slot);
+      if (!start.has(inn.i)) start.set(inn.i, 6.4 + gauss() * .25);
       s.off.push(slot);
-      s.on[at] = { p: inn, pos: slot.pos, x: slot.x, y: slot.y, tired: 0, mins: 0, r: 6.4 + gauss() * .25, g: 0, as: 0, sub: 1 };
+      s.on[at] = { p: inn, pos: slot.pos, x: slot.x, y: slot.y, tired: 0, mins: 0, r: start.get(inn.i), g: 0, as: 0, sub: 1, from: slot.p.i, since: M.ticks };
       s.bench = s.bench.filter(p => p !== inn);
       s.subs--;
       add('sub', i, `${last(inn)} on for ${last(slot.p)}${why ? ` (${why})` : ''}.`, { p: inn.i });
@@ -135,13 +139,13 @@
     const law = G.Referee.create(M, { sides, human, add, rethink, takeOff, guard, boost, feeder });
     function aiBench(i) {
       const s = sides[i], diff = s.goals - sides[1 - i].goals;
-      if (s.c.id === me && !assist) return;
+      if (s.c.id === me) { if (assist && M.min >= 46) G.Relief.minute(M, s, sides[1 - i], relief, (slot, inn, why) => takeOff(s, slot, inn, i, why)); return; }
       if ([60, 70, 79, 98].includes(M.min) && s.subs > 0) {
         const tired = s.on.filter(x => x.pos !== 'GK' && !x.sub).sort((x, y) => (y.tired - y.p.a[7] * .03) - (x.tired - x.p.a[7] * .03))[0];
         const inn = tired && s.bench.filter(p => p.pos !== 'GK').sort((p, q) => G.today(q, tired.pos) - G.today(p, tired.pos))[0];
         if (inn) takeOff(s, tired, inn, i);
       }
-      if (M.min === 72 && s.c.id !== me) { const m = diff < 0 ? 2 : diff > 1 || (diff === 1 && s.pow.mid < sides[1 - i].pow.mid) ? 0 : s.tac.m; if (m !== s.tac.m) { s.tac.m = m; rethink(); if (human >= 0) add('tac', i, m === 2 ? 'They throw men forward.' : m === 0 ? 'They pull everyone back.' : 'They go back to a normal game.'); } }
+      if (M.min === 72) { const m = diff < 0 ? 2 : diff > 1 || (diff === 1 && s.pow.mid < sides[1 - i].pow.mid) ? 0 : s.tac.m; if (m !== s.tac.m) { s.tac.m = m; rethink(); if (human >= 0) add('tac', i, m === 2 ? 'They throw men forward.' : m === 0 ? 'They pull everyone back.' : 'They go back to a normal game.'); } }
       // Against the manager, the other bench reads the game and answers.
       if (human === 1 - i && [46, 58, 68].includes(M.min) && !(diff > 0 && M.min < 60)) {
         const t = T.rethink(s, sides[human], diff);
@@ -201,9 +205,28 @@
       return M.ev.slice(from);
     };
     M.sub = (outId, inId) => {
-      const i = M.h.c.id === me ? 0 : 1, s = sides[i], slot = s.on.find(x => x.p.i === outId), inn = s.bench.find(p => p.i === inId);
-      if (!slot || !inn || s.subs < 1) return false;
-      takeOff(s, slot, inn, i);
+      const i = M.h.c.id === me ? 0 : 1, s = sides[i], slot = s.on.find(x => x.p.i === outId), inn = s.bench.find(p => p.i === inId), open = slot && M.open().find(q => q.inn === slot.p);
+      if (!slot || !inn || (s.subs < 1 && !open)) return false;
+      if (open) undo(i, slot); // he has not played yet: somebody else comes on instead of him, and that costs nothing
+      takeOff(s, open ? s.on.find(x => x.p === open.out) : slot, inn, i, open?.hurt ? 'injury' : undefined);
+      return true;
+    };
+    /** The manager's changes that are not final yet, because the match has not gone on since: [{ inn, out, hurt }] */
+    M.open = () => human < 0 || M.done ? [] : sides[human].on.filter(x => x.sub && x.since === M.ticks).map(x => [x, sides[human].off.find(q => q.p.i === x.from)]).filter(([x, o]) => o && !o.red && (o.pos === 'GK') === (x.pos === 'GK')).map(([x, o]) => ({ inn: x.p, out: o.p, hurt: !!o.hurt }));
+    function undo(i, x) {
+      const s = sides[i], out = s.off.find(q => q.p.i === x.from), at = M.ev.findLastIndex(e => e.t === 'sub' && e.i === i && e.p === x.p.i);
+      s.on[s.on.indexOf(x)] = Object.assign(out, { pos: x.pos, x: x.x, y: x.y });
+      s.off = s.off.filter(q => q !== out);
+      s.bench = [...s.bench, x.p];
+      s.subs++;
+      if (at >= 0) M.ev.splice(at, 1);
+    }
+    /** Takes a change back. Whoever is injured cannot come back on. */
+    M.back = id => {
+      const q = M.open().find(o => o.inn.i === id);
+      if (!q || q.hurt) return false;
+      undo(human, sides[human].on.find(x => x.p.i === id));
+      rethink();
       return true;
     };
     /** Who takes the penalties of the shoot-out, first to last. */

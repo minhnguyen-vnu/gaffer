@@ -27,12 +27,13 @@
   const where = m => m.neutral ? 'neutral ground' : m.h === G.W.me ? 'at home' : 'away';
 
   // ---------- one month ----------
+  const dot = t => /[.!?]$/.test(t) ? t : `${t}.`; // several things in one label, each a sentence of its own
   const monthOf = d => { const x = D.date(d); return x.getFullYear() * 12 + x.getMonth(); };
   const shown = () => st().month ?? monthOf(D.now());
   function cell(d, m, map, sel) {
     const now = D.now(), date = D.date(d), g = map.get(d), list = G.Diary.on(d).filter(e => e[0] !== 'award' || d <= now), inMonth = monthOf(d) === m, r = g && mark(g), duty = D.onDuty(d);
     const icons = list.filter((e, i) => ART[e[0]] && list.findIndex(q => q[0] === e[0]) === i).sort((a, b) => (OWN[b[0]] || 0) - (OWN[a[0]] || 0)).slice(0, 3), drill = !g && d > now && d <= now + 13 && !duty ? D.plan(d) : null;
-    const say = [long(d), g && `${g.s ? '' : 'match '}${where(g)} against ${g.o.n}${g.s ? `, ${ours(g).join('-')}` : ''}`, ...list.map(e => e[1])].filter(Boolean).join('. ');
+    const say = [long(d), g && `${g.s ? '' : 'match '}${where(g)} against ${g.o.n}${g.s ? `, ${ours(g).join('-')}` : ''}`, ...list.map(e => e[1])].filter(Boolean).map(dot).join(' ');
     return `<button class="cday ${inMonth ? '' : 'far'} ${d < now ? 'past' : ''} ${d === now ? 'now' : ''} ${d === sel ? 'sel' : ''} ${g ? 'game' : ''} ${duty ? 'duty' : ''}" data-do="cday:${d}" aria-label="${esc(say)}" ${d === now ? 'aria-current="date"' : ''} aria-pressed="${d === sel}"><i class="nr">${date.getDate()}</i>${g ? `<span class="opp">${crest(g.o, 30)}${g.s ? `<b class="${r}">${ours(g).join('-')}</b>` : `<b>${g.neutral ? 'N' : g.h === G.W.me ? 'H' : 'A'}</b>`}</span>` : ''}<span class="ics">${icons.map(e => pic(ART[e[0]], OWN[e[0]] ? 'own' : '')).join('')}${drill ? pic(DRILL[drill], 'dr') : ''}</span></button>`;
   }
   function month(sel) {
@@ -75,7 +76,7 @@
   const DOES = { rest: 'Rest', light: 'Easy', train: 'Train', tactics: 'Plan', hard: 'Hard' };
   /** One day in a word or a crest: a match, something in the diary, or what the team does. */
   function glance(d, map) {
-    const g = map.get(d), e = G.Diary.on(d).find(q => WORD[q[0]]), date = D.date(d), say = [long(d), g && `match ${where(g)} against ${g.o.n}`, e?.[1], !g && !e && !D.onDuty(d) && D.PLANS[D.plan(d)]?.n].filter(Boolean).join('. ');
+    const g = map.get(d), e = G.Diary.on(d).find(q => WORD[q[0]]), date = D.date(d), say = [long(d), g && `match ${where(g)} against ${g.o.n}`, e?.[1], !g && !e && !D.onDuty(d) && D.PLANS[D.plan(d)]?.n].filter(Boolean).map(dot).join(' ');
     const what = g ? `${crest(g.o, 26)}<b class="${mark(g)}">${g.s ? ours(g).join('-') : g.neutral ? 'Neutral' : g.h === G.W.me ? 'Home' : 'Away'}</b>` : `<b class="${e && OWN[e[0]] ? 'own' : e ? '' : 'calm'}">${e ? WORD[e[0]] : D.onDuty(d) ? 'Nations' : DOES[D.plan(d)] || ''}</b>`;
     return `<button class="${g ? 'game' : ''}" data-do="openday:${d}" aria-label="${esc(say)}" ${d === D.now() ? 'aria-current="date"' : ''}><small>${S.when(date, { weekday: 'short' })}</small><i>${date.getDate()}</i>${what}</button>`;
   }

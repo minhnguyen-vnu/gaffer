@@ -15,7 +15,7 @@
     if (L.half === 'pk') return penalties(L);
     const extra = L.half === 'et', lines = TALK[extra ? 'extra' : d > 0 ? 'up' : d < 0 ? 'down' : 'level'];
     L.lines = lines;
-    $('lv-p').innerHTML = `<div class="panel"><h3>${extra ? 'Extra time' : 'Half-time talk'}</h3><p>${extra ? 'Nobody has won, so you play 30 more minutes in two halves. You get one more substitution. ' : ''}What do you tell them?</p><div class="kinds says">${lines.map(([t], i) => `<button data-do="lvtalk:${i}"><b>${t}</b></button>`).join('')}</div>${U.liveTips(2)}<p><button class="link" data-do="lvchange">Change tactics or players first</button></p></div>`;
+    $('lv-p').innerHTML = `<div class="panel"><h3>${extra ? 'Extra time' : 'Half-time talk'}</h3><p>${extra ? 'Nobody has won, so you play 30 more minutes in two halves. You get one more substitution. ' : ''}What do you tell them?</p><div class="kinds says">${lines.map(([t], i) => `<button data-do="lvtalk:${i}"><b>${t}</b></button>`).join('')}</div>${G.Swaps.list()}${U.liveTips(2)}<p><button class="link" data-do="lvchange">Change tactics or players first</button></p></div>`;
   }
 
   // ---------- who takes the penalties ----------

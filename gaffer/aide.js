@@ -64,6 +64,5 @@
     if (!L || L.done || L.X.done || (max === 1 && L.X.min < 50)) return '';
     return A.onPitch(side, max).map(t => `<div class="ltip"><span><b>Your assistant:</b> ${esc(last(t.out))} ${t.why}.</span><button class="btn" data-do="lvtip:${t.out.i}:${t.inn.i}">Bring on ${esc(last(t.inn))}</button></div>`).join('');
   }
-  actions.lvtip = v => { const L = live(); actions.lvswap(v); if (L?.half === 'ht' || L?.half === 'et') G.Breaks.show(); };
   Object.assign(U, { liveTips: tips });
 }

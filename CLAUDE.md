@@ -8,7 +8,8 @@ A football manager game in the browser: real 2026/27 squads of 15 leagues (Europ
 - Play with accounts (Node 22 or later, MySQL 8.0): `cd server && npm ci`, copy `.env.example` to `.env` and fill it in, `npm run setup` (makes the tables, can be run again at any time), `npm start`.
 - Every test at once, with a table at the end: `cd server && npm run test:all`. GitHub does the same on every pull request and merge (`.github/workflows/deploy.yml`). After a merge to `main` the owner presses a button there to update the server.
 - Rules without a browser (about 15 seconds each): `node tests/logic.js [seed]`, for the board `node tests/lineup.js [seed]`, for the club `node tests/club.js [seed]` (books, milestones, loans, staff, friendlies), and for the leagues `node tests/leagues.js new [seed]` and `node tests/leagues.js old [seed]` (a career from before the second divisions). They can run at the same time.
-- In a browser, without a server: `node tests/phone.js [word]` (dialogs, phones held sideways, careers side by side, search; the word picks one part), `node tests/offline.js` (without a network), `node tests/signings.js` (a new man, from the talks into the team). With `DB_*` as for `login.js`: `node tests/together.js` (ranking, friends, notes), `node tests/careers.js` (one account on two devices).
+- Sentences that the game puts together, in Vietnamese: `node tests/words.js`. A new kind of sentence belongs in its list.
+- In a browser, without a server: `node tests/phone.js [word]` (dialogs, phones held sideways, careers side by side, search; the word picks one part), `node tests/offline.js` (without a network), `node tests/signings.js` (a new man, from the talks into the team), `node tests/swaps.js` (substitutions, taken back). With `DB_*` as for `login.js`: `node tests/together.js` (ranking, friends, notes), `node tests/careers.js` (one account on two devices).
 - Every page in WebKit, two phone sizes and computer, both languages: `cd tests && npm install && npx playwright install webkit && node pages.js`
 - The board with a mouse, a finger and the keyboard, in WebKit and Chromium: `cd tests && npx playwright install webkit chromium && node drag.js`
 - Accounts, saves and sync without a browser: `cd server && npm test`, or one file: `npm test -- test/saves.test.js`
@@ -31,14 +32,14 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 | Part | Files in `gaffer/` |
 |---|---|
 | World, saving | `world` `squads` `save` `shelf` (the other careers) `data` `faces` |
-| Match engine | `tactics` `referee` `match` |
+| Match engine | `tactics` `referee` `relief` (the changes of the assistant when the manager skips or does not look) `match` |
 | Season and time | `season` `growth` (new leagues join an older career) `cups` `days` `moments` |
-| Transfers, club, people | `market` `stance` `deals` `ledger` (books, comings and goings) `club` `staff` `people` (own training, loans, the right to buy) `friendly` `youth` `assistant` `fame` (offers from other clubs) `lineup` (what a change on the board is worth, where a man may stand) `captain` (armband, shirt numbers) |
+| Transfers, club, people | `market` `stature` (how big a club is, apart from how good its team is today: who can pay what, who steps down) `stance` `deals` `ledger` (books, comings and goings) `club` `staff` `people` (own training, loans, the right to buy) `friendly` `youth` `assistant` `fame` (offers from other clubs) `lineup` (what a change on the board is worth, where a man may stand) `captain` (armband, shirt numbers) |
 | What is remembered | `honours` (records, awards), `annals` (numbers of every season), `medals` (30 milestones), `halted` (a match that was cut short) |
 | Accounts | `account` (server and sync, never touches the page) `locker` (the shelf and earlier states in the account) `prefs` (language, sound and relaxed careers go along) `login` (its dialogs) `keeper` (password, name, leaving) `ranking` `friends` `letter` (a note to us) |
 | Pages | `ui` (shell, actions) `title` `home` `finale` (end of a season) `place` (where a refresh leads back to) `screens` `profiles` `stats` `talks` `datebook` `comps` `rounds` `leaders` `purse` `cabinet` `bench` (staff) `roster` `versus` `armband` (number and captain on the page of a player) `manager` (the page of another manager) `invite` `find` `papers` `postcard` (pictures to share) `install` `back` (the back button) `guide` and others |
 | The board with the players | `board` (draws it, compares, taps) `drag` (mouse and finger) `team` (squad page, undo) `shapes` (formations) |
-| Live match on screen | `live` `play` `setpieces` `pitch` `touchline` `replay` `breaks` |
+| Live match on screen | `live` `play` `swaps` (substitutions, taken back until the match goes on) `setpieces` `pitch` `touchline` `replay` `breaks` |
 
 | Part | Files in `server/`, plain Node without a framework |
 |---|---|
@@ -51,6 +52,7 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 - Players change clubs only through `G.move()`; it keeps the numbers of the season with the right club.
 - The board on the squad page and the one during a match are the same code. What differs is their desk, `G.Team.desk` and `G.LiveBoard.desk`: `men()` who stands where, `may()` why a change is not possible, `swap()`, `place()`, `chance()` the odds of winning after a change. The odds shown before a change must be the odds after it: `tests/drag.js` checks that.
 - What the manager sees on the pitch is what plays. `Squads.hold()` keeps every man in his place for this match (`W.force`), stand-ins too, so that a change moves nobody else. `tests/lineup.js` tries thousands.
+- A substitution stops the match, and until the next `step()` it can be taken back (`X.open()`, `X.back()`) or given to another man for nothing. All of them go through `G.Swaps.bring()`.
 - Undo on the squad page is in memory only, 20 steps, and ends when anything else has changed the team.
 - Money of the manager's club goes only through `G.Ledger.pay()`, and whoever comes or goes is noted with `G.Ledger.moved()`: `tests/club.js` adds it up.
 - Fields that older careers lack, all checked by `clean()` of their own file: `books` `moves` (ledger), `medals`, `mates` (friendlies), `staff`, `wooed` (fame), `id`; `capt` (id of the captain); a player: `opt` (price of the right to buy), `no` (shirt number, only for the manager's men and gone when he leaves).
@@ -80,9 +82,10 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 
 - They are optional. Guests play as before, and from `file://` or a host without `/api` nothing of accounts shows.
 - The career in the browser stays the first place; the account has a copy. `arcade.gaffer.cloud` in localStorage says which version of whose career this browser has.
+- The browser sends the career at most every 45 seconds (`SPACE` in `account.js`), and at once when the page is left.
 - Every save names the version it replaces, 0 for the first. If the account has another one by now, the server answers 409 and stores nothing. When both have changed the player chooses, and the other career becomes a safety copy.
-- Other careers (`shelf`, twelve at most) and earlier states (`save_history`, the newest six) are in the database too, at most 20 MB of each for one account. A career that is replaced in `saves` goes to `shelf` by itself, and leaves it when it is played again. The shelf of the browser stays the first place; only careers with an `id` go along, and never those that were laid down under another account.
-- After a save the server reads the career itself (`facts.js`): seasons, signings, and the numbers for the ranking, which replace what the browser claimed. It uses the files that `index.html` names before `gaffer/ui.js`, one career after the other, in a thread that ends after a minute without work.
+- Other careers (`shelf`, twelve at most) and earlier states (`save_history`, the newest four, and after a month only two) are in the database too, at most 8 MB of each for one account: the disk of the server is small. A career that is replaced in `saves` goes to `shelf` by itself, and leaves it when it is played again. The shelf of the browser stays the first place; only careers with an `id` go along, and never those that were laid down under another account.
+- After a save the server reads the career itself (`facts.js`): seasons, signings, and the numbers for the ranking, which replace what the browser claimed. It uses the files that `index.html` names before `gaffer/ui.js`, one career after the other, in a thread that ends after ten seconds without work. Only when a match has been played, at most once a minute for one account; `career_now.facts` is 0 while a career waits for it, so a restart forgets nothing.
 - The page of a manager (`/api/manager`) is only for managers in the ranking, members of the same table of friends, and himself. The answer for anybody else is the same as for a name that does not exist.
 - What the server keeps in memory (`cache.js`): sessions for 30 seconds, the ranking for 20, pages of managers for a minute, files until they change. Whatever changes one of them has to drop it: signing out and a new password end a session at once. The version of a save is never kept: a wrong one could cost a career. All of this is for one server; with two it would have to move out of the process.
 - The page names its files with a version (`ui.js?v=...`, made by `files.js`), and browsers keep those for a year. Only the page itself is asked for every time.

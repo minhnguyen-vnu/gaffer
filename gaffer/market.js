@@ -26,9 +26,9 @@
 
   /** Would he come, and for how much a week? A reluctant player costs more; only a hopeless case says no outright. */
   function terms(p) {
-    const me = G.club(G.W.me), from = p.c >= 0 ? G.club(p.c) : null, gap = (from ? from.rep : p.o) - me.rep;
+    const me = G.club(G.W.me), from = p.c >= 0 ? G.club(p.c) : null, gap = from ? G.Stature.pull(from) - G.Stature.pull(me) : p.o - me.rep;
     const starter = G.squad(me.id).filter(q => q.o >= p.o).length < 11, eu = G.W.eu.ucl.teams.includes(me.id);
-    const main = from && from.id !== me.id && from.rep >= 82 && G.squad(from.id).filter(q => q.o > p.o).length < 5, foe = main && G.Stance.derby(from, me), cl = from && !eu && p.o > 79 && G.W.eu.ucl.teams.includes(from.id);
+    const main = from && from.id !== me.id && G.Stature.big(from) && G.squad(from.id).filter(q => q.o > p.o).length < 5, foe = main && G.Stance.derby(from, me), cl = from && !eu && p.o > 79 && G.W.eu.ucl.teams.includes(from.id);
     const keen = clamp(72 - gap * 7 + (starter ? 12 : -14) + (eu ? 10 : 0) - (p.o - me.rep > 5 ? 14 : 0) + (p.listed ? 12 : 0) - (main && p.mor >= 45 ? 24 : 0) - (foe ? 20 : 0) - (cl ? 15 : 0) + (from ? G.Stance.heart(p) * 20 : 0), 0, 100);
     const fresh = from && p.paid > 1; // he changed clubs this very season
     const wage = Math.round(Math.max(G.wageFor(p, me), p.w * 1.08) * (gap > 0 ? 1 + gap * .03 : 1) * (1 + Math.max(0, 40 - keen) * .008));
@@ -67,9 +67,9 @@
     const W = G.W, buyers = W.clubs.filter(c => c.id !== W.me && c.budget > 2500 && G.squad(c.id).length < 30);
     for (let i = 0; i < deals; i++) {
       const c = G.weighted(buyers, b => b.budget ** .7), [pos, level] = need(c);
-      const list = W.players.filter(p => p.pos === pos && p.c >= 0 && p.c !== W.me && p.c !== c.id && p.lp < 0 && !p.paid && p.o > level && p.o < c.rep + 6 && p.age < 33 && G.club(p.c).rep < c.rep + 2 && G.squad(p.c).length > 20);
+      const list = W.players.filter(p => p.pos === pos && p.c >= 0 && p.c !== W.me && p.c !== c.id && p.lp < 0 && !p.paid && p.o > level && p.o < c.rep + 6 && p.age < 33 && G.Stature.comes(p, c) && G.squad(p.c).length > 20);
       const open = list.sort((a, b) => b.o - a.o).slice(0, 14).filter(q => G.Stance.of(q, c).level < G.Stance.CLOSED), p = open.length && pick(open), fee = p && price(p, c);
-      if (!p || fee > c.budget) continue;
+      if (!p || fee > G.Stature.most(c)) continue;
       const from = G.club(p.c);
       c.budget -= fee; from.budget += Math.round(fee * .8);
       delete W.talks[p.i]; // a price agreed with his old club no longer counts
@@ -89,7 +89,7 @@
       const chance = p.listed ? .42 : p.o > 72 ? .035 : .014;
       if (Math.random() > chance * share) continue;
       const fee = Math.round(fair(p, p.v * (p.listed ? rnd(.72, 1.08) : rnd(.95, 1.4))) / 100) * 100;
-      const to = W.clubs.filter(c => c.id !== W.me && c.budget >= fee && c.rep > p.o - 7 && c.rep < p.o + 7);
+      const to = W.clubs.filter(c => c.id !== W.me && G.Stature.most(c) >= fee && G.Stature.suits(p, c) && G.Stature.comes(p, c));
       if (!to.length || fee < 100) continue;
       const c = pick(to);
       W.inbox.push({ k: 'offer', p: p.i, c: c.id, fee, t: `${c.n} bid ${money(fee)} for ${p.n}` });
@@ -101,7 +101,7 @@
     if (!p || p.c !== W.me) { drop(); return 'That offer is no longer on the table.'; }
     if (how === 'yes') { if (!sell(p, c, m.fee)) return G.Club.spare(p) ? 'You need to keep at least 17 players.' : 'He is your last goalkeeper. Find another one first.'; drop(); return `${p.n} has gone to ${c.n} for ${money(m.fee)}.`; }
     drop();
-    if (!p.listed && c.rep > G.club(W.me).rep + 2) { p.mor = clamp(p.mor - 9, 10, 100); return `Rejected. ${p.n} is a little disappointed.`; }
+    if (!p.listed && G.Stature.pull(c) > G.Stature.pull(G.club(W.me)) + 2) { p.mor = clamp(p.mor - 9, 10, 100); return `Rejected. ${p.n} is a little disappointed.`; }
     return 'Rejected.';
   }
 
@@ -109,7 +109,7 @@
   function haggle(m, price) {
     const W = G.W, p = G.player(m.p), c = G.club(m.c);
     if (!p || p.c !== W.me) { W.inbox = W.inbox.filter(x => x !== m); return { gone: 1, text: 'That offer is no longer on the table.' }; }
-    m.max ||= Math.min(c.budget, Math.round(Math.max(m.fee, fair(p, p.v * .9)) * (p.paid ? rnd(1.02, 1.1) : rnd(1.04, 1.32)) / 100) * 100);
+    m.max ||= Math.min(Math.max(m.fee, G.Stature.most(c)), Math.round(Math.max(m.fee, fair(p, p.v * .9)) * (p.paid ? rnd(1.02, 1.1) : rnd(1.04, 1.32)) / 100) * 100);
     m.pat ??= 3;
     if (price <= m.fee) return { text: `${c.n} are already offering that.` };
     if (price <= m.max) { m.fee = price; m.t = `${c.n} agree to pay ${money(price)} for ${p.n}`; return { ok: true, text: `${c.n} agree to ${money(price)}.` }; }
