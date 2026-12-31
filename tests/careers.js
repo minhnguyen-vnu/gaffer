@@ -80,7 +80,7 @@ async function walk(browser, [width, height], lang) {
     check(kept.now[0] === id && kept.now[1] === further2[1] && p > further2[1] && kept.all.includes(`${id} ${p}`), `${at}: back from ${p} matches to ${kept.now[1]}, and the further one waits (${kept.all})`);
 
     // the page of a manager
-    await server.idle(); await one.evaluate(() => { const G = window.Gaffer; if (G.UI.root.querySelector('.sheet')) G.UI.closeSheet(); G.UI.actions.ranks(); }); await one.click('.ranks [data-do=rank]'); await one.click('.ranks tr.me .who'); await one.waitForSelector('.manager');
+    await server.idle(); await one.evaluate(() => { const G = window.Gaffer; if (G.UI.root.querySelector('.sheet')) G.UI.closeSheet(); G.UI.actions.ranks(); }); await one.click('.ranks [data-do=rank]'); await one.click('.ranks tr.me .mgr'); await one.waitForSelector('.manager');
     await look(one, 'the page of a manager'); await one.click('[data-do=rankback]'); await one.waitForSelector('.ranks.both'); check(true, `${at}: and back to the ranking`);
     check(!errors.length, `${at}: no errors ${errors.slice(0, 3).join(' | ')}`);
   } catch (e) { check(false, `${at}: ${e.message.slice(0, 500)}`); }

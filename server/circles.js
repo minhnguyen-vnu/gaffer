@@ -1,5 +1,5 @@
 // Tables of friends: a small ranking that only its members see. Whoever has the code can join. The one who has been in it longest looks after it.
-const crypto = require('crypto'), allOrNothing = require('./together'), Refusal = require('./refusal'), { tallyOf } = require('./ranking');
+const crypto = require('crypto'), allOrNothing = require('./together'), Refusal = require('./refusal'), { tallyOf } = require('./ranking'), { records } = require('./records');
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTVWXYZ', LENGTH = 6, CODE = new RegExp(`^[${LETTERS}]{${LENGTH}}$`); // without those that look like others
 const MINE = 5, MEMBERS = 50, SHORTEST = 2, LONGEST = 30, AGAIN = 5; // tables of one manager; managers in a table; characters in its name; tries for a code nobody has
 const newCode = () => Array.from({ length: LENGTH }, () => LETTERS[crypto.randomInt(LETTERS.length)]).join('');
@@ -71,16 +71,17 @@ function circles(pool, ranking) {
     });
     if (gone) await ranking.forget(gone);
   }
-  /** Every table somebody is in, each with its members, the best first. */
+  /** Every table somebody is in, each with its members, the best first, and its records. */
   async function list(id) {
     const [found] = await pool.execute(`SELECT c.id, c.code, c.name, u.id AS user_id, u.username, o.joined_at, m.club, m.season, m.played, m.won, m.trophies, m.points
       FROM circle_members me JOIN circles c ON c.id = me.circle_id JOIN circle_members o ON o.circle_id = c.id JOIN users u ON u.id = o.user_id LEFT JOIN managers m ON m.user_id = u.id
       WHERE me.user_id = ? ORDER BY me.joined_at, c.id, m.points IS NULL, m.points DESC, m.played, u.id`, [id]);
     const tables = new Map();
     for (const r of found) tables.set(r.id, [...(tables.get(r.id) || []), r]);
-    return [...tables.values()].map(l => {
+    const lists = [...tables.values()], best = await records(pool, lists.map(l => l.map(r => [r.user_id, r.username])));
+    return lists.map((l, i) => {
       const first = [...l].sort((a, b) => a.joined_at - b.joined_at || a.user_id - b.user_id)[0];
-      return { code: l[0].code, name: l[0].name, mine: first.user_id === id, members: l.map(r => ({ name: r.username, ...(r.club === null ? { club: null } : { club: r.club, season: r.season, played: r.played, won: r.won, trophies: r.trophies.split('.').map(Number), points: r.points }) })) };
+      return { code: l[0].code, name: l[0].name, mine: first.user_id === id, members: l.map(r => ({ name: r.username, ...(r.club === null ? { club: null } : { club: r.club, season: r.season, played: r.played, won: r.won, trophies: r.trophies.split('.').map(Number), points: r.points }) })), ...(best[i] && { records: best[i] }) };
     });
   }
   /** Who deletes his account leaves without a word: tables that nobody is in any more are cleared away, and results that nobody sees. */

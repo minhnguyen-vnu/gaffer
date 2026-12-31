@@ -152,6 +152,7 @@ test('copies: after a month only the newest few stay', async t => {
   const s = await serve(t), minh = await join(s, 'minh123'), lan = await join(s, 'lan4567');
   for (let n = 0; n < COPIES + 1; n++) for (const who of [minh, lan]) await who.put(n, small(`x${n}`));
   await rows("UPDATE save_history SET saved_at = UTC_TIMESTAMP() - INTERVAL 40 DAY WHERE user_id = (SELECT id FROM users WHERE username = 'minh123')");
+  await rows("UPDATE save_history h JOIN (SELECT MIN(id) AS id FROM save_history WHERE user_id = (SELECT id FROM users WHERE username = 'lan4567')) o ON o.id = h.id SET h.saved_at = UTC_TIMESTAMP() - INTERVAL 60 DAY"); // written long ago, but replaced only now: she was away
   const before = (await minh.list()).copies.map(c => c.id); await s.server.sweep();
   assert.deepEqual((await minh.list()).copies.map(c => c.id), before.slice(0, STAY)); assert.equal((await lan.list()).copies.length, COPIES);
 });

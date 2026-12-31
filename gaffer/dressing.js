@@ -33,8 +33,8 @@
   Object.assign(actions, {
     ptrain(v, el) { const p = G.player(+el.dataset.p); if (!p) return; P.train(p, v === '' ? null : +v); G.save(); U.toast(v === '' ? 'He trains with the team again.' : `He now works on ${(p.pos === 'GK' ? G.GK_ATTR : G.ATTR)[+v].toLowerCase()}.`); },
     word(v) { U.state.sure = null; const [id, kind] = v.split(':'), t = P.word(G.player(+id), kind); G.save(); actions.player(id, t); },
-    borrow(v) { const [id, right] = v.split(':'), r = P.borrow(G.player(+id), !!right); if (!r.ok) return actions.player(id, r.text); U.closeSheet(); U.show(U.state.tab, true); G.save(); U.toast(r.text); },
-    keephim(id) { const p = G.player(+id), r = P.keep(p); if (!r.ok) return actions.player(id, r.text); U.closeSheet(); U.show(U.state.tab, true); G.save(); U.toast(r.text); },
+    borrow(v, el) { if (!U.sure(el, 'Tap again to borrow him')) return; const [id, right] = v.split(':'), r = P.borrow(G.player(+id), !!right); if (!r.ok) return actions.player(id, r.text); U.closeSheet(); U.show(U.state.tab, true); G.save(); U.toast(r.text); },
+    keephim(id, el) { if (!U.sure(el, 'Tap again to buy him')) return; const p = G.player(+id), r = P.keep(p); if (!r.ok) return actions.player(id, r.text); U.closeSheet(); U.show(U.state.tab, true); G.save(); U.toast(r.text); },
   });
   Object.assign(U, { options, personal, growth, borrowButton: borrow, lenders });
 }

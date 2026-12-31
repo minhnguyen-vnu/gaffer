@@ -109,8 +109,8 @@ function saves(pool) {
     if (!r) throw new Refusal(404, 'no-save');
     return r.data;
   }
-  /** Earlier states of long ago take room and help nobody: only the newest few of each account stay. */
-  const sweep = () => pool.query(`DELETE h FROM save_history h JOIN (SELECT id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id DESC) AS place FROM save_history) r ON r.id = h.id WHERE r.place > ${STAY} AND h.saved_at < UTC_TIMESTAMP() - INTERVAL ${DAYS} DAY`);
+  /** Earlier states of long ago take room and help nobody: only the newest few of each account stay. The month begins when a state was replaced, which is when the next one was written. */
+  const sweep = () => pool.query(`DELETE h FROM save_history h JOIN (SELECT id, ROW_NUMBER() OVER w AS place, LAG(saved_at) OVER w AS replaced FROM save_history WINDOW w AS (PARTITION BY user_id ORDER BY id DESC)) r ON r.id = h.id WHERE r.place > ${STAY} AND r.replaced < UTC_TIMESTAMP() - INTERVAL ${DAYS} DAY`);
   return { about, load, store, others, lay, drop, other, sweep };
 }
 module.exports = { saves, career, versionOf, marksIn, MOST_SENT, COPIES, SHELF, ROOM, STAY };

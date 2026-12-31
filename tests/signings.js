@@ -12,7 +12,7 @@ async function visit(browser, [width, height]) {
     G.newWorld(G.parse().clubs.find(c => c.n === 'Brighton').id, '', true); G.Season.startSeason(); U.goOn(); U.prepare();
     const me = G.club(G.W.me); me.budget = 300000; me.wageCap *= 3; G.save();
     const p = G.W.players.find(q => q.pos === 'ST' && q.o > 82 && q.c >= 0 && q.lp < 0 && !G.Market.terms(q).no && !G.Stance.closed(q));
-    U.show('market'); U.actions.talk(p.i); U.state.talk.cash = D.open(p).ask; U.actions.makeoffer(); U.actions.hisway();
+    U.show('market'); U.actions.talk(p.i); U.state.talk.cash = D.open(p).ask; U.actions.makeoffer(); const twice = document.createElement('button'); twice.dataset.sure = 1; U.actions.hisway(null, twice);
     return { i: p.i, n: p.n };
   });
   const box = await page.locator('.sheet .card').boundingBox();

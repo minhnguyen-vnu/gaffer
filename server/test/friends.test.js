@@ -107,3 +107,15 @@ test('186. many at the same moment: nobody hears of an error, and no table gets 
   const left = await Promise.all(all.map(p => p.do('/leave', { code: begun[all.indexOf(p)].data.tables[0].code })));
   assert.deepEqual(left.map(r => r.status), Array(12).fill(200));
 });
+test('records: the best season, the most trophies and the dearest signing of a table, each only from its own members', async t => {
+  const s = await serve(t), a = await person(s, 'manager1'), b = await person(s, 'manager2'), c = await person(s, 'manager3');
+  const [one] = (await a.do('', { name: 'Hội bóng đá' })).data.tables; assert.equal(one.records, undefined);
+  const id = Object.fromEntries((await rows('SELECT id, username FROM users')).map(u => [u.username, u.id])), season = (who, year, won, drawn, trophies, played = 38) => rows('INSERT INTO seasons VALUES (?)', [[id[who], year, 4, 'ENG', 1, 20, played, won, drawn, played - won - drawn, trophies]]), buy = (who, year, player, name, fee) => rows('INSERT INTO signings VALUES (?)', [[id[who], year, player, name, fee]]);
+  await season('manager1', 2026, 20, 10, '0.0.0.1.0'); await season('manager2', 2026, 25, 5, '0.0.0.0.0'); await season('manager2', 2027, 12, 2, '0.0.1.1.0', 40); await season('manager2', 2028, 9, 0, '0.0.0.0.0', 9); await season('manager3', 2026, 38, 0, '1.0.1.1.0');
+  await buy('manager1', 2026, 7, 'Enzo Fernández', 95000); await buy('manager2', 2027, 8, 'Đặng Văn Lâm', 300); await buy('manager3', 2026, 9, 'Lamine Yamal', 200000);
+  assert.equal((await a.list())[0].records, undefined); // alone there is nothing to compare
+  await b.do('/join', { code: one.code });
+  assert.deepEqual((await b.list())[0].records, { best: { name: 'manager2', season: 2026, club: 4, points: 80, played: 38 }, trophies: { name: 'manager2', season: 2027, club: 4, n: 2 }, dear: { name: 'manager1', season: 2026, player: 'Enzo Fernández', fee: 95000 } });
+  const [other] = (await c.do('', { name: 'Khác' })).data.tables; await a.do('/join', { code: other.code });
+  const mine = await a.list(); assert.equal(mine.find(x => x.code === other.code).records.dear.name, 'manager3'); assert.equal(mine.find(x => x.code === one.code).records.dear.name, 'manager1');
+});

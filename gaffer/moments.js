@@ -107,7 +107,7 @@
     const hero = pick(men), hurt = Math.random() < .25 ? pick(men.filter(p => p !== hero)) : null;
     men.forEach(p => { p.fit = clamp(p.fit - rnd(4, 14), 30, 100); });
     form([hero], .35); hero.mor = clamp(hero.mor + 6, 10, 100);
-    if (hurt) hurt.inj = 1 + Math.floor(rnd(2));
+    if (hurt) D.hurt(hurt, 1 + Math.floor(rnd(2)));
     const t = `${men.length === 1 ? 'One player is' : `${men.length} of your players are`} back from the national teams. ${hero.n} played very well.${hurt ? ` ${hurt.n} comes back injured.` : ''}`;
     D.note('nation', t); M.news(t, 1);
   }

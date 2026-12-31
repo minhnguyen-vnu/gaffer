@@ -62,7 +62,8 @@
   };
 
   Object.assign(actions, {
-    answer(v) { const [i, how] = v.split(':'), m = G.W.inbox[+i]; if (!m) return; const t = M.answer(m, how); U.closeSheet(); U.show(st().tab, true); U.toast(t); G.save(); },
+    /** A man who has been sold does not come back: that takes two taps. */
+    answer(v, el) { const [i, how] = v.split(':'), m = G.W.inbox[+i]; if (!m || (how === 'yes' && !U.sure(el, 'Tap again to sell him'))) return; const t = M.answer(m, how); U.closeSheet(); U.show(st().tab, true); U.toast(t); G.save(); },
     decide(v) { const [i, k] = v.split(':'), m = G.W.inbox[+i]; if (!m) return; const t = M.resolve(m, +k); U.show(st().tab, true); U.toast(t); G.save(); },
   });
   Object.assign(U, { inboxCards, trust, gauge });

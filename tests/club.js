@@ -247,6 +247,7 @@ if (call) {
   check(X.sub(a, c) && X.h.subs === left - 2 && X.h.on.some(x => x.p.i === c && x.from === one) && X.h.bench.some(p => p.i === a), 'somebody else instead of a man who has just come on costs nothing');
   check(X.back(c) && X.back(b) && look() === before, 'taken back, everything is as it was');
   X.sub(one, a); const again = G.Match.create(me, X.a.c, X.opts, JSON.parse(JSON.stringify(X.freeze()))); check(again.open().length === X.open().length && again.back(a), 'also after the page was closed in between');
+  X.h.on.find(x => x.p.i === a).must = 1; check(!X.back(a) && X.sub(a, c) && !X.back(c) && X.sub(c, a), 'who had to come on, as the reserve keeper after a red card, stays or makes room for another man'); // as guard() marks him
   const rest = X.h.subs; X.step(); check(!X.back(a) && !X.open().some(q => q.inn.i === a) && X.h.subs <= rest, 'when the match has gone on it is final');
 }
 process.exit(failed ? 1 : 0);

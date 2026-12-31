@@ -7,7 +7,7 @@
   function list() {
     const open = live()?.X.open() || [];
     if (!open.length) return '';
-    return `<div class="swaps"><h3>Not final yet</h3><p class="small">You can still change your mind until the match goes on.</p><ul>${open.map(q => `<li><span><b>${esc(last(q.inn))}</b> <span>for ${esc(last(q.out))}</span></span>${q.hurt ? '<small>injured, choose another man on the board</small>' : `<button class="btn" data-do="lvback:${q.inn.i}">Take back</button>`}</li>`).join('')}</ul></div>`;
+    return `<div class="swaps"><h3>Not final yet</h3><p class="small">You can still change your mind until the match goes on.</p><ul>${open.map(q => `<li><span><b>${esc(last(q.inn))}</b> <span>for ${esc(last(q.out))}</span></span>${q.hurt ? '<small>injured, choose another man on the board</small>' : q.must ? '<small>somebody has to stand in goal</small>' : `<button class="btn" data-do="lvback:${q.inn.i}">Take back</button>`}</li>`).join('')}</ul></div>`;
   }
   /** A small panel after one tap: what has been changed, and on with the match. */
   const panel = () => `<div class="panel" id="lv-swaps">${list() || '<h3>Changes</h3><p>Nothing is changed. Everybody stays on.</p>'}<div class="endbar"><button class="go wide" data-do="lvplay">Back to the match</button></div><p><button class="link" data-do="lvchange">Change tactics or players first</button></p></div>`;

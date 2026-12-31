@@ -107,7 +107,8 @@ window.Gaffer = (() => {
   let W = null;              // everything saved
   let squads = new Map();    // club id -> players (derived)
 
-  const familiar = (a, b) => a === b ? 1 : FAMILIAR[[a, b].sort().join('-')] ?? .82;
+  const NEAR = Object.fromEntries(Object.keys(WEIGHTS).map(a => [a, Object.fromEntries(Object.keys(WEIGHTS).map(b => [b, a === b ? 1 : FAMILIAR[[a, b].sort().join('-')] ?? .82]))])); // looked up a hundred thousand times a matchday
+  const familiar = (a, b) => NEAR[a]?.[b] ?? (a === b ? 1 : .82);
   /** Rating of a player in a given position, before condition and form. */
   function rate(p, pos = p.pos) {
     if ((p.pos === 'GK') !== (pos === 'GK')) return 28;
@@ -121,7 +122,7 @@ window.Gaffer = (() => {
   // Names as they are typed on a keyboard that lacks the letters of other languages.
   const LETTERS = { đ: 'd', ð: 'd', ø: 'o', ł: 'l', ı: 'i', ß: 'ss', æ: 'ae', þ: 'th' };
   const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[đðøłıßæþ]/g, x => LETTERS[x]);
-  const today = (p, pos) => rate(p, pos) * (.87 + .13 * window.Gaffer.fit(p) / 100) + (p.form - 6.7) * 1.3 + (p.mor - 60) * .025;
+  const today = (p, pos, fit = window.Gaffer.fit(p)) => rate(p, pos) * (.87 + .13 * fit / 100) + (p.form - 6.7) * 1.3 + (p.mor - 60) * .025;
   const ready = p => !p.inj && !p.ban;
 
   const club = id => W.clubs[id];
@@ -146,9 +147,9 @@ window.Gaffer = (() => {
     const slots = slotsOf(shape), xi = Array(11).fill(-1), used = new Set(), pairs = [];
     let pool = list.filter(ready);
     if (pool.length < 11) pool = list;
-    for (const p of pool) for (let s = 0; s < 11; s++) {
-      if ((p.pos === 'GK') !== (s === 0)) continue;
-      pairs.push([today(p, slots[s][0]) - (window.Gaffer.fit(p) < 62 ? 6 : 0), p.i, s]);
+    for (const p of pool) {
+      const fit = window.Gaffer.fit(p), worth = {}; // two centre-backs, one sum
+      for (let s = 0; s < 11; s++) if ((p.pos === 'GK') === (s === 0)) pairs.push([worth[slots[s][0]] ??= today(p, slots[s][0], fit) - (fit < 62 ? 6 : 0), p.i, s]);
     }
     pairs.sort((a, b) => b[0] - a[0]);
     for (const [, id, s] of pairs) if (xi[s] < 0 && !used.has(id)) { xi[s] = id; used.add(id); }

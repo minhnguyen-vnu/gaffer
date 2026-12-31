@@ -271,8 +271,8 @@
   }
   /** Show events that did not come from the running minute, such as a substitution. */
   const told = list => { list.forEach(e => { e.shown = true; }); feed(list); };
-  /** A change was taken back: its line goes as well. */
-  const untold = list => { for (const e of list) { lines.get(e)?.remove(); if (L.P.left) L.P.left = L.P.left.filter(q => q !== e); } };
+  /** A change was taken back: its line goes as well, and a picture that still runs does not bring it back. */
+  const untold = list => { for (const e of list) { e.shown = true; lines.get(e)?.remove(); if (L.P.left) L.P.left = L.P.left.filter(q => q !== e); } };
   /** Bring an open changes panel up to date after a substitution made elsewhere. */
   const refresh = () => { if ($('gf-pitch')) changes(); };
   /** The board is about to change something: remember the chances of this moment, to show them beside the new ones. */

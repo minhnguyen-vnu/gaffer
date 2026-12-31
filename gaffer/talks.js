@@ -135,7 +135,7 @@
     },
     years(v) { st().talk.years = +v; table(); },
     role(v) { st().talk.role = +v; table(); },
-    hisway() { const k = st().talk, t = D.open(G.player(k.i)); Object.assign(k, { wage: t.wage, years: t.years, role: t.role, bonus: t.bonus }); actions.makecontract(); },
+    hisway(v, el) { if (!U.sure(el, 'Tap again to sign')) return; const k = st().talk, t = D.open(G.player(k.i)); Object.assign(k, { wage: t.wage, years: t.years, role: t.role, bonus: t.bonus }); actions.makecontract(); },
     makecontract() { const k = st().talk, p = G.player(k.i), r = D.contract(p, k); if (r.ok) return signed(p, k); G.save(); table(); },
     bargain: i => { st().bid = null; bidSheet(i); },
     askprice() {

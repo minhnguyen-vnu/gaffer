@@ -134,7 +134,7 @@
       if (!s.on.length || s.on.some(x => x.pos === 'GK')) return;
       const [pos, x, y] = G.slotsOf(s.tac)[0], front = s.on.reduce((a, b) => b.y > a.y ? b : a), inn = s.subs > 0 && s.bench.find(p => p.pos === 'GK');
       Object.assign(front, { pos, x, y });
-      if (inn) takeOff(s, front, inn, i); else add('tac', i, `${last(front.p)} puts on the gloves and goes in goal.`, { p: front.p.i });
+      if (inn) { takeOff(s, front, inn, i); s.on.find(x => x.p === inn).must = 1; } else add('tac', i, `${last(front.p)} puts on the gloves and goes in goal.`, { p: front.p.i });
     }
     const law = G.Referee.create(M, { sides, human, add, rethink, takeOff, guard, boost, feeder });
     function aiBench(i) {
@@ -209,10 +209,11 @@
       if (!slot || !inn || (s.subs < 1 && !open)) return false;
       if (open) undo(i, slot); // he has not played yet: somebody else comes on instead of him, and that costs nothing
       takeOff(s, open ? s.on.find(x => x.p === open.out) : slot, inn, i, open?.hurt ? 'injury' : undefined);
+      if (open?.must) s.on.find(x => x.p === inn).must = 1;
       return true;
     };
-    /** The manager's changes that are not final yet, because the match has not gone on since: [{ inn, out, hurt }] */
-    M.open = () => human < 0 || M.done ? [] : sides[human].on.filter(x => x.sub && x.since === M.ticks).map(x => [x, sides[human].off.find(q => q.p.i === x.from)]).filter(([x, o]) => o && !o.red && (o.pos === 'GK') === (x.pos === 'GK')).map(([x, o]) => ({ inn: x.p, out: o.p, hurt: !!o.hurt }));
+    /** The manager's changes that are not final yet, because the match has not gone on since: [{ inn, out, hurt, must }]. `must`: he came on because nobody stood in goal */
+    M.open = () => human < 0 || M.done ? [] : sides[human].on.filter(x => x.sub && x.since === M.ticks).map(x => [x, sides[human].off.find(q => q.p.i === x.from)]).filter(([x, o]) => o && !o.red && (o.pos === 'GK') === (x.pos === 'GK')).map(([x, o]) => ({ inn: x.p, out: o.p, hurt: !!o.hurt, must: !!x.must }));
     function undo(i, x) {
       const s = sides[i], out = s.off.find(q => q.p.i === x.from), at = M.ev.findLastIndex(e => e.t === 'sub' && e.i === i && e.p === x.p.i);
       s.on[s.on.indexOf(x)] = Object.assign(out, { pos: x.pos, x: x.x, y: x.y });
@@ -221,10 +222,10 @@
       s.subs++;
       if (at >= 0) M.ev.splice(at, 1);
     }
-    /** Takes a change back. Whoever is injured cannot come back on. */
+    /** Takes a change back. Whoever is injured cannot come back on, and somebody has to stand in goal. */
     M.back = id => {
       const q = M.open().find(o => o.inn.i === id);
-      if (!q || q.hurt) return false;
+      if (!q || q.hurt || q.must) return false;
       undo(human, sides[human].on.find(x => x.p.i === id));
       rethink();
       return true;
@@ -291,7 +292,7 @@
         p.form = clamp(p.form * .72 + x.r * .28, 4.5, 9.5);
         p.mor = clamp(p.mor + (res * 1.6 + .8) * blow, 10, 100);
         p.fit = clamp(p.fit - x.mins / 90 * (x.pos === 'GK' ? 6 : s.tac.s === 'press' ? 26 : 19) * (1.45 - p.a[7] / 180), 25, 100);
-        if (x.hurt) p.inj = p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m) * G.Staff.healing())) : x.hurt;
+        if (x.hurt) G.Days.hurt(p, p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m) * G.Staff.healing())) : x.hurt);
         if (x.red) p.ban = x.straight ? 3 : 1;
         else if (x.y1 && competition === 'L' && ++p.y % 5 === 0) p.ban = 1;
       }
