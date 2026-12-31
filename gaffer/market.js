@@ -42,7 +42,7 @@
     G.Ledger.pay('sold', fee); G.Ledger.moved('o', p, to.id, fee); to.budget = Math.max(0, to.budget - fee);
     const star = G.squad(me.id).filter(q => q.o > p.o).length < 3;
     p.listed = 0; delete p.role; p.ct = W.season + 3 + Math.floor(rnd(2)); p.w = G.wageFor(p, to); p.mor = 72;
-    G.Globe.deal(p, me, to, fee); G.move(p, to.id);
+    G.Globe.deal(p, me, to, fee); G.Fans.sold(p, to); G.move(p, to.id);
     news(`${p.n} joins ${to.n} for ${money(fee)}.`, 1);
     if (star) { W.conf = clamp(W.conf - 4, 0, 100); G.squad(me.id).forEach(q => { q.mor = clamp(q.mor - 3, 10, 100); }); }
     return true;
@@ -201,7 +201,8 @@
     board({ W: 2.6 - gap * .13, D: -.4 - gap * .16, L: -2.8 - gap * .2 }[res]);
     if (comp === 'L' && W.lg[us.c.lg]?.tab[us.c.id].p > EARLY) board((standing() - W.conf) * SOON);
     if (res === 'W') cash(Math.round(scale() * .16 * PRIZE[comp]), 'win');
-    if (home) cash(G.Club.tickets(us.c), 'tix');
+    if (home) cash(Math.round(G.Club.tickets(us.c) * (M.opts.neutral ? 1 : G.Fans.takings(us.c, them.c, comp))), 'tix');
+    G.Fans.after(M, comp);
     if (W.brag && res !== 'D') { W.brag = 0; board(res === 'W' ? 3 : -5); news(res === 'W' ? 'You promised more than the target, and you won. The board likes that.' : 'You promised more than the target, and then you lost. The board has not forgotten.', 1); }
     W.career.p++; W.career[res.toLowerCase()]++;
     if (comp === 'L') G.Ultimatum.after({ W: 3, D: 1, L: 0 }[res]);

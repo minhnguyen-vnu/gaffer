@@ -274,7 +274,7 @@
     if (men.length) rep.best = [most(G.Annals.GOALS), most(G.Annals.ASSISTS)];
     rep.won.forEach(t => W.trophies.push([t, rep.season, me.n]));
     W.history.unshift(rep);
-    W.closed = 1;
+    W.closed = 1; G.Fans.season(rep);
     G.Medals.season(rep, lost);
     return rep;
   }

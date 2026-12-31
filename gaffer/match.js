@@ -35,7 +35,7 @@
   function buildSide(c, tac, xi) {
     const slots = G.slotsOf(tac);
     const side = { c, tac: { ...tac }, on: xi.map((id, s) => ({ p: G.player(id), pos: slots[s][0], x: slots[s][1], y: slots[s][2], tired: 0, mins: 0, r: 6.4 + gauss() * .35, g: 0, as: 0 })).filter(s => s.p), off: [], bench: G.bench(c, xi).map(G.player), subs: 5, goals: 0, shots: 0, ot: 0, yel: 0, red: 0, fouls: 0, offs: 0, cor: 0, xg: 0, prep: c.id === G.W.me ? G.Days.prepThen() : 0 };
-    side.pow = power(side);
+    side.pow = power(side); side.crowd = G.Fans.push(c);
     side.take = c.id === G.W.me ? G.Squads.active().take : null;
     return side;
   }

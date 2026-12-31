@@ -102,7 +102,7 @@
     const A = h.pow, B = a.pow, eh = total(effects(h, a)), ea = total(effects(a, h));
     const one = (X, Y, x, y, ex, ey, home) => 1.1 * (1 + HOLES * Y.tire) * Math.exp(.036 * (X.att - Y.def) + .013 * (X.mid - Y.mid)) * (Math.min(5.4, X.as) / 4.2) ** .45 * thin(Y) * engine(X) / engine(Y) ** .6 * (6.4 / Math.max(3, Y.ds)) ** .45
       * MENTALITY[x.tac.m].a * MENTALITY[y.tac.m].d * ex[0] * ey[1] * home * (x.talk || 1);
-    return [clamp(one(A, B, h, a, eh, ea, neutral ? 1 : 1.12), .12, 5.5), clamp(one(B, A, a, h, ea, eh, neutral ? 1 : .9), .12, 5.5)];
+    return [clamp(one(A, B, h, a, eh, ea, neutral ? 1 : 1.12 * (h.crowd || 1)), .12, 5.5), clamp(one(B, A, a, h, ea, eh, neutral ? 1 : .9), .12, 5.5)];
   }
   const KEEP = { balanced: 0, possession: .08, press: .03, counter: -.07, direct: -.05 };
   /** Share of the ball for the home side. */

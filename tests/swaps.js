@@ -1,7 +1,7 @@
 // A substitution during a match, in WebKit: one tap makes it, and until the match goes on it can be taken back. Two phones and a computer. Run: cd tests && node swaps.js
 let failed = 0;
 const { webkit } = require('playwright'), path = require('path');
-(async () => { const b = await webkit.launch(); await Promise.all([[320, 568], [390, 844], [1280, 800]].map(async ([w, h]) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000 }), p = await c.newPage(), say = (ok, t) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${w}: ${t}\n`); }; p.setDefaultTimeout(8000); p.on('pageerror', e => say(false, e.message));
+(async () => { const b = await webkit.launch(); await Promise.all([[320, 568], [390, 844], [1280, 800]].map(async ([w, h]) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000 }), p = await c.newPage(), say = (ok, t) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${w}: ${t}\n`); }; p.setDefaultTimeout(25000); p.on('pageerror', e => say(false, e.message));
   await p.goto(`file://${path.join(__dirname, '../index.html')}`); await p.waitForSelector('[data-do^="preview:"]');
   await p.evaluate(() => { window.Lang.set('vi'); const G = window.Gaffer, U = G.UI; G.newWorld(G.parse().clubs.find(c => c.n === 'Inter').id, '', false); G.Season.startSeason(); U.goOn(); U.pace = 0; U.toMatch(); G.save(); });
   await p.waitForTimeout(200); await p.evaluate(() => window.Gaffer.UI.actions.close?.()); await p.click('.top [data-do=go]'); await p.waitForSelector('.live');

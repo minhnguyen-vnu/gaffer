@@ -146,6 +146,7 @@
     numbers();
     if (X.done) return finish();
     G.Touch.tick();
+    if (!L.cried && L.mine === 0 && !L.m.opts?.neutral) { const text = G.Fans.cry(X.min, L.score); if (text) { L.cried = 1; feed([{ m: X.min, t: 'look', i: 0, text }]); } }
     if (brk && !L.quiet) {
       L.half = brk; L.stop = false;
       if (brk === 'eh') return G.Breaks.resume(L); // only the ends change, nobody waits
@@ -228,7 +229,7 @@
     if (L.done) return;
     L.done = true; L.run = false; L.half = false; awake(false);
     G.Halted.clear();
-    const { X } = L, W = G.W, best = G.Match.best(X), step = W.cal[W.step], m = L.m, s = mySide(), o = theirs(), report = verdict(s, o);
+    const { X } = L, W = G.W, best = G.Match.best(X), step = W.cal[W.step], m = L.m, s = mySide(), o = theirs(), report = verdict(s, o), people = m.opts?.neutral ? 0 : G.Fans.crowd(X.h.c, X.a.c, m.comp);
     L.score = [X.h.goals, X.a.goals];
     whistle(3);
     M.news(`${m.label}: ${X.h.c.n} ${X.h.goals}-${X.a.goals} ${X.a.c.n}${X.pens ? ` (${X.pens[0]}-${X.pens[1]} on penalties)` : ''}.`, 1);
@@ -239,7 +240,7 @@
     board(); numbers(); buttons(); $('lv-o').style.display = 'none';
     const out = m.opts.knockout && X.winner() !== W.me, through = m.opts.knockout && !out, final = step.r === (m.comp === 'C' ? 4 : 8) && (m.comp === 'C' || m.comp === 'K');
     if (through && final) roar(true);
-    $('lv-p').innerHTML = `<div class="endbar"><button class="go wide" data-do="lvdone">Back to the club</button>${U.story(W.cal.indexOf(step)) ? `<button class="btn alt" data-do="share:match:${W.cal.indexOf(step)}">Share</button>` : ''}</div><div class="panel"><h3>${through && final ? 'You won the cup!' : through ? 'You are through' : out ? 'You are out' : 'Full-time'}</h3><p>Best on the pitch: <b>${esc(best.p.n)}</b>, ${best.r.toFixed(1)}</p>${report}${reached.length ? `<p class="cmp"><b>Goal reached:</b> ${reached.map(t => `<span>${t}</span>`).join('. ')}. <span>The board is pleased.</span></p>` : ''}${diary(L.X)}${G.Replay.list(L)}${G.Touch.speech(L)}${marks(s)}</div>${relieved()}${same.length ? `<div class="panel"><h3>Other results</h3><ul class="res">${same.map(q => `<li><span>${esc(G.club(q.h).n)}</span><b>${q.s[0]}-${q.s[1]}</b><span>${esc(G.club(q.a).n)}</span></li>`).join('')}</ul></div>` : ''}`;
+    $('lv-p').innerHTML = `<div class="endbar"><button class="go wide" data-do="lvdone">Back to the club</button>${U.story(W.cal.indexOf(step)) ? `<button class="btn alt" data-do="share:match:${W.cal.indexOf(step)}">Share</button>` : ''}</div><div class="panel"><h3>${through && final ? 'You won the cup!' : through ? 'You are through' : out ? 'You are out' : 'Full-time'}</h3><p>Best on the pitch: <b>${esc(best.p.n)}</b>, ${best.r.toFixed(1)}</p>${people ? `<p class="fine">${Lang.num(people)} people in the ground</p>` : ''}${report}${reached.length ? `<p class="cmp"><b>Goal reached:</b> ${reached.map(t => `<span>${t}</span>`).join('. ')}. <span>The board is pleased.</span></p>` : ''}${diary(L.X)}${G.Replay.list(L)}${G.Touch.speech(L)}${marks(s)}</div>${relieved()}${same.length ? `<div class="panel"><h3>Other results</h3><ul class="res">${same.map(q => `<li><span>${esc(G.club(q.h).n)}</span><b>${q.s[0]}-${q.s[1]}</b><span>${esc(G.club(q.a).n)}</span></li>`).join('')}</ul></div>` : ''}`;
     for (const id of ['lv-f', 'lv-w', 'lv-q', 'lv-t', 'lv-h']) $(id).hidden = true;
     $('lv-d').hidden = false;
     U.root.scrollTop = 0;

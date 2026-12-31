@@ -49,7 +49,7 @@ jobs:
       - run: node pages.js
       - run: node drag.js
 
-  # Every test there is, the accounts too: the same `npm run test:all` as on your own computer. It takes about six minutes, and the server does not wait for it.
+  # The accounts, and every other test that the two jobs above do not run. On your own computer `npm run test:all` runs all of them. The server does not wait for it.
   accounts:
     name: Test the accounts
     runs-on: ubuntu-24.04 # not ubuntu-latest: Playwright 1.59 in tests/package.json has no browsers for anything newer
@@ -75,7 +75,7 @@ jobs:
         working-directory: server
       - run: npm install && npx playwright install --with-deps webkit chromium
         working-directory: tests
-      - run: npm run test:all
+      - run: npm run test:all -- rest
         working-directory: server
         env:
           DB_HOST: 127.0.0.1

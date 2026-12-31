@@ -150,7 +150,7 @@
       G.Honours.bought(p, Math.round(cost));
       G.Ledger.moved(from ? 'i' : 's', p, from?.id, t.deal.cash);
       for (const q of going) { q.listed = 0; delete q.role; q.ct = W.season + 3; q.w = G.wageFor(q, from); q.mor = 70; q.paid = 1; G.Ledger.moved('x', q, from.id); G.move(q, from.id); }
-      G.Globe.deal(p, from, me, cost); G.move(p, me.id);
+      G.Globe.deal(p, from, me, cost); G.move(p, me.id); G.Fans.bought(p);
       W.shortlist = W.shortlist.filter(i => i !== p.i);
       W.deals = (W.deals || 0) + 1;
       const what = [t.deal.cash ? money(t.deal.cash) : '', ...going.map(q => q.n)].filter(Boolean).join(' and ');

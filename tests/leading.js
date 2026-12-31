@@ -232,4 +232,17 @@ if (call) {
   begin('Everton'); const star = G.W.players.find(p => p.c >= 0 && p.c !== G.W.me && p.o > 78); G.W.shortlist = G.W.players.filter(p => p.c >= 0 && p.c !== G.W.me && p.o > 74).map(p => p.i); G.W.news = []; M.trade(30);
   check(star && G.W.news.some(n => n.me && n.t.includes('was on your list')), 'he is told when somebody from his list goes elsewhere');
 }
+// ---------- the supporters ----------
+{
+  begin('Everton'); const W = G.W, F = G.Fans, c = me(), by = n => W.clubs.find(q => q.n === n), foe = by('Liverpool'), small = by('Coventry City'), match = (h, a, x, y) => ({ h: { c: h, goals: x }, a: { c: a, goals: y } }), set = v => { W.fans = { c: W.me, v, why: [] }; };
+  const after = (...m) => { set(55); F.after(match(...m), 'L'); return F.mood() - 55; }, [won, derby, lost, shame, drew] = [after(c, small, 1, 0), after(c, foe, 1, 0), after(c, small, 0, 1), after(foe, c, 4, 0), after(c, small, 1, 1)];
+  check(won > 1 && derby > won * 1.8 && lost < -2 && shame < -3 && drew < 0, `a win ${won.toFixed(1)}, a derby won ${derby.toFixed(1)}, a defeat ${lost.toFixed(1)}, 0-4 in the derby ${shame.toFixed(1)}, a draw ${drew.toFixed(1)}`);
+  set(95); const full = F.crowd(c, small), gate = F.takings(c, small); set(5); const empty = F.crowd(c, small); check(full <= c.cap && full > empty && gate > .9 && gate < 1.1 && F.crowd(c, small) === empty, `happy supporters fill the ground: ${full} against ${empty}, always the same number for the same match`);
+  const X = v => { set(v); return G.Match.create(c, foe).outlook().us; }, [bad, usual, good] = [5, 55, 95].map(X); check(good > usual && usual > bad && good / bad < 1.12, `and help a little at home: ${bad.toFixed(2)}, ${usual.toFixed(2)}, ${good.toFixed(2)} goals expected`);
+  set(55); const star = [...G.squad(c.id)].sort((a, b) => b.o - a.o)[0]; F.sold(star, foe); check(F.mood() < 45 && F.now().why[0][1].includes('of all clubs'), `who sells his best man to the rival hears of it: ${F.now().why[0][1]}`);
+  set(10); check(M.EVENTS.protest.so() === (W.step > 6), 'they come to the gate when it goes badly, not in the first weeks'); W.step = 9; check(M.EVENTS.protest.so() && !M.EVENTS.bus.so(), 'later in the season they do'); for (const id of ['protest', 'bus']) M.EVENTS[id].o.forEach((o, i) => { set(50); check(typeof o[1]() === 'string' && F.mood() >= 0, `"${o[0]}"`); });
+  set(99); W.fans.c = foe.id; check(F.mood() === F.START, 'another club, other supporters'); check(F.cry(80, [0, 2]) && !F.cry(50, [0, 4]) && !F.cry(80, [1, 1]), 'late in a match they are heard');
+  const old = { clubs: W.clubs }; F.clean(old); check(!('fans' in old), 'an older career has none and starts in the middle');
+  for (const f of [5, null, [], { c: 'x', v: 5 }, { c: 1, v: NaN }, { c: 1, v: 1e9, why: [[1, '<b>'], ['a', 'b'], [2, 'fine']] }]) { const w = { fans: f }; F.clean(w); check(!w.fans || (w.fans.v === 100 && w.fans.why.length === 1), `nonsense is thrown away: ${JSON.stringify(f)}`); }
+}
 process.exit(failed ? 1 : 0);
