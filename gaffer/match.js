@@ -295,7 +295,7 @@
         p.st[0]++; p.st[1] += x.g; p.st[2] += x.as; p.st[3] += x.r;
         if (x.g || x.as) { const k = competition === 'K' ? 'E' : competition, t = (p.by ||= {})[k] ||= [0, 0]; t[0] += x.g; t[1] += x.as; }
         p.form = clamp(p.form * .72 + x.r * .28, 4.5, 9.5);
-        p.mor = clamp(p.mor + (res * 1.6 + .8) * blow, 10, 100);
+        p.mor = clamp(p.mor + (res * 2.2 + .3) * blow * (x.mins > 60 ? 1 : .5) - (x.sub && p.role > 1 && x.mins < 30 ? .5 : 0), 10, 100); // whoever only comes on for a while has less of it
         p.fit = clamp(p.fit - x.tired * LEG, 25, 100); // the legs he had at the end are the ones he wakes up with
         if (x.hurt) G.Days.hurt(p, p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m) * G.Staff.healing())) : x.hurt);
         if (x.red) p.ban = x.straight ? 3 : 1;

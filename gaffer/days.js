@@ -131,7 +131,7 @@
     const W = G.W, k = plan(d), P = PLANS[k], today = date(d).getDay(), down = [];
     for (const p of W.players) {
       p.fit = clamp(p.fit + gain(p, d), 0, 100);
-      p.mor += (62 - p.mor) * .0045;
+      p.mor += (62 - p.mor) * (p.mor > 62 ? .011 : .0045); // joy fades sooner than anger
       if (p.inj && today === heals(p) && --p.inj === 0) { delete p.hd; if (p.c !== W.me) continue; note('fit', `${p.n} is fit again.`); news(`${p.n} is fit again.`, 1); }
       if (p.c !== W.me || !P) continue;
       if (P.mor) p.mor = clamp(p.mor + P.mor, 10, 100);

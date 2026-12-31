@@ -2,6 +2,7 @@
 {
   const G = Gaffer, { clamp, gauss } = G;
   const FELT = .25, WORTH = .1, KEPT = 4, WORN = .22; // from when on somebody shows it; what a perfect speech is worth; how many speeches are remembered; how much the same words lose each time
+  const FULL = 85; // no speech lifts anybody above this
   const VOW = 3, JOY = 8, ANGER = 24;                  // matches in which a promised start has to come; what a kept and what a broken promise does to his mood
   /**
    * What can be said: [words, tone, how it lands with a team that should win, that is about as good, that nobody expects anything of].
@@ -42,7 +43,7 @@
     const [, tone, fits] = line, tired = heard().filter(t => t === tone).length * WORN, men = [...us.on, ...(M.done ? us.off : [])], c = G.Captain.wearer(men.map(x => x.p.i)), help = c ? G.Captain.voice(c) / 100 * .12 : 0;
     const felt = men.map(x => ({ x, v: clamp(takes(x, tone, fits[role(M)]) - tired + help, -1, 1) })), good = felt.filter(q => q.v > FELT).map(q => q.x.p), bad = felt.filter(q => q.v < -FELT).map(q => q.x.p);
     G.W.spoke = [tone, ...heard()].slice(0, KEPT);
-    felt.forEach(({ x, v }) => { x.p.mor = clamp(x.p.mor + v * (M.done ? 5 : 2.5), 10, 100); });
+    felt.forEach(({ x, v }) => { x.p.mor = clamp(x.p.mor + v * (M.done ? 4 : 2.5) * (v > 0 ? clamp((FULL - x.p.mor) / 30, 0, 1) : 1), 10, 100); }); // whoever is happy already does not get happier by words
     if (!M.done) M.talk(1 + clamp(G.sum(felt, q => q.v) / Math.max(1, felt.length), -.8, 1) * WORTH);
     return { good, bad, text: words(good, bad, tired > WORN * 1.5) };
   }

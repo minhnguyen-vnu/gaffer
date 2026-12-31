@@ -122,6 +122,8 @@
   // ---------- decisions ----------
   const mine = () => G.squad(G.W.me);
   const mood = (d, who = () => true) => mine().filter(who).forEach(p => { p.mor = clamp(p.mor + d, 10, 100); });
+  /** Words help those who are down, and only up to a point: a losing team is not talked into joy. */
+  const comfort = (to, part) => mine().forEach(p => { if (p.mor < to) p.mor += (to - p.mor) * part; });
   const board = d => { G.W.conf = clamp(G.W.conf + d, 0, 100); };
   const cash = (k, kind = k < 0 ? 'other' : 'deal') => G.Ledger.pay(kind, k);
   const scale = () => Math.round(Math.max(500, Math.round(G.club(G.W.me).rep - 63) * 260) * G.coin(G.club(G.W.me)));
@@ -140,21 +142,23 @@
     dinner: { t: 'Team spirit', b: () => 'The captain suggests a team dinner instead of the evening video session.',
       o: [['Dinner it is, on the club', () => { mood(7); return 'A long table and a lot of laughing. Morale is up.'; }], ['Video session stays', () => { mine().forEach(p => { p.form = clamp(p.form + .15, 4, 9.5); }); mood(-3); return 'Grumbling, but they learn something.'; }]] },
     slump: { when: () => G.club(G.W.me).form.slice(-3).join('') === 'LLL', t: 'Three defeats in a row', b: () => 'The dressing room is quiet. What do they need from you?',
-      o: [['An arm round the shoulder', () => { mood(12); return 'Heads come up again.'; }], ['The truth, loudly', () => { const ok = Math.random() < .55; mood(ok ? 14 : -7); return ok ? 'That woke them up.' : 'Some of them took it badly.'; }], ['A day off', () => { mood(6); mine().forEach(p => { p.fit = Math.min(100, p.fit + 8); }); return 'Fresh air. It helps.'; }]] },
+      o: [['An arm round the shoulder', () => { comfort(60, .4); return 'Heads come up again.'; }], ['The truth, loudly', () => { const ok = Math.random() < .55; ok ? comfort(66, .6) : mood(-7); return ok ? 'That woke them up.' : 'Some of them took it badly.'; }], ['A day off', () => { comfort(60, .2); mine().forEach(p => { p.fit = Math.min(100, p.fit + 8); }); return 'Fresh air. It helps.'; }]] },
     hot: { when: () => G.club(G.W.me).form.slice(-4).join('') === 'WWWW', t: 'Four wins on the trot', b: () => 'The board is delighted and offers you something extra.',
-      o: [['More transfer money', () => { cash(scale() * 2); return `${money(scale() * 2)} added to the budget.`; }], ['A bonus for the players', () => { mood(12); return 'The squad would run through walls for you.'; }], ['Room for wages', () => { const c = G.club(G.W.me); c.wageCap = Math.round(c.wageCap * 1.04); return 'The wage budget goes up by 4%.'; }]] },
+      o: [['More transfer money', () => { cash(scale() * 2); return `${money(scale() * 2)} added to the budget.`; }], ['A bonus for the players', () => { mood(8); return 'The squad would run through walls for you.'; }], ['Room for wages', () => { const c = G.club(G.W.me); c.wageCap = Math.round(c.wageCap * 1.04); return 'The wage budget goes up by 4%.'; }]] },
     academy: { t: 'Academy proposal', b: () => `The academy director asks for ${money(scale())} to scout one special teenager.`,
       o: [['Back the academy', () => { if (G.club(G.W.me).budget < scale()) return 'The money is not there right now.'; cash(-scale()); const p = S.academy(G.club(G.W.me)); p.pot = Math.min(94, Math.max(p.pot, 82) + Math.floor(rnd(6))); return `${p.n} (17, ${p.pos}) joins. The coaches think he could become very good.`; }], ['Not this year', () => 'He understands. Maybe next season.']] },
     grass: { t: 'The groundsman', b: () => 'The pitch is wearing out. He can cut it long and heavy, or short and fast for the next weeks.',
       o: [['Short and fast', () => { mood(6, p => p.a[2] > 78); return 'Your passers love it.'; }], ['Long and heavy', () => { mood(6, p => p.a[6] > 78); return 'Your strong players love it.'; }]] },
   };
+  const GAP = { slump: 8, hot: 24, academy: 36 }, USUAL = 12; // steps of the calendar until the same thing may happen again
+  const again = k => (G.W.seen[k] ?? -99) < G.W.step - (GAP[k] || USUAL);
   /** Something unexpected, with the given chance. */
   function decide(chance = .34) {
     const W = G.W;
     if (W.inbox.some(m => m.k === 'event')) return;
-    const urgent = ['slump', 'hot'].filter(k => EVENTS[k].when() && (W.seen[k] || -9) < W.step - 6);
+    const urgent = ['slump', 'hot'].filter(k => EVENTS[k].when() && again(k));
     if (!urgent.length && Math.random() > chance) return;
-    const id = urgent[0] || pick(Object.keys(EVENTS).filter(k => !EVENTS[k].when && !EVENTS[k].fixed && (W.seen[k] ?? -99) < W.step - 12));
+    const id = urgent[0] || pick(Object.keys(EVENTS).filter(k => !EVENTS[k].when && !EVENTS[k].fixed && again(k)));
     if (!id) return;
     const E = EVENTS[id], p = E.who ? E.who() : null;
     if (E.who && !p) return;
@@ -172,10 +176,14 @@
 
   // ---------- the board ----------
   const PRIZE = { L: 1, E: 1.6, K: 3, C: .8 };
+  const EARLY = 5, SOON = .06; // league matches before the table means something; how fast the board comes round to what the table says
+  /** What the board thinks of this place in the table: 55 where the target is just reached, 90 for the top. */
+  const standing = () => { const W = G.W, d = W.target.slack - S.position(); return d < 0 ? Math.max(5, 50 + d * 6) : 55 + 35 * d / Math.max(1, W.target.slack - 1); };
   function verdict(M, comp) {
     const W = G.W, home = M.h.c.id === W.me, us = home ? M.h : M.a, them = home ? M.a : M.h, d = us.goals - them.goals;
     const res = d > 0 ? 'W' : d < 0 ? 'L' : 'D', gap = us.c.rep - them.c.rep + (home ? 1.5 : -1.5);
     board({ W: 2.6 - gap * .13, D: -.4 - gap * .16, L: -2.8 - gap * .2 }[res]);
+    if (comp === 'L' && W.lg[us.c.lg]?.tab[us.c.id].p > EARLY) board((standing() - W.conf) * SOON);
     if (res === 'W') cash(Math.round(scale() * .16 * PRIZE[comp]), 'win');
     if (home) cash(G.Club.tickets(us.c), 'tix');
     if (W.brag && res !== 'D') { W.brag = 0; board(res === 'W' ? 3 : -5); news(res === 'W' ? 'You promised more than the target, and you won. The board likes that.' : 'You promised more than the target, and then you lost. The board has not forgotten.', 1); }
@@ -219,9 +227,10 @@
     if (step.k !== 'pre' && step.k !== 'end') for (const m of S.matches(step)) {
       const own = m.h === W.me || m.a === W.me;
       const M = own && live ? live : G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true }).run();
-      m.done(M); G.Match.settle(M, m.comp); mark(M);
+      m.done(M); if (own) G.Speech.keep(M); G.Match.settle(M, m.comp); // promises first: afterwards a ban for this match is already served
+      mark(M);
       if (m.comp === 'L' && m.key === G.club(W.me).lg) G.Honours.note(M);
-      if (own) { verdict(M, m.comp); G.Honours.own(M); G.Annals.own(M, m.comp); G.Speech.keep(M); G.Medals.match(M); }
+      if (own) { verdict(M, m.comp); G.Honours.own(M); G.Annals.own(M, m.comp); G.Medals.match(M); }
       out.push({ h: m.h, a: m.a, s: [M.h.goals, M.a.goals], pens: M.pens, comp: m.comp, key: m.key, own, win: M.winner() });
     }
     const next = W.cal[W.step + 1];

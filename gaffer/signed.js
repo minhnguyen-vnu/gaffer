@@ -18,6 +18,7 @@
     return ending().map(p => ({ p, op: opinion(p), ask: D.asks(p) })).sort((a, b) => b.op[0] - a.op[0]).map(({ p, op: [keep, why], ask }) => {
       if (!keep) return { p, keep, why, ask, can: false };
       if (p.mor < UNHAPPY) return { p, keep: false, why: 'He is too unhappy to talk about a new contract.', ask, can: false };
+      if (G.W.talks['r' + p.i]?.shut) return { p, keep: false, why: 'He has broken off the talks.', ask, can: false };
       const more = ask.wage - p.w, can = more <= room && ask.bonus <= purse;
       if (can) { room -= more; purse -= ask.bonus; }
       return { p, keep, why: can ? why : 'There is not enough money left for him.', ask, can };

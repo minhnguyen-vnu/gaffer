@@ -30,7 +30,7 @@
     const k = L.X.keep, share = k.length ? k.reduce((a, b) => a + b, 0) / k.length : .5, us = Math.round((L.mine ? 1 - share : share) * 100), o = L.X.outlook(), now = T.share(L.X.h, L.X.a);
     const w = L.X.watch?.lam, from = (i, v) => `${w && Math.abs(w[i] - v) >= .05 ? `${w[i].toFixed(1)} → ` : ''}${v.toFixed(1)}`; // while a change is being judged
     const line = `The ball is yours ${us}% of the time${k.length > 2 ? ` (heading for ${Math.round((L.mine ? 1 - now : now) * 100)}%)` : ''}. Expected goals per match: you ${from(0, o.us)}, them ${from(1, o.them)}.`;
-    el.textContent = text ? `${text} ${line}` : line;
+    el.innerHTML = `${text ? `<span>${esc(text)}</span> ` : ''}<span>${line}</span>`; // two pieces: each has its own translation
   }
 
   /** The assistant's tip. The line is only rebuilt when his advice changes, so a tap never misses. */

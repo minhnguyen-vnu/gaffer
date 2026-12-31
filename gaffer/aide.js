@@ -64,7 +64,7 @@
   /** An instruction he would give now, with one tap. */
   function advice(L) {
     const [h, a] = L.score, p = A.plan(L.X, L.mine, L.mine ? [a, h] : [h, a]);
-    return p ? `<div class="ltip"><span><b>Your assistant:</b> ${NEED[p.need]} ${G.Guide.hint(p.k, p.v)}</span><button class="btn" data-do="lvdo:${p.k}:${p.v}">${DO[p.k][p.v]}</button></div>` : '';
+    return p ? `<div class="ltip"><span><b>Your assistant:</b> ${NEED[p.need]} <span>${G.Guide.hint(p.k, p.v)}</span></span><button class="btn" data-do="lvdo:${p.k}:${p.v}">${DO[p.k][p.v]}</button></div>` : '';
   }
   function tips(max = 1) {
     const L = live(), side = L && (L.mine ? L.X.a : L.X.h);

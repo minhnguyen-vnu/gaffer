@@ -139,8 +139,9 @@
     if (!own && t.deal.cash) G.Ledger.pay('buy', -t.deal.cash);
     if (d.bonus) G.Ledger.pay('sign', -d.bonus);
     // a new contract with one of your own begins when the old one ends
+    const until = p.ct;
     p.w = d.wage; p.ct = own ? Math.max(p.ct, W.season + d.years) : W.season + d.years - 1; p.role = d.role; p.listed = 0; p.free = 0;
-    if (own) p.mor = clamp(p.mor + 10, 0, 100);
+    if (own) { if (p.ct > until) p.mor = clamp(p.mor + 10, 0, 100); }
     else {
       if (from) from.budget += Math.round(t.deal.cash * .8);
       p.mor = 80; p.paid = Math.max(1, Math.round(cost)); p.b = p.o; delete p.tr;

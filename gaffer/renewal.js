@@ -17,7 +17,8 @@
     G.refresh(p);
   }
   /** Whoever is grown up and still far from good enough for his club goes on with amateurs somewhere. Never a man of the manager. */
-  const drops = p => p.c >= 0 && p.c !== G.W.me && p.age > 23 && p.o < G.club(p.c).rep - (p.age > 29 ? 3 : 10) && Math.random() < (p.age > 31 ? .45 : .35);
+  const PLAYER = 75; // whoever is this good finds a club in a first division
+  const drops = p => (p.o < PLAYER || p.age > 33) && p.c >= 0 && p.c !== G.W.me && p.age > 23 && p.o < G.club(p.c).rep - (p.age > 29 ? 3 : 10) && Math.random() < (p.age > 31 ? .45 : .35);
   /** Whoever has a contract with the manager plays until it ends: nobody signs in May and stops in June. */
   const bound = p => p.c === G.W.me && p.ct >= G.W.season;
   /** Does he stop this summer? Good men play on for longer, and a man without a club does not wait for ever. */

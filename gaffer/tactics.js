@@ -81,7 +81,7 @@
     if (t.l === 0) add(.86, .85 * (o.s === 'direct' ? 1.1 : 1), () => o.s === 'direct' ? 'A deep line keeps you safe from runs, but invites their high balls.' : 'A deep line is hard to break down, but you attack from far away.');
     if (LANE[t.w] !== undefined) {
       const v = aimed(A, B, t.w), l = LANE[t.w];
-      add(v, 1, up => { const a = man(x, l, ATT, true), d = man(y, 2 - l, DEF, false); if (!a) return `You have nobody to attack ${t.w === 'middle' ? 'through the middle' : `down the ${t.w}`}.`; return up ? `${last(a.p)} against ${d ? last(d.p) : 'nobody'}: that side is worth attacking.` : `${d ? last(d.p) : 'Their cover'} guards that side well. Another side would hurt them more.`; });
+      add(v, 1, up => { const a = man(x, l, ATT, true), d = man(y, 2 - l, DEF, false); if (!a) return `You have nobody to attack ${t.w === 'middle' ? 'through the middle' : `down the ${t.w}`}.`; return up ? d ? `${last(a.p)} against ${last(d.p)}: that side is worth attacking.` : `${last(a.p)} has nobody against him: that side is worth attacking.` : `${d ? last(d.p) : 'Their cover'} guards that side well. Another side would hurt them more.`; });
     }
     const tempo = t.p ?? 2;
     if (tempo < 2) { const q = k(A.pas - B.sta + 1, .012 * (2 - tempo)); add([.79, .92][tempo] * q, [.84, .9][tempo] / q ** .5, up => up ? 'Keeping the ball works: they are running after it.' : 'You keep the ball, but it leads to few chances.'); }
