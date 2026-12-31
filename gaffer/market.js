@@ -53,7 +53,7 @@
     if (G.squad(me.id).length <= MIN_SQUAD) return { text: 'You need at least 17 players.' };
     if (!G.Club.spare(p)) return { text: 'He is your last goalkeeper. Find another one first.' };
     if (cost > me.budget) return { text: `Paying off his contract costs ${money(cost)}.` };
-    G.Ledger.pay('off', -cost); G.Ledger.moved('r', p, -1); p.free = 1; G.move(p, -1);
+    G.Ledger.pay('off', -cost); G.Ledger.moved('r', p, -1); G.Fans.sold(p, null); p.free = 1; G.move(p, -1);
     return { ok: true, text: `Released. The pay-off cost ${money(cost)}.` };
   }
 
