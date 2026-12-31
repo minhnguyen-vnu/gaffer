@@ -27,7 +27,7 @@
   Object.assign(actions, {
     clubsheet(id) {
       const c = G.club(+id), l = [...G.squad(c.id)].sort((a, b) => b.o - a.o);
-      U.sheet(`<div class="bh">${crest(c, 56)}<div><h2>${esc(c.n)}</h2><p>${esc(c.ground)} · squad value ${money(G.sum(l, p => p.v))}</p></div></div><div class="scroll"><table>${squadHead(false)}${l.map(p => row(p, false)).join('')}</table></div>`);
+      U.sheet(`<div class="bh">${crest(c, 56)}<div><h2>${esc(c.n)}</h2><p>${esc(c.ground)} · squad value ${money(G.sum(l, p => p.v))}</p>${G.Dugout.fresh(c) ? `<p>New manager: ${esc(c.boss.n)}</p>` : ''}</div></div><div class="scroll"><table>${squadHead(false)}${l.map(p => row(p, false)).join('')}</table></div>`);
     },
   });
 

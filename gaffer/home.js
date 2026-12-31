@@ -47,9 +47,11 @@
 
   // ---------- the board, the cups, the news ----------
   const TRUST = [[15, 'Your job is on the line'], [35, 'The board is getting nervous'], [65, 'The board is happy to wait and see'], [Infinity, 'The board is delighted with you']];
+  /** What the board has asked for, when it has. */
+  const order = () => { const w = G.Ultimatum.now(); return w ? `${U.many(w.need, 'point')} from the next ${w.left > 1 ? `${w.left} league matches` : 'league match'}, or you are out${w.got ? `. You have ${w.got} so far` : ''}` : ''; };
   const trust = () => TRUST.find(([most]) => Math.round(G.W.conf) < most)[1];
   const gauge = () => { const v = Math.round(G.W.conf); return meter(v, v < 25 ? 'lo' : v < 50 ? 'md' : ''); };
-  const standing = () => `<section class="panel"><button class="row" data-do="tab:club"><span>${trust()}<small>They want: ${G.W.target.text.toLowerCase()}</small></span>${gauge()}</button>${U.cupRows()}</section>`;
+  const standing = () => `<section class="panel"><button class="row" data-do="tab:club"><span>${trust()}<small${order() ? ' class="due"' : ''}>${order() || `They want: ${G.W.target.text.toLowerCase()}`}</small></span>${gauge()}</button>${U.cupRows()}</section>`;
   function news() {
     const l = G.W.news, line = n => `<li class="${n.me ? 'me' : ''}">${esc(n.t)}</li>`;
     return `<section class="panel late"><div class="sh"><h3>News</h3>${l.length > NEWS ? '<button class="link" data-do="papers">All news</button>' : ''}</div><ul class="news">${l.slice(0, NEWS).map(line).join('') || '<li>Quiet so far.</li>'}</ul></section>`;

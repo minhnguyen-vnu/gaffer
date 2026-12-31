@@ -1,7 +1,7 @@
 // Gaffer: the course of a match as the bench sees it. How bold the other manager gets with the score and the clock, what a change of yours has done after ten minutes, and what is worth a word when nothing happens.
 {
   const G = Gaffer, { clamp } = G, T = G.Tactics;
-  const SPAN = 10, QUIET = 8, SURE = .12;        // minutes until a change is judged; minutes between two remarks; expected goals that make a difference
+  const SPAN = 10, SHORT = 4, QUIET = 8, SURE = .12;        // minutes until a change is judged; changes closer together than this count as one; minutes between two remarks; expected goals that make a difference
   const LOOKS = [30, 46, 58, 64, 70, 76, 82, 87, 93, 100, 106, 112]; // when the other manager looks at the score
   const legs = s => { const l = s.on.filter(x => x.pos !== 'GK'); return l.reduce((t, x) => t + clamp(x.p.fit - x.tired * 4, 0, 100), 0) / Math.max(1, l.length); };
   const mine = M => M.h.c.id === G.W.me ? 0 : M.a.c.id === G.W.me ? 1 : -1, sides = M => [M.h, M.a];
@@ -29,17 +29,35 @@
   // ---------- what a change has done ----------
   const share = M => { const l = M.keep, v = l.length ? l.reduce((a, b) => a + b, 0) / l.length : .5; return mine(M) ? 1 - v : v; };
   const worth = M => { const i = mine(M); return M.lam[i] - M.lam[1 - i]; };
-  /** The manager is about to change something. Several changes in one minute count as one. */
+  /** The manager is about to change something. */
   function mark(M) {
     if (mine(M) < 0 || M.min < 1 || M.watch?.n === M.ticks) return;
     const [us, them] = mine(M) ? [M.a, M.h] : [M.h, M.a];
-    M.watch = { n: M.ticks, min: M.min, share: share(M), worth: worth(M), lam: mine(M) ? [M.lam[1], M.lam[0]] : [...M.lam], us: us.shots, them: them.shots };
+    if (M.watch && M.ticks - M.watch.n < SHORT) { M.watch.n = M.ticks; return; }
+    if (M.watch) judge(M);
+    M.watch = { n: M.ticks, min: M.min, share: share(M), worth: worth(M), lam: mine(M) ? [M.lam[1], M.lam[0]] : [...M.lam], us: us.shots, them: them.shots, tac: { ...us.tac }, subs: us.subs, on: us.on.length, men: us.on.map(x => `${x.p.i}${x.pos}`).sort().join() };
+  }
+  const NAMES = [['m', m => T.MENTALITY[m]?.n], ...[['s', T.STYLES], ['l', T.LINES], ['w', T.FOCUS], ['k', T.TACKLE], ['p', T.TEMPO]].map(([k, l]) => [k, v => l.find(q => q[0] === v)?.[1]])];
+  const WHAT = { s: 'Style of play', l: 'Defensive line', w: 'Attack', k: 'Tackling', p: 'Possession' };
+  /** What has been changed since `w`, in few words: a list. */
+  function what(us, w) {
+    const l = NAMES.filter(([k]) => us.tac[k] !== w.tac[k]).map(([k, name]) => `${WHAT[k] ? `${WHAT[k]}: ` : ''}${name(us.tac[k])}`), n = w.subs - us.subs;
+    const men = s => s.on.map(x => `${x.p.i}${x.pos}`).sort().join(), moved = !n && us.on.length === w.on && men(us) !== w.men; // a man sent off is no change of ours
+    return [...(us.tac.f !== w.tac.f ? [us.tac.f] : []), ...l, ...(n > 0 ? [`${n} ${n > 1 ? 'substitutions' : 'substitution'}`] : moved ? ['Players in other places'] : [])];
+  }
+  /** Notes what the last change has done. Returns how much better it is now, in goals. */
+  function judge(M) {
+    const w = M.watch, [us, them] = mine(M) ? [M.a, M.h] : [M.h, M.a], d = worth(M) - w.worth, list = what(us, w);
+    if (list.length) M.diary = [...(M.diary || []), { min: w.min, list, d: d > SURE ? 1 : d < -SURE ? -1 : 0, us: us.shots - w.us, them: them.shots - w.them }];
+    M.watch = null;
+    return d;
   }
   function verdict(M) {
     const w = M.watch, [us, them] = mine(M) ? [M.a, M.h] : [M.h, M.a];
     if (!w || M.ticks - w.n < SPAN) return null;
-    M.watch = null;
-    const d = worth(M) - w.worth, now = Math.round(share(M) * 100), was = Math.round(w.share * 100);
+    const some = what(us, w).length, d = judge(M);
+    if (!some) return null; // he has taken it back
+    const now = Math.round(share(M) * 100), was = Math.round(w.share * 100);
     return `${d > SURE ? 'Your change is working.' : d < -SURE ? 'Your change is not helping.' : 'Your change has not made much difference.'} Since minute ${w.min}: ${now}% of the ball (before ${was}%), shots ${us.shots - w.us}-${them.shots - w.them}.`;
   }
 

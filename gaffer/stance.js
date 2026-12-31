@@ -101,5 +101,5 @@
     if (yes) { p.mor = clamp(p.mor - 12, 10, 100); return { ok: true, text: `${p.n} is flattered. He tells ${c.n} that he would like to play for you.` }; }
     return { text: `He wants to stay, and ${c.n} are angry that you spoke to him.` };
   }
-  Object.assign(G, { Stance: { LEVELS, CLOSED, DERBIES, factor, of, closed, rivals, derby, silent, approach, heart } });
+  Object.assign(G, { Stance: { state, LEVELS, CLOSED, DERBIES, factor, of, closed, rivals, derby, silent, approach, heart } });
 }

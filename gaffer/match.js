@@ -209,6 +209,7 @@
     M.sub = (outId, inId) => {
       const i = M.h.c.id === me ? 0 : 1, s = sides[i], slot = s.on.find(x => x.p.i === outId), inn = s.bench.find(p => p.i === inId), open = slot && M.open().find(q => q.inn === slot.p);
       if (!slot || !inn || (s.subs < 1 && !open)) return false;
+      G.Flow.mark(M);
       if (open) undo(i, slot); // he has not played yet: somebody else comes on instead of him, and that costs nothing
       takeOff(s, open ? s.on.find(x => x.p === open.out) : slot, inn, i, open?.hurt ? 'injury' : undefined);
       if (open?.must) s.on.find(x => x.p === inn).must = 1;
@@ -255,9 +256,9 @@
       rethink();
     }
     /** Put one man somewhere else on the pitch. */
-    M.move = (id, pos, x, y) => { const s = sides[human], q = s.on.find(o => o.p.i === id); if (!q || q.pos === 'GK' || pos === 'GK') return false; Object.assign(q, { pos, x, y }); reshaped(s); return true; };
+    M.move = (id, pos, x, y) => { const s = sides[human], q = s.on.find(o => o.p.i === id); if (!q || q.pos === 'GK' || pos === 'GK') return false; G.Flow.mark(M); Object.assign(q, { pos, x, y }); reshaped(s); return true; };
     /** Two men on the pitch change places. */
-    M.trade = (a, b) => { const s = sides[human], [p, q] = [a, b].map(id => s.on.find(o => o.p.i === id)); if (!p || !q) return false; const at = { pos: p.pos, x: p.x, y: p.y }; Object.assign(p, { pos: q.pos, x: q.x, y: q.y }); Object.assign(q, at); reshaped(s); return true; };
+    M.trade = (a, b) => { const s = sides[human], [p, q] = [a, b].map(id => s.on.find(o => o.p.i === id)); if (!p || !q) return false; G.Flow.mark(M); const at = { pos: p.pos, x: p.x, y: p.y }; Object.assign(p, { pos: q.pos, x: q.x, y: q.y }); Object.assign(q, at); reshaped(s); return true; };
     /** Minutes still to be played, with the time that will probably be added. */
     const remaining = () => { const m = M.min, extra = M.add - M.plus; return M.done || M.spot ? 0 : M.end > 90 ? M.end - m : m < 45 ? 96 - m : m === 45 && M.add ? 49 + extra : m < 90 ? 94 - m : extra; };
     /** Goals still to be expected for the manager and against, and the chances of the three results. */

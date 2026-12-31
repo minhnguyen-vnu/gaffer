@@ -18,7 +18,7 @@
     const { o, them, mine } = p, me = G.W.me, played = S.schedule(o.id).filter(m => m.s), met = played.filter(m => m.h === me || m.a === me), rest = played.slice(-LAST).reverse();
     const stars = them.on.filter(x => x.pos !== 'GK').sort((a, b) => T.ATT[b.pos] * G.today(b.p, b.pos) - T.ATT[a.pos] * G.today(a.p, a.pos)).slice(0, DANGER);
     const back = them.on.filter(x => /B$/.test(x.pos)).sort((a, b) => G.today(a.p, a.pos) - G.today(b.p, b.pos))[0], out = G.squad(o.id).filter(q => !G.ready(q) && q.o > o.rep - 3).sort((a, b) => b.o - a.o).slice(0, 3), good = T.reasons(mine, them).slice(0, 3);
-    U.sheet(`<div class="brief"><div class="bh">${crest(o, 56)}<div><h2>${esc(o.n)}</h2><p>${o.lg ? `${S.ordinal(S.position(o.id))} in the ${G.LEAGUES[o.lg].name}, team rating ${Math.round(o.rep)}` : `Team rating ${Math.round(o.rep)}`}</p>${formDots(o.form)}</div></div>
+    U.sheet(`<div class="brief"><div class="bh">${crest(o, 56)}<div><h2>${esc(o.n)}</h2><p>${o.lg ? `${S.ordinal(S.position(o.id))} in the ${G.LEAGUES[o.lg].name}, team rating ${Math.round(o.rep)}` : `Team rating ${Math.round(o.rep)}`}</p>${G.Dugout.fresh(o) ? `<p>New manager: ${esc(o.boss.n)}</p>` : ''}${formDots(o.form)}</div></div>
       <p>${U.scoutWords(p)}</p>
       <div class="two even"><div><h3>Their probable team</h3>${pitch(them.on)}</div>
       <div><h3>Watch these three</h3><ul class="stars">${stars.map(x => `<li><button data-do="player:${x.p.i}"><span class="pic">${U.portrait(x.p, o)}</span><span class="nm"><b>${esc(x.p.n)}</b><small>${G.POS_NAME[x.pos]}${x.p.st[1] ? `, ${U.many(x.p.st[1], 'goal')} this season` : ''}</small></span>${rt(x.p.o)}</button></li>`).join('')}</ul>

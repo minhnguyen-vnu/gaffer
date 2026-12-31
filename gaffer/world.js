@@ -222,13 +222,17 @@ window.Gaffer = (() => {
     club(me).wageCap = wageRoom(me);
     return W;
   }
+  /** The formation that suits the men of a club best. */
+  function bestShape(c) {
+    const list = squad(c.id);
+    return AI_SHAPES.map(f => { const xi = autoXI(list, f); return [f, sum(xi, id => id < 0 ? 40 : rate(player(id), FORMATIONS[f][xi.indexOf(id)][0])) + (f === '4-2-3-1' || f === '4-3-3' ? 6 : 0)]; }).sort((a, b) => b[1] - a[1])[0][0];
+  }
   function setupClub(c) {
     c.rep = +reputation(c.id).toFixed(1);
     const base = Math.max(0, c.rep - 66);
     c.budget = Math.round((base * base * .42 + 4) * LEAGUE_RICH(c)) * 1000;
-    const list = squad(c.id);
     delete c.tac.slots;
-    c.tac.f = AI_SHAPES.map(f => { const xi = autoXI(list, f); return [f, sum(xi, id => id < 0 ? 40 : rate(player(id), FORMATIONS[f][xi.indexOf(id)][0])) + (f === '4-2-3-1' || f === '4-3-3' ? 6 : 0)]; }).sort((a, b) => b[1] - a[1])[0][0];
+    c.tac.f = bestShape(c);
     c.tac.s = STYLES[(c.id * 7 + 3) % 5];
   }
   const wages = id => sum(squad(id), p => p.w || 0);
@@ -241,6 +245,6 @@ window.Gaffer = (() => {
     clamp, rnd, pick, gauss, sum, shuffle, weighted,
     get W() { return W; }, set W(w) { W = w; if (w) link(); },
     plain, rate, today, ready, refresh, club, squad, move, player, autoXI, repairXI, bench, familiar,
-    wageFor, worth, money, wages, reputation, setupClub, parse, newWorld, link, index,
+    wageFor, worth, money, wages, reputation, setupClub, bestShape, parse, newWorld, link, index,
   };
 })();

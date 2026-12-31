@@ -90,7 +90,7 @@
 
   function startSeason() {
     const W = G.W;
-    W.step = 0; W.closed = 0; W.seen = {}; W.cal = calendar(); W.lg = {}; W.cup = {}; W.eu = {}; W.talks = {};
+    W.step = 0; W.closed = 0; W.seen = {}; W.cal = calendar(); W.lg = {}; W.cup = {}; W.eu = {}; W.talks = {}; delete W.warn;
     for (const k of G.leagues()) {
       const L = LEAGUES[k], teams = W.clubs.filter(c => c.lg === k).map(c => c.id);
       if (!OFF[(teams.length - 1) * 2]) throw new Error(`${L.name} cannot be played with ${teams.length} clubs`);
@@ -338,6 +338,7 @@
     G.Club.keepers(); // nobody spends July without a goalkeeper
     startSeason();
     G.Days.season(false); // from the first of July
+    G.Dugout.summer();
     return news;
   }
   G.setupClubSeason = (c, left) => {

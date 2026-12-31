@@ -77,6 +77,34 @@ begin('Brighton');
   const w = JSON.parse(G.Save.pack(G.W)); w.spoke = { a: 1 }; w.players[3].vow = 'x'; w.players[4].vow = 99; const r = G.Save.read(JSON.stringify(w)); check(r.spoke === undefined && r.players[3].vow === undefined && r.players[4].vow === undefined, 'nonsense from a file is thrown away');
 }
 
+// ---------- the board gives notice ----------
+begin('Everton');
+{
+  const U = G.Ultimatum, W = G.W, calm = () => { W.relaxed = false; delete W.warn; W.conf = 60; W.inbox = []; W.step = 20; }, gone = () => G.Market.sacked();
+  calm(); W.conf = 10; W.step = 10; U.after(0); check(!U.now() && !gone(), 'nobody is called in after a few weeks');
+  calm(); W.conf = 10; U.after(0); const w = U.now(); check(w && w.left === 4 && w.need >= 3 && w.need <= 8 && !gone() && W.inbox[0].id === 'summon' && /points from the next 4/.test(G.Market.eventOf(W.inbox[0]).body), `with little trust left they ask for ${w?.need} points from 4 matches`);
+  check(JSON.stringify(G.Save.read(G.Save.pack(W)).warn) === JSON.stringify(w), 'that is saved'); const need = w.need; w.left = 2; w.got = need - 3; U.after(3); check(!U.now() && !gone() && W.conf >= 40, 'enough points: he stays');
+  calm(); W.conf = 3; U.after(0); check(!gone(), 'even without any trust nobody goes without notice'); for (let k = 0; k < 4 && U.now(); k++) U.after(0); check(gone(), 'not enough points: he has to go');
+  calm(); W.conf = 10; U.after(0); W.asked = null; W.ask = null; G.Club.ask('time'); check(U.now().left === 5, 'asking for time gives one more match'); W.relaxed = true; U.after(0); check(!U.now() && !gone(), 'a relaxed career knows no notice'); W.relaxed = false;
+  calm(); W.warn = { out: 1 }; G.Market.takeJob(G.W.clubs.find(c => c.n === 'Hull City').id, true); check(!gone() && !U.now(), 'a new club begins without it');
+  const r = q => { const j = JSON.parse(G.Save.pack(G.W)); j.warn = q; return G.Save.read(JSON.stringify(j)).warn; }; check([{ left: -1, got: 0, need: 3 }, 'x', 5, null, { left: 2, need: 1e9, got: 0 }].every(q => r(q) === undefined), 'nonsense from a file is thrown away, too');
+}
+
+// ---------- what the changes of a match have done ----------
+{
+  const X = G.Match.create(G.club(G.W.me), G.W.clubs.find(c => c.n === 'Arsenal')), go = m => { while (X.min < m) X.step(); }, bench = () => X.h.bench.find(x => x.pos !== 'GK').i; go(50);
+  X.sub(X.h.on[9].p.i, bench()); go(52); X.retune({ m: 3 }); go(64); check(X.diary?.length === 1 && X.diary[0].min === 50 && /^All-out attack,\d substitution/.test(X.diary[0].list.join()), `two changes close together are one line: ${X.diary?.[0]?.list}`);
+  const inn = bench(); X.sub(X.h.on[8].p.i, inn); X.back(inn); go(78); check(X.diary.length === 1, 'what was taken back is not in it');
+}
+
+// ---------- managers of the other clubs ----------
+{
+  const D = G.Dugout, c = G.W.clubs.find(x => x.n === 'Fulham'), was = c.tac.s; G.squad(c.id).forEach(p => { p.mor = 30; }); D.change(c); const men = G.squad(c.id);
+  check(D.fresh(c).n === c.boss.n && c.tac.s !== was && G.FORMATIONS[c.tac.f] && men.every(p => p.mor > 40), `${c.n}: ${c.boss.n} plays ${c.tac.f}, ${c.tac.s} instead of ${was}`);
+  const w = JSON.parse(G.Save.pack(G.W)); w.clubs[1].boss = 7; w.clubs[2].boss = { n: 5, s: 1, d: 1 }; const r = G.Save.read(JSON.stringify(w)); check(r.clubs[c.id].boss.n === c.boss.n && !r.clubs[1].boss && !r.clubs[2].boss, 'he is saved, nonsense is not');
+  G.Market.takeJob(c.id, true); check(!G.club(c.id).boss, 'the manager himself has no manager');
+}
+
 // ---------- a match that is cut short ----------
 begin('Liverpool');
 const fx = () => { while (!S.matches().some(m => m.h === G.W.me || m.a === G.W.me)) M.playStep(null); return S.matches().find(m => m.h === G.W.me || m.a === G.W.me); };

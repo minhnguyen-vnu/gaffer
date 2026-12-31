@@ -221,6 +221,9 @@
     const l = L.left === undefined ? [] : L.X.ev.slice(L.left).filter(e => e.t === 'sub' && e.i === L.mine);
     return l.length ? `<div class="panel"><h3>Changes by your assistant</h3><ul class="news">${l.map(e => `<li>${G.Referee.when(e)} ${esc(e.text)}</li>`).join('')}</ul></div>` : '';
   }
+  const DID = { 1: ['good', 'It worked'], 0: ['', 'Hardly any difference'], [-1]: ['bad', 'It did not help'] };
+  /** What the manager has changed, and what came of it. */
+  const diary = M => M.diary?.length ? `<h3 class="sub">What your changes did</h3><ul class="did">${M.diary.map(q => `<li><small>${q.min}'</small><span>${q.list.map(t => `<span>${esc(t)}</span>`).join(', ')}<small class="${DID[q.d][0]}"><span>${DID[q.d][1]}</span> · <span>shots ${q.us}-${q.them} after it</span></small></span></li>`).join('')}</ul>` : '';
   function finish() {
     if (L.done) return;
     L.done = true; L.run = false; L.half = false; awake(false);
@@ -236,7 +239,7 @@
     board(); numbers(); buttons(); $('lv-o').style.display = 'none';
     const out = m.opts.knockout && X.winner() !== W.me, through = m.opts.knockout && !out, final = step.r === (m.comp === 'C' ? 4 : 8) && (m.comp === 'C' || m.comp === 'K');
     if (through && final) roar(true);
-    $('lv-p').innerHTML = `<div class="endbar"><button class="go wide" data-do="lvdone">Back to the club</button>${U.story(W.cal.indexOf(step)) ? `<button class="btn alt" data-do="share:match:${W.cal.indexOf(step)}">Share</button>` : ''}</div><div class="panel"><h3>${through && final ? 'You won the cup!' : through ? 'You are through' : out ? 'You are out' : 'Full-time'}</h3><p>Best on the pitch: <b>${esc(best.p.n)}</b>, ${best.r.toFixed(1)}</p>${report}${reached.length ? `<p class="cmp"><b>Goal reached:</b> ${reached.map(t => `<span>${t}</span>`).join('. ')}. <span>The board is pleased.</span></p>` : ''}${G.Replay.list(L)}${G.Touch.speech(L)}${marks(s)}</div>${relieved()}${same.length ? `<div class="panel"><h3>Other results</h3><ul class="res">${same.map(q => `<li><span>${esc(G.club(q.h).n)}</span><b>${q.s[0]}-${q.s[1]}</b><span>${esc(G.club(q.a).n)}</span></li>`).join('')}</ul></div>` : ''}`;
+    $('lv-p').innerHTML = `<div class="endbar"><button class="go wide" data-do="lvdone">Back to the club</button>${U.story(W.cal.indexOf(step)) ? `<button class="btn alt" data-do="share:match:${W.cal.indexOf(step)}">Share</button>` : ''}</div><div class="panel"><h3>${through && final ? 'You won the cup!' : through ? 'You are through' : out ? 'You are out' : 'Full-time'}</h3><p>Best on the pitch: <b>${esc(best.p.n)}</b>, ${best.r.toFixed(1)}</p>${report}${reached.length ? `<p class="cmp"><b>Goal reached:</b> ${reached.map(t => `<span>${t}</span>`).join('. ')}. <span>The board is pleased.</span></p>` : ''}${diary(L.X)}${G.Replay.list(L)}${G.Touch.speech(L)}${marks(s)}</div>${relieved()}${same.length ? `<div class="panel"><h3>Other results</h3><ul class="res">${same.map(q => `<li><span>${esc(G.club(q.h).n)}</span><b>${q.s[0]}-${q.s[1]}</b><span>${esc(G.club(q.a).n)}</span></li>`).join('')}</ul></div>` : ''}`;
     for (const id of ['lv-f', 'lv-w', 'lv-q', 'lv-t', 'lv-h']) $(id).hidden = true;
     $('lv-d').hidden = false;
     U.root.scrollTop = 0;

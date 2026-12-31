@@ -149,6 +149,8 @@
       o: [['Back the academy', () => { if (G.club(G.W.me).budget < scale()) return 'The money is not there right now.'; cash(-scale()); const p = S.academy(G.club(G.W.me)); p.pot = Math.min(94, Math.max(p.pot, 82) + Math.floor(rnd(6))); return `${p.n} (17, ${p.pos}) joins. The coaches think he could become very good.`; }], ['Not this year', () => 'He understands. Maybe next season.']] },
     grass: { t: 'The groundsman', b: () => 'The pitch is wearing out. He can cut it long and heavy, or short and fast for the next weeks.',
       o: [['Short and fast', () => { mood(6, p => p.a[2] > 78); return 'Your passers love it.'; }], ['Long and heavy', () => { mood(6, p => p.a[6] > 78); return 'Your strong players love it.'; }]] },
+    summon: { fixed: 1, t: 'The board has called you in', b: () => { const w = G.Ultimatum.now(); return w ? `They want ${w.need} points from the next ${w.left > 1 ? `${w.left} league matches` : 'league match'}. What do you tell them?` : 'They have calmed down again. What do you tell them?'; },
+      o: [['"You will get your points"', () => { mood(2); return 'Short and clear. Now the team has to show it.'; }], ['"The players have to do more"', () => { const ok = Math.random() < .4; mood(ok ? 4 : -5); return ok ? 'It is in the papers the next day, and the players take it as a challenge.' : 'It is in the papers the next day. The players do not like it.'; }], ['"It is my fault, not theirs"', () => { mood(5); board(-2); return 'The players will not forget that. The board has heard it, too.'; }]] },
   };
   const GAP = { slump: 8, hot: 24, academy: 36 }, USUAL = 12; // steps of the calendar until the same thing may happen again
   const again = k => (G.W.seen[k] ?? -99) < G.W.step - (GAP[k] || USUAL);
@@ -188,10 +190,11 @@
     if (home) cash(G.Club.tickets(us.c), 'tix');
     if (W.brag && res !== 'D') { W.brag = 0; board(res === 'W' ? 3 : -5); news(res === 'W' ? 'You promised more than the target, and you won. The board likes that.' : 'You promised more than the target, and then you lost. The board has not forgotten.', 1); }
     W.career.p++; W.career[res.toLowerCase()]++;
+    if (comp === 'L') G.Ultimatum.after({ W: 3, D: 1, L: 0 }[res]);
     return res;
   }
   const mark = M => { const d = M.h.goals - M.a.goals; M.h.c.form.push(d > 0 ? 'W' : d < 0 ? 'L' : 'D'); M.a.c.form.push(d < 0 ? 'W' : d > 0 ? 'L' : 'D'); [M.h, M.a].forEach(s => { if (s.c.form.length > 6) s.c.form.shift(); }); };
-  const sacked = () => { const W = G.W; return !W.relaxed && W.conf <= 6 && W.step > 14; };
+  const sacked = () => G.Ultimatum.over();
   /** Clubs that would hire you after leaving a job. */
   function vacancies() {
     const W = G.W, now = G.club(W.me).rep, wins = W.career.w / Math.max(1, W.career.p);
@@ -203,10 +206,11 @@
     const W = G.W;
     for (const p of G.squad(W.me)) p.listed = 0; // the men he leaves behind are not his to sell any more
     W.woo = null;
-    delete W.staff; W.me = id; W.brag = 0; W.build = null; W.log = {}; W.conf = 60; W.inbox = []; W.shortlist = W.shortlist.filter(i => G.player(i) && G.player(i).c !== id); W.talks = {}; W.ask = null; W.asked = null; W.youth = null;
+    delete W.staff; delete W.warn; W.me = id; W.brag = 0; W.build = null; W.log = {}; W.conf = 60; W.inbox = []; W.shortlist = W.shortlist.filter(i => G.player(i) && G.player(i).c !== id); W.talks = {}; W.ask = null; W.asked = null; W.youth = null;
     G.Days.moved();
     if (W.mon) W.mon = { ...W.mon, own: 0 };
     const c = G.club(id);
+    delete c.boss;
     G.squad(id).forEach(p => { if (!p.w) p.w = G.wageFor(p, c); });
     G.People.mark(true);
     c.xi = G.autoXI(G.squad(id), c.tac);
@@ -242,6 +246,7 @@
     if (fresh) { trade(26); suitors(); }
     if (!S.inWindow() && W.step % 9 === 0) W.talks = {};
     if (step.k !== 'pre') G.Club.works();
+    if (step.k === 'L' && !step.mid) G.Dugout.week();
     G.Club.keepers();
     G.Squads.next();
     G.Medals.check(); // signings and awards are reached without a match

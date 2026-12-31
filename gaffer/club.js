@@ -79,7 +79,7 @@
     if (!wishes().includes(k)) return 'They are happy with you. You do not need more time.';
     W.ask = now();
     const yes = () => { W.asked = { ...granted(), [k]: 1 }; };
-    if (k === 'time') { yes(); trust(10); return 'They agree to wait a little longer. Now win some matches.'; }
+    if (k === 'time') { yes(); trust(10); G.Ultimatum.wait(); return 'They agree to wait a little longer. Now win some matches.'; }
     if (Math.random() > clamp(W.conf / 110, .05, .85)) { trust(-3); return 'They say no, and they did not like the question.'; }
     yes(); trust(-4);
     if (k === 'wages') { c.wageCap = Math.round(c.wageCap * 1.05); return `They agree: you can pay ${money(c.wageCap)} a week in wages now.`; }
