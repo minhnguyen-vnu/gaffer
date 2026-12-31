@@ -123,6 +123,14 @@
     const xi = G.repairXI(c);
     return B.bar(head(c)) + B.field(G.slotsOf(c.tac).map(([ps, x, y], s) => { const p = G.player(xi[s]); return p && { s, p, ps, x, y, r: N.worth(p, ps), fit: p.fit, then: G.fit(p) }; }).filter(Boolean), c, 'slot') + bench(c);
   }
+  let planned = false; // whether the plan for the score is open: a new drawing of the page must not close it
+  document.addEventListener('toggle', e => { if (e.target.matches?.('details.script')) planned = e.target.open; }, true);
+  const planCount = () => { const F = G.Foresight, n = F.STATES.filter(([k]) => F.of(k) !== null).length; return n ? `${n}/${F.STATES.length}` : ''; };
+  /** What the bench does by itself when the score asks for it. */
+  function script() {
+    const F = G.Foresight;
+    return `<details class="script" ${planned ? 'open' : ''}><summary>Plan for the score <small id="gf-if-n">${planCount()}</small></summary><p class="fine">The bench does it by itself, also when you skip to the end. What you change during the match counts more.</p><div class="tact">${F.STATES.map(([k, , t]) => `<label for="gf-if-${k}">${t}<select id="gf-if-${k}" data-in="ifscore_${k}"><option value="">Go on as before</option>${T.MOODS.map(m => `<option value="${m}" ${F.of(k) === m ? 'selected' : ''}>${T.MENTALITY[m].n}</option>`).join('')}</select></label>`).join('')}</div></details>`;
+  }
   screens.squad = () => {
     const W = G.W, c = me(), view = PARTS.some(([k]) => k === st().sq) ? st().sq : 'team';
     const tabs = `<div class="seg tabs slide" role="group" aria-label="Parts of this page">${PARTS.map(([k, t]) => `<button data-do="squadview:${k}" aria-pressed="${k === view}">${t}</button>`).join('')}</div>`;
@@ -134,7 +142,7 @@
       <section class="panel odds1">${U.standIns()}${U.chances()}</section>
       <section class="panel tact1"><div class="sh"><h3>Tactics</h3><button class="link" data-do="aide">Ask my assistant</button></div>
       <div class="tact">${told('mentality', 'Mentality', T.MOODS.map(i => [i, T.MENTALITY[i].n]), c.tac.m, 'm')}${told('style', 'Style of play', T.STYLES, c.tac.s, 's')}${told('line', 'Defensive line', T.LINES, c.tac.l, 'l')}${told('focus', 'Attack', T.FOCUS, c.tac.w, 'w')}${told('tackle', 'Tackling', T.TACKLE, c.tac.k, 'k')}${told('tempo', 'Possession', T.TEMPO, c.tac.p ?? 2, 'p')}</div>
-      ${U.reasons()}</section></div>`;
+      ${script()}${U.reasons()}</section></div>`;
   };
 
   /** Change one instruction and say at once what it does to the chances. */
@@ -159,6 +167,7 @@
     },
     mentality(v) { tune('m', +v); }, style(v) { tune('s', v); }, line(v) { tune('l', +v); }, focus(v) { tune('w', v); }, tackle(v) { tune('k', +v); }, tempo(v) { tune('p', +v); },
     train(v) { G.W.train = v; G.save(); },
+    ...Object.fromEntries(G.Foresight.STATES.map(([k]) => [`ifscore_${k}`, v => { G.Foresight.set(k, v === '' ? null : +v); G.save(); document.getElementById('gf-if-n').textContent = planCount(); }])),
     /** A new man gets the place where he brings the most. The way back is the same as for any other change. */
     putin(id) {
       const p = G.player(+id), at = p && p.c === G.W.me && G.Squads.fits(p);

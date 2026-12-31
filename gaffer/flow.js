@@ -40,14 +40,14 @@
   const NAMES = [['m', m => T.MENTALITY[m]?.n], ...[['s', T.STYLES], ['l', T.LINES], ['w', T.FOCUS], ['k', T.TACKLE], ['p', T.TEMPO]].map(([k, l]) => [k, v => l.find(q => q[0] === v)?.[1]])];
   const WHAT = { s: 'Style of play', l: 'Defensive line', w: 'Attack', k: 'Tackling', p: 'Possession' };
   /** What has been changed since `w`, in few words: a list. */
-  function what(us, w) {
+  function what(us, w, them) {
     const l = NAMES.filter(([k]) => us.tac[k] !== w.tac[k]).map(([k, name]) => `${WHAT[k] ? `${WHAT[k]}: ` : ''}${name(us.tac[k])}`), n = w.made || 0; // only his own: a man who comes on for an injured one is no decision
     const men = s => s.on.map(x => `${x.p.i}${x.pos}`).sort().join(), moved = !n && us.subs === w.subs && us.on.length === w.on && men(us) !== w.men; // a man sent off is no change of ours
-    return [...(us.tac.f !== w.tac.f ? [us.tac.f] : []), ...l, ...((us.guard ?? null) !== w.guard && us.guard != null ? [`${T.last(G.player(us.guard))} marked tightly`] : []), ...(n > 0 ? [`${n} ${n > 1 ? 'substitutions' : 'substitution'}`] : moved ? ['Players in other places'] : [])];
+    return [...(us.tac.f !== w.tac.f ? [us.tac.f] : []), ...l, ...((us.guard ?? null) !== w.guard && us.guard != null ? [`${T.last(G.player(us.guard))} marked tightly`] : us.guard == null && w.guard != null && them.on.some(x => x.p.i === w.guard) ? ['Nobody marked tightly any more'] : []), ...(n > 0 ? [`${n} ${n > 1 ? 'substitutions' : 'substitution'}`] : moved ? ['Players in other places'] : [])];
   }
   /** Notes what the last change has done. Returns how much better it is now, in goals. */
   function judge(M) {
-    const w = M.watch, [us, them] = mine(M) ? [M.a, M.h] : [M.h, M.a], d = worth(M) - w.worth, list = what(us, w);
+    const w = M.watch, [us, them] = mine(M) ? [M.a, M.h] : [M.h, M.a], d = worth(M) - w.worth, list = what(us, w, them);
     if (list.length) M.diary = [...(M.diary || []), { min: w.min, list, d: d > SURE ? 1 : d < -SURE ? -1 : 0, us: us.shots - w.us, them: them.shots - w.them }];
     M.watch = null;
     return d;
@@ -55,7 +55,7 @@
   function verdict(M) {
     const w = M.watch, [us, them] = mine(M) ? [M.a, M.h] : [M.h, M.a];
     if (!w || M.ticks - w.n < SPAN) return null;
-    const some = what(us, w).length, d = judge(M);
+    const some = what(us, w, them).length, d = judge(M);
     if (!some) return null; // he has taken it back
     const now = Math.round(share(M) * 100), was = Math.round(w.share * 100);
     return `${d > SURE ? 'Your change is working.' : d < -SURE ? 'Your change is not helping.' : 'Your change has not made much difference.'} Since minute ${w.min}: ${now}% of the ball (before ${was}%), shots ${us.shots - w.us}-${them.shots - w.them}.`;

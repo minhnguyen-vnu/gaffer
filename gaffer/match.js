@@ -59,7 +59,7 @@
     M.freeze = () => ({ ...M, h: freeze(M.h), a: freeze(M.a) }); // for JSON: what the match can do is left out there
     M.lam = kept?.lam || expected(M.h, M.a, opts.neutral);
     const add = (t, i, text, extra = {}) => { const e = { m: M.min, x: M.plus, n: M.ticks, t, i, text, ...extra }; M.ev.push(e); return e; };
-    const rethink = () => { sides.forEach((s, i) => { const gone = s.guard != null && G.Shadow.apply(M, i); if (gone && i === human) add('look', i, `${gone} is off. Nobody has to follow him any more.`); }); sides.forEach(s => { s.pow = power(s); }); M.lam = expected(M.h, M.a, opts.neutral); };
+    const rethink = () => { G.Shadow.all(M).forEach((gone, i) => { if (gone && i === human) add('look', i, `${gone} is off. Nobody has to follow him any more.`); }); sides.forEach(s => { s.pow = power(s); }); M.lam = expected(M.h, M.a, opts.neutral); };
 
     /** Which side of the pitch the attack uses, and how it came about. */
     function route(i) {
@@ -123,7 +123,7 @@
       const at = s.on.indexOf(slot);
       if (!start.has(inn.i)) start.set(inn.i, 6.4 + gauss() * .25);
       s.off.push(slot);
-      s.on[at] = { p: inn, pos: slot.pos, x: slot.x, y: slot.y, tired: 0, mins: 0, r: start.get(inn.i), g: 0, as: 0, sub: 1, from: slot.p.i, since: M.ticks };
+      s.on[at] = { p: inn, pos: slot.pos, x: slot.x, y: slot.y, tired: 0, mins: 0, r: start.get(inn.i), g: 0, as: 0, sub: 1, from: slot.p.i, since: M.ticks, was: G.Shadow.note(M) };
       s.bench = s.bench.filter(p => p !== inn);
       s.subs--;
       add('sub', i, `${last(inn)} on for ${last(slot.p)}${why ? ` (${why})` : ''}.`, { p: inn.i });
@@ -142,7 +142,7 @@
     const law = G.Referee.create(M, { sides, human, add, rethink, takeOff, guard, boost, feeder });
     function aiBench(i) {
       const s = sides[i], diff = s.goals - sides[1 - i].goals;
-      if (s.c.id === me) { if (assist && M.min >= 46) G.Relief.minute(M, s, sides[1 - i], reliefs[i], (slot, inn, why) => takeOff(s, slot, inn, i, why)); return; }
+      if (s.c.id === me) { const plan = G.Foresight.minute(M, i); if (plan) { rethink(); add('tac', i, plan); } if (assist && M.min >= 46) G.Relief.minute(M, s, sides[1 - i], reliefs[i], (slot, inn, why) => takeOff(s, slot, inn, i, why)); return; }
       if (BENCH.includes(M.min)) G.Relief.minute(M, s, sides[1 - i], reliefs[i], (slot, inn, why) => takeOff(s, slot, inn, i, why));
       const after = human === 1 - i && G.Shadow.answer(M, i);
       if (after) { rethink(); add('tac', i, after); }
@@ -223,6 +223,7 @@
       const s = sides[i], out = s.off.find(q => q.p.i === x.from), at = M.ev.findLastIndex(e => e.t === 'sub' && e.i === i && e.p === x.p.i);
       s.on[s.on.indexOf(x)] = Object.assign(out, { pos: x.pos, x: x.x, y: x.y });
       s.off = s.off.filter(q => q !== out);
+      G.Shadow.restore(M, i, out.p.i, x.was);
       s.bench = [...s.bench, x.p];
       s.subs++;
       if (at >= 0) M.ev.splice(at, 1);
@@ -238,7 +239,7 @@
     };
     /** Who takes the penalties of the shoot-out, first to last. */
     M.order = ids => { sides[human].order = [...ids]; };
-    M.retune = tac => { const s = M.h.c.id === me ? M.h : M.a; G.Flow.mark(M); Object.assign(s.tac, tac); rethink(); };
+    M.retune = tac => { const s = M.h.c.id === me ? M.h : M.a; G.Flow.mark(M); if (tac.m !== undefined) G.Foresight.hand(M, sides.indexOf(s)); Object.assign(s.tac, tac); rethink(); };
     /** Another shape for the players who are on, each in the place that suits him best. */
     M.reshape = tac => {
       const s = M.h.c.id === me ? M.h : M.a, on = [...s.on], keep = on.some(x => x.pos === 'GK');
@@ -249,6 +250,7 @@
       const pairs = [], used = new Set(), done = new Set();
       on.forEach((x, a) => slots.forEach((q, b) => { if ((x.pos === 'GK') === (q[0] === 'GK')) pairs.push([G.today(x.p, q[0]), a, b]); }));
       for (const [, a, b] of pairs.sort((p, q) => q[0] - p[0])) if (!used.has(a) && !done.has(b)) { used.add(a); done.add(b); [on[a].pos, on[a].x, on[a].y] = slots[b]; }
+      if (tac.m !== s.tac.m) G.Foresight.hand(M, sides.indexOf(s));
       s.tac = { ...tac };
       rethink();
     };
@@ -267,7 +269,7 @@
     /** Goals still to be expected for the manager and against, and the chances of the three results. */
     M.outlook = (seen = [M.h.goals, M.a.goals]) => { const left = remaining() / CLOCK, i = Math.max(0, human), us = M.lam[i] * left, them = M.lam[1 - i] * left; return { us: M.lam[i], them: M.lam[1 - i], odds: T.odds(us, them, seen[i] - seen[1 - i]) }; };
     /** The same if the manager gave these instructions now. Nothing is changed. */
-    M.suppose = (tac, seen) => { const s = sides[human], was = s.tac, lam = M.lam, pow = sides.map(x => x.pow); sides.forEach((x, i) => { if (x.guard != null) G.Shadow.apply(M, i); }); sides.forEach(x => { x.pow = power(x); }); s.tac = { ...was, ...tac }; M.lam = expected(M.h, M.a, opts.neutral); const o = M.outlook(seen); s.tac = was; M.lam = lam; sides.forEach((x, i) => { x.pow = pow[i]; }); return o; };
+    M.suppose = (tac, seen) => { const s = sides[human], was = s.tac, lam = M.lam, pow = sides.map(x => x.pow); G.Shadow.all(M); sides.forEach(x => { x.pow = power(x); }); s.tac = { ...was, ...tac }; M.lam = expected(M.h, M.a, opts.neutral); const o = M.outlook(seen); s.tac = was; M.lam = lam; sides.forEach((x, i) => { x.pow = pow[i]; }); return o; };
     /** One of ours follows the man `id` of the other team, null for nobody. Returns what happens, in words. */
     M.shadow = id => { G.Flow.mark(M); const by = G.Shadow.set(M, human, id), star = by && G.player(id); rethink(); return by ? `${last(by.p)} follows ${last(star)} wherever he goes now, and stays away from your attacks.` : 'Everybody plays his own game again.'; };
     /** Something to shout, once every ten minutes. Returns what happens, in words. */

@@ -72,7 +72,24 @@ begin('Everton');
 // ---------- what the board remembers ----------
 {
   const W = G.W, c = me(), ask = pos => { W.history = pos ? [{ club: c.n, league: G.LEAGUES[c.lg].name, season: S.seasonName(W.season - 1), pos, won: [], champs: [] }] : []; return S.target(c.id).pos; }, usual = ask(0);
-  check(ask(5) < usual - 2 && ask(20) <= Math.min(17, usual + 2), `Everton should come ${usual}.; after a fifth place ${ask(5)}., after the last one ${ask(20)}.`); W.history = [];
+  check(ask(5) < usual - 2 && ask(20) <= Math.min(17, usual + 2), `Everton should come ${usual}.; after a fifth place ${ask(5)}., after the last one ${ask(20)}.`); for (const h of [[{ club: c.n, league: G.LEAGUES[c.lg].name, season: S.seasonName(W.season - 1) }], [{}]]) { W.history = h; check(S.target(c.id).pos === usual, `a last season without a place changes nothing: ${S.target(c.id).pos}`); }
+  W.history = [];
+}
+
+// ---------- a plan for the score ----------
+{
+  const c = me(), o = G.club(G.W.lg[c.lg].teams.find(i => i !== c.id)), F = G.Foresight, usual = c.tac.m; c.tac.m = 1;
+  const at = (min, h, a, more) => { const X = G.Match.create(c, o); X.min = min; X.h.goals = h; X.a.goals = a; more?.(X); return X; }, go = X => { const t = F.minute(X, 0); return [X.h.tac.m, !!t]; };
+  check(go(at(80, 0, 1))[0] === 1, 'without a plan nothing happens');
+  F.set('lose', 2); F.set('win', 0);
+  check(go(at(59, 0, 1))[0] === 1 && go(at(60, 0, 1))[0] === 2 && go(at(80, 1, 1))[0] === 1 && go(at(75, 1, 0))[0] === 0, 'behind they attack from the hour on, ahead they defend from minute 75 on');
+  const X = at(62, 0, 1); go(X); X.h.goals = 1; const level = go(X); check(level[0] === 1 && level[1], 'level again, and nothing planned for it: back to the usual game');
+  const Y = at(62, 0, 1, x => x.retune({ m: 4 })); check(go(Y)[0] === 4, 'what the manager has chosen himself at this score stays'); Y.h.goals = 2; Y.min = 80; check(go(Y)[0] === 0, 'at another score the plan counts again');
+  check(go(at(62, 0, 1, x => x.retune({ s: 'direct' })))[0] === 2, 'another instruction does not stop the plan');
+  const Z = G.Match.create(c, o, { auto: true }); let seen = 0; for (let k = 0; k < 40 && !seen; k++) { const m = G.Match.create(c, o, { auto: true }).run(); seen = m.ev.some(e => e.t === 'tac' && /as you planned/.test(e.text)); } check(!!Z && seen, 'it also counts when the match is played without him');
+  const kept = JSON.parse(JSON.stringify(X.freeze())); check(kept.planned === null && G.Match.create(c, o, {}, kept).h.tac.m === 1, 'a match cut short keeps it');
+  for (const [bad, good] of [[{ lose: 9, win: 0, x: 1 }, '{"win":0}'], [[1], undefined], ['x', undefined], [null, undefined], [{ draw: '2' }, undefined]]) { const w = { script: bad }; F.clean(w); check(JSON.stringify(w.script) === good, `a damaged plan ${JSON.stringify(bad)} becomes ${good}`); }
+  delete G.W.script; c.tac.m = usual;
 }
 
 // ---------- one man follows a star ----------
@@ -84,6 +101,13 @@ begin('Everton');
   const Y = G.Match.create(me(), o, {}, JSON.parse(JSON.stringify(X.freeze()))); check(Y.h.guard === star.p.i && Math.abs(Y.outlook().them - X.outlook().them) < 1e-9, 'he still does after a refresh');
   X.a.on = X.a.on.filter(x => x !== star); X.retune({}); check(X.h.guard === null && !X.h.on.some(x => x.busy) && /is off/.test(X.ev.at(-1).text), 'when the star has gone he plays his own game again');
   X.shadow(T.stars(X, 0)[0].p.i); X.shadow(null); check(![...X.h.on, ...X.a.on].some(x => x.busy || x.held), 'and so he does when he is told to');
+  {
+    const X = G.Match.create(me(), o); for (let k = 0; k < 20; k++) X.step(); const mine = T.stars(X, 1)[0].p.i, his = T.stars(X, 0)[0].p.i, flags = () => [...X.h.on, ...X.a.on].filter(x => x.busy || x.held).length, back = id => X.back(X.open().find(q => q.out.i === id)?.inn.i), spare = () => X.h.bench.find(p => p.pos !== 'GK').i;
+    T.set(X, 1, mine); X.retune({}); const lam = [...X.lam]; X.sub(mine, spare()); const off = flags(); back(mine); check(off === 0 && X.a.guard === mine && flags() === 2 && X.lam.every((v, i) => Math.abs(v - lam[i]) < 1e-9), 'our star off and on again before the match goes on: he is still followed, and nothing else has changed');
+    T.set(X, 1, null); X.shadow(his); const by = X.h.guardBy; X.sub(by, spare()); X.shadow(null); back(by); check(X.h.guard === null && flags() === 0, 'nobody follows any more, and the one who comes back does not either');
+    X.shadow(his); const first = X.h.guardBy; X.sub(first, spare()); back(first); check(X.h.guardBy === first, 'the follower off and on again: it is still him');
+    for (let k = 0; k < 6; k++) X.step(); X.shadow(null); for (let k = 0; k < 14; k++) X.step(); if (X.a.on.some(x => x.p.i === his)) check((X.diary || []).some(d => d.list.includes('Nobody marked tightly any more')), 'to stop it is a change like any other');
+  }
   let said = 0; for (let k = 0; k < 40; k++) { const Z = G.Match.create(me(), G.W.clubs.find(c => c.n === 'Hull City')); while (!Z.done) Z.step(); if (Z.ev.some(e => /wherever he goes now/.test(e.text))) said++; } check(said > 2 && said < 30, `other managers do it, too: in ${said} of 40 matches`);
 }
 

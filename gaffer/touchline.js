@@ -66,8 +66,10 @@
   function tick() {
     if (open !== null && !mine(live()).on.some(x => x.p.i === open)) { open = null; if (tab === 'men') men(); }
     else if (tab === 'men') fresh();
-    guards(); effect(); advise();
+    brave(); guards(); effect(); advise();
   }
+  /** The bench may have changed the courage by itself, as planned. */
+  function brave() { const m = mine(live()).tac.m, el = $('lv-brave'), at = T.MOODS.indexOf(m); if (el && +el.value !== at) { el.value = at; slide('lv-bn', el, T.MENTALITY[m].n); } }
   function fresh() {
     const on = mine(live()).on, rows = [...document.querySelectorAll('#lv-w [data-do^="lvman:"]')], list = rows.map(r => on.find(x => x.p.i === +r.dataset.do.slice(6)));
     if (rows.length !== on.length || list.some((x, i) => !x || rows[i].dataset.did !== deeds(x))) { if (open === null) men(); return; }

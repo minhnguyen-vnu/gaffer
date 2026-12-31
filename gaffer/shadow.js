@@ -24,6 +24,19 @@
     star.held = clamp(4 + (now(star) - usual) * .8 + (by.p.a[4] - 72) * .12 - by.tired * .3, LEAST, MOST);
     return null;
   }
+  /** Both sides from the beginning: nobody keeps a mark from before. Returns the names of the stars who have gone, one for each side. */
+  function all(M) {
+    [M.h, M.a].forEach(s => s.on.forEach(x => { delete x.busy; delete x.held; }));
+    return [0, 1].map(i => side(M, i).guard == null ? null : apply(M, i));
+  }
+  /** Who follows whom, before a man of side `i` goes off, and the same again when that is taken back. What has been told anew since then stays. */
+  const note = M => [M.h, M.a].map(s => [s.guard ?? null, s.guardBy ?? null]);
+  function restore(M, i, out, was) {
+    if (!Array.isArray(was)) return;
+    const [ours, theirs] = [side(M, i), other(M, i)], [mine, his] = [was[i], was[1 - i]];
+    if (theirs.guard == null && his[0] === out) [theirs.guard, theirs.guardBy] = his;
+    if (ours.guard != null && ours.guard === mine[0] && mine[1] === out) ours.guardBy = out;
+  }
   /** Side `i` follows the man `id`, or nobody. Returns who does it. */
   function set(M, i, id) {
     const s = side(M, i);
@@ -40,5 +53,5 @@
     const by = set(M, i, star.p.i);
     return by && `${last(by.p)} follows ${last(star.p)} wherever he goes now.`;
   }
-  Object.assign(G, { Shadow: { stars, apply, set, answer } });
+  Object.assign(G, { Shadow: { stars, all, note, restore, set, answer } });
 }

@@ -129,7 +129,7 @@
   /** What the board asks for. `late`: the manager comes in the middle of a season, and what has happened so far is not his fault. */
   function target(id, late) {
     const W = G.W, c = G.club(id), teams = W.lg[c.lg].teams, strong = [...teams].sort((a, b) => G.Stature.pull(G.club(b)) - G.Stature.pull(G.club(a))).indexOf(id) + 1, n = teams.length, L = W.lg[c.lg];
-    const h = W.history[0], last = h?.club === c.n && h.league === LEAGUES[c.lg].name && h.season === seasonName(W.closed ? W.season : W.season - 1) ? h.pos : strong, due = Math.round(strong + (last - strong) * (last < strong ? PROUD : PATIENT));
+    const h = W.history[0], last = h?.club === c.n && h.league === LEAGUES[c.lg].name && h.season === seasonName(W.closed ? W.season : W.season - 1) && Number.isInteger(h.pos) ? h.pos : strong, due = Math.round(strong + (last - strong) * (last < strong ? PROUD : PATIENT));
     const gone = late ? Math.min(1, L.tab[id].p / L.rounds.length) : 0, rank = Math.max(due, Math.round(due + (position(id) - due) * Math.min(1, gone * 1.4)));
     const safe = n - LEAGUES[c.lg].down, up = c.own === undefined ? LEAGUES[c.lg].up || 0 : 0;
     if (up && rank <= up) return { pos: rank, slack: up, text: 'Win promotion' };

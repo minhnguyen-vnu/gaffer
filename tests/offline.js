@@ -32,7 +32,7 @@ async function run() {
     await page.reload(); await page.waitForSelector('nav');
     check(true, 'and is still there after a refresh');
     check(!errors.length, `no errors ${errors.slice(0, 3).join(' | ')}`);
-  } catch (e) { check(false, e.message.slice(0, 300)); }
+  } catch (e) { check(false, e.message.slice(0, 1200)); }
   await browser.close();
   if (server.listening) server.close();
   process.exit(failed ? 1 : 0);
