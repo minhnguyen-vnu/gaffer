@@ -23,10 +23,10 @@
   const tag = p => p.inj ? ` <span class="tag bad">${U.many(p.inj, 'week')}</span>` : p.ban ? ' <span class="tag bad">Banned</span>' : p.listed ? ' <span class="tag">For sale</span>' : p.lp >= 0 ? ' <span class="tag">Loan</span>' : G.Squads.fresh(p) ? ' <span class="tag">New</span>' : '';
 
   function table() {
-    const by = sort(), only = line(), xi = new Set(G.club(G.W.me).xi || []), shown = COLUMNS[by] ? by : 'fit', keys = Object.keys(COLUMNS), value = COLUMNS[by]?.[2] || (p => p.o);
+    const capt = G.Captain.chosen(), by = sort(), only = line(), xi = new Set(G.club(G.W.me).xi || []), shown = COLUMNS[by] ? by : 'fit', keys = Object.keys(COLUMNS), value = COLUMNS[by]?.[2] || (p => p.o);
     const list = G.squad(G.W.me).filter(p => !only || (only === 'NEW' ? G.Squads.fresh(p) : LINE[p.pos] === only)).sort((a, b) => by === 'pos' ? ORDER[a.pos] - ORDER[b.pos] || b.o - a.o : value(b) - value(a) || b.o - a.o);
     const head = (k, t, cls = '') => `<th class="n ${cls} ${k === by ? 'by' : ''}"><button data-do="rsort:${k}">${t}</button></th>`;
-    const row = p => `<tr data-do="player:${p.i}" tabindex="0"><td>${pos(p.pos)}</td><td class="nmc">${xi.has(p.i) ? '<i class="on11" role="img" aria-label="In the team"></i>' : ''}${esc(p.n)}${tag(p)}</td><td class="n">${rt(p.o)}${U.growth(p)}</td>${keys.map(k => `<td class="n ${k === 'fit' ? 'fitm' : ''} ${k === shown ? '' : 'hide'}">${COLUMNS[k][3](p)}</td>`).join('')}</tr>`;
+    const row = p => `<tr data-do="player:${p.i}" tabindex="0"><td>${pos(p.pos)}<small class="no">${G.Captain.of(p)}</small></td><td class="nmc">${xi.has(p.i) ? '<i class="on11" role="img" aria-label="In the team"></i>' : ''}${esc(p.n)}${p === capt ? ' <span class="tag" role="img" aria-label="Captain">C</span>' : ''}${tag(p)}</td><td class="n">${rt(p.o)}${U.growth(p)}</td>${keys.map(k => `<td class="n ${k === 'fit' ? 'fitm' : ''} ${k === shown ? '' : 'hide'}">${COLUMNS[k][3](p)}</td>`).join('')}</tr>`;
     return `<div class="scroll"><table class="mans"><tr><th></th><th>Player</th>${head('o', 'Rating')}${keys.map(k => head(k, COLUMNS[k][1], k === shown ? '' : 'hide')).join('')}</tr>${list.map(row).join('')}</table></div>${list.length ? '' : `<p>${only === 'NEW' ? 'Nobody has come this season.' : 'Nobody plays there.'}</p>`}`;
   }
   /** `more` stands beside the two choices. */

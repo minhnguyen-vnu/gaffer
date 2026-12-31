@@ -13,7 +13,7 @@
   function foot() {
     if (!A.user) return '<div class="foot"><button class="go" data-do="account">Sign in to take part</button></div>';
     if (list.me) return '<p class="fine">Your results are brought up to date with every match you save. <button class="link" data-do="unrank">Leave the ranking</button></p>';
-    return `<p class="fine">Everybody can see your username, your club and your results.</p><div class="foot"><button class="go" data-do="rank" ${G.W?.cal ? '' : 'disabled'}>Join the ranking</button></div>`;
+    return `<p class="fine">Everybody can see your username, your club, your results and your dearest signings.</p><div class="foot"><button class="go" data-do="rank" ${G.W?.cal ? '' : 'disabled'}>Join the ranking</button></div>`;
   }
   function everybody() {
     if (!list) return '<p>One moment</p>';

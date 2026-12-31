@@ -70,6 +70,15 @@ async function walk(browser, [width, height], lang) {
     await two.evaluate(() => window.Gaffer.Locker.sync(true)); check(!(await db.rows('SELECT 1 FROM shelf s JOIN users u ON u.id = s.user_id WHERE u.username = ? AND s.club = 0', [name])).length, `${at}: a deleted career stays deleted`);
     await one.click('#gf-copies [data-do^="restore:far"]'); await one.waitForSelector('.top'); check(true, `${at}: an earlier state goes on (${await now(one)})`); await calm(one).catch(() => {});
 
+    // the same career in an earlier state: the further one goes to the shelf and stays there
+    const further2 = await one.evaluate(async () => { const G = window.Gaffer; for (let i = 0; i < 8; i++) G.Market.playStep(null); G.W.inbox = []; G.save(); window.dispatchEvent(new Event('pagehide')); return [G.W.id, G.W.career.p]; }); await calm(one); await one.waitForTimeout(300);
+    await db.rows("UPDATE save_history h JOIN users u ON u.id = h.user_id SET h.data = (SELECT data FROM saves WHERE user_id = u.id), h.season = 2026 WHERE u.username = ?", [name]);
+    await one.evaluate(() => { const G = window.Gaffer; for (let i = 0; i < 4 || G.W.career.p < 4; i++) G.Market.playStep(null); G.W.inbox = []; G.save(); }); const [id, p] = await one.evaluate(() => [window.Gaffer.W.id, window.Gaffer.W.career.p]);
+    await front(one); await one.evaluate(() => window.Gaffer.Locker.sync(true)); const key = await one.evaluate(() => window.Gaffer.Locker.copies()[0].k);
+    await one.evaluate(k => window.Gaffer.UI.actions.restore(k), key); await one.waitForTimeout(1500);
+    const kept = await one.evaluate(async () => ({ now: [window.Gaffer.W.id, window.Gaffer.W.career.p], all: (await window.Gaffer.Locker.list()).map(m => `${m.id} ${m.p}`) }));
+    check(kept.now[0] === id && kept.now[1] === further2[1] && p > further2[1] && kept.all.includes(`${id} ${p}`), `${at}: back from ${p} matches to ${kept.now[1]}, and the further one waits (${kept.all})`);
+
     // the page of a manager
     await server.idle(); await one.evaluate(() => { const G = window.Gaffer; if (G.UI.root.querySelector('.sheet')) G.UI.closeSheet(); G.UI.actions.ranks(); }); await one.click('.ranks [data-do=rank]'); await one.click('.ranks tr.me .who'); await one.waitForSelector('.manager');
     await look(one, 'the page of a manager'); await one.click('[data-do=rankback]'); await one.waitForSelector('.ranks.both'); check(true, `${at}: and back to the ranking`);

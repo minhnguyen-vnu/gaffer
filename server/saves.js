@@ -4,7 +4,7 @@ const gzip = promisify(zlib.gzip), gunzip = promisify(zlib.gunzip);
 const MOST_SENT = 6 * 2 ** 20, MOST_UNPACKED = 12 * 2 ** 20; // bytes; the game itself stays under 3.4 MB
 const LIST = 0x5b; // [
 const COPIES = 6, APART = 12; // earlier states that are kept for one account; hours between two of them
-const SHELF = 12; // careers beside the one that is played
+const SHELF = 12, ROOM = 20 * 2 ** 20; // careers beside the one that is played; bytes for them, and as many again for the earlier states: a real career takes less than one million
 
 /** What a career says about itself: { career, club, season, played }, null for what is not there. It is read off the bytes, without building anything from them. */
 function marksOf(plain, at) {
@@ -19,6 +19,10 @@ async function career(body, type = '') {
     if (at && /^1[\s,}]/.test(plain.latin1Slice(at.v, at.v + 2)) && plain[at.clubs] === LIST && plain[at.players] === LIST) return { data: await gzip(plain), marks: marksOf(plain, at) }; // the bytes as they came
   } catch { /* refused below */ }
   throw new Refusal(400, 'save');
+}
+/** The same for a career that is stored already; null when nobody can read it. */
+async function marksIn(zipped) {
+  try { const plain = await gunzip(zipped, { maxOutputLength: MOST_UNPACKED }), at = outline(plain, ['id', 'me', 'season', 'career']); return at ? marksOf(plain, at) : null; } catch { return null; }
 }
 /** The version a save replaces, 0 for the first one. */
 function versionOf(text) {
@@ -40,17 +44,26 @@ function saves(pool) {
   }
   /** Writes down what the career now is. */
   const mark = (db, id, m) => db.execute('INSERT INTO career_now (user_id, career, club, season, played) VALUES (?, ?, ?, ?, ?) AS n ON DUPLICATE KEY UPDATE career = n.career, club = n.club, season = n.season, played = n.played', [id, m.career, m.club, m.season, m.played]);
-  /** Keeps the state that is about to be replaced, when the last one is old enough, a season is over, or another career comes. */
+  /** Accounts from before `career_now`: what they have stored is looked at once, before it is replaced. */
+  async function known(db, id) {
+    const [[n]] = await db.execute('SELECT season FROM career_now WHERE user_id = ?', [id]);
+    if (n && n.season !== null) return;
+    const [[s]] = await db.execute('SELECT data FROM saves WHERE user_id = ?', [id]), m = await marksIn(s.data);
+    if (m) await mark(db, id, m);
+  }
+  /** Keeps the state that is about to be replaced, when the last one is old enough, a season is over, another career comes, or the player goes back to an earlier state. */
   async function keep(db, id, m) {
     const [made] = await db.execute(`INSERT INTO save_history (user_id, club, season, played, data, saved_at) SELECT s.user_id, n.club, n.season, n.played, s.data, s.updated_at FROM saves s LEFT JOIN career_now n ON n.user_id = s.user_id
-      WHERE s.user_id = ? AND (n.user_id IS NULL OR NOT (n.career <=> ?) OR NOT (n.season <=> ?) OR NOT EXISTS (SELECT 1 FROM save_history h WHERE h.user_id = s.user_id AND h.saved_at > UTC_TIMESTAMP() - INTERVAL ${APART} HOUR))`, [id, m.career, m.season]);
+      WHERE s.user_id = ? AND (n.user_id IS NULL OR NOT (n.career <=> ?) OR NOT (n.season <=> ?) OR n.played > ? OR NOT EXISTS (SELECT 1 FROM save_history h WHERE h.user_id = s.user_id AND h.saved_at > UTC_TIMESTAMP() - INTERVAL ${APART} HOUR))`, [id, m.career, m.season, m.played ?? 0]);
     if (!made.affectedRows) return;
-    const [old] = await db.query('SELECT id FROM save_history WHERE user_id = ? ORDER BY id DESC LIMIT 100 OFFSET ?', [id, COPIES]);
+    const [all] = await db.execute('SELECT id, LENGTH(data) AS n FROM save_history WHERE user_id = ? ORDER BY id DESC', [id]);
+    let sum = 0;
+    const old = all.filter(({ n }, i) => { sum += n; return i >= COPIES || (i > 0 && sum > ROOM); });
     if (old.length) await db.query('DELETE FROM save_history WHERE id IN (?)', [old.map(o => o.id)]);
   }
   /** Another career takes the place of the one that is played: that one goes to the shelf, unless it is there already, nothing has been played in it, or the shelf is full. Then it is still among the earlier states. */
   const toShelf = (db, id, m) => db.execute(`INSERT IGNORE INTO shelf (user_id, career, club, season, played, data, updated_at) SELECT s.user_id, n.career, n.club, n.season, n.played, s.data, s.updated_at FROM saves s JOIN career_now n ON n.user_id = s.user_id
-    WHERE s.user_id = ? AND n.career IS NOT NULL AND NOT (n.career <=> ?) AND n.club IS NOT NULL AND n.season IS NOT NULL AND n.played > 0 AND (SELECT COUNT(*) FROM shelf x WHERE x.user_id = ?) < ${SHELF}`, [id, m.career, id]);
+    WHERE s.user_id = ? AND n.career IS NOT NULL AND NOT (n.career <=> ?) AND n.club IS NOT NULL AND n.season IS NOT NULL AND n.played > 0 AND (SELECT COUNT(*) FROM shelf x WHERE x.user_id = ?) < ${SHELF} AND LENGTH(s.data) + (SELECT COALESCE(SUM(LENGTH(y.data)), 0) FROM shelf y WHERE y.user_id = ?) <= ${ROOM}`, [id, m.career, id, id]);
   /** Stores a career over the version it replaces and gives the new version. The row is locked first, so of two at once only one gets through. */
   async function store(id, version, { data, marks }) {
     const done = await together(pool, async db => {
@@ -58,6 +71,7 @@ function saves(pool) {
       else {
         const [[now]] = await db.execute('SELECT version FROM saves WHERE user_id = ? FOR UPDATE', [id]);
         if (now?.version !== version) return false;
+        await known(db, id);
         await keep(db, id, marks);
         await toShelf(db, id, marks);
         await db.execute('UPDATE saves SET data = ?, version = version + 1, updated_at = UTC_TIMESTAMP() WHERE user_id = ?', [data, id]);
@@ -81,11 +95,11 @@ function saves(pool) {
   /** Lays a career on the shelf, over an earlier state of itself. One that has been played further stays: then it is 'older'. */
   const lay = (id, { data, marks: m }) => together(pool, async db => {
     if ([m.career, m.club, m.season, m.played].includes(null)) throw new Refusal(400, 'save');
-    const [[u]] = await db.execute('SELECT id FROM users WHERE id = ? FOR UPDATE', [id]), [all] = await db.execute('SELECT career, season, played FROM shelf WHERE user_id = ?', [id]), same = all.find(c => c.career === m.career), further = c => c.season > m.season || (c.season === m.season && c.played > m.played);
+    const [[u]] = await db.execute('SELECT id FROM users WHERE id = ? FOR UPDATE', [id]), [all] = await db.execute('SELECT career, season, played, LENGTH(data) AS n FROM shelf WHERE user_id = ?', [id]), same = all.find(c => c.career === m.career), further = c => c.season > m.season || (c.season === m.season && c.played > m.played);
     if (!u) throw new Refusal(401, 'session');
     const [[now]] = await db.execute('SELECT season, played FROM career_now WHERE user_id = ? AND career = ?', [id, m.career]); // it may be the one that is played, on another device
     if ((same && further(same)) || (now && further(now))) throw new Refusal(409, 'older');
-    if (!same && all.length >= SHELF) throw new Refusal(409, 'shelf-full');
+    if ((!same && all.length >= SHELF) || data.length + all.reduce((sum, c) => sum + (c === same ? 0 : c.n), 0) > ROOM) throw new Refusal(409, 'shelf-full');
     await db.execute('REPLACE INTO shelf (user_id, career, club, season, played, data) VALUES (?, ?, ?, ?, ?, ?)', [id, m.career, m.club, m.season, m.played, data]);
   });
   const drop = (id, name) => pool.execute('DELETE FROM shelf WHERE user_id = ? AND career = ?', [id, String(name)]);
@@ -97,4 +111,4 @@ function saves(pool) {
   }
   return { about, load, store, others, lay, drop, other };
 }
-module.exports = { saves, career, versionOf, MOST_SENT, COPIES, SHELF };
+module.exports = { saves, career, versionOf, marksIn, MOST_SENT, COPIES, SHELF, ROOM };

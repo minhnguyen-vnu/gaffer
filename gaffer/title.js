@@ -175,7 +175,7 @@
       if (!U.sure(el, 'Delete?')) return;
       const r = await G.Locker.drop(k); if (r !== 'ok') U.toast(r === 'away' ? AWAY : 'This browser does not answer. Try again in a moment.'); listShelf(false);
     }),
-    restore: alone(async k => { try { await shelved(); await G.Locker.restore(k); st().pool = null; enter(); U.toast('Safety copy restored.'); } catch { U.toast('That copy could not be opened.'); } }),
+    restore: alone(async k => { try { if (!await G.Locker.restore(k, shelved)) return; st().pool = null; enter(); U.toast('Safety copy restored.'); } catch { U.toast('That copy could not be opened.'); } }),
     async savefile() {
       const kept = G.save();
       try {

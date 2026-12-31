@@ -1,6 +1,6 @@
 // Gaffer: what is remembered. Awards of the month, the team of the season, and the records of the manager.
 {
-  const G = Gaffer, S = G.Season, M = G.Market, { clamp } = G, BEST = 6, ENOUGH = 3, GOAL = .25, PLEASED = 3;
+  const G = Gaffer, S = G.Season, M = G.Market, { clamp } = G, BEST = 6, ENOUGH = 3, GOAL = .25, PLEASED = 3, YOUNG = 21;
   const SHAPE = [['GK', 50, 5], ['LB', 14, 25], ['CB', 37, 20], ['CB', 63, 20], ['RB', 86, 25], ['CM', 24, 47], ['CM', 50, 42], ['CM', 76, 47], ['LW', 17, 74], ['ST', 50, 82], ['RW', 83, 74]];
   /** Who may stand where in the team of the season. */
   const FITS = { GK: ['GK'], LB: ['LB', 'RB'], RB: ['RB', 'LB'], CB: ['CB'], CM: ['CM', 'DM', 'AM'], LW: ['LW', 'RW', 'AM'], RW: ['RW', 'LW', 'AM'], ST: ['ST'] };
@@ -54,6 +54,13 @@
     return places.filter(Boolean);
   }
 
+  /** The player of the season of a league and the best one of 21 or younger: [[name, mark, club, club id], the same], null for nobody. Goals count too, as in the awards of the month. */
+  function prizes(lg) {
+    const W = G.W, list = W.players.filter(p => p.c >= 0 && W.lg[lg].teams.includes(p.c)), most = Math.max(1, ...list.map(p => p.st[0]));
+    const score = p => p.st[3] / p.st[0] + p.st[1] / p.st[0] * GOAL, good = list.filter(p => p.st[0] >= most * .5).sort((a, b) => score(b) - score(a));
+    return [good[0], good.find(p => p.age <= YOUNG)].map(p => p ? [p.n, (p.st[3] / p.st[0]).toFixed(2), G.club(p.c).n, p.c] : null);
+  }
+
   // ---------- the manager's records ----------
   /** The book of records. A career from before it existed starts with this season: the numbers of the men who were here from its first day, and the reports for those who came later. */
   const whole = b => plain(b) && plain(b.men) && num(b.run) && num(b.best) && (b.win === null || (Array.isArray(b.win) && num(b.win[0]) && num(b.win[1]) && typeof b.win[2] === 'string')) && (b.buy === null || (Array.isArray(b.buy) && typeof b.buy[0] === 'string' && num(b.buy[1])));
@@ -93,5 +100,5 @@
   /** The best of the book for one column: 1 matches, 2 goals, 3 assists. */
   const leaders = (k, n = 3) => Object.values(book().men).filter(m => Array.isArray(m) && num(m[k]) && m[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, n);
 
-  Object.assign(G, { Honours: { note, close, awards, eleven, book, own, bought, leaders, BEST } });
+  Object.assign(G, { Honours: { note, close, award, awards, prizes, eleven, book, own, bought, leaders, BEST } });
 }

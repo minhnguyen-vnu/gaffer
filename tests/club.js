@@ -190,4 +190,23 @@ if (call) {
   const before = G.club(G.W.me).budget; while (G.Days.now() < d) G.Days.live(); G.W.inbox = [];
   check(G.W.news.some(n => n.t.startsWith('Friendly:') && n.t.includes(pick.n)) && !F.ask(d, usual.id) && me().budget > before, `played: ${G.W.news.find(n => n.t.startsWith('Friendly:')).t}`); adds('a friendly');
 }
+// ---------- captain, shirts and prizes ----------
+{
+  begin('Brighton'); const C = G.Captain, l = G.squad(G.W.me), nos = () => l.map(C.of);
+  check(new Set(nos()).size === l.length && nos().every(n => n >= 1 && n <= 99), `${l.length} men, ${new Set(nos()).size} numbers`);
+  check(l.some(p => p.pos === 'GK' && p.no === 1) && l.some(p => p.pos === 'ST' && p.no === 9), 'the first goalkeeper has 1 and the first striker 9');
+  const [a, b] = l, was = [a.no, b.no]; C.give(a, b.no); check(a.no === was[1] && b.no === was[0], 'two men change their numbers');
+  check(C.give(a, 0) === null && C.give(a, 100) === null && C.give(G.squad(G.W.me === 0 ? 1 : 0)[0], 7) === null, 'no number that does not exist, and none for the men of others');
+  const xi = G.Squads.lineup().xi, first = C.wearer(xi); check(first && xi.every(i => C.voice(G.player(i)) <= C.voice(first)), `nobody chosen: ${first.n} has the strongest voice`);
+  const one = G.player(xi.find(i => i !== first.i)), two = G.player(xi.find(i => i !== first.i && i !== one.i)); one.mor = two.mor = 60;
+  check(C.name(one) && one.mor === 63 && C.wearer(xi) === one && !C.name(one), 'the chosen one wears it, and is pleased once');
+  check(C.name(two) && one.mor === 58 && C.wearer(xi) === two && C.wearer(xi.filter(i => i !== two.i)) !== two, 'who loses it is hurt, and without the captain somebody else wears it');
+  const side = ids => ({ c: G.club(G.W.me), on: ids.map(i => ({ p: G.player(i), mins: 90 })), off: [] }), w = C.weight(side(xi)); check(w >= .4 && w < 1, `a defeat weighs ${w.toFixed(2)} with him`);
+  check(C.weight({ ...side(xi), c: G.club(G.W.me + 1) }) === 1, 'and as much as ever for the others');
+  const back = G.Save.read(G.Save.pack(G.W)); check(back.capt === two.i && back.players.find(p => p.i === a.i).no === a.no, 'both are in the saved career');
+  const bad = JSON.parse(G.Save.pack(G.W)); bad.capt = '<b>'; bad.players[0].no = 'x'; bad.players[1].no = 500; const r = G.Save.read(JSON.stringify(bad)); check(r.capt === undefined && r.players[0].no === undefined && r.players[1].no === undefined, 'a damaged file brings neither');
+  G.move(a, G.W.me + 1); check(a.no === undefined, 'who leaves gives the shirt back'); C.number(); G.W.capt = a.i; check(C.chosen() === null, 'and is not the captain any more');
+  while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
+  const rep = S.closeSeason(), best = G.W.players.find(p => p.n === rep.mvp?.[0]); check(best && rep.mvp[3] >= 0 && rep.young, `player of the season: ${rep.mvp}, young player: ${rep.young}`);
+}
 process.exit(failed ? 1 : 0);

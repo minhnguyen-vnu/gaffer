@@ -21,7 +21,7 @@
     const who = A.user?.username || 'guest';
     if (!code || !A.on || asked === who || A.choice || U.state.live || U.passing || !U.root?.isConnected || U.root.querySelector('.sheet')) return;
     asked = who;
-    U.sheet(`<div class="ranks"><h2>A friend invites you</h2><p>Your friend has made a table to compare results. Who is in it sees your username, your club and your results.</p><p>The code of the table: <b class="code" translate="no">${esc(code)}</b></p>
+    U.sheet(`<div class="ranks"><h2>A friend invites you</h2><p>Your friend has made a table to compare results. Who is in it sees your username, your club, your results and your dearest signings.</p><p>The code of the table: <b class="code" translate="no">${esc(code)}</b></p>
       <div class="foot">${A.user ? '<button class="go" data-do="accept">Join the table</button>' : '<button class="go" data-do="account">Sign in to take part</button>'}<button class="btn alt" data-do="refuse">No, thank you</button></div></div>`, true);
   }
 

@@ -42,5 +42,6 @@
   .live .two{--tall:calc(100dvh - 44px);grid-template-columns:calc((var(--tall) - 50px)*1.5) minmax(0,1fr);gap:0;height:var(--tall)}.live .two>div{height:var(--tall);overflow:auto;overscroll-behavior:contain}
   .live canvas{height:calc(var(--tall) - 50px);aspect-ratio:auto}.onball{display:none}.ctls>button,.pace{min-height:50px}.ctl>:is(.fine,.again){margin-top:8px}.ctl>.go{min-height:50px;margin-block:0}
   .touch{margin:0 0 8px}.endbar{position:sticky;top:0;bottom:auto;padding:8px 12px}ul.feed{max-height:none}
+  .live .two:has(.pitch){grid-template-columns:34% minmax(0,1fr)}.two:has(.pitch) canvas{height:auto;aspect-ratio:3/2}.two:has(.pitch) .ctls{flex-wrap:wrap}.two:has(.pitch) .ctls>*{flex:1 0 40%} /* while men are changed the board needs the room: the match stands still */
   .live .pitch{height:300px}.men li>button{grid-template-columns:28px minmax(0,1fr) 52px 34px}.men .en{grid-template-columns:1fr}.men .en .meter{display:none}
 }

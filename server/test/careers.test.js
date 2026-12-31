@@ -49,6 +49,29 @@ test('copies: a new season and another career leave the old state behind, a chan
   for (let n = 0; n < COPIES + 2; n++) await minh.put(6 + n, small(`x${n}`));
   assert.equal((await minh.list()).copies.length, COPIES, 'only the newest stay');
 });
+test('copies: going back to an earlier state keeps the further one', async t => {
+  const minh = await join(await serve(t), 'minh123');
+  await minh.put(0, small('aaa', { p: 1 })); await minh.put(1, small('aaa', { p: 9 })); await minh.put(2, small('aaa', { p: 1 }));
+  assert.deepEqual((await minh.list()).copies.map(c => c.played), [9, 1]);
+});
+test('copies and shelf: accounts from before these tables lose nothing with the first save', async t => {
+  const s = await serve(t);
+  for (const [name, caught] of [['minh123', false], ['lan4567', true]]) {
+    const who = await join(s, name);
+    await rows('INSERT INTO saves (user_id, data) SELECT id, ? FROM users WHERE username = ?', [zlib.gzipSync(small('old', { p: 7, me: 4 })), name]);
+    if (caught) { await s.server.sweep(); await s.server.idle(); }
+    assert.equal((await who.put(1, small('new', { p: 1 }))).status, 200);
+    const { careers, copies } = await who.list();
+    assert.deepEqual([careers, copies].map(l => l.map(({ club, season, played }) => [club, season, played])), [[[4, 2026, 7]], [[4, 2026, 7]]], `${name}, read before: ${caught}`);
+  }
+});
+test('careers: there is an end to how much one account can store', async t => {
+  const minh = await join(await serve(t), 'minh123'), big = require('crypto').randomBytes(3.9e6).toString('base64'), sent = []; // nothing can make this smaller than 3.9 MB
+  for (let n = 0; n < 7; n++) sent.push((await minh.lay(small(`big${n}`, { more: `,"x":"${big}"` }))).data);
+  assert.deepEqual(sent.map(r => r.error || 'ok'), ['ok', 'ok', 'ok', 'ok', 'ok', 'shelf-full', 'shelf-full']);
+  for (let n = 0; n < 8; n++) assert.equal((await minh.put(n, small(`p${n}`, { p: 0, more: `,"x":"${big}"` }))).status, 200);
+  assert.equal((await minh.list()).copies.length, 5);
+});
 test('copies: of two devices at the same moment only one gets through, and nothing is kept twice', async t => {
   const minh = await join(await serve(t), 'minh123');
   await minh.put(0, small('aaa'));
