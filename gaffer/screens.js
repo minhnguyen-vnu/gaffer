@@ -45,7 +45,7 @@
   const WHO = [['get', 'Players I could get'], ['', 'Everybody'], ['free', 'Free agents'], ['loan', 'To borrow']];
   const AGES = [['', 'Any age'], [19, '19 or younger'], [21, '21 or younger'], [23, '23 or younger'], [26, '26 or younger'], [29, '29 or younger']];
   const SORTS = [['o', 'Best rating'], ['pot', 'Highest potential'], ['value', 'Best value for money'], ['dear', 'Most expensive'], ['cheap', 'Cheapest'], ['young', 'Youngest']];
-  const VIEWS = [['tips', 'Suggested'], ['all', 'Search'], ['star', 'Shortlist'], ['mine', 'For sale']];
+  const VIEWS = [['tips', 'Suggested'], ['all', 'Search'], ['star', 'Shortlist'], ['mine', 'For sale'], ['big', 'Dearest deals']];
   const view = () => VIEWS.some(([k]) => k === st().mk) ? st().mk : 'tips';
   const SORT = { o: p => p.o * 1000 + p.v / 1e4, pot: p => Math.max(p.pot, p.o) * 1000 + p.o, cheap: p => -M.price(p), dear: p => M.price(p), young: p => -p.age * 1000 + p.o, value: p => p.o * 3 - Math.log10(M.price(p) + 100) * 24 };
   const sorted = l => l.map(p => [SORT[f('sort')](p), p]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
@@ -75,6 +75,7 @@
   function marketRows() {
     const v = view();
     if (v === 'tips') return U.tips();
+    if (v === 'big') return U.dearest();
     const lent = v === 'all' && f('who') === 'loan', l = v === 'star' ? sorted(G.W.players.filter(p => G.W.shortlist.includes(p.i))) : v === 'mine' ? sorted(G.squad(G.W.me).filter(p => p.listed)) : results();
     if (!l.length || typeof l === 'string') return `<p>${l.length ? l : EMPTY[v]}</p>`;
     return `<p class="fine">${lent ? 'These clubs would lend you a player until the summer. You pay a small fee and his wage. ' : ''}${Lang.num(l.length)} ${l.length === 1 ? 'player' : 'players'}</p>${table(l, lent)}`;

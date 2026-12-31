@@ -74,6 +74,7 @@
 /* the club page */
 .meter+.fine{margin-top:8px}.row.build{align-items:center}.dots{display:flex;gap:4px;margin:6px 0}.dots i{width:30px;height:8px;background:var(--line)}.dots .on{background:var(--yes)}.row.build>small{flex:0 1 150px;text-align:right}
 .acc{padding:12px 0 0;margin-top:14px;border-top:1px solid var(--line)}.acc>b{display:block;overflow-wrap:anywhere}.panel>[data-acc]:empty{display:none}
+.fees{list-style:none;margin:0 0 16px;padding:0}.fees li>*{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 0;border-top:1px solid var(--line);text-align:left}.fees .nm{min-width:0;overflow-wrap:anywhere}.fees small{display:block;color:var(--ink2)}.fees strong{white-space:nowrap}.fees .me b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.next3 span{display:block}
 .best li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.best b{white-space:nowrap}.best span{overflow-wrap:anywhere}.bests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:0 24px}.bests .sub{margin-top:8px}
 .credits{padding:4px var(--pad) 16px;font-size:14px;color:var(--ink2);max-width:90ch}
 @media(max-width:560px){.row.build{flex-wrap:wrap}.row.build>span:first-child{flex:1 1 100%}.row.build>small{flex:1;text-align:left}}

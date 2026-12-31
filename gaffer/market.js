@@ -42,7 +42,7 @@
     G.Ledger.pay('sold', fee); G.Ledger.moved('o', p, to.id, fee); to.budget = Math.max(0, to.budget - fee);
     const star = G.squad(me.id).filter(q => q.o > p.o).length < 3;
     p.listed = 0; delete p.role; p.ct = W.season + 3 + Math.floor(rnd(2)); p.w = G.wageFor(p, to); p.mor = 72;
-    G.move(p, to.id);
+    G.Globe.deal(p, me, to, fee); G.move(p, to.id);
     news(`${p.n} joins ${to.n} for ${money(fee)}.`, 1);
     if (star) { W.conf = clamp(W.conf - 4, 0, 100); G.squad(me.id).forEach(q => { q.mor = clamp(q.mor - 3, 10, 100); }); }
     return true;
@@ -58,24 +58,34 @@
   }
 
   // ---------- the rest of the market ----------
-  function need(c) {
-    const f = G.slotsOf(c.tac), list = G.squad(c.id);
-    const best = f.map(([pos]) => [pos, Math.max(0, ...list.map(p => p.pos === pos || G.familiar(p.pos, pos) > .95 ? G.rate(p, pos) : 0))]);
-    return best.sort((a, b) => a[1] - b[1])[Math.floor(rnd(3))];
+  const YARD = 60, WEAK = 5, KEEPER = .4; // the man at this place among all of his position is the yardstick; so many of the weakest places come into question; how often a goalkeeper is one of them
+  const GOALS = { ST: 3, LW: 2, RW: 2, AM: 1.5 }; // everybody looks for goals: so much better have the men in front to be before a club is content
+  /** How good a good man is in every position: there are fewer great full-backs than great strikers, and no club is weak because of that. */
+  const usual = () => Object.fromEntries(G.POS.map(pos => { const l = G.W.players.filter(p => p.pos === pos && p.c >= 0).map(p => p.o).sort((a, b) => b - a); return [pos, l[Math.min(YARD, l.length - 1)] || 0]; }));
+  /** One of the places where a club is weak: [position, rating of the man who plays there now]. With two centre-backs the second one counts. A new goalkeeper is seldom what they look for. */
+  function need(c, yard) {
+    const list = G.squad(c.id), seen = {}, places = G.slotsOf(c.tac).filter(([pos]) => pos !== 'GK' || Math.random() < KEEPER).map(([pos]) => {
+      const nth = seen[pos] = (seen[pos] ?? -1) + 1, men = list.filter(p => p.pos === pos || G.familiar(p.pos, pos) > .95).map(p => G.rate(p, pos)).sort((a, b) => b - a);
+      return [pos, men[nth] || 0];
+    });
+    const enough = ([pos, level]) => level - yard[pos] - (GOALS[pos] || 0);
+    return places.sort((a, b) => enough(a) - enough(b))[Math.floor(rnd(WEAK))];
   }
+  const BUSY = 5, TALK = 40000, LOCAL = 5000; // tries for every deal of a day, about half of them succeed; from which fee the news tells of a transfer, anywhere and in the manager's league
   function trade(deals) {
-    const W = G.W, buyers = W.clubs.filter(c => c.id !== W.me && c.budget > 2500 && G.squad(c.id).length < 30);
-    for (let i = 0; i < deals; i++) {
-      const c = G.weighted(buyers, b => b.budget ** .7), [pos, level] = need(c);
+    const W = G.W, buyers = W.clubs.filter(c => c.id !== W.me && c.budget > 2500 && G.squad(c.id).length < 30), yard = deals && usual();
+    for (let i = 0; i < deals * BUSY; i++) {
+      const c = G.weighted(buyers, b => b.budget ** .7), [pos, level] = need(c, yard);
       const list = W.players.filter(p => p.pos === pos && p.c >= 0 && p.c !== W.me && p.c !== c.id && p.lp < 0 && !p.paid && p.o > level && p.o < c.rep + 6 && p.age < 33 && G.Stature.comes(p, c) && G.squad(p.c).length > 20);
       const open = list.sort((a, b) => b.o - a.o).slice(0, 14).filter(q => G.Stance.of(q, c).level < G.Stance.CLOSED), p = open.length && pick(open), fee = p && price(p, c);
       if (!p || fee > G.Stature.most(c)) continue;
-      const from = G.club(p.c);
+      const from = G.club(p.c), lg = G.club(W.me).lg, eyed = W.shortlist.includes(p.i) || W.talks[p.i];
       c.budget -= fee; from.budget += Math.round(fee * .8);
       delete W.talks[p.i]; // a price agreed with his old club no longer counts
       p.paid = fee; p.ct = W.season + 4; p.w = G.wageFor(p, c); p.listed = 0;
-      G.move(p, c.id);
-      if (fee > 14000 || c.lg === G.club(W.me).lg) news(`${p.n}: ${from.n} to ${c.n}, ${money(fee)}.`);
+      G.Globe.deal(p, from, c, fee); G.move(p, c.id);
+      if (eyed) news(`${p.n} was on your list, but ${c.n} were faster: ${money(fee)}.`, 1);
+      else if (fee > TALK || (fee > LOCAL && [c.lg, from.lg].includes(lg))) news(`${p.n}: ${from.n} to ${c.n}, ${money(fee)}.`);
     }
   }
   /** Nobody pays much more for a man than you paid for him this very season. Signing free players to sell them on is no gold mine. */

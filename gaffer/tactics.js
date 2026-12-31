@@ -113,16 +113,18 @@
   const ground = (h, a) => { const up = t => ((t.l ?? 1) - 1) * 4 + bold(t.m) * 3 + (t.s === 'press' ? 3 : t.s === 'counter' ? -3 : 0); return up(h.tac) - up(a.tac); };
   // The score changes both sides: whoever is behind comes forward, whoever is ahead sits back. In real football the side that scores first wins 69 matches in a hundred, not more.
   const EASE = { far: .76, ahead: .9, behind: 1.12 }, STEPS = 40, FAR = 7;
+  /** Goals ahead from the first leg. */
+  const first = (opts, home) => opts?.agg ? (home ? 1 : -1) * (opts.agg[0] - opts.agg[1]) : 0;
   /** How much of its usual danger a side has that leads by `d` goals. */
   const ease = d => d > 1 ? EASE.far : d === 1 ? EASE.ahead : d < 0 ? EASE.behind : 1;
-  /** Chances of winning, drawing and losing when `d` goals ahead with these goals still to be expected. */
-  function odds(us, them, d = 0) {
+  /** Chances of winning, drawing and losing when `d` goals ahead with these goals still to be expected. `before`: goals ahead from a first leg. They count for how both sides play, not for the result of this match. */
+  function odds(us, them, d = 0, before = 0) {
     let p = Array(FAR * 2 + 1).fill(0); p[clamp(d, -FAR, FAR) + FAR] = 1;
     for (let k = 0; k < STEPS; k++) {
       const next = Array(p.length).fill(0);
       p.forEach((v, i) => {
         if (!v) return;
-        const lead = i - FAR, a = us / STEPS * ease(lead), b = them / STEPS * ease(-lead), up = a * (1 - b), down = b * (1 - a);
+        const lead = i - FAR, a = us / STEPS * ease(lead + before), b = them / STEPS * ease(-lead - before), up = a * (1 - b), down = b * (1 - a);
         next[Math.min(i + 1, FAR * 2)] += v * up; next[Math.max(i - 1, 0)] += v * down; next[i] += v * (1 - up - down);
       });
       p = next;
@@ -173,5 +175,5 @@
     return { f: Object.hasOwn(G.FORMATIONS, t?.f) ? t.f : '4-3-3', m: MOODS.includes(t?.m) ? t.m : 1, s: one(STYLES, t?.s, 'balanced'), l: one(LINES, t?.l, 1), w: one(FOCUS, t?.w, 'mixed'), k: one(TACKLE, t?.k, 1), p: one(TEMPO, t?.p, 2), ...(ok ? { slots: t.slots.map(q => [q[0], clamp(q[1], 0, 100), clamp(q[2], 0, 100)]) } : {}) };
   }
 
-  Object.assign(G, { Tactics: { ATT, DEF, MID, MENTALITY, MOODS, bold, ground, STYLES, LINES, FOCUS, TACKLE, TEMPO, SIDES, LANE, PLAN, HIGH, lanes, last, power, threat, mix, bestLane, effects, reasons, expected, share, effort, ease, odds, aiTac, scout, rethink, advise, clean } });
+  Object.assign(G, { Tactics: { ATT, DEF, MID, MENTALITY, MOODS, bold, ground, STYLES, LINES, FOCUS, TACKLE, TEMPO, SIDES, LANE, PLAN, HIGH, lanes, last, power, threat, mix, bestLane, effects, reasons, expected, share, effort, ease, first, odds, aiTac, scout, rethink, advise, clean } });
 }

@@ -103,7 +103,7 @@ begin('Everton');
   for (const id of G.Stories.IDS) for (let k = 0; k < 3; k++) { const p = E[id].who ? st : null, m = about(id, p), said = M.eventOf(m); check(said.opts.length === 3 && !/undefined|NaN|null/.test(said.body), `${id}, answer ${k + 1}: ${said.body.slice(0, 60)}`); const out = M.resolve(m, k); if (/undefined|NaN|null/.test(out) || !out || W.inbox.length) check(false, `${id} ${k}: ${out}`); delete st.vow; delete st.bye; st.listed = 0; st.mor = 70; }
   const old = men.find(p => p.o > 70 && p.pos !== 'GK'); Object.assign(old, { age: 35, ct: W.season }); const step = W.step; W.step = 30; check(E.last.who() === old, 'an old man whose contract ends thinks about stopping'); W.step = step;
   M.resolve(about('last', old), 0); check(old.bye === 1 && !G.Signed.ending().includes(old) && !G.Deals.contract(old, { wage: 999, years: 1, bonus: 0, role: 2 }).ok && G.Renewal.stops(old), 'he has said that he stops: nobody offers him a contract, and he does');
-  W.inbox = []; for (let k = 0; k < 3000; k++) { M.suitors(1); W.inbox = W.inbox.filter(q => q.p === old.i); } const gone = G.squad(o.id)[0].c; G.move(old, gone); check(!W.inbox.length && old.bye === 1, 'nobody bids for him, and he stops wherever he is'); G.move(old, c.id);
+  W.inbox = []; for (let k = 0; k < 3000; k++) { M.suitors(1); W.inbox = W.inbox.filter(q => q.p === old.i); } const gone = G.squad(o.id)[0].c; G.move(old, gone); check(!W.inbox.length && old.bye === 1 && G.Deals.refuses(old, o) === 'stops in the summer', 'nobody bids for him or takes him in exchange, and he stops wherever he is'); G.move(old, c.id);
   { const p = men.find(q => q !== old), was = c.budget; c.budget = 1; p.mor = 50; check(/not there/.test(M.resolve(about('home', p), 0)) && p.mor === 50, 'without money there is no house'); c.budget = was; }
   const other = men.find(p => p !== old && p.o > 70), m = about('courted', other), was = other.mor; G.move(other, o.id); check(M.resolve(m, 0) === 'He is no longer with you.' && other.mor === was, 'a man who has been sold gets no answer');
   for (const [bad, good] of [[{ 5: 3, x: 1, 7: -1, 8: 'a' }, '{"5":3}'], [[1], '{}'], [null, '{}'], [undefined, undefined]]) { const w = { dry: bad, players: [{ bye: 5 }] }; G.Stories.clean(w); check(JSON.stringify(w.dry) === good && w.players[0].bye === undefined, `damaged: ${JSON.stringify(bad)} becomes ${good}`); }
@@ -218,5 +218,17 @@ if (call) {
   X.sub(one, a); const again = G.Match.create(me, X.a.c, X.opts, JSON.parse(JSON.stringify(X.freeze()))); check(again.open().length === X.open().length && again.back(a), 'also after the page was closed in between');
   X.h.on.find(x => x.p.i === a).must = 1; check(!X.back(a) && X.sub(a, c) && !X.back(c) && X.sub(c, a), 'who had to come on, as the reserve keeper after a red card, stays or makes room for another man'); // as guard() marks him
   const rest = X.h.subs; X.step(); check(!X.back(a) && !X.open().some(q => q.inn.i === a) && X.h.subs <= rest, 'when the match has gone on it is final');
+}
+// ---------- the transfer market of the others, and the best player in the world ----------
+{
+  begin('Everton'); const W = G.W, all = [], deal = G.Globe.deal; G.Globe.deal = (p, a, b, fee) => { all.push([p, a, b, fee]); deal(p, a, b, fee); };
+  while (W.step < W.cal.length - 1) { M.playStep(null); W.inbox = []; } G.Globe.deal = deal; const sum = all.reduce((n, d) => n + d[3], 0) / 1e6, share = pos => all.filter(d => d[0].pos === pos).length / all.length;
+  check(all.length > 100 && all.length < 400 && sum > 2 && sum < 8, `the clubs buy and sell as in real life: ${all.length} deals for ${sum.toFixed(1)} billion in a season`);
+  check(share('GK') < .16, `and seldom a goalkeeper: ${(share('GK') * 100).toFixed(0)}%`);
+  const kept = G.Globe.deals(), top = Math.max(...all.map(d => d[3])); check(kept.length === 12 && Math.abs(kept[0][5] - top) < 1 && kept.every((d, i) => !i || d[5] <= kept[i - 1][5]), 'the twelve dearest of them are kept, the dearest first');
+  delete W.warn; const rep = S.closeSeason(); check(rep.world.length === 3 && rep.world.every(x => typeof x[0] === 'string' && G.club(x[4])), `the best player in the world: ${rep.world[0].slice(0, 3).join(', ')}`);
+  for (const bad of [5, [1], [[1, 2]], [[2026, 1, 'X', 1e9, 0, 5]], null]) { const w = { fees: bad, clubs: W.clubs }; G.Globe.clean(w); check(!w.fees.length, `nonsense is thrown away: ${JSON.stringify(bad)}`); }
+  begin('Everton'); const star = G.W.players.find(p => p.c >= 0 && p.c !== G.W.me && p.o > 78); G.W.shortlist = G.W.players.filter(p => p.c >= 0 && p.c !== G.W.me && p.o > 74).map(p => p.i); G.W.news = []; M.trade(30);
+  check(star && G.W.news.some(n => n.me && n.t.includes('was on your list')), 'he is told when somebody from his list goes elsewhere');
 }
 process.exit(failed ? 1 : 0);

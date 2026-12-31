@@ -11,13 +11,13 @@
     const c = me(), home = fx.h === c.id, o = G.club(home ? fx.a : fx.h), mine = G.Match.buildSide(c, c.tac, G.repairXI(c)), them = G.Match.aiSide(o, c);
     T.scout(them, mine);
     const lam = T.expected(home ? mine : them, home ? them : mine, fx.opts?.neutral), [us, op] = home ? lam : [lam[1], lam[0]];
-    return { fx, o, mine, them, us, op, odds: T.odds(us, op), key: `${o.id}|${G.W.step}` };
+    return { fx, o, mine, them, us, op, odds: T.odds(us, op, 0, T.first(fx.opts, home)), key: `${o.id}|${G.W.step}` };
   }
   /** What the assistant would do against the next opponent, or null when he agrees with you. */
   function advice(p = preview()) {
     if (!p) return null;
-    const home = p.fx.h === me().id, { agg, knockout, neutral } = p.fx.opts || {}, ahead = agg ? (home ? 1 : -1) * (agg[0] - agg[1]) : 0;
-    return T.advise(p.mine, p.them, tac => { const x = { ...p.mine, tac }, lam = T.expected(home ? x : p.them, home ? p.them : x, neutral), [us, op] = home ? lam : [lam[1], lam[0]], o = T.odds(us, op), t = knockout ? T.odds(us, op, ahead) : null; return [o, t ? t[0] * 2.5 + t[1] * 1.25 : o[0] * 3 + o[1]]; }); // in a knock-out only going through counts
+    const home = p.fx.h === me().id, { knockout, neutral } = p.fx.opts || {}, ahead = T.first(p.fx.opts, home);
+    return T.advise(p.mine, p.them, tac => { const x = { ...p.mine, tac }, lam = T.expected(home ? x : p.them, home ? p.them : x, neutral), [us, op] = home ? lam : [lam[1], lam[0]], o = T.odds(us, op, 0, ahead), t = knockout ? T.odds(us, op, ahead) : null; return [o, t ? t[0] * 2.5 + t[1] * 1.25 : o[0] * 3 + o[1]]; }); // in a knock-out only going through counts
   }
   const inWords = t => { const name = (list, v) => list.find(q => q[0] === v)[1].toLowerCase(); return `${T.MENTALITY[t.m].n}, ${name(T.STYLES, t.s)}, ${T.HIGH[t.l]}${t.w === 'mixed' ? '' : `, attacking ${name(T.FOCUS, t.w)}`}`; };
   /** One row: what he would change, and a button that does it. */

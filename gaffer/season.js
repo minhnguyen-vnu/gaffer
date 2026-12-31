@@ -262,6 +262,8 @@
     for (const k of G.leagues()) if (LEAGUES[k].cup) { const { up, down, leave } = turn(k), out = second ? leave : down; if (k === me.ctry) Object.assign(rep, { up: up.map(c => c.n), down: out.map(c => c.n), relegated: out.includes(me), promoted: up.includes(me) }); }
     for (const k of ['ucl', 'uel']) if (W.eu[k].win === W.me) rep.won.push(EU[k]);
     rep.champs.push([EU.ucl, G.club(W.eu.ucl.win).n], [EU.uel, G.club(W.eu.uel.win).n]);
+    rep.world = G.Globe.best(rep.champs);
+    if (rep.world[0]) { const [n, c, , , id] = rep.world[0]; G.Market.news(`Best player in the world: ${n} (${c}).`, id === W.me ? 1 : 0); if (id === W.me) G.Honours.award('Best player in the world', `${n}, ${rep.season}`); }
     const abroad = W.clubs.filter(c => c.ctry === 'OTH' && c.uefa !== 0 && !next.ucl.includes(c.id) && !next.uel.includes(c.id)).sort((a, b) => b.rep + gauss() * 2 - a.rep - gauss() * 2).map(c => c.id);
     while (next.ucl.length < 36 && abroad.length) next.ucl.push(abroad.shift());
     while (next.uel.length < 36 && abroad.length) next.uel.push(abroad.shift());
@@ -343,12 +345,15 @@
     G.Dugout.summer();
     return news;
   }
+  const FRESH = .75, KEEP = [.7, .3]; // new money in summer; what stays of the old: of a usual budget, and of everything above it
+  /** What the manager may keep of last year's transfer money. A club does not pile up money for ever: it pays debts and builds. */
+  const kept = (left, usual) => Math.min(left, usual) * KEEP[0] + Math.max(0, left - usual) * KEEP[1];
   G.setupClubSeason = (c, left) => {
     const W = G.W, mine = c.id === W.me, f = c.tac.f;
     const rep = W.history[0], own = rep?.club === c.n, bonus = mine ? ((own ? rep.won.length * 18 + (rep.met ? 12 : -6) : 0) + (W.euNext.ucl.includes(c.id) ? 25 : W.euNext.uel.includes(c.id) ? 8 : 0)) * 1000 * G.coin(c) : 0;
     const tac = { ...c.tac };
     G.setupClub(c);
-    if (mine) { c.tac = tac; c.tac.f = f; c.budget = Math.round(Math.max(3000 * G.coin(c), c.budget * .75 + left * .7 + bonus)); c.wageCap = Math.max(Math.round((G.wages(c.id) + G.Staff.wages()) * 1.08), c.wageCap || 0); }
+    if (mine) { c.tac = tac; c.tac.f = f; c.budget = Math.round(Math.max(3000 * G.coin(c), c.budget * FRESH + kept(left, c.budget) + bonus)); c.wageCap = Math.max(Math.round((G.wages(c.id) + G.Staff.wages()) * 1.08), c.wageCap || 0); }
     for (const p of G.squad(c.id)) if (!mine) p.w = G.wageFor(p, c);
     if (mine) G.Ledger.book(); // the new season begins with this budget
   };

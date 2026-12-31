@@ -267,10 +267,10 @@
     M.trade = (a, b) => { const s = sides[human], [p, q] = [a, b].map(id => s.on.find(o => o.p.i === id)); if (!p || !q) return false; G.Flow.mark(M); const at = { pos: p.pos, x: p.x, y: p.y }; Object.assign(p, { pos: q.pos, x: q.x, y: q.y }); Object.assign(q, at); reshaped(s); return true; };
     /** Minutes still to be played, with the time that will probably be added. */
     const remaining = () => { const m = M.min, extra = M.add - M.plus; return M.done || M.spot ? 0 : M.end > 90 ? M.end - m : m < 45 ? 96 - m : m === 45 && M.add ? 49 + extra : m < 90 ? 94 - m : extra; };
-    /** Goals still to be expected for the manager and against, and the chances of the three results. */
-    M.outlook = (seen = [M.h.goals, M.a.goals]) => { const left = remaining() / CLOCK, i = Math.max(0, human), us = M.lam[i] * left, them = M.lam[1 - i] * left; return { us: M.lam[i], them: M.lam[1 - i], odds: T.odds(us, them, seen[i] - seen[1 - i]) }; };
+    /** `tie`: the score that was `seen` has the first leg in it. Goals still to be expected for the manager and against, and the chances of the three results. */
+    M.outlook = (seen = [M.h.goals, M.a.goals], tie = false) => { const left = remaining() / CLOCK, i = Math.max(0, human), us = M.lam[i] * left, them = M.lam[1 - i] * left; return { us: M.lam[i], them: M.lam[1 - i], odds: T.odds(us, them, seen[i] - seen[1 - i], tie ? 0 : T.first(opts, !i)) }; };
     /** The same if the manager gave these instructions now. Nothing is changed. */
-    M.suppose = (tac, seen) => { const s = sides[human], was = s.tac, lam = M.lam, pow = sides.map(x => x.pow); G.Shadow.all(M); sides.forEach(x => { x.pow = power(x); }); s.tac = { ...was, ...tac }; M.lam = expected(M.h, M.a, opts.neutral); const o = M.outlook(seen); s.tac = was; M.lam = lam; sides.forEach((x, i) => { x.pow = pow[i]; }); return o; };
+    M.suppose = (tac, seen, tie) => { const s = sides[human], was = s.tac, lam = M.lam, pow = sides.map(x => x.pow); G.Shadow.all(M); sides.forEach(x => { x.pow = power(x); }); s.tac = { ...was, ...tac }; M.lam = expected(M.h, M.a, opts.neutral); const o = M.outlook(seen, tie); s.tac = was; M.lam = lam; sides.forEach((x, i) => { x.pow = pow[i]; }); return o; };
     /** One of ours follows the man `id` of the other team, null for nobody. Returns what happens, in words. */
     M.shadow = id => { G.Flow.mark(M); const by = G.Shadow.set(M, human, id), star = by && G.player(id); rethink(); return by ? `${last(by.p)} follows ${last(star)} wherever he goes now, and stays away from your attacks.` : 'Everybody plays his own game again.'; };
     /** Something to shout, once every ten minutes. Returns what happens, in words. */

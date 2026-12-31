@@ -167,4 +167,9 @@ for (const cut of [1, 30, 50, 80]) {
   const before = G.club(G.W.me).budget; while (G.Days.now() < d) G.Days.live(); G.W.inbox = [];
   check(G.W.news.some(n => n.t.startsWith('Friendly:') && n.t.includes(pick.n)) && !F.ask(d, usual.id) && me().budget > before, `played: ${G.W.news.find(n => n.t.startsWith('Friendly:')).t}`); adds('a friendly');
 }
+// ---------- transfer money that is not spent ----------
+{
+  begin('Brighton'); G.W.euNext = { ucl: [], uel: [] }; const c = me(), grown = left => { const was = c.budget; G.W.history = []; G.setupClubSeason(c, left); const now = c.budget; c.budget = was; return now; }, usual = grown(0) / .75, two = grown(usual * 2) - grown(usual), one = grown(usual) - grown(0);
+  check(Math.abs(one / usual - .7) < .02 && Math.abs(two / usual - .3) < .02, `of a usual budget 70% stays over the summer (${(one / usual * 100).toFixed(0)}%), of what lies above it 30% (${(two / usual * 100).toFixed(0)}%)`);
+}
 process.exit(failed ? 1 : 0);
