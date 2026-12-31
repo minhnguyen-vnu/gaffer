@@ -24,13 +24,13 @@
   function power(side) {
     const n = { att: 0, def: 0, mid: 0, as: 0, ds: 0, ms: 0, pas: 0, sta: 0, legs: 0, tire: 0, fp: 0, fw: 0, dp: 0, dw: 0, fa: 0, da: 0 }, la = [0, 0, 0], las = [0, 0, 0], ld = [0, 0, 0], lds = [0, 0, 0];
     for (const s of side.on) {
-      const e = (side.live ? G.today(s.p, s.pos, s.p.fit) : G.today(s.p, s.pos)) - (s.tired || 0) + (side.prep || 0) * PREP, a = ATT[s.pos], d = DEF[s.pos], m = MID[s.pos], q = s.p.a;
-      n.att += e * a; n.as += a; n.def += e * d; n.ds += d; n.mid += e * m; n.ms += m;
+      const e = (side.live ? G.today(s.p, s.pos, s.p.fit) : G.today(s.p, s.pos)) - (s.tired || 0) + (side.prep || 0) * PREP - (s.held || 0), go = e - (s.busy || 0), a = ATT[s.pos], d = DEF[s.pos], m = MID[s.pos], q = s.p.a;
+      n.att += go * a; n.as += a; n.def += e * d; n.ds += d; n.mid += go * m; n.ms += m;
       if (s.pos === 'GK') continue;
       n.pas += q[2] * m; n.sta += q[7] * m; n.legs += s.p.fit - (s.tired || 0) * 4; n.tire += s.tired || 0;
       n.fp += q[0] * a; n.fa += (q[5] + q[6]) / 2 * a; n.fw += a;
       n.dp += q[0] * d; n.da += (q[5] + q[6]) / 2 * d; n.dw += d;
-      lanes(s.x).forEach((w, l) => { la[l] += e * a * w; las[l] += a * w; ld[l] += e * d * w; lds[l] += d * w; });
+      lanes(s.x).forEach((w, l) => { la[l] += go * a * w; las[l] += a * w; ld[l] += e * d * w; lds[l] += d * w; });
     }
     const ms = n.ms || 1, men = Math.max(1, side.on.length - 1);
     return { att: n.att / (n.as || 1), def: n.def / (n.ds || 1), mid: n.mid / ms, as: n.as, ds: n.ds, ms, pas: n.pas / ms, sta: n.sta / ms, legs: n.legs / men, tire: n.tire / men, fPace: n.fp / (n.fw || 1), fAir: n.fa / (n.fw || 1), dPace: n.dp / (n.dw || 1), dAir: n.da / (n.dw || 1), la: la.map((v, l) => v / (las[l] || 1)), las, ld: ld.map((v, l) => v / (lds[l] || 1)), lds };

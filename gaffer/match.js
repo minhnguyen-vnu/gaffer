@@ -4,7 +4,7 @@
   const { CLOCK, spotKick } = G.Referee, PENS = .115;      // the share of big attacks that end in a penalty
   const SCORE = { ST: .9, LW: .68, RW: .68, AM: .56, CM: .3, DM: .14, LB: .08, RB: .08, CB: .08, GK: 0 };
   const HELP = { ST: .5, LW: 1, RW: 1, AM: 1, CM: .62, DM: .36, LB: .62, RB: .62, CB: .1, GK: 0 }; // who plays the last pass
-  const LEG = 4, T = G.Tactics, { ATT, DEF, MID, lanes, last, power, expected } = T;
+  const LEG = 4, HELD = .6, T = G.Tactics, { ATT, DEF, MID, lanes, last, power, expected } = T;
   const BENCH = [46, 56, 63, 70, 77, 83, 91, 98, 106, 113]; // when a bench run by the computer thinks about a change
 
   const LINES = {
@@ -52,14 +52,14 @@
     const M = kept ? { ...kept, h: thaw(kept.h, home), a: thaw(kept.a, away), opts } : { h: side(home, away), a: side(away, home), min: 0, ev: [], opts, done: false, plus: 0, add: 0, breaks: [], poss: 0, ticks: 0, end: 90, pens: null, ball: 50, on: 0, via: [[0, 0, 0], [0, 0, 0]], keep: [], flow: [], boost: null, shouted: -99, said: {} };
     let assist = !!opts.auto;    // the assistant makes the changes when nobody is watching
     const reliefs = M.reliefs ||= [{}, {}]; // when each bench made its last change
-    M.assist = () => { assist = true; };
+    M.assist = () => { G.Flow.close(M); assist = true; };
     const sides = [M.h, M.a]; sides.forEach(s => { s.live = 1; }); // the match is today: nobody recovers any more
     const human = home.id === me ? 0 : away.id === me ? 1 : -1;
     if (!kept) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
     M.freeze = () => ({ ...M, h: freeze(M.h), a: freeze(M.a) }); // for JSON: what the match can do is left out there
     M.lam = kept?.lam || expected(M.h, M.a, opts.neutral);
     const add = (t, i, text, extra = {}) => { const e = { m: M.min, x: M.plus, n: M.ticks, t, i, text, ...extra }; M.ev.push(e); return e; };
-    const rethink = () => { sides.forEach(s => { s.pow = power(s); }); M.lam = expected(M.h, M.a, opts.neutral); };
+    const rethink = () => { sides.forEach((s, i) => { const gone = s.guard != null && G.Shadow.apply(M, i); if (gone && i === human) add('look', i, `${gone} is off. Nobody has to follow him any more.`); }); sides.forEach(s => { s.pow = power(s); }); M.lam = expected(M.h, M.a, opts.neutral); };
 
     /** Which side of the pitch the attack uses, and how it came about. */
     function route(i) {
@@ -67,9 +67,9 @@
       M.via[i][l]++;
       return { lane: l, how: FROM[s.tac.s] && Math.random() < .55 ? FROM[s.tac.s] : side };
     }
-    const fresh = x => 1.18 - Math.min(9, x.tired) * .06; // a fresh forward gets to the ball first
+    const fresh = x => (1.18 - Math.min(9, x.tired) * .06) * (x.held ? HELD : 1); // a fresh forward gets to the ball first
     const near = (x, l) => .45 + lanes(x.x)[l], by = (x, l) => .8 + .5 * lanes(x.x)[l]; // the pass comes from that side; the finish can come from anywhere
-    const feeder = (s, who, l) => weighted(s.on.filter(x => x !== who && x.pos !== 'GK'), x => HELP[x.pos] * near(x, l) ** 1.5 * (x.p.a[2] / 80) ** 3 * (x.p.a[3] / 80) ** 1.5);
+    const feeder = (s, who, l) => weighted(s.on.filter(x => x !== who && x.pos !== 'GK'), x => HELP[x.pos] * (x.held ? HELD : 1) * near(x, l) ** 1.5 * (x.p.a[2] / 80) ** 3 * (x.p.a[3] / 80) ** 1.5);
     const keeper = i => { const s = sides[i]; return s.on.find(x => x.pos === 'GK') || s.on[0]; };
     /** How the attack ends: the kind of finish, and the set piece it comes from, if any. */
     function finish(r, pen) {
@@ -144,6 +144,8 @@
       const s = sides[i], diff = s.goals - sides[1 - i].goals;
       if (s.c.id === me) { if (assist && M.min >= 46) G.Relief.minute(M, s, sides[1 - i], reliefs[i], (slot, inn, why) => takeOff(s, slot, inn, i, why)); return; }
       if (BENCH.includes(M.min)) G.Relief.minute(M, s, sides[1 - i], reliefs[i], (slot, inn, why) => takeOff(s, slot, inn, i, why));
+      const after = human === 1 - i && G.Shadow.answer(M, i);
+      if (after) { rethink(); add('tac', i, after); }
       const say = G.Flow.answer(M, i);
       if (say) { rethink(); if (human >= 0) add('tac', i, say); }
       // Against the manager, the other bench reads the game and answers.
@@ -162,7 +164,7 @@
     }
 
     const level = () => { const [xh, xa] = opts.agg || [0, 0]; return M.h.goals + xh === M.a.goals + xa; };
-    const over = () => { M.done = true; add('ft', -1, `Full-time: ${M.h.c.n} ${M.h.goals}-${M.a.goals} ${M.a.c.n}.`); };
+    const over = () => { G.Flow.close(M); M.done = true; add('ft', -1, `Full-time: ${M.h.c.n} ${M.h.goals}-${M.a.goals} ${M.a.c.n}.`); };
     const pause = (t, text) => { M.breaks.push(M.ticks); add(t, -1, text); };
     /** Time added on, half-time, extra time in two halves, and penalties. */
     function periods() {
@@ -184,7 +186,7 @@
       const from = M.ev.length;
       if (M.spot) { shootout(); over(); return M.ev.slice(from); }
       if (M.plus < M.add) M.plus++; else { M.min++; M.plus = M.add = 0; }
-      for (const s of sides) for (const x of M.plus ? [] : s.on) { x.mins++; x.tired += T.effort(s.tac, M.min) * (1.6 - x.p.a[7] / 110) * (x.pos === 'GK' ? .3 : 1); }
+      for (const s of sides) for (const x of M.plus ? [] : s.on) { x.mins++; x.tired += T.effort(s.tac, M.min) * (1.6 - x.p.a[7] / 110) * (x.busy ? 1.2 : 1) * (x.pos === 'GK' ? .3 : 1); }
       if (M.min % 5 === 0 && !M.plus) rethink();
       // Teams ease off when comfortable, and settle for a point late in a level game.
       const gd = M.h.goals - M.a.goals, ease = d => d > 1 ? .8 : d < -1 ? .95 : d === 0 && M.min > 80 && !opts.knockout ? .93 : 1, hour = M.min <= 15 ? .84 : M.min <= 30 ? .94 : M.min > 78 && M.min <= 90 ? 1.12 : 1; // both sides feel their way first, and at the end it opens up
@@ -209,7 +211,7 @@
     M.sub = (outId, inId) => {
       const i = M.h.c.id === me ? 0 : 1, s = sides[i], slot = s.on.find(x => x.p.i === outId), inn = s.bench.find(p => p.i === inId), open = slot && M.open().find(q => q.inn === slot.p);
       if (!slot || !inn || (s.subs < 1 && !open)) return false;
-      G.Flow.mark(M);
+      G.Flow.mark(M); if (!open && M.watch) M.watch.made++;
       if (open) undo(i, slot); // he has not played yet: somebody else comes on instead of him, and that costs nothing
       takeOff(s, open ? s.on.find(x => x.p === open.out) : slot, inn, i, open?.hurt ? 'injury' : undefined);
       if (open?.must) s.on.find(x => x.p === inn).must = 1;
@@ -230,6 +232,7 @@
       const q = M.open().find(o => o.inn.i === id);
       if (!q || q.hurt || q.must) return false;
       undo(human, sides[human].on.find(x => x.p.i === id));
+      if (M.watch?.made) M.watch.made--;
       rethink();
       return true;
     };
@@ -264,7 +267,9 @@
     /** Goals still to be expected for the manager and against, and the chances of the three results. */
     M.outlook = (seen = [M.h.goals, M.a.goals]) => { const left = remaining() / CLOCK, i = Math.max(0, human), us = M.lam[i] * left, them = M.lam[1 - i] * left; return { us: M.lam[i], them: M.lam[1 - i], odds: T.odds(us, them, seen[i] - seen[1 - i]) }; };
     /** The same if the manager gave these instructions now. Nothing is changed. */
-    M.suppose = (tac, seen) => { const s = sides[human], was = s.tac, lam = M.lam, pow = sides.map(x => x.pow); sides.forEach(x => { x.pow = power(x); }); s.tac = { ...was, ...tac }; M.lam = expected(M.h, M.a, opts.neutral); const o = M.outlook(seen); s.tac = was; M.lam = lam; sides.forEach((x, i) => { x.pow = pow[i]; }); return o; };
+    M.suppose = (tac, seen) => { const s = sides[human], was = s.tac, lam = M.lam, pow = sides.map(x => x.pow); sides.forEach((x, i) => { if (x.guard != null) G.Shadow.apply(M, i); }); sides.forEach(x => { x.pow = power(x); }); s.tac = { ...was, ...tac }; M.lam = expected(M.h, M.a, opts.neutral); const o = M.outlook(seen); s.tac = was; M.lam = lam; sides.forEach((x, i) => { x.pow = pow[i]; }); return o; };
+    /** One of ours follows the man `id` of the other team, null for nobody. Returns what happens, in words. */
+    M.shadow = id => { G.Flow.mark(M); const by = G.Shadow.set(M, human, id), star = by && G.player(id); rethink(); return by ? `${last(by.p)} follows ${last(star)} wherever he goes now, and stays away from your attacks.` : 'Everybody plays his own game again.'; };
     /** Something to shout, once every ten minutes. Returns what happens, in words. */
     M.shout = kind => {
       const s = sides[human], d = s.goals - sides[1 - human].goals;

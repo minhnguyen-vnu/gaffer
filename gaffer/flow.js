@@ -35,15 +35,15 @@
     const [us, them] = mine(M) ? [M.a, M.h] : [M.h, M.a];
     if (M.watch && M.ticks - M.watch.n < SHORT) { M.watch.n = M.ticks; return; }
     if (M.watch) judge(M);
-    M.watch = { n: M.ticks, min: M.min, share: share(M), worth: worth(M), lam: mine(M) ? [M.lam[1], M.lam[0]] : [...M.lam], us: us.shots, them: them.shots, tac: { ...us.tac }, subs: us.subs, on: us.on.length, men: us.on.map(x => `${x.p.i}${x.pos}`).sort().join() };
+    M.watch = { n: M.ticks, min: M.min, share: share(M), worth: worth(M), lam: mine(M) ? [M.lam[1], M.lam[0]] : [...M.lam], us: us.shots, them: them.shots, tac: { ...us.tac }, made: 0, subs: us.subs, guard: us.guard ?? null, on: us.on.length, men: us.on.map(x => `${x.p.i}${x.pos}`).sort().join() };
   }
   const NAMES = [['m', m => T.MENTALITY[m]?.n], ...[['s', T.STYLES], ['l', T.LINES], ['w', T.FOCUS], ['k', T.TACKLE], ['p', T.TEMPO]].map(([k, l]) => [k, v => l.find(q => q[0] === v)?.[1]])];
   const WHAT = { s: 'Style of play', l: 'Defensive line', w: 'Attack', k: 'Tackling', p: 'Possession' };
   /** What has been changed since `w`, in few words: a list. */
   function what(us, w) {
-    const l = NAMES.filter(([k]) => us.tac[k] !== w.tac[k]).map(([k, name]) => `${WHAT[k] ? `${WHAT[k]}: ` : ''}${name(us.tac[k])}`), n = w.subs - us.subs;
-    const men = s => s.on.map(x => `${x.p.i}${x.pos}`).sort().join(), moved = !n && us.on.length === w.on && men(us) !== w.men; // a man sent off is no change of ours
-    return [...(us.tac.f !== w.tac.f ? [us.tac.f] : []), ...l, ...(n > 0 ? [`${n} ${n > 1 ? 'substitutions' : 'substitution'}`] : moved ? ['Players in other places'] : [])];
+    const l = NAMES.filter(([k]) => us.tac[k] !== w.tac[k]).map(([k, name]) => `${WHAT[k] ? `${WHAT[k]}: ` : ''}${name(us.tac[k])}`), n = w.made || 0; // only his own: a man who comes on for an injured one is no decision
+    const men = s => s.on.map(x => `${x.p.i}${x.pos}`).sort().join(), moved = !n && us.subs === w.subs && us.on.length === w.on && men(us) !== w.men; // a man sent off is no change of ours
+    return [...(us.tac.f !== w.tac.f ? [us.tac.f] : []), ...l, ...((us.guard ?? null) !== w.guard && us.guard != null ? [`${T.last(G.player(us.guard))} marked tightly`] : []), ...(n > 0 ? [`${n} ${n > 1 ? 'substitutions' : 'substitution'}`] : moved ? ['Players in other places'] : [])];
   }
   /** Notes what the last change has done. Returns how much better it is now, in goals. */
   function judge(M) {
@@ -85,7 +85,9 @@
     M.told = [...told, hit[0]]; M.spoke = M.ticks;
     return hit[2](c);
   }
+  /** The match is over, or the assistant takes it to its end: what has not been judged yet is judged now. */
+  const close = M => { if (M.watch && mine(M) >= 0) judge(M); };
   /** What the bench has to say this minute, or null. */
   const word = M => mine(M) < 0 ? null : verdict(M) || remark(M);
-  Object.assign(G, { Flow: { nerve, answer, mark, word, legs } });
+  Object.assign(G, { Flow: { nerve, answer, mark, close, word, legs } });
 }

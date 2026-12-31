@@ -1,4 +1,4 @@
-// Gaffer: before the board lets a manager go it calls him in and says what it wants to see: so many points from the next league matches. Nobody loses his job without that.
+// Gaffer: before the board lets a manager go it calls him in and says what it wants to see: so many points from the next league matches. During a season nobody loses his job without that; when it ends, the target decides.
 {
   const G = Gaffer, { clamp } = G;
   const LOW = 17, FROM = 14, SPAN = 4, FEWEST = 2; // the trust at which they call him in; the first steps of a season are too early; how many matches he gets, and for how few they do not bother
@@ -23,7 +23,7 @@
     }
     const l = ahead(SPAN);
     if (W.conf > LOW || W.step <= FROM || l.length < FEWEST) return; // so late in the season the end of it decides
-    W.warn = { left: l.length, got: 0, need: clamp(Math.round(due(l) * HARD), l.length > 2 ? 3 : 1, l.length * 2) };
+    W.warn = { left: l.length, got: 0, need: clamp(Math.round(due(l) * HARD), l.length > 2 ? 3 : 2, l.length * 2) };
     W.inbox = W.inbox.filter(m => m.id !== 'summon'); W.inbox.unshift({ k: 'event', id: 'summon', p: -1, t: 'The board has called you in' });
     say(`The board wants ${W.warn.need} points from the next ${l.length} league matches. Otherwise it will look for somebody else.`);
   }

@@ -9,7 +9,7 @@
   /** Goals and assists of a player, counting only what the manager has already seen on the pitch. */
   const counted = (id, key, word) => { const n = live().X.ev.filter(e => e.t === 'goal' && e.shown && e[key] === id).length; return n ? `${n} ${word}${n > 1 ? 's' : ''}` : ''; };
   const gauge = e => `${meter(e, e < 45 ? 'lo' : e < 65 ? 'md' : '')}<small>${e}%</small>`;
-  const deeds = x => [counted(x.p.i, 'p', 'goal'), counted(x.p.i, 's', 'assist'), x.y1 && 'booked'].filter(Boolean).join(', ');
+  const deeds = x => [counted(x.p.i, 'p', 'goal'), counted(x.p.i, 's', 'assist'), x.y1 && 'booked', x.busy && `follows ${esc(T.last(G.player(mine(live()).guard)))}`].filter(Boolean).join(', ');
   let tab = 'feed', open = null, more = false;     // the player whose substitutes are shown
 
   /** Controls under the pitch. They work at once, without stopping the match. */
@@ -18,10 +18,18 @@
     $('lv-t').innerHTML = `<div class="touch"><div id="lv-word"></div><div class="dial2"><label for="lv-tempo">Possession <output id="lv-tn">${T.TEMPO[t.p ?? 2][1]}</output></label><input type="range" id="lv-tempo" min="0" max="4" step="1" value="${t.p ?? 2}" data-in="lvtempo" aria-valuetext="${T.TEMPO[t.p ?? 2][1]}"><div class="ends"><span>Keep the ball</span><span>Go forward fast</span></div></div>
       <div class="dial2"><label for="lv-brave">How brave <output id="lv-bn">${T.MENTALITY[t.m].n}</output></label><input type="range" id="lv-brave" min="0" max="${T.MOODS.length - 1}" step="1" value="${T.MOODS.indexOf(t.m)}" data-in="lvbrave" aria-valuetext="${T.MENTALITY[t.m].n}"><div class="ends"><span>Everyone back</span><span>All-out attack</span></div></div>
       <div><span class="lab">Shout</span><div class="btns">${SHOUTS.map(([k, n]) => `<button class="btn" data-do="lvshout:${k}">${n}</button>`).join('')}</div></div>
-      <details id="lv-m"${more ? ' open' : ''}><summary>More instructions</summary><div class="tact">${MORE.map(([k, n, list]) => `<label for="lv-now-${k}">${n}<select id="lv-now-${k}" data-in="lvnow_${k}">${list().map(([v, name]) => `<option value="${v}" ${String(v) === String(t[k]) ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`).join('')}</div></details>
+      <details id="lv-m"${more ? ' open' : ''}><summary>More instructions</summary><div class="tact">${MORE.map(([k, n, list]) => `<label for="lv-now-${k}">${n}<select id="lv-now-${k}" data-in="lvnow_${k}">${list().map(([v, name]) => `<option value="${v}" ${String(v) === String(t[k]) ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`).join('')}<label for="lv-now-g">Mark tightly<select id="lv-now-g" data-in="lvguard"></select></label></div></details>
       <p id="lv-e" aria-live="polite"></p><div id="lv-a"></div></div>`;
-    $('lv-m').addEventListener('toggle', e => { more = e.target.open; });
+    guards(); $('lv-m').addEventListener('toggle', e => { more = e.target.open; });
     effect(); advise();
+  }
+  /** The men of the other team one can put somebody on. Only written again when they change, so that an open list stays open. */
+  function guards() {
+    const L = live(), el = $('lv-now-g');
+    if (!el) return;
+    const now = mine(L).guard ?? '', l = G.Shadow.stars(L.X, L.mine), extra = now !== '' && !l.some(x => x.p.i === now) ? (L.mine ? L.X.h : L.X.a).on.filter(x => x.p.i === now) : [], all = [...l, ...extra], key = all.map(x => x.p.i).join();
+    if (el.dataset.key !== key) { el.dataset.key = key; el.innerHTML = `<option value="">Nobody</option>${all.map(x => `<option value="${x.p.i}">${esc(T.last(x.p))}, ${x.pos} ${Math.round(G.today(x.p, x.pos))}</option>`).join('')}`; }
+    if (el.value !== String(now)) el.value = String(now);
   }
   /** What the ball and the chances look like right now, so that a change can be seen working. */
   function effect(text) {
@@ -58,7 +66,7 @@
   function tick() {
     if (open !== null && !mine(live()).on.some(x => x.p.i === open)) { open = null; if (tab === 'men') men(); }
     else if (tab === 'men') fresh();
-    effect(); advise();
+    guards(); effect(); advise();
   }
   function fresh() {
     const on = mine(live()).on, rows = [...document.querySelectorAll('#lv-w [data-do^="lvman:"]')], list = rows.map(r => on.find(x => x.p.i === +r.dataset.do.slice(6)));
@@ -82,6 +90,7 @@
   Object.assign(actions, {
     lvtab(k) { tab = k; open = null; show(); },
     lvman(id) { open = open === +id ? null : +id; men(); },
+    lvguard(v) { const L = live(); if (!L || L.done) return; effect(L.X.shadow(v === '' ? null : +v)); guards(); },
     lvtempo(v, el) { slide('lv-tn', el, T.TEMPO[+v][1]); tune('p', +v); },
     lvbrave(v, el) { const m = T.MOODS[+v]; slide('lv-bn', el, T.MENTALITY[m].n); tune('m', m); },
     /** What the assistant proposes. */

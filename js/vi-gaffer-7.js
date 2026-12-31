@@ -633,4 +633,13 @@ Lang.add('vi', {
   "{} part with their manager. {} takes over.": "{} chia tay huấn luyện viên. {} lên thay.",
   "New manager: {}": "HLV mới: {}",
   "They want {} points from the next league match. What do you tell them?": "Họ muốn {} điểm ở trận tới ở giải quốc nội. Bạn nói gì với họ?",
+  "Mark tightly": "Kèm chặt",
+  "Nobody": "Không ai",
+  "{} follows {} wherever he goes now.": "{} giờ bám theo {} khắp sân.",
+  "{} follows {} wherever he goes now, and stays away from your attacks.": "{} giờ bám theo {} khắp sân và không tham gia tấn công nữa.",
+  "Everybody plays his own game again.": "Mọi người trở lại vị trí của mình.",
+  "{} is off. Nobody has to follow him any more.": "{} đã rời sân. Không cần ai bám theo nữa.",
+  "{} marked tightly": "Kèm chặt {}",
+  "follows {}": "đang kèm {}",
+  "Under \"More instructions\": one of your men follows a star wherever he goes. He scores less, but your man is missing going forward, tires sooner and fouls more often. The other manager may do the same to you.": "Trong “Chỉ đạo thêm”: một người của bạn bám theo ngôi sao đối phương khắp sân. Ngôi sao ghi bàn ít hơn, nhưng người đi kèm không tham gia tấn công, nhanh mệt và phạm lỗi nhiều hơn. HLV đối phương cũng có thể làm vậy với bạn.",
 });

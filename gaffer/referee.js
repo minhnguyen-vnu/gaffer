@@ -24,7 +24,7 @@
     /** A foul by side i. Every card belongs to one, and the other side always gets the ball. */
     function foul(i, set = 'free', card = null, onto = null) {
       const s = sides[i], o = sides[1 - i], club = o.c.n;
-      const x = weighted(s.on, q => (q.pos === 'GK' ? (set === 'pen' ? .3 : .001) : DEF[q.pos] + .15) * (q.y1 ? (card ? .3 : .6) : 1));
+      const x = weighted(s.on, q => (q.pos === 'GK' ? (set === 'pen' ? .3 : .001) : DEF[q.pos] + .15) * (q.busy ? 1.7 : 1) * (q.y1 ? (card ? .3 : .6) : 1));
       const v = onto || weighted(o.on, q => q.pos === 'GK' ? .001 : ATT[q.pos] + .25);
       const act = pick(set === 'pen' ? BOX : card === 'red' ? WILD : FOUL), [what, why] = act, second = card === 'yellow' && x.y1;
       s.fouls++;

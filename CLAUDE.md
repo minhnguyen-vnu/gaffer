@@ -33,7 +33,7 @@ Plain classic scripts sharing one object, `Gaffer` (`G`). No modules, no librari
 | Part | Files in `gaffer/` |
 |---|---|
 | World, saving | `world` `squads` `save` `shelf` (the other careers) `data` `faces` |
-| Match engine | `tactics` `referee` `flow` (how the other manager answers, what a change has done, remarks from the bench) `relief` (the changes of the assistant when the manager skips or does not look) `match` |
+| Match engine | `tactics` `shadow` (one man follows a star) `referee` `flow` (how the other manager answers, what a change has done, remarks from the bench) `relief` (the changes of the assistant when the manager skips or does not look) `match` |
 | Season and time | `season` `renewal` (who fades, who stops, gifted boys, weak sides buy) `growth` (new leagues join an older career) `cups` `days` `moments` |
 | Transfers, club, people | `market` `stature` (how big a club is, apart from how good its team is today: who can pay what, who steps down) `stance` `deals` `signed` (contracts that run out) `ledger` (books, comings and goings) `club` `staff` `people` (own training, loans, the right to buy) `friendly` `youth` `assistant` `fame` (offers from other clubs) `lineup` (what a change on the board is worth, where a man may stand) `captain` (armband, shirt numbers) `speech` (talks to the team, promises) `dugout` (managers of the other clubs come and go) `ultimatum` (the board asks for points before it lets a manager go) |
 | What is remembered | `honours` (records, awards), `annals` (numbers of every season), `medals` (30 milestones), `halted` (a match that was cut short) |

@@ -57,6 +57,20 @@ begin('Everton');
   const X = G.Match.create(G.club(G.W.me), G.W.clubs.find(c => c.n === 'Arsenal')), go = m => { while (X.min < m) X.step(); }, bench = () => X.h.bench.find(x => x.pos !== 'GK').i; go(50);
   X.sub(X.h.on[9].p.i, bench()); go(52); X.retune({ m: 3 }); go(64); check(X.diary?.length === 1 && X.diary[0].min === 50 && /^All-out attack,\d substitution/.test(X.diary[0].list.join()), `two changes close together are one line: ${X.diary?.[0]?.list}`);
   const inn = bench(); X.sub(X.h.on[8].p.i, inn); X.back(inn); go(78); check(X.diary.length === 1, 'what was taken back is not in it');
+  const Y = G.Match.create(me(), X.a.c); while (Y.min < 30) Y.step(); Y.retune({ m: 2 }); Y.step(); Y.assist(); while (!Y.done) Y.step(); check(Y.diary?.length === 1 && Y.diary[0].list.join() === 'Attacking', 'a change just before the match is taken to its end is in it, and what the assistant does is not');
+  const Z = G.Match.create(me(), X.a.c); while (Z.min < 30) Z.step(); Z.retune({ m: 2 }); Z.retune({ m: 1 }); Z.h.subs--; for (let k = 0; k < 12; k++) Z.step(); check(!Z.diary, 'nor is a man who had to come on for an injured one'); while (Z.min < 88) Z.step(); Z.retune({ m: 3 }); while (!Z.done) Z.step(); check(Z.diary?.at(-1).list.join() === 'All-out attack', 'a change in the last minutes is in it');
+}
+
+// ---------- one man follows a star ----------
+begin('Everton');
+{
+  const T = G.Shadow, o = G.W.clubs.find(c => c.n === 'Manchester City'), play = mark => { let goals = 0; for (let k = 0; k < 150; k++) { const X = G.Match.create(me(), o), s = T.stars(X, 0)[0]; if (mark) X.shadow(s.p.i); while (!X.done) X.step(); goals += s.g; } return goals / 150; }, free = play(false), held = play(true);
+  check(held < free * .85, `their best forward scores ${free.toFixed(2)} a match, ${held.toFixed(2)} when somebody follows him`);
+  const X = G.Match.create(me(), o), star = T.stars(X, 0)[0], was = X.outlook(); X.shadow(star.p.i); const by = X.h.on.find(x => x.busy); check(by && by.pos !== 'GK' && star.held > 0 && X.h.guard === star.p.i && X.outlook().them < was.them, `${by?.p.n} follows ${star.p.n}`);
+  const Y = G.Match.create(me(), o, {}, JSON.parse(JSON.stringify(X.freeze()))); check(Y.h.guard === star.p.i && Math.abs(Y.outlook().them - X.outlook().them) < 1e-9, 'he still does after a refresh');
+  X.a.on = X.a.on.filter(x => x !== star); X.retune({}); check(X.h.guard === null && !X.h.on.some(x => x.busy) && /is off/.test(X.ev.at(-1).text), 'when the star has gone he plays his own game again');
+  X.shadow(T.stars(X, 0)[0].p.i); X.shadow(null); check(![...X.h.on, ...X.a.on].some(x => x.busy || x.held), 'and so he does when he is told to');
+  let said = 0; for (let k = 0; k < 40; k++) { const Z = G.Match.create(me(), G.W.clubs.find(c => c.n === 'Hull City')); while (!Z.done) Z.step(); if (Z.ev.some(e => /wherever he goes now/.test(e.text))) said++; } check(said > 2 && said < 30, `other managers do it, too: in ${said} of 40 matches`);
 }
 
 // ---------- managers of the other clubs ----------
