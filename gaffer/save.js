@@ -4,6 +4,7 @@
   let mine = 0;               // when this tab last read or wrote the career
   let blocked = false;        // another tab has moved the career on
   let waiting = null;         // a safety copy that must be stored before the career is overwritten
+  let held = null;            // a career that was to be saved and still waits for that copy: until then it is only in memory
   let onClash = () => {}, onFull = () => {}, warned = false;
   let later = 0;              // a save that is waiting to be written
   let base = 0;               // the stamp of the stored career that the one in memory goes on from
@@ -149,12 +150,13 @@
   const raw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   const stamp = () => { try { return +localStorage.getItem(AT) || 0; } catch { return 0; } };
   /** The newest text of the career: from memory when it could not be stored. */
-  const newest = () => failed && G.W?.cal && !G.W.closed ? pack(G.W) : raw();
+  const newest = () => (failed || (held && held === G.W)) && G.W?.cal && !G.W.closed ? pack(G.W) : raw();
   /** What is only different when something has happened. A page may work out the line-up of an opponent again: that is no reason to store the career, because the account would take it for a career that somebody has played on. */
   const happened = () => { const W = G.W; return JSON.stringify([W.season, W.step, W.day, W.me, W.conf, W.clubs[W.me].budget, W.career, W.news.length, W.news[0], W.inbox.length, W.players.length]); };
   let last = ''; // that, when the career was stored or loaded
   function write() {
     const before = stamp(), goesOn = before === base;
+    held = null;
     try {
       localStorage.setItem(KEY, slim(pack(G.W)));
       mine = Date.now();
@@ -170,13 +172,14 @@
     if (!G.W) return false;
     if (G.W.closed) return true; // between two seasons nothing is stored: the next season is saved as a whole
     if (blocked || stamp() > mine) { blocked = true; onClash(); return true; }
-    if (waiting) { waiting.then(() => { waiting = null; if (G.W) write(); }); return true; }
+    if (waiting) { if (held !== G.W) { const w = held = G.W, copy = waiting; copy.then(() => { if (waiting === copy) waiting = null; if (held === w && G.W === w) save(); }); } return true; }
     return write();
   }
   // Small changes on the squad page are stored a moment later, all at once, so that dragging and choosing stay smooth.
   const soon = () => { clearTimeout(later); later = setTimeout(flush, 400); };
   function flush() { if (!later) return; clearTimeout(later); later = 0; if (G.W?.cal && !G.W.closed) save(); }
   function load() {
+    if (held && held === G.W && !blocked) return G.W; // what is stored is the career before this one
     const text = raw();
     if (!text) return null;
     try {

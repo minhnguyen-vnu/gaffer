@@ -132,11 +132,13 @@
   /** Did he come this season? Whoever is bought, signed or borrowed is noted in the ledger. */
   const fresh = p => (G.W.moves || []).some(([s, way, id, , , , club]) => id === p.i && s === G.W.season && club === G.W.me && 'isb'.includes(way));
   /** New men who have no place in this squad and have not played yet: nobody else would remind the manager of them. */
-  const waiting = (plan = active()) => G.squad(G.W.me).filter(p => fresh(p) && !plan.xi.includes(p.i) && !G.Annals.legs(p).some(l => l[0] === G.W.me)).sort((a, b) => b.o - a.o);
-  /** The place in this squad where he brings the most: { s, pos, out, gain }, `out` is the man who has it now. Null when he cannot play. */
+  const waiting = (plan = active()) => { const now = lineup(plan).xi; return G.squad(G.W.me).filter(p => fresh(p) && !plan.xi.includes(p.i) && !now.includes(p.i) && !G.Annals.legs(p).some(l => l[0] === G.W.me)).sort((a, b) => b.o - a.o); };
+  /** The place in this squad where he brings the most: { s, pos, out, gain }, `out` is the man who has it now. Null when he cannot play, or stands on the pitch already, for somebody who is injured or tired. */
   function fits(p, plan = active()) {
     if (!G.ready(p) || plan.xi.includes(p.i)) return null;
-    const xi = lineup(plan).xi, all = G.slotsOf(plan.tac).map(([pos], s) => ({ s, pos, out: G.player(xi[s]) })).filter(q => q.out && q.out.i !== p.i && (p.pos === 'GK') === (q.s === 0));
+    const { xi } = lineup(plan);
+    if (xi.includes(p.i)) return null;
+    const all = G.slotsOf(plan.tac).map(([pos], s) => ({ s, pos, out: G.player(xi[s]) })).filter(q => q.out && q.out.i !== p.i && (p.pos === 'GK') === (q.s === 0));
     return all.map(q => ({ ...q, gain: Math.round(G.today(p, q.pos)) - Math.round(G.today(q.out, q.pos)) })).sort((a, b) => b.gain - a.gain || G.familiar(p.pos, b.pos) - G.familiar(p.pos, a.pos))[0] || null;
   }
 

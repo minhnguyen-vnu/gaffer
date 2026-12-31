@@ -1,5 +1,5 @@
 // Accounts: the rules for names and passwords, hashing, and sessions.
-const argon2 = require('argon2'), crypto = require('crypto'), Refusal = require('./refusal');
+const argon2 = require('argon2'), crypto = require('crypto'), cache = require('./cache'), Refusal = require('./refusal');
 
 const USERNAME = /^(?=.*[a-z])[a-z0-9]{6,30}$/;  // lower case and digits, not only digits
 const GMAIL = /^[a-z0-9][a-z0-9.+_-]*@gmail\.com$/, GMAIL_MOST = 254;
@@ -33,7 +33,9 @@ function visitor({ username, password }) {
   return { username: username.toLowerCase(), password: composed(password) };
 }
 
-function accounts(pool) {
+/** `remember`: milliseconds a session that was found in the database counts without asking again. Whoever signs out or changes his password ends that at once. */
+function accounts(pool, { remember = 0, now = Date.now } = {}) {
+  const kept = cache({ ttl: remember, most: 10000, now }), tag = id => `user ${id}`;
   async function register({ username, password, gmail }) {
     const hash = await argon2.hash(password, HASH);
     try {
@@ -59,31 +61,34 @@ function accounts(pool) {
     if (!made.affectedRows) throw new Refusal(401, 'wrong');
     // Two steps: a single one would lock what it reads, and two sign-ins at the same moment would wait for each other.
     const [old] = await pool.query('SELECT token_hash FROM sessions WHERE user_id = ? ORDER BY token_hash = ? DESC, created_at DESC, token_hash LIMIT 1000 OFFSET ?', [id, mine, DEVICES]);
-    if (old.length) await pool.query('DELETE FROM sessions WHERE token_hash IN (?)', [old.map(s => s.token_hash)]).catch(e => { if (e.code !== 'ER_LOCK_DEADLOCK') throw e; }); // the next sign-in clears them
+    if (old.length) await pool.query('DELETE FROM sessions WHERE token_hash IN (?)', [old.map(s => s.token_hash)]).catch(e => { if (e.code !== 'ER_LOCK_DEADLOCK') throw e; }).finally(() => kept.forget(tag(id))); // the next sign-in clears them
     return token;
   }
   /** Whose session it is, or null. */
   async function whose(token) {
-    const [[user]] = await pool.execute('SELECT u.id, u.username, u.gmail FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP()', [sha256(token)]);
-    return user || null;
+    const hash = sha256(token), found = await kept.get(hash.toString('base64'), async () => {
+      const [[s]] = await pool.execute('SELECT u.id, u.username, u.gmail, s.expires_at AS until FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP()', [hash]);
+      return s || null;
+    }, s => s ? { tags: [tag(s.id)], until: s.until.getTime() } : { until: 0 }); // only those that are good: anybody could fill the memory with others
+    return found && { id: found.id, username: found.username, gmail: found.gmail };
   }
-  const close = token => pool.execute('DELETE FROM sessions WHERE token_hash = ?', [sha256(token)]);
+  async function close(token) { const hash = sha256(token); try { await pool.execute('DELETE FROM sessions WHERE token_hash = ?', [hash]); } finally { kept.drop(hash.toString('base64')); } }
   /** Is this the password of the account? Asked again before anything that cannot be undone. */
   async function prove(id, password) {
     const [[user]] = await pool.execute('SELECT password_hash FROM users WHERE id = ?', [id]);
     if (typeof password !== 'string' || !user || !await argon2.verify(user.password_hash, composed(password))) throw new Refusal(403, 'wrong');
   }
   /** Signs out every device but the one with this token. Gives how many there were. */
-  async function alone(id, token) { const [r] = await pool.execute('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?', [id, sha256(token)]); return r.affectedRows; }
+  async function alone(id, token) { try { const [r] = await pool.execute('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?', [id, sha256(token)]); return r.affectedRows; } finally { kept.forget(tag(id)); } }
   /** A new password. Whoever knew the old one is signed out everywhere else. */
   async function renew(id, password, token) {
     await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [await argon2.hash(password, HASH), id]);
     return alone(id, token);
   }
   /** Takes the account away, and with it its sessions, its career and its place in the ranking. */
-  const remove = id => pool.execute('DELETE FROM users WHERE id = ?', [id]);
+  async function remove(id) { try { await pool.execute('DELETE FROM users WHERE id = ?', [id]); } finally { kept.forget(tag(id)); } }
   /** Clears away the sessions that are over. */
   const sweep = () => pool.execute('DELETE FROM sessions WHERE expires_at <= UTC_TIMESTAMP()');
-  return { register, login, open, whose, close, prove, alone, renew, remove, sweep };
+  return { register, login, open, whose, close, prove, alone, renew, remove, sweep, stats: kept.stats };
 }
 module.exports = { accounts, newcomer, visitor, secretOf, LIFE };

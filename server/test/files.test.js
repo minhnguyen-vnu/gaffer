@@ -32,6 +32,7 @@ async function nothingThere({ raw }, urls, methods = ['GET', 'HEAD', 'POST']) {
   }
 }
 
+const VERSIONS = /\?v=[\w-]{12}(?=")/g;
 before(openDatabase);
 after(closeDatabase);
 
@@ -41,8 +42,23 @@ test('57. / and /index.html are the page of the game', async t => {
     const r = await raw(url);
     assert.equal(r.status, 200, url);
     assert.equal(r.headers['content-type'], TYPES['.html']);
-    same(r, PAGE, url);
+    assert.equal(r.body.toString().replace(VERSIONS, ''), PAGE.toString(), url);
   }
+});
+test('57b. the page names every file with its version; that address is good for a year, and a new version has a new one', async t => {
+  const game = smallGame(t); game.write('index.html', '<link rel="stylesheet" href="gaffer/style.css"><script src="gaffer/ui.js"></script><script src="gaffer/gone.js"></script>');
+  const { raw } = await serve(t, { root: game.root }), named = async () => { const p = (await raw('/')).body.toString(); return Object.fromEntries([...p.matchAll(/(?:src|href)="((?:gaffer|js|icons)\/[a-z0-9-]+\.[a-z]+)\?v=([\w-]+)"/g)].map(m => [m[1], m[2]])); };
+  const was = await named(), name = 'gaffer/ui.js', tag = (await raw('/')).headers.etag;
+  assert.ok(was[name] && was['gaffer/style.css'], JSON.stringify(was));
+  const r = await raw(`/${name}?v=${was[name]}`);
+  assert.equal(r.status, 200); assert.equal(r.headers['cache-control'], 'public, max-age=31536000, immutable');
+  assert.equal((await raw(`/${name}?v=older`)).headers['cache-control'], 'no-cache');
+  assert.equal((await raw('/')).headers['cache-control'], 'no-cache');
+  game.write(name, 'window.changed = 1;');
+  const now = await named();
+  assert.notEqual(now[name], was[name]); assert.equal(now['gaffer/style.css'], was['gaffer/style.css']);
+  assert.equal((await raw(`/${name}?v=${was[name]}`)).headers['cache-control'], 'no-cache', 'the new file must not be kept under the old version');
+  assert.equal((await raw('/', { headers: { 'If-None-Match': tag } })).status, 200, 'the page is another one now');
 });
 test('58. every script and style the page asks for is there, and gaffer/data.js', async t => {
   const { raw } = await serve(t), asked = [...PAGE.toString().matchAll(/<(?:script src|link rel="stylesheet" href)="([^":]+)"/g)].map(m => m[1]);
@@ -93,7 +109,7 @@ test('61. a file is the same with and without gzip', async t => {
       if (/br/.test(accept)) assert.match(r.headers['content-encoding'], /^(gzip|br)$/, accept); else assert.equal(r.headers['content-encoding'], 'gzip', accept);
       assert.equal(r.headers['content-length'], String(r.body.length));
       assert.ok(r.body.length < file.length / 2);
-      same({ body: unpack(r) }, file, `${url} with ${accept}`);
+      assert.equal(unpack(r).toString().replace(VERSIONS, ''), file.toString(), `${url} with ${accept}`);
       assert.match(r.headers.vary, /^accept-encoding$/i);
     }
     for (const accept of [undefined, '', 'identity', 'br', 'gzip;q=0', 'br, gzip; q=0.0', 'notgzip']) {
@@ -101,7 +117,7 @@ test('61. a file is the same with and without gzip', async t => {
       assert.equal(r.status, 200);
       const packed = /br/.test(accept) && r.headers['content-encoding'] === 'br'; // it is, once an earlier visitor has made the server pack it
       if (!packed) assert.equal(r.headers['content-encoding'], undefined, accept);
-      same(packed ? { body: unpack(r) } : r, file, `${url} with ${accept}`);
+      assert.equal((packed ? unpack(r) : r.body).toString().replace(VERSIONS, ''), file.toString(), `${url} with ${accept}`);
       assert.match(r.headers.vary, /^accept-encoding$/i); // or a cache on the way gives gzip to whoever cannot read it
     }
   }

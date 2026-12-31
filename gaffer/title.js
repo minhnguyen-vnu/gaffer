@@ -36,11 +36,13 @@
     U.root.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="msg"><b>Your saved career could not be opened</b><p>The text stored in this browser is damaged. Load your file, or go back to a safety copy if there is one below. It stays untouched until you start something new.</p><div id="gf-copies"></div></div>');
     listCopies();
   }
-  /** The other careers of this browser. */
-  async function listShelf() {
-    const all = await G.Shelf.list().catch(() => []), box = document.getElementById('gf-shelf'), { clubs } = G.W || pool();
+  /** The other careers, of this browser and of the account. What the account says comes a little later. */
+  async function listShelf(fresh = true) {
+    const all = await G.Locker.list(), box = document.getElementById('gf-shelf'), { clubs } = G.W || pool(), user = G.Account.user, safe = m => m.far || m.up === user?.id;
     if (!box || !box.isConnected) return;
-    box.innerHTML = all.length ? `<section class="panel shelf"><h3>Your other careers</h3>${all.map(m => `<div class="row">${clubs[m.c] ? crest(clubs[m.c], 36) : ''}<span><b>${esc(m.n)}</b><small>${S.seasonName(m.s)}, ${U.many(m.p, 'match', 'matches')}${m.t ? `, ${U.many(m.t, 'trophy', 'trophies')}` : ''}</small></span><button class="btn alt" data-do="takeup:${m.k}">Play</button><button class="btn alt bin" data-do="throwaway:${m.k}" aria-label="Delete ${esc(m.n)}">${BIN}</button></div>`).join('')}<p class="fine">They are only in this browser. ${G.Account.user ? 'Your account keeps the one you play.' : ''}</p></section>` : '';
+    const html = all.length ? `<section class="panel shelf"><h3>Your other careers</h3>${all.map(m => `<div class="row">${clubs[m.c] ? crest(clubs[m.c], 36) : ''}<span><b>${esc(m.n || clubs[m.c]?.n || '')}</b><small>${S.seasonName(m.s)}, ${U.many(m.p, 'match', 'matches')}${m.t ? `, ${U.many(m.t, 'trophy', 'trophies')}` : ''}</small></span><button class="btn alt" data-do="takeup:${m.k}">Play</button><button class="btn alt bin" data-do="throwaway:${m.k}" aria-label="Delete ${esc(m.n || clubs[m.c]?.n || '')}">${BIN}</button></div>`).join('')}<p class="fine">${!user ? 'They are only in this browser.' : all.every(safe) ? 'Your account keeps them too, for any phone or computer.' : 'Some of them are only in this browser so far.'}</p></section>` : '';
+    if (box.drawn !== html) box.innerHTML = box.drawn = html;
+    if (fresh) G.Locker.sync();
   }
   const BIN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.500h14M8 5V3h4v2M5 5.500l.8 11.500h8.400L15 5.500M8.500 8.500v5.500M11.500 8.500v5.500"/></svg>';
   /** Puts the present career on the shelf before another one begins. False when the player has to do something first. */
@@ -52,12 +54,15 @@
   /** One change of careers at a time: a second tap, also on another button, waits for nothing and does nothing. */
   let changing = false;
   const alone = work => async (...a) => { if (changing) return; changing = true; try { return await work(...a); } finally { changing = false; } };
+  const AWAY = 'The server does not answer. Check your connection and try again.';
   const FULL = `You keep ${G.Shelf.MOST} other careers already. Delete one on the front page first.`;
   /** Safety copies made by the game itself, newest first. They wait behind a line, because hardly anybody ever needs them; but not when the choice between two careers has just put one aside. */
   async function listCopies() {
-    const all = await G.Save.copies(), box = document.getElementById('gf-copies');
-    if (!box || !all.length) return;
-    box.innerHTML = `<section class="panel"><details ${box.closest('.msg') || all.some(c => /^other/.test(c.k) && Date.now() - c.at < DAY) ? 'open' : ''}><summary>Safety copies</summary>${all.sort((a, b) => b.at - a.at).map(c => `<div class="row"><span>${esc(c.club)}, ${S.seasonName(c.season)}<small>${c.title}, ${clock(c.at)}</small></span><button class="btn alt" data-do="restore:${c.k}">Go back to this</button></div>`).join('')}</details></section>`;
+    const { clubs } = G.W || pool(), far = G.Locker.copies().map(c => ({ ...c, club: clubs[c.club]?.n || '', title: 'From your account' })), all = [...await G.Save.copies(), ...far], box = document.getElementById('gf-copies');
+    if (!box) return;
+    const open = box.querySelector('details')?.open; // it may be open already when the account answers
+    if (!all.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<section class="panel"><details ${open || box.closest('.msg') || all.some(c => /^other/.test(c.k) && Date.now() - c.at < DAY) ? 'open' : ''}><summary>Safety copies</summary>${all.sort((a, b) => b.at - a.at).map(c => `<div class="row"><span>${esc(c.club)}, ${S.seasonName(c.season)}<small>${c.title}, ${clock(c.at)}</small></span><button class="btn alt" data-do="restore:${c.k}">Go back to this</button></div>`).join('')}</details></section>`;
   }
 
   // ---------- picking a club ----------
@@ -142,7 +147,7 @@
     /** One of the clubs marked "Easy start", for people who just want to play. */
     lucky() { const good = G.FIRST_LEAGUES.flatMap(lg => ranked(lg).slice(0, EASY)); preview(good[Math.floor(Math.random() * good.length)][0].id); },
     front() { title(!!G.W && (!!G.W.closed || !G.save())); },
-    relax(_, el) { const on = !relaxed(); st().relaxed = on; try { localStorage.setItem(RELAX, String(on)); } catch { /* the choice lasts until the page closes */ } el.setAttribute('aria-checked', on); },
+    relax(_, el) { const on = !relaxed(); st().relaxed = on; G.Prefs.chosen('relaxed', on); try { localStorage.setItem(RELAX, String(on)); } catch { /* the choice lasts until the page closes */ } el.setAttribute('aria-checked', on); },
     resume: enter,
     hire: alone(async (id, el) => {
       if (el) el.disabled = true; // a second tap must not begin a second career
@@ -162,15 +167,15 @@
     /** Another career of this browser goes on, and the present one takes its place on the shelf. */
     takeup: alone(async (k, el) => {
       el.disabled = true;
-      const r = await G.Shelf.open(k);
-      if (r !== 'ok') { el.disabled = false; return U.toast({ full: FULL, bad: 'This career could not be opened.' }[r] || 'There is no room for both careers in this browser. Save one to a file first.'); }
+      const r = await G.Locker.open(k);
+      if (r !== 'ok') { el.disabled = false; return U.toast({ full: FULL, bad: 'This career could not be opened.', away: AWAY }[r] || 'There is no room for both careers in this browser. Save one to a file first.'); }
       st().pool = null; enter(); U.toast(`Welcome back to ${G.club(G.W.me).n}.`);
     }),
     throwaway: alone(async (k, el) => {
       if (!U.sure(el, 'Delete?')) return;
-      await G.Shelf.drop(k).catch(() => U.toast('This browser does not answer. Try again in a moment.')); listShelf();
+      const r = await G.Locker.drop(k); if (r !== 'ok') U.toast(r === 'away' ? AWAY : 'This browser does not answer. Try again in a moment.'); listShelf(false);
     }),
-    restore: alone(async k => { try { await shelved(); await G.Save.restore(k); st().pool = null; enter(); U.toast('Safety copy restored.'); } catch { U.toast('That copy could not be opened.'); } }),
+    restore: alone(async k => { try { await shelved(); await G.Locker.restore(k); st().pool = null; enter(); U.toast('Safety copy restored.'); } catch { U.toast('That copy could not be opened.'); } }),
     async savefile() {
       const kept = G.save();
       try {
@@ -196,5 +201,6 @@
     else if (U.root.querySelector('.picker')) choose(); // the countries stand in another order
     else if (U.root.querySelector('.saved')) title(unsaved);
   });
+  G.Locker.onChange(() => { if (U.root?.isConnected && document.getElementById('gf-shelf')) { listShelf(false); listCopies(); } });
   Object.assign(U, { title, goOn, choose, clock, savePanel: panel });
 }

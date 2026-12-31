@@ -4,6 +4,9 @@ const gzip = promisify(zlib.gzip), brotli = promisify(zlib.brotliCompress), GAME
 const NAMES = /^\/(index\.html|manifest\.webmanifest|sw\.js|gaffer\/[a-z0-9-]+\.(js|css)|js\/[a-z0-9-]+\.js|icons\/[a-z0-9-]+\.png)?$/; // what may be seen, not what may not: .env, .git and this server are in the same folder
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const MISSING = ['ENOENT', 'EISDIR', 'ENOTDIR'], SETTLED = 2000; // milliseconds after which a file is no longer being written
+const PAGE = 'index.html', NAMED = /((?:src|href)=")((?:gaffer|js|icons)\/[a-z0-9-]+\.(?:js|css|png))(?=")/g, SIGN = 12, YEAR = 31536000; // what the page names; letters of a version; seconds
+/** The version of a file: the beginning of its tag. It changes with what is in the file. */
+const versionOf = tag => tag.slice(1, SIGN + 1);
 
 /** Whether the browser takes this way of packing: it says so, and not with a weight of 0. */
 const takes = (accept = '', way) => accept.split(',').some(x => { const [name, ...more] = x.split(';'); return name.trim().toLowerCase() === way && !more.some(m => /^ *q=0(\.0*)? *$/i.test(m)); });
@@ -35,13 +38,21 @@ module.exports = (root = GAME) => {
       throw new Refusal(404, 'nothing-here');
     }
   }
+  let page = null; // the page as it is sent: every file it names carries its version, `ui.js?v=...`. So a browser keeps those for a year and asks for nothing but the page
+  async function readPage() {
+    const bare = await read(PAGE), text = bare.plain.toString(), names = [...new Set([...text.matchAll(NAMED)].map(m => m[2]))];
+    const tags = new Map(await Promise.all(names.map(async n => [n, await read(n).then(f => f.tag, e => { if (e instanceof Refusal) return null; throw e; })]))), key = [bare.tag, ...tags.values()].join();
+    if (page?.key === key) return page;
+    const plain = Buffer.from(text.replace(NAMED, (all, before, n) => tags.get(n) ? `${before}${n}?v=${versionOf(tags.get(n))}` : all));
+    return page = { key, plain, small: undefined, tag: `"${crypto.createHash('sha256').update(plain).digest('base64url')}"`, zipped: null };
+  }
   /** Answers with the file at this address. */
   return async (req, res, url) => {
     if (!NAMES.test(url)) throw new Refusal(404, 'nothing-here');
-    const name = url.slice(1) || 'index.html', now = await read(name), { plain, tag } = now;
+    const name = url.slice(1) || PAGE, now = await (name === PAGE ? readPage() : read(name)), { plain, tag } = now, version = /[?&]v=([\w-]+)/.exec(req.url)?.[1];
     if (!['GET', 'HEAD'].includes(req.method)) { res.setHeader('Allow', 'GET, HEAD'); throw new Refusal(405, 'read-only'); }
     res.setHeader('ETag', `W/${tag}`); // weak: the same tag with and without gzip
-    res.setHeader('Cache-Control', 'no-cache'); // ask every time, or a browser mixes scripts of two versions of the game
+    res.setHeader('Cache-Control', name !== PAGE && version === versionOf(tag) ? `public, max-age=${YEAR}, immutable` : 'no-cache'); // without the version that is here now: ask every time, or a browser mixes scripts of two versions of the game
     res.setHeader('Vary', 'Accept-Encoding');
     if (has(req.headers['if-none-match'], tag)) return res.writeHead(304).end();
     let body = plain;

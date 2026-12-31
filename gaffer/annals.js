@@ -23,11 +23,11 @@
   const enter = (p, rows) => { if (rows.length) p.past = [...(Array.isArray(p.past) ? p.past : []), ...rows].slice(-MOST_ROWS); };
   /** The season is over: write it into the book of every player. Must run before anybody moves or grows older. */
   function close() {
-    const W = G.W, y = year();
+    const W = G.W, name = W.closed && W.history[0]?.club, led = name ? W.clubs.findIndex(c => c.n === name) : W.me, c = led < 0 ? W.me : led, y = year(c); // whoever goes to another club in summer has that one already
     for (const p of W.players) enter(p, legs(p).map(([c, m, g, a, r]) => [W.season, c, m, g, a, two(r / m)]));
-    for (const p of G.squad(W.me)) {
+    for (const p of G.squad(c)) {
       if (!y.men[p.i]) y.men[p.i] = [p.n, p.pos, {}];
-      if (!legs(p).some(l => l[0] === W.me)) enter(p, [[W.season, W.me, 0, 0, 0, null]]);
+      if (!legs(p).some(l => l[0] === c)) enter(p, [[W.season, c, 0, 0, 0, null]]);
     }
   }
   const CAME = 'isbyh'; // the ways to come: see ledger.js
@@ -51,10 +51,10 @@
     rebuild(); recover(); settle(W);
     return W.annals;
   }
-  function year() {
+  function year(c = G.W.me) {
     const W = G.W, b = book();
-    let y = b.years.find(q => q.s === W.season && q.c === W.me);
-    if (!y) { y = { s: W.season, c: W.me, n: G.club(W.me).n, men: {}, t: {} }; b.years = [y, ...b.years]; }
+    let y = b.years.find(q => q.s === W.season && q.c === c);
+    if (!y) { y = { s: W.season, c, n: G.club(c).n, men: {}, t: {} }; b.years = [y, ...b.years]; }
     return y;
   }
   const add = (list, more) => list.map((v, i) => two(v + more[i]));

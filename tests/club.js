@@ -139,6 +139,14 @@ if (call) {
   const w = G.Save.read(G.Save.pack(G.W)); check(w.annals.years.find(q => q.s === y.s).men[p.i] && w.players.find(q => q.i === p.i).past.length === p.past.length, 'a career that is read back still knows it');
   delete y.men[p.i]; check(has(y), 'a season from before this was written down finds him in the ledger');
   check(!Q.fresh(p) && !Q.waiting().includes(p), 'a year later he is not new any more');
+  // a new man who stands in for somebody is on the pitch, and nothing is offered
+  begin('Brighton'); me().budget = 200000; me().wageCap *= 3;
+  const q = buy('ST'), hole = Q.fits(q); hole.out.inj = 3; const inn = Q.lineup().xi.includes(q.i);
+  check(inn && Q.fits(q) === null && !Q.waiting().includes(q), `${q.n} stands in for ${hole.out.n}: he is not waiting`);
+  // another club in summer: the season belongs to the club he has led
+  hole.out.inj = 0; while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
+  const old = G.W.me, idle = G.squad(old).filter(x => !x.st[0]).map(x => x.i), to = G.W.clubs.find(c => c.lg === 'ESP').id; S.closeSeason(); G.W.me = to; S.rollover(true); M.takeJob(to);
+  const { years } = G.W.annals; check(idle.length && idle.every(i => years.find(x => x.s === G.W.season - 1 && x.c === old).men[i]) && !years.some(x => x.s === G.W.season - 1 && x.c === to), `the ${idle.length} who never played are in the season of the old club, and the new club has none`);
 }
 
 // ---------- the staff ----------

@@ -23,7 +23,7 @@ async function serve(t, { keep = false, ...options } = {}) {
   if (!keep) await pool.query('DELETE FROM users');
   const server = createApp(pool, options);
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-  t.after(() => { server.closeAllConnections(); return new Promise(ok => server.close(ok)); });
+  t.after(() => { server.stop(); server.closeAllConnections(); return new Promise(ok => server.close(ok)); });
   return { server, ...client(`http://127.0.0.1:${server.address().port}`) };
 }
 /** Ways to talk to the server at this address. */

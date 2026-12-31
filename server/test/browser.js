@@ -52,11 +52,12 @@ class Browser {
 
   async request(tab, url, { method = 'GET', headers = {}, body, signal } = {}) {
     const r = { tab, method, url, body, type: headers['Content-Type'], at: now, status: 0 };
-    this.log.push(r);
+    const beside = /^\/api\/careers?\b/.test(url); // the shelf goes to the account on its own way (locker.js): careers.js in tests/ looks at that
+    if (!beside) this.log.push(r);
     await this.onRequest(r);
     if (tab.closed) return new Promise(() => {});
     if (this.offline) return track(Promise.reject(new TypeError('Failed to fetch')));
-    this.most = Math.max(this.most, ++this.open);
+    if (!beside) this.most = Math.max(this.most, ++this.open);
     try {
       const answer = await track((async () => {
         if (this.host) return this.host(r);
@@ -69,7 +70,7 @@ class Browser {
       r.status = answer.status;
       const { status, ok, headers: h } = answer;
       return { status, ok, headers: h, text: () => track(answer.text()), json: () => track(answer.json()) };
-    } finally { this.open--; }
+    } finally { if (!beside) this.open--; }
   }
 
   /** Opens the page: the scripts run, and the front page reads the career as title.js does. `start: false` leaves the account out. */

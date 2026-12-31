@@ -357,7 +357,6 @@ Lang.add('vi', {
   // careers side by side
   "Your other careers": "Các sự nghiệp khác của bạn",
   "They are only in this browser.": "Chúng chỉ nằm trong trình duyệt này.",
-  "They are only in this browser. Your account keeps the one you play.": "Chúng chỉ nằm trong trình duyệt này. Tài khoản giữ sự nghiệp bạn đang chơi.",
   "Play": "Chơi",
   "Delete?": "Xóa?",
   "Delete {}": "Xóa {}",
@@ -413,4 +412,15 @@ Lang.add('vi', {
   "{} is new and has not played yet": "{} mới đến và chưa ra sân",
   "{}, {#}. {} has {#}.": "{}, {} điểm. {} có {} điểm.",
   "{} plays instead of {}.": "{} đá thay {}.",
+  "Your account keeps them too, for any phone or computer.": "Tài khoản cũng giữ chúng, mở được trên mọi điện thoại và máy tính.",
+  "Some of them are only in this browser so far.": "Một số sự nghiệp mới chỉ nằm trong trình duyệt này.",
+  "From your account": "Từ tài khoản của bạn",
+  "Matches won": "Tỷ lệ thắng",
+  "Won, drawn, lost": "Thắng, hòa, thua",
+  "League titles": "Vô địch giải quốc gia",
+  "Second divisions": "Vô địch giải hạng hai",
+  "The first season is still going on.": "Mùa đầu tiên vẫn đang diễn ra.",
+  "Dearest signings": "Những bản hợp đồng đắt nhất",
+  "Back to the ranking": "Về bảng xếp hạng",
+  "This manager cannot be seen any more.": "Không xem được huấn luyện viên này nữa.",
 });
