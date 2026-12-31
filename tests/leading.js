@@ -69,6 +69,12 @@ begin('Everton');
   check(gone > 5 && gone + kept === 30, `three defeats in a row are asked about only while they are true (${gone} times gone, ${kept} kept)`);
 }
 
+// ---------- what the board remembers ----------
+{
+  const W = G.W, c = me(), ask = pos => { W.history = pos ? [{ club: c.n, league: G.LEAGUES[c.lg].name, season: S.seasonName(W.season - 1), pos, won: [], champs: [] }] : []; return S.target(c.id).pos; }, usual = ask(0);
+  check(ask(5) < usual - 2 && ask(20) <= Math.min(17, usual + 2), `Everton should come ${usual}.; after a fifth place ${ask(5)}., after the last one ${ask(20)}.`); W.history = [];
+}
+
 // ---------- one man follows a star ----------
 begin('Everton');
 {
