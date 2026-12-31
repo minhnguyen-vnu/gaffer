@@ -266,7 +266,7 @@
         p.st[0]++; p.st[1] += x.g; p.st[2] += x.as; p.st[3] += x.r;
         if (x.g || x.as) { const k = competition === 'K' ? 'E' : competition, t = (p.by ||= {})[k] ||= [0, 0]; t[0] += x.g; t[1] += x.as; }
         p.form = clamp(p.form * .72 + x.r * .28, 4.5, 9.5);
-        p.mor = clamp(p.mor + res * 1.6 * blow + .8, 10, 100);
+        p.mor = clamp(p.mor + (res * 1.6 + .8) * blow, 10, 100);
         p.fit = clamp(p.fit - x.mins / 90 * (x.pos === 'GK' ? 6 : s.tac.s === 'press' ? 26 : 19) * (1.45 - p.a[7] / 180), 25, 100);
         if (x.hurt) p.inj = p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m) * G.Staff.healing())) : x.hurt;
         if (x.red) p.ban = x.straight ? 3 : 1;

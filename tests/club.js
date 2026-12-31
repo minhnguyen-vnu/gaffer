@@ -203,6 +203,8 @@ if (call) {
   check(C.name(two) && one.mor === 58 && C.wearer(xi) === two && C.wearer(xi.filter(i => i !== two.i)) !== two, 'who loses it is hurt, and without the captain somebody else wears it');
   const side = ids => ({ c: G.club(G.W.me), on: ids.map(i => ({ p: G.player(i), mins: 90 })), off: [] }), w = C.weight(side(xi)); check(w >= .4 && w < 1, `a defeat weighs ${w.toFixed(2)} with him`);
   check(C.weight({ ...side(xi), c: G.club(G.W.me + 1) }) === 1, 'and as much as ever for the others');
+  const lost = strong => { for (const p of l) { p.age = strong ? 36 : 19; p.mor = 60; } const X = G.Match.create(G.club(G.W.me), G.club(G.W.me + 1), { auto: true }); while (!X.done) X.step(); X.h.goals = 0; X.a.goals = 2; const men = [...X.h.on, ...X.h.off].map(x => x.p); G.Match.settle(X, 'F'); return G.sum(men, p => p.mor - 60) / men.length; };
+  const ages = l.map(p => p.age), [weak, strong] = [lost(false), lost(true)]; l.forEach((p, i) => { p.age = ages[i]; }); check(weak < strong && strong < 0, `a defeat costs ${weak.toFixed(2)} with a weak voice, ${strong.toFixed(2)} with a strong one, and never lifts anybody`);
   const back = G.Save.read(G.Save.pack(G.W)); check(back.capt === two.i && back.players.find(p => p.i === a.i).no === a.no, 'both are in the saved career');
   const bad = JSON.parse(G.Save.pack(G.W)); bad.capt = '<b>'; bad.players[0].no = 'x'; bad.players[1].no = 500; const r = G.Save.read(JSON.stringify(bad)); check(r.capt === undefined && r.players[0].no === undefined && r.players[1].no === undefined, 'a damaged file brings neither');
   G.move(a, G.W.me + 1); check(a.no === undefined, 'who leaves gives the shirt back'); C.number(); G.W.capt = a.i; check(C.chosen() === null, 'and is not the captain any more');
