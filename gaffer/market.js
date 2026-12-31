@@ -85,7 +85,7 @@
     const W = G.W;
     if (W.inbox.filter(m => m.k === 'offer').length > 3) return;
     for (const p of G.squad(W.me)) {
-      if (p.lp >= 0 || W.inbox.some(m => m.p === p.i) || (p.paid && !p.listed)) continue;
+      if (p.lp >= 0 || p.bye || W.inbox.some(m => m.p === p.i) || (p.paid && !p.listed)) continue;
       const chance = p.listed ? .42 : p.o > 72 ? .035 : .014;
       if (Math.random() > chance * share) continue;
       const fee = Math.round(fair(p, p.v * (p.listed ? rnd(.72, 1.08) : rnd(.95, 1.4))) / 100) * 100;

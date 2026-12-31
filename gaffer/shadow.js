@@ -29,19 +29,23 @@
     [M.h, M.a].forEach(s => s.on.forEach(x => { delete x.busy; delete x.held; }));
     return [0, 1].map(i => side(M, i).guard == null ? null : apply(M, i));
   }
-  /** Who follows whom, before a man of side `i` goes off, and the same again when that is taken back. What has been told anew since then stays. */
-  const note = M => [M.h, M.a].map(s => [s.guard ?? null, s.guardBy ?? null]);
-  function restore(M, i, out, was) {
-    if (!Array.isArray(was)) return;
-    const [ours, theirs] = [side(M, i), other(M, i)], [mine, his] = [was[i], was[1 - i]];
-    if (theirs.guard == null && his[0] === out) [theirs.guard, theirs.guardBy] = his;
-    if (ours.guard != null && ours.guard === mine[0] && mine[1] === out) ours.guardBy = out;
+  /** Who follows whom before the first substitution of this minute. Taking one back leads there again, in whatever order. */
+  function note(M) { if (M.follow?.n !== M.ticks) M.follow = { n: M.ticks, was: [M.h, M.a].map(s => [s.guard ?? null, s.guardBy ?? null]) }; }
+  function restore(M) {
+    if (M.follow?.n !== M.ticks) return;
+    M.follow.was.forEach(([star, by], i) => {
+      const s = side(M, i);
+      if (star === null || !other(M, i).on.some(x => x.p.i === star)) return;
+      s.guard ??= star;
+      if (s.guard === star && s.on.some(x => x.p.i === by)) s.guardBy = by;
+    });
   }
   /** Side `i` follows the man `id`, or nobody. Returns who does it. */
   function set(M, i, id) {
     const s = side(M, i);
     s.guard = other(M, i).on.some(x => x.p.i === id) ? id : null; s.guardBy = null;
     apply(M, i);
+    if (M.follow?.n === M.ticks) M.follow.was[i] = [s.guard, s.guardBy]; // told anew: there is nothing older to go back to
     return s.on.find(x => x.p.i === s.guardBy) || null;
   }
   /** The other manager, side `i`, has seen enough of one of ours. Returns what he does in words, or null. */

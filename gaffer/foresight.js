@@ -14,12 +14,14 @@
   }
   /** Goals ahead for side `i`; two legs count as one match. */
   function ahead(M, i) { const [h, a] = M.opts.agg || [0, 0]; return (M.h.goals + h - M.a.goals - a) * (i ? -1 : 1); }
-  /** The manager has chosen the courage himself: at this score the plan keeps quiet. */
-  function hand(M, i) { M.hand = ahead(M, i); M.planned = null; }
+  const state = d => STATES[d < 0 ? 0 : d > 0 ? 2 : 1];
+  /** The manager has chosen the courage himself. When the plan already counts it keeps quiet until the score changes; before that minute he only chose how to begin. */
+  function hand(M, i) { const d = ahead(M, i); M.hand = M.min >= state(d)[1] ? d : null; M.planned = null; }
   /** Looks at the score and the clock. Returns what the bench does in words, or null. `M.planned` is the courage from before the plan. */
   function minute(M, i) {
-    const s = i ? M.a : M.h, d = ahead(M, i), [k, from] = STATES[d < 0 ? 0 : d > 0 ? 2 : 1], m = M.min >= from ? of(k) : null;
-    if (M.hand === d || M.done) return null;
+    const s = i ? M.a : M.h, d = ahead(M, i), [k, from] = state(d), m = M.min >= from ? of(k) : null;
+    if (M.done || M.hand === d) return null;
+    M.hand = null; // another score: from now on the plan counts again
     const back = m === null, to = back ? M.planned ?? null : m;
     if (to === null) return null;
     if (back) M.planned = null; else M.planned ??= s.tac.m;

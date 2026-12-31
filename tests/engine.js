@@ -25,6 +25,12 @@ const until = (X, m) => { while (!X.done && X.min < m) X.step(); return X; }, le
   near(last / goals * 100, 20, 30, 'goals after the 75th minute in a hundred'); near(first / goals * 100, 8, 15.5, 'and in the first quarter of an hour'); near(subs / goals * 100, 11, 22, 'goals by substitutes in a hundred');
   near(end / N, 60, 76, 'energy of those who play to the end'); check(bold / trail > .8 && back / trail > .55, `a goal behind near the end nearly all risk everything (${Math.round(bold / trail * 100)}%), and those in front go back (${Math.round(back / trail * 100)}%)`);
 }
+// ---------- the score changes both sides ----------
+{
+  let first = 0, won = 0, two = 0, slipped = 0; const N = 1500; for (let k = 0; k < N; k++) { const a = G.pick(others), b = G.pick(others.filter(i => i !== a)); if (k % 20 === 0) for (const i of others) rest(i); const X = G.Match.create(G.club(a), G.club(b), { auto: true }).run(), goals = X.ev.filter(e => e.t === 'goal'), end = Math.sign(X.h.goals - X.a.goals); let d = 0, led = 0; if (goals.length) { first++; won += end === (goals[0].i ? -1 : 1); } for (const e of goals) { d += e.i ? -1 : 1; if (Math.abs(d) === 2) led ||= Math.sign(d); } if (led) { two++; slipped += end !== led; } }
+  near(won / first * 100, 60, 75, 'whoever scores first wins, in a hundred (69 in the Premier League)'); near(slipped / two * 100, 5, 13, 'a lead of two goals is not enough, in a hundred (10)');
+  const o = T.odds(1.4, 1.2), up = T.odds(.5, .5, 1), sum = l => l.reduce((x, y) => x + y, 0); check(Math.abs(sum(o) - 1) < 1e-9 && Math.abs(sum(up) - 1) < 1e-9 && o[0] > o[2] && T.odds(0, 0, 1)[0] === 1 && T.odds(1, 0, -9)[2] > .99, `the odds add up: ${o.map(v => (v * 100).toFixed(0)).join('/')}, a goal ahead ${up.map(v => (v * 100).toFixed(0)).join('/')}`);
+}
 // ---------- a change of plan ----------
 {
   const o = G.club(others[5]), play = (tac, m = 75) => { rest(me.id); rest(o.id); const X = G.Match.create(me, o); X.retune({ m: 1, s: 'balanced', l: 1, p: 2, ...tac }); return until(X, m); }, mean = (tac, f) => { let s = 0; for (let k = 0; k < 25; k++) s += f(play(tac)); return s / 25; };

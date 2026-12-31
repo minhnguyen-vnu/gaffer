@@ -111,12 +111,24 @@
   const effort = (t, min = 45) => (.075 + (t.s === 'press' ? .034 : t.s === 'possession' ? -.006 : 0) + (t.l === 2 ? .006 : 0) + (t.k === 2 ? .005 : 0) + bold(t.m) * .004 + [-.012, -.006, 0, .008, .016][t.p ?? 2]) * (.7 + min / 150);
   /** How far up the pitch the match is played because of the two plans: above 0 in the half of `a`. */
   const ground = (h, a) => { const up = t => ((t.l ?? 1) - 1) * 4 + bold(t.m) * 3 + (t.s === 'press' ? 3 : t.s === 'counter' ? -3 : 0); return up(h.tac) - up(a.tac); };
+  // The score changes both sides: whoever is behind comes forward, whoever is ahead sits back. In real football the side that scores first wins 69 matches in a hundred, not more.
+  const EASE = { far: .76, ahead: .9, behind: 1.12 }, STEPS = 40, FAR = 7;
+  /** How much of its usual danger a side has that leads by `d` goals. */
+  const ease = d => d > 1 ? EASE.far : d === 1 ? EASE.ahead : d < 0 ? EASE.behind : 1;
   /** Chances of winning, drawing and losing when `d` goals ahead with these goals still to be expected. */
   function odds(us, them, d = 0) {
-    const p = l => { const r = [Math.exp(-l)]; for (let i = 1; i < 10; i++) r.push(r[i - 1] * l / i); return r; }, a = p(us), b = p(them), o = [0, 0, 0];
-    a.forEach((u, i) => b.forEach((v, j) => { const g = i - j + d; o[g > 0 ? 0 : g ? 2 : 1] += u * v; }));
-    const s = o[0] + o[1] + o[2];
-    return o.map(v => v / s);
+    let p = Array(FAR * 2 + 1).fill(0); p[clamp(d, -FAR, FAR) + FAR] = 1;
+    for (let k = 0; k < STEPS; k++) {
+      const next = Array(p.length).fill(0);
+      p.forEach((v, i) => {
+        if (!v) return;
+        const lead = i - FAR, a = us / STEPS * ease(lead), b = them / STEPS * ease(-lead), up = a * (1 - b), down = b * (1 - a);
+        next[Math.min(i + 1, FAR * 2)] += v * up; next[Math.max(i - 1, 0)] += v * down; next[i] += v * (1 - up - down);
+      });
+      p = next;
+    }
+    const part = (from, to) => p.slice(from, to).reduce((t, v) => t + v, 0);
+    return [part(FAR + 1), p[FAR], part(0, FAR)];
   }
 
   // ---------- the other manager ----------
@@ -161,5 +173,5 @@
     return { f: Object.hasOwn(G.FORMATIONS, t?.f) ? t.f : '4-3-3', m: MOODS.includes(t?.m) ? t.m : 1, s: one(STYLES, t?.s, 'balanced'), l: one(LINES, t?.l, 1), w: one(FOCUS, t?.w, 'mixed'), k: one(TACKLE, t?.k, 1), p: one(TEMPO, t?.p, 2), ...(ok ? { slots: t.slots.map(q => [q[0], clamp(q[1], 0, 100), clamp(q[2], 0, 100)]) } : {}) };
   }
 
-  Object.assign(G, { Tactics: { ATT, DEF, MID, MENTALITY, MOODS, bold, ground, STYLES, LINES, FOCUS, TACKLE, TEMPO, SIDES, LANE, PLAN, HIGH, lanes, last, power, threat, mix, bestLane, effects, reasons, expected, share, effort, odds, aiTac, scout, rethink, advise, clean } });
+  Object.assign(G, { Tactics: { ATT, DEF, MID, MENTALITY, MOODS, bold, ground, STYLES, LINES, FOCUS, TACKLE, TEMPO, SIDES, LANE, PLAN, HIGH, lanes, last, power, threat, mix, bestLane, effects, reasons, expected, share, effort, ease, odds, aiTac, scout, rethink, advise, clean } });
 }

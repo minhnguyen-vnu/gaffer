@@ -136,7 +136,7 @@ window.Gaffer = (() => {
     const from = squads.get(p.c);
     if (from) from.splice(from.indexOf(p), 1);
     p.c = to;
-    delete p.no; delete p.vow; delete p.bye; // the shirt stays, and so do promises
+    delete p.no; delete p.vow; // the shirt stays, and so do promises
     if (to >= 0) squads.get(to).push(p);
     for (const c of W.clubs) if (c.xi) c.xi = c.xi.map(i => i === p.i ? -1 : i);
   }

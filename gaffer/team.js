@@ -129,7 +129,7 @@
   /** What the bench does by itself when the score asks for it. */
   function script() {
     const F = G.Foresight;
-    return `<details class="script" ${planned ? 'open' : ''}><summary>Plan for the score <small id="gf-if-n">${planCount()}</small></summary><p class="fine">The bench does it by itself, also when you skip to the end. What you change during the match counts more.</p><div class="tact">${F.STATES.map(([k, , t]) => `<label for="gf-if-${k}">${t}<select id="gf-if-${k}" data-in="ifscore_${k}"><option value="">Go on as before</option>${T.MOODS.map(m => `<option value="${m}" ${F.of(k) === m ? 'selected' : ''}>${T.MENTALITY[m].n}</option>`).join('')}</select></label>`).join('')}</div></details>`;
+    return `<details class="script" ${planned ? 'open' : ''}><summary>Plan for the score <small id="gf-if-n">${planCount()}</small></summary><p class="fine">The bench does it by itself, also when you skip to the end. What you change yourself after that minute counts more, until the next goal.</p><div class="tact">${F.STATES.map(([k, , t]) => `<label for="gf-if-${k}">${t}<select id="gf-if-${k}" data-in="ifscore_${k}"><option value="">Go on as before</option>${T.MOODS.map(m => `<option value="${m}" ${F.of(k) === m ? 'selected' : ''}>${T.MENTALITY[m].n}</option>`).join('')}</select></label>`).join('')}</div></details>`;
   }
   screens.squad = () => {
     const W = G.W, c = me(), view = PARTS.some(([k]) => k === st().sq) ? st().sq : 'team';

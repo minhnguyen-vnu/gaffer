@@ -121,9 +121,10 @@
     /** `from` and `since`: for whom he came and when, so that it can be taken back until the match goes on. */
     function takeOff(s, slot, inn, i, why) {
       const at = s.on.indexOf(slot);
+      G.Shadow.note(M);
       if (!start.has(inn.i)) start.set(inn.i, 6.4 + gauss() * .25);
       s.off.push(slot);
-      s.on[at] = { p: inn, pos: slot.pos, x: slot.x, y: slot.y, tired: 0, mins: 0, r: start.get(inn.i), g: 0, as: 0, sub: 1, from: slot.p.i, since: M.ticks, was: G.Shadow.note(M) };
+      s.on[at] = { p: inn, pos: slot.pos, x: slot.x, y: slot.y, tired: 0, mins: 0, r: start.get(inn.i), g: 0, as: 0, sub: 1, from: slot.p.i, since: M.ticks };
       s.bench = s.bench.filter(p => p !== inn);
       s.subs--;
       add('sub', i, `${last(inn)} on for ${last(slot.p)}${why ? ` (${why})` : ''}.`, { p: inn.i });
@@ -189,7 +190,7 @@
       for (const s of sides) for (const x of M.plus ? [] : s.on) { x.mins++; x.tired += T.effort(s.tac, M.min) * (1.6 - x.p.a[7] / 110) * (x.busy ? 1.2 : 1) * (x.pos === 'GK' ? .3 : 1); }
       if (M.min % 5 === 0 && !M.plus) rethink();
       // Teams ease off when comfortable, and settle for a point late in a level game.
-      const gd = M.h.goals - M.a.goals, ease = d => d > 1 ? .8 : d < -1 ? .95 : d === 0 && M.min > 80 && !opts.knockout ? .93 : 1, hour = M.min <= 15 ? .84 : M.min <= 30 ? .94 : M.min > 78 && M.min <= 90 ? 1.12 : 1; // both sides feel their way first, and at the end it opens up
+      const [xh, xa] = opts.agg || [0, 0], gd = M.h.goals + xh - M.a.goals - xa, ease = d => d === 0 && M.min > 80 && !opts.knockout ? .93 : T.ease(d), hour = M.min <= 15 ? .84 : M.min <= 30 ? .94 : M.min > 78 && M.min <= 90 ? 1.12 : 1; // both sides feel their way first, and at the end it opens up
       const push = [0, 1].map(i => (boost(i)?.own ?? 1) * (boost(1 - i)?.opp ?? 1)), lh = M.lam[0] * ease(gd) * push[0] * hour, la = M.lam[1] * ease(-gd) * push[1] * hour, share = T.share(M.h, M.a);
       M.poss += share; M.ticks++; M.keep.push(share); if (M.keep.length > 10) M.keep.shift(); M.flow.push(share * 2 - 1);
       M.on = Math.random() < share ? 0 : 1;
@@ -223,7 +224,7 @@
       const s = sides[i], out = s.off.find(q => q.p.i === x.from), at = M.ev.findLastIndex(e => e.t === 'sub' && e.i === i && e.p === x.p.i);
       s.on[s.on.indexOf(x)] = Object.assign(out, { pos: x.pos, x: x.x, y: x.y });
       s.off = s.off.filter(q => q !== out);
-      G.Shadow.restore(M, i, out.p.i, x.was);
+      G.Shadow.restore(M);
       s.bench = [...s.bench, x.p];
       s.subs++;
       if (at >= 0) M.ev.splice(at, 1);

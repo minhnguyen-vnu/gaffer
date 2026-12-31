@@ -663,7 +663,7 @@ Lang.add('vi', {
   "Ahead after 75 minutes": "Đang dẫn sau phút 75",
   "Go on as before": "Giữ nguyên",
   "Plan for the score": "Dặn trước theo tỉ số",
-  "The bench does it by itself, also when you skip to the end. What you change during the match counts more.": "Ban huấn luyện tự làm theo, kể cả khi bạn tua đến hết trận. Bạn chỉnh gì trong trận thì theo ý bạn.",
+  "The bench does it by itself, also when you skip to the end. What you change yourself after that minute counts more, until the next goal.": "Ban huấn luyện tự làm theo, kể cả khi bạn tua đến hết trận. Sau phút đó bạn tự chỉnh thì theo ý bạn, đến khi có bàn thắng mới.",
   "{}: {} now, as you planned.": "{}: {}, đúng như bạn dặn.",
   "{}: {} again. The plan for that score is over.": "{}: Tỉ số đã đổi, trở lại {}.",
   "A plan for the score": "Dặn trước theo tỉ số",
