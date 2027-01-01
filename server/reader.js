@@ -19,11 +19,8 @@ const squadOf = w => G.squad(w.me).slice(0, MEN).map(p => {
   const [, m, g, a, r] = G.Annals.legs(p).find(l => l[0] === w.me) || [0, 0, 0, 0, 0];
   return [p.i, nameOf(p.n), p.pos, p.age, whole(p.no, 255) ? p.no : null, w.capt === p.i, Math.round(p.o * 10) / 10, Math.round(p.v), count(m), count(g), count(a), m ? Math.round(r / m * 100) / 100 : null];
 }).filter(([id, , , age, , , good, value, , , , mark]) => fits([id, MOST], [age, 255], [value, MOST]) && good >= 0 && good < 1000 && (mark === null || (mark >= 0 && mark < 100)));
-/** The matches of this season that the manager led: those with a report. [season, step, career, day, competition, club, opponent, home, scored, conceded, penalties for, against]. */
-const resultsOf = w => G.Season.schedule().filter(g => g.s && w.log?.[g.step]).map(g => {
-  const home = g.h === w.me, pick = s => s ? (home ? [s[0], s[1]] : [s[1], s[0]]) : [null, null];
-  return [w.season, g.step, w.id ?? null, g.date.toLocaleDateString('sv'), g.comp, w.me, home ? g.a : g.h, home, ...pick(g.s), ...pick(g.pens)];
-}).filter(r => fits([r[1], 65535], [r[8], 255], [r[9], 255]) && (r[10] === null || fits([r[10], 255], [r[11], 255])));
+/** The matches of this season and the last one that the manager led: [season, step, career, day, competition, club, opponent, home, scored, conceded, penalties for, against]. */
+const resultsOf = w => [...(w.done || []), ...G.Annals.played()].map(([season, step, ...rest]) => [season, step, w.id ?? null, ...rest]).filter(r => fits([r[0], 65535], [r[1], 65535], [r[8], 255], [r[9], 255]) && /^\d{4}-\d\d-\d\d$/.test(r[3]) && (r[10] === null || fits([r[10], 255], [r[11], 255])));
 /** What the database keeps of a career: { line, now, seasons, moves, squad, results }. `line` are the numbers for the ranking, `now` says where the career is. */
 function facts(zipped) {
   const w = G.Save.read(zlib.gunzipSync(zipped, { maxOutputLength: MOST_UNPACKED }).toString('utf8'));

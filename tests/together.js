@@ -62,9 +62,13 @@ async function walk(browser, [width, height], lang) {
   check(seen.squad === his.squad && his.played > 0 && seen.played === Math.min(5, his.played), `${at}: the team of ${his.squad} and ${seen.played} matches of the other manager`);
   const foreign = lang === 'en' ? null : seen.text.replace(/Premier League|Champions League|Europa League/g, '').match(/\b(team|matches|Home|Away|League|bought|goals?|Captain|Mark|Rating|who)\b/gi); check(!foreign, `${at}: nothing of it is English ${foreign || ''}`);
   await look(one, 'the page of another manager, all of it open'); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/manager-${tail}.png` });
+  // he agreed when he joined the ranking, and he can take it back
+  const visible = () => two.evaluate(async n => (await window.Gaffer.Account.manager(n)).squad.length, first); check(await visible() > 10, `${at}: others see the team of a manager who has agreed`);
+  await act(one, 'rankback'); await one.click('[data-do="showteam:"]'); await one.waitForSelector('[data-do="showteam:1"]'); await look(one, 'his team is hidden'); check(await visible() === 0, `${at}: hidden, and nobody sees it`);
+  await one.click('[data-do="showteam:1"]'); await one.waitForSelector('[data-do="showteam:"]'); check(await visible() > 10, `${at}: and shown again`);
   // the best players of everybody
   await one.route(/\/api\/stars/, r => r.fulfill({ json: { scorers: [{ manager: second, club: 0, name: 'Erling <i>Haaland</i>', position: 'ST', goals: 31, played: 30 }], dearest: [{ manager: second, club: 0, name: 'Enzo Fernández', season: 2026, fee: 95000 }], wanted: [{ name: 'Lamine Yamal', managers: 3, fee: 180000 }] } }));
-  await act(one, 'rankback'); await one.click('[data-do="half:stars"]'); await one.waitForSelector('.ranks .row'); await look(one, 'the best players of everybody'); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/stars-${tail}.png` });
+  await one.click('[data-do="half:stars"]'); await one.waitForSelector('.ranks .row'); await look(one, 'the best players of everybody'); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/stars-${tail}.png` });
   const top = await one.locator('.rankbody').innerText(); check(top.includes('Erling <i>Haaland</i>') && (lang === 'en' || !/goals|signings|managers|careers/i.test(top)), `${at}: the best players, in this language`);
   await one.unroute(/\/api\/stars/); await one.click('[data-do="half:friends"]'); await one.waitForSelector('.circle');
   // the records, as the server sends them when seasons have been played (server/test/friends.test.js)

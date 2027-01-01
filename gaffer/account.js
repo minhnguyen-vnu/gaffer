@@ -65,10 +65,10 @@
 
   // ---------- talking to the server ----------
   /** One request. It never throws: without an answer `error` is 'offline'. */
-  async function call(method, url, body, type = 'application/json', most = PATIENCE) {
+  async function call(method, url, body, type = 'application/json', most = PATIENCE, keepalive = false) {
     const stop = new AbortController(), clock = setTimeout(() => stop.abort(), most);
     try {
-      const r = await fetch(url, { method, body, signal: stop.signal, cache: 'no-store', headers: body === undefined ? {} : { 'Content-Type': type } }), text = await r.text();
+      const r = await fetch(url, { method, body, signal: stop.signal, cache: 'no-store', keepalive, headers: body === undefined ? {} : { 'Content-Type': type } }), text = await r.text();
       let data = null;
       if (text.length < 30000) try { data = JSON.parse(text); } catch { /* not from our server */ }
       return { ok: r.ok, status: r.status, headers: r.headers, text, data, wait: data?.wait, error: CODES.includes(data?.error) ? data.error : r.status >= 500 ? 'down' : 'error' };
@@ -326,6 +326,13 @@
     const me = user.username, packed = await zip(text), r = await call('PUT', `/api/career?user=${me}`, packed || text, packed ? 'application/gzip' : 'application/json', LONG);
     return r.ok && r.data ? r.data : { error: r.error || 'error' };
   }
+  /** The match he is in the middle of, for his other devices: without `match` it asks for it, with null it is over. `leaving`: the page is about to close. */
+  async function live(match, leaving = false) {
+    if (!user) return { error: 'error' };
+    const r = await call(match === undefined ? 'GET' : 'POST', `/api/live?user=${user.username}`, match === undefined ? undefined : JSON.stringify({ live: match }), undefined, undefined, leaving);
+    if (!r.ok) return { error: r.error };
+    try { return JSON.parse(r.text); } catch { return { error: 'error' }; }
+  }
   /** The page of a manager, by his name. */
   const manager = async name => { const r = await call('GET', `/api/manager?name=${encodeURIComponent(name)}`); return r.ok && r.data?.name ? r.data : { error: r.ok ? 'error' : r.error, wait: r.wait }; };
 
@@ -397,7 +404,7 @@
   }
 
   const Account = {
-    bring, lay, manager, stars: () => about('/api/stars'), others: () => about('/api/careers'), discard: career => about('/api/career/drop', { career }), settings: some => about('/api/settings', some),
+    bring, lay, manager, live, stars: () => about('/api/stars'), others: () => about('/api/careers'), discard: career => about('/api/career/drop', { career }), settings: some => about('/api/settings', some),
     write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}), friends: (what, body) => about(`/api/friends${what}`, body),
     renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,

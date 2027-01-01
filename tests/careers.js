@@ -82,6 +82,18 @@ async function walk(browser, [width, height], lang) {
     // the page of a manager
     await server.idle(); await one.evaluate(() => { const G = window.Gaffer; if (G.UI.root.querySelector('.sheet')) G.UI.closeSheet(); G.UI.actions.ranks(); }); await one.click('.ranks [data-do=rank]'); await one.click('.ranks tr.me .mgr'); await one.waitForSelector('.manager');
     await look(one, 'the page of a manager'); await one.click('[data-do=rankback]'); await one.waitForSelector('.ranks.both'); check(true, `${at}: and back to the ranking`);
+
+    // a match that is left in the middle goes on, on the other device
+    await one.evaluate(() => { const G = window.Gaffer, U = G.UI; U.closeSheet(); G.W.guide = { seen: [], off: true }; G.UI.pace = 0; U.goOn(); U.toMatch(); G.W.inbox = []; U.show('home'); G.save(); window.dispatchEvent(new Event('pagehide')); }); await calm(one);
+    await two.reload(); await two.waitForFunction(w => window.Gaffer.W?.cal && window.Gaffer.Account.state === 'ok' && `${window.Gaffer.W.clubs[window.Gaffer.W.me].n} ${window.Gaffer.W.career.p}` === w, await now(one));
+    const score = page => page.evaluate(() => { const X = window.Gaffer.Live.L?.X || window.Gaffer.Halted.waiting()?.X; return X ? `${X.min}' ${X.h.goals}-${X.a.goals}` : null; }); check(await score(two) === null, `${at}: no match has begun yet`);
+    await one.evaluate(() => { const G = window.Gaffer; for (let i = 0; i < 400 && !G.Live.L; i++) { G.UI.closeSheet(); G.W.inbox = []; G.UI.actions.go(); } const { L } = G.Live; L.run = false; L.P.cut(); while (L.X.min < 34) L.X.step().forEach(e => { e.shown = true; }); L.score = [L.X.h.goals, L.X.a.goals]; window.dispatchEvent(new Event('pagehide')); });
+    const was = await score(one); for (let i = 0; i < 50 && !(await db.rows('SELECT 1 FROM live_matches WHERE minute >= 34')).length; i++) await one.waitForTimeout(100);
+    await two.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await two.waitForFunction(() => window.Gaffer.Halted.waiting()).catch(() => {});
+    check(was && await score(two) === was, `${at}: the match waits on the other device: ${was}, ${await score(two)}`);
+    if (await two.locator('.top').count() === 0) await two.evaluate(() => window.Gaffer.UI.goOn()); await two.waitForSelector('.top .go'); const word = (await two.innerText('.top .go')).replace(/\s+/g, ' '); check(/3[4-6]'/.test(word), `${at}: the yellow button leads to it: ${word}`);
+    await two.click('.top .go'); await two.waitForSelector('.live'); await two.evaluate(() => { const G = window.Gaffer, { L } = G.Live; L.P.cut(); while (!L.X.done) L.X.step().forEach(e => { e.shown = true; }); G.Halted.note(); G.Halted.clear(); });
+    for (let i = 0; i < 50 && (await db.rows('SELECT 1 FROM live_matches')).length; i++) await two.waitForTimeout(100); check(!(await db.rows('SELECT 1 FROM live_matches l JOIN users u ON u.id = l.user_id WHERE u.username = ?', [name])).length, `${at}: a finished match does not wait anywhere`);
     check(!errors.length, `${at}: no errors ${errors.slice(0, 3).join(' | ')}`);
   } catch (e) { check(false, `${at}: ${e.message.slice(0, 500)}`); }
   for (const f of closers) await f();

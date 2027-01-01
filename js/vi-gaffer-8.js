@@ -76,4 +76,10 @@ Lang.add('vi', {
   "Nobody in the ranking has played yet.": "Chưa ai trong bảng xếp hạng đá trận nào.",
   "More of other managers": "Xem kỹ các HLV khác",
   "Open a name in the ranking: you see the team, the last matches and who came or left. The new tab there shows the best players of everybody.": "Bấm vào một cái tên trong bảng xếp hạng để xem đội hình, các trận gần đây và ai đến, ai đi. Thẻ mới ở đó cho thấy những cầu thủ hay nhất của mọi người.",
+  "Finish a match anywhere": "Đá nốt trận ở bất cứ đâu",
+  "Leave in the middle of a match and go on with it on another device: with an account it comes along, minute and score.": "Đang đá dở mà phải đi? Mở game trên máy khác và đá tiếp: có tài khoản thì trận đấu đi theo bạn, đúng phút, đúng tỷ số.",
+  "Others see your team, your matches and your transfers too.": "Người khác xem được cả đội hình, các trận và chuyển nhượng của bạn.",
+  "Others do not see your team, your matches and your transfers.": "Người khác chưa xem được đội hình, các trận và chuyển nhượng của bạn.",
+  "Hide them": "Ẩn đi",
+  "Show them": "Cho xem",
 });

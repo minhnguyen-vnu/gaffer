@@ -9,8 +9,14 @@ async function setup() {
     if (!gmail.length) await db.query('ALTER TABLE users ADD COLUMN gmail VARCHAR(254) NULL AFTER password_hash, ADD UNIQUE KEY users_gmail_key (gmail)');
     const [edition] = await db.query("SHOW COLUMNS FROM career_now LIKE 'edition'");
     if (!edition.length) await db.query('ALTER TABLE career_now ADD COLUMN edition TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER facts');
-    await db.query('DROP TABLE IF EXISTS signings'); // `moves` has them now, and more. All of it is read again from the careers
+    const [shows] = await db.query("SHOW COLUMNS FROM settings LIKE 'shows'");
+    if (!shows.length) await db.query('ALTER TABLE settings ADD COLUMN shows BOOLEAN NULL AFTER relaxed');
     await fill(db, () => require('./rules'));
+    const [old] = await db.query("SHOW TABLES LIKE 'signings'"); // `moves` has them now, and more
+    if (old.length) { // also after the version before this one has run again for a while: what it stored has to be read once more
+      await db.query('UPDATE career_now SET edition = 0');
+      await db.query('DROP TABLE signings');
+    }
   } finally { await db.end(); }
   return name;
 }

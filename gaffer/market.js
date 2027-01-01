@@ -221,6 +221,7 @@
     const W = G.W;
     for (const p of G.squad(W.me)) p.listed = 0; // the men he leaves behind are not his to sell any more
     W.woo = null;
+    G.Annals.keep();
     delete W.staff; delete W.warn; W.me = id; W.brag = 0; W.build = null; W.log = {}; W.conf = 60; W.inbox = []; W.shortlist = W.shortlist.filter(i => G.player(i) && G.player(i).c !== id); W.talks = {}; W.ask = null; W.asked = null; W.youth = null;
     G.Days.moved();
     if (W.mon) W.mon = { ...W.mon, own: 0 };

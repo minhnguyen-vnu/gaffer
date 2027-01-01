@@ -45,7 +45,7 @@
     if (!A.user) return '<p>Make a table with your friends and compare your results. Only those who are in it see it, with the usernames of the others.</p><div class="foot"><button class="go" data-do="account">Sign in to take part</button></div>';
     if (!tables) return '<p>One moment</p>';
     if (!tables.length) return `<p>Make a table with your friends and compare your results. Only those who are in it see it, with the usernames of the others.</p>${forms(true)}`;
-    return `${tables.map(one).join('')}${tables.length < MOST ? `<details><summary>Another table</summary>${forms(false)}</details>` : ''}`;
+    return `${tables.map(one).join('')}${tables.length < MOST ? `<details><summary>Another table</summary>${forms(false)}</details>` : ''}${G.Ranks.team()}`;
   }
   /** Asks the server and shows what it says. A mistake is told under the field it belongs to. */
   async function ask(what, body, form, done) {
@@ -81,7 +81,7 @@
       if (r.error && !NO[r.error]) return U.toast(G.Login.trouble(r, 'often')[1]); // the invitation is still good
       code = null; forget();
       if (r.error) { U.closeSheet(); return U.toast(NO[r.error][1]); }
-      tables = r.tables; G.Ranks.open('friends'); U.toast(G.W ? 'You are in.' : 'You are in. Choose a club, and your results will count.');
+      tables = r.tables; await G.Ranks.agree(); G.Ranks.open('friends'); U.toast(G.W ? 'You are in.' : 'You are in. Choose a club, and your results will count.');
     },
     refuse() { code = null; forget(); U.closeSheet(); },
     sendaway(v) { const [c, name] = v.split(':'); ask('/leave', { code: c, name }, null, `${name} is out.`); },

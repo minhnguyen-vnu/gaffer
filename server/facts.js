@@ -55,8 +55,10 @@ function facts(pool, ranking, changed, complain, pause = 0) {
       await sync(db, 'moves', { user_id: id }, ['n', 'season', 'way', 'player', 'name', 'other', 'fee', 'club'], f.moves);
       await sync(db, 'squads', { user_id: id }, ['player', 'name', 'position', 'age', 'shirt', 'captain', 'overall', 'value', 'played', 'goals', 'assists', 'rating'], f.squad);
       const w = f.now; // matches of earlier seasons stay, unless this is another career or he has gone back to an earlier state
-      await db.query('DELETE FROM results WHERE user_id = ? AND (career IS NULL OR NOT career <=> ? OR season > ? OR (season = ? AND step > ?))', [id, w.career, w.season, w.season, w.step]);
-      await sync(db, 'results', { user_id: id, season: w.season, club: w.club }, ['season', 'step', 'career', 'day', 'competition', 'club', 'opponent', 'home', 'scored', 'conceded', 'pens_for', 'pens_against'], f.results);
+      await db.query('DELETE FROM results WHERE user_id = ? AND (NOT career <=> ? OR season > ? OR (season = ? AND step > ?))', [id, w.career, w.season, w.season, w.step]);
+      const parts = new Map([[`${w.season} ${w.club}`, []]]); // by season and club: what is there of another club in the same year stays
+      for (const r of f.results) { const k = `${r[0]} ${r[5]}`; parts.set(k, [...(parts.get(k) || []), r]); }
+      for (const [k, rows] of parts) await sync(db, 'results', { user_id: id, season: +k.split(' ')[0], club: +k.split(' ')[1] }, ['season', 'step', 'career', 'day', 'competition', 'club', 'opponent', 'home', 'scored', 'conceded', 'pens_for', 'pens_against'], rows);
       return true;
     });
     if (!fresh) return;

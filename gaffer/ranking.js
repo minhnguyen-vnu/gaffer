@@ -12,9 +12,15 @@
   /** What the manager can do: sign in, join, or leave. */
   function foot() {
     if (!A.user) return '<div class="foot"><button class="go" data-do="account">Sign in to take part</button></div>';
-    if (list.me) return '<p class="fine">Your results are brought up to date with every match you save. <button class="link" data-do="unrank">Leave the ranking</button></p>';
+    if (list.me) return '<p class="fine">Your results are brought up to date with every match you save. <button class="link" data-do="unrank">Leave the ranking</button></p>' + team();
     return `<p class="fine">Everybody can see your username, your club, your team, your results and your transfers.</p><div class="foot"><button class="go" data-do="rank" ${G.W?.cal ? '' : 'disabled'}>Join the ranking</button></div>`;
   }
+  let shows = null; // whether others see his team: true, false, or null while nobody has asked the account
+  /** Whoever joined when less was shown decides for himself, and can take it back at any time. */
+  const team = () => !A.user || shows === null ? '' : `<p class="fine">${shows ? 'Others see your team, your matches and your transfers too.' : 'Others do not see your team, your matches and your transfers.'} <button class="link" data-do="showteam:${shows ? '' : 1}">${shows ? 'Hide them' : 'Show them'}</button></p>`;
+  async function askShows() { const id = A.user?.id, r = id ? await A.settings() : null; if (!r || r.error || A.user?.id !== id || shows === !!r.shows) return; shows = !!r.shows; if (shown()) draw(); }
+  /** He has read what others see and agrees. */
+  const agree = async () => { const r = await A.settings({ shows: true }); if (!r.error) shows = true; return r; };
   function everybody() {
     if (!list) return '<p>One moment</p>';
     const own = list.me && list.me.place > list.top.length ? row(list.me, list.me.place) : '';
@@ -35,7 +41,7 @@
   // ---------- the sheet with its parts ----------
   const HALVES = [['all', 'Everybody'], ['friends', 'Friends'], ['stars', 'Players']];
   let half = 'all';
-  const shown = () => U.root.querySelector('.ranks.both'), shows = k => half === k && !!shown();
+  const shown = () => U.root.querySelector('.ranks.both');
   /** Draws the sheet, or only what is in it when it is open: then nothing jumps. */
   function draw() {
     const W = F.WORTH, body = half === 'all' ? everybody() : half === 'stars' ? players() : G.Friends.view(), open = shown();
@@ -52,16 +58,18 @@
     busy = false; if (el) el.disabled = false;
     if (r.error) return U.toast(G.Login.trouble(r, 'often')[1]);
     list = r; half = 'all'; draw();
+    askShows();
   }
   async function askStars() {
     const r = await A.stars();
-    if (r.error) { if (shows('stars')) U.toast(G.Login.trouble(r, 'often')[1]); return; }
-    best = r; if (shows('stars')) draw();
+    if (r.error) { if (half === 'stars' && shown()) U.toast(G.Login.trouble(r, 'often')[1]); return; }
+    best = r; if (half === 'stars' && shown()) draw();
   }
   function open(k) { half = k; U.closeSheet(); draw(); }
   Object.assign(actions, {
-    ranks: (_, el) => ask(A.ranking, el), rank: (_, el) => ask(A.rank, el), unrank: (_, el) => ask(A.unrank, el),
-    half(k) { half = k; draw(); if (k === 'all') { if (!list) ask(A.ranking); } else if (k === 'stars') askStars(); else if (A.user) G.Friends.load(); },
+    ranks: (_, el) => ask(A.ranking, el), rank: (_, el) => ask(async () => { const r = await A.rank(); if (!r.error) await agree(); return r; }, el), unrank: (_, el) => ask(A.unrank, el),
+    async showteam(v, el) { el.disabled = true; const r = await A.settings({ shows: !!v }); if (r.error) { el.disabled = false; return U.toast(G.Login.trouble(r, 'often')[1]); } shows = !!v; best = null; if (shown()) draw(); },
+    half(k) { half = k; draw(); if (k === 'all') { if (!list) ask(A.ranking); } else if (k === 'stars') askStars(); else if (A.user) { G.Friends.load(); askShows(); } },
   });
-  Object.assign(G, { Ranks: { clubOf, row, head, draw, shows, open } });
+  Object.assign(G, { Ranks: { clubOf, row, head, draw, shows: k => half === k && !!shown(), open, agree, team } });
 }

@@ -113,6 +113,16 @@ CREATE TABLE IF NOT EXISTS shelf (
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- The match a manager is in the middle of: he can go on with it on another device.
+CREATE TABLE IF NOT EXISTS live_matches (
+  user_id     BIGINT UNSIGNED PRIMARY KEY,
+  mark        VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, -- which match of which career
+  minute      TINYINT UNSIGNED NOT NULL,
+  data        MEDIUMBLOB NOT NULL,              -- gzipped JSON
+  updated_at  DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- Finished seasons of the career in `saves`, for the page of a manager.
 CREATE TABLE IF NOT EXISTS seasons (
   user_id     BIGINT UNSIGNED NOT NULL,
@@ -191,6 +201,7 @@ CREATE TABLE IF NOT EXISTS settings (
   lang        CHAR(2) CHARACTER SET ascii NULL,
   sound       BOOLEAN NULL,
   relaxed     BOOLEAN NULL,
+  shows       BOOLEAN NULL,                     -- others may see his team, his matches and his transfers too
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 

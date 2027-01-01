@@ -21,9 +21,17 @@
   /** Finished seasons, newest first: { s, to, c, m, g, a, r }. `to` is the last season when several are known only together; `r` is null when no marks were kept. */
   const past = p => (Array.isArray(p.past) ? p.past : []).map(([s, c, m, g, a, r, to]) => ({ s, to: to || s, c, m, g, a, r })).reverse();
   const enter = (p, rows) => { if (rows.length) p.past = [...(Array.isArray(p.past) ? p.past : []), ...rows].slice(-MOST_ROWS); };
+  /** The matches of this season that the manager led: [season, step, day, competition, club, opponent, at home, scored, conceded, penalties for, against]. The server writes them down (server/reader.js). */
+  function played() {
+    const W = G.W, turn = (s, home) => s ? (home ? [s[0], s[1]] : [s[1], s[0]]) : [null, null];
+    return S.schedule().filter(g => g.s && W.log?.[g.step]).map(g => { const home = g.h === W.me; return [W.season, g.step, g.date.toLocaleDateString('sv'), g.comp, W.me, home ? g.a : g.h, home, ...turn(g.s, home), ...turn(g.pens, home)]; });
+  }
+  /** Before the reports are thrown away: the results stay for one more season, so that the account gets them even when the new one has begun. */
+  function keep() { const W = G.W; W.done = [...(W.done || []).filter(r => r[0] === W.season), ...played()]; }
   /** The season is over: write it into the book of every player. Must run before anybody moves or grows older. */
   function close() {
     const W = G.W, name = W.closed && W.history[0]?.club, led = name ? W.clubs.findIndex(c => c.n === name) : W.me, c = led < 0 ? W.me : led, y = year(c); // whoever goes to another club in summer has that one already
+    keep();
     for (const p of W.players) enter(p, legs(p).map(([c, m, g, a, r]) => [W.season, c, m, g, a, two(r / m)]));
     for (const p of G.squad(c)) {
       if (!y.men[p.i]) y.men[p.i] = [p.n, p.pos, {}];
@@ -158,8 +166,10 @@
       if (p.past !== undefined && !(Array.isArray(p.past) && p.past.every(l => row(l, 6) && num(l[0]) && num(l[2]) && num(l[3]) && num(l[4]) && club(l[1])))) delete p.past;
       if (p.leg !== undefined && !(Array.isArray(p.leg) && p.leg.every(l => row(l, 5) && l.every(num) && club(l[0])))) delete p.leg;
     }
+    const match = r => Array.isArray(r) && r.length === 11 && [r[0], r[1], r[4], r[5], r[7], r[8]].every(Number.isInteger) && !!w.clubs[r[4]] && !!w.clubs[r[5]] && /^\d{4}-\d\d-\d\d$/.test(r[2]) && COMPS.includes(r[3]) && typeof r[6] === 'boolean' && [r[9], r[10]].every(v => v === null || Number.isInteger(v));
+    if (w.done !== undefined) w.done = Array.isArray(w.done) ? w.done.filter(match) : [];
     if (w.annals) settle(w);
   }
 
-  Object.assign(G, { Annals: { PLAYED, GOALS, ASSISTS, MARKS, BEST, CLEAN, YELLOW, RED, COMPS, WHOLE, FIRST_YEAR, book, own, close, men, left, legs, past, years, lines, record, clean } });
+  Object.assign(G, { Annals: { PLAYED, GOALS, ASSISTS, MARKS, BEST, CLEAN, YELLOW, RED, COMPS, WHOLE, FIRST_YEAR, book, own, close, played, keep, men, left, legs, past, years, lines, record, clean } });
 }

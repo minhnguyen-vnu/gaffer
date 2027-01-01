@@ -3,7 +3,7 @@ const Refusal = require('./refusal'), SHOWN = 15, MATCHES = 10;
 function profile(pool) {
   /** Who has this name, and may `asker` see him? */
   async function find(name, asker) {
-    const [[u]] = typeof name === 'string' && name ? await pool.execute('SELECT u.id, u.username, COALESCE(m.open, 0) AS open FROM users u LEFT JOIN managers m ON m.user_id = u.id WHERE u.username = ?', [name.slice(0, 30)]) : [[]];
+    const [[u]] = typeof name === 'string' && name ? await pool.execute('SELECT u.id, u.username, COALESCE(m.open, 0) AS open, COALESCE(t.shows, 0) AS shows FROM users u LEFT JOIN managers m ON m.user_id = u.id LEFT JOIN settings t ON t.user_id = u.id WHERE u.username = ?', [name.slice(0, 30)]) : [[]];
     if (!u) return null;
     if (u.open || u.id === asker) return u;
     const [[friend]] = asker ? await pool.execute('SELECT 1 AS yes FROM circle_members a JOIN circle_members b ON b.circle_id = a.circle_id WHERE a.user_id = ? AND b.user_id = ? LIMIT 1', [asker, u.id]) : [[]];
@@ -20,7 +20,9 @@ function profile(pool) {
     const numbers = r => ({ ...r, trophies: r.trophies.split('.').map(Number) });
     return { now: m ? numbers(m) : null, seasons: seasons.map(numbers), signings, moves, results, squad: squad.map(p => ({ ...p, overall: Number(p.overall), rating: p.rating === null ? null : Number(p.rating) })) };
   }
+  /** The page as `asker` may see it: whoever joined before this existed has not agreed to show his team. */
+  const seen = (who, asker, all) => who.shows || who.id === asker ? all : { ...all, moves: [], squad: [], results: [] };
   const hidden = () => new Refusal(404, 'no-manager'); // the same answer for a name nobody has and for one who does not want to be seen
-  return { find, page, hidden };
+  return { find, page, seen, hidden };
 }
 module.exports = { profile };

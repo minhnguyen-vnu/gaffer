@@ -35,6 +35,7 @@ test('players: one is changed by hand, browsers get it within a minute, and a ne
   await change(pool, saka.id, { value: '90000', pace: '93', club: 'Arsenal', potential: '94' }, G);
   assert.equal(await version(), was, 'the list is not made again for every visit');
   now += 61e3;
+  for (let i = 0; i < 50 && await version() === was; i++) await new Promise(ok => setTimeout(ok, 20)); // nobody waits for it: the next visitor has it
   assert.notEqual(await version(), was);
   const p = worldOf(listIn((await s.get('/gaffer/data.js')).text)).players[saka.id];
   assert.deepEqual([p.v, p.a[0], p.pot], [90000, 93, 94]);
@@ -52,6 +53,15 @@ test('players: what cannot be is refused, and nothing is half changed', async ()
   await assert.rejects(change(pool, 999999, { value: '1' }, G), /no player/);
   assert.deepEqual(await rows('SELECT * FROM players WHERE id = 0'), before);
   assert.equal((await rows('SELECT revision FROM catalogue'))[0].revision, revision);
+});
+test('players: a database that does not answer does not keep the game from opening', async t => {
+  const { createApp } = require('../app'), silent = { query: () => new Promise(() => {}), execute: () => new Promise(() => {}) }, server = createApp(silent); await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+  t.after(() => { server.stop(); server.closeAllConnections(); return new Promise(ok => server.close(ok)); });
+  const from = Date.now(), at = `http://127.0.0.1:${server.address().port}`, r = await fetch(at); assert.equal(r.status, 200); assert.ok(Date.now() - from < 3000);
+  const next = Date.now(); assert.ok((await (await fetch(`${at}/gaffer/data.js`)).text()) === fs.readFileSync(FILE, 'utf8')); assert.ok(Date.now() - next < 800, 'only the first one waits');
+});
+test('players: setup brings back somebody who is missing', async () => {
+  await rows('DELETE FROM players WHERE id = 7'); assert.ok(await fill(db, () => G)); assert.equal(await fill(db, () => G), null); assert.equal((await rows('SELECT COUNT(*) AS n FROM players WHERE id = 7'))[0].n, 1);
 });
 test('players: with a gap in the tables the file is handed out', async t => {
   await rows('DELETE FROM players WHERE id = 7');

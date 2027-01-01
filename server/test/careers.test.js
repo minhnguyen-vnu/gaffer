@@ -91,11 +91,11 @@ test('careers: the one that is replaced goes to the shelf by itself, and the one
 });
 test('settings: what was chosen goes with the account, and only that', async t => {
   const s = await serve(t), minh = await join(s, 'minh123');
-  assert.deepEqual((await minh.read('/api/settings')).data, { lang: null, sound: null, relaxed: null });
+  assert.deepEqual((await minh.read('/api/settings')).data, { lang: null, sound: null, relaxed: null, shows: null });
   await minh.post('/api/settings', { lang: 'vi' });
-  assert.deepEqual((await minh.post('/api/settings', { sound: false })).data, { lang: 'vi', sound: false, relaxed: null });
+  assert.deepEqual((await minh.post('/api/settings', { sound: false })).data, { lang: 'vi', sound: false, relaxed: null, shows: null });
   for (const bad of [{ lang: 'xx' }, { sound: 1 }, { relaxed: 'yes' }]) assert.equal((await minh.post('/api/settings', bad)).status, 400);
-  assert.deepEqual((await minh.read('/api/settings')).data, { lang: 'vi', sound: false, relaxed: null });
+  assert.deepEqual((await minh.read('/api/settings')).data, { lang: 'vi', sound: false, relaxed: null, shows: null });
 });
 test('sessions: one that is remembered ends at once with signing out, a new password, and the account', async t => {
   const s = await serve(t, { remember: 6e4 }), ME = '/api/me', who = async c => (await s.get(ME, c)).data.user?.username, again = async () => session(await s.post('/api/login', { username: 'minh123', password: PASSWORD }));
@@ -117,12 +117,15 @@ test('facts: the server reads seasons, signings and points out of a real career,
   assert.equal((await minh.post('/api/ranking', { tally: CLAIM })).status, 200);
   const r = await minh.put(0, JSON.stringify(w), `&tally=${CLAIM}`); assert.equal(r.status, 200, r.text);
   await s.server.idle();
-  const page = (await s.get('/api/manager?name=minh123')).data;
+  const page = (await s.get('/api/manager?name=minh123', minh.cookie)).data;
   assert.deepEqual([page.now.club, page.now.played, page.now.won, page.now.trophies], [w.me, w.career.p, w.career.w, [0, 0, 0, 1, 0]]);
   assert.deepEqual(page.seasons.map(x => [x.season, x.club, x.league, x.place, x.teams, x.trophies]), [[2025, w.me, 'ENG', 2, 20, [0, 0, 0, 1, 0]]]);
   assert.deepEqual(page.signings, [{ season: 2026, player: 6, name: 'Second Man', fee: 12000 }, { season: 2026, player: 5, name: 'Đặng Văn Lâm', fee: 9000 }]);
   assert.deepEqual(page.moves.map(m => [m.way, m.player, m.other]), [['i', 5, 1], ['i', 6, 1], ['o', 7, 1]], 'the newest first');
   assert.deepEqual(page.squad.map(p => p.player).sort((a, b) => a - b), w.players.filter(p => p.c === w.me).map(p => p.i).sort((a, b) => a - b));
+  const guest = (await s.get('/api/manager?name=minh123')).data; assert.deepEqual([guest.squad, guest.moves, guest.results], [[], [], []], 'he has only agreed to show what was there before'); assert.equal(guest.signings.length, 2);
+  await minh.post('/api/settings', { shows: true }); assert.ok((await s.get('/api/manager?name=minh123')).data.squad.length > 10);
+  await minh.post('/api/settings', { shows: false }); assert.equal((await s.get('/api/manager?name=minh123')).data.squad.length, 0);
   const log = Object.keys(w.log || {}).length; assert.equal((await rows('SELECT COUNT(*) AS n FROM results'))[0].n, log); assert.equal(page.results.length, Math.min(10, log));
   assert.ok(!('id' in page) && !('user_id' in page.now), 'no numbers of accounts');
   // who is not in the ranking is not shown, and neither is that he exists
@@ -177,6 +180,14 @@ test('facts: matches of earlier seasons stay in the database, a step back takes 
   assert.deepEqual(await put(world(2026, 4)), [[2026, 4, 2, 1]]);
   assert.deepEqual(await put(world(2026, 2, 'two')), [[2026, 2, 2, 1]]);
 });
+test('facts: the last matches of a season reach the database although the next one has begun, and careers without a name keep their seasons', async t => {
+  const G = require('../rules'), s = await serve(t), minh = await join(s, 'minh123'); G.newWorld(0, 'Minh'); G.Season.startSeason(); const W = G.W; delete W.id;
+  const first = G.Season.schedule().filter(x => x.comp === 'L').slice(0, 2), score = () => { for (const g of first) { W.lg.ENG.rounds[G.Season.roundOf(W.lg.ENG.rounds.length, W.cal[g.step])].find(x => x[0] === g.h && x[1] === g.a).push(1, 0); W.log[g.step] = { ev: [], r: [], n: [] }; } };
+  score(); G.Annals.keep(); W.season = 2027; W.log = {}; W.career.p = 2;
+  const years = async () => (await rows('SELECT season, COUNT(*) AS n FROM results GROUP BY season ORDER BY season')).map(r => [r.season, r.n]), w = G.Save.read(G.Save.pack(W)); assert.equal(w.done.length, 2);
+  await minh.put(0, G.Save.pack(W)); await s.server.idle(); assert.deepEqual(await years(), [[2026, 2]]);
+  W.season = 2028; W.done = []; W.career.p = 3; await minh.put(1, G.Save.pack(W)); await s.server.idle(); assert.deepEqual(await years(), [[2026, 2]], 'the career has forgotten them, the database has not');
+});
 test('sync: only the rows that differ are written', async t => {
   const s = await serve(t), minh = await join(s, 'minh123'), lan = await join(s, 'lan4567'), sync = require('../sync'), mysql = require('mysql2/promise'), { NAME, place } = require('./helper'), db = await mysql.createConnection({ ...place, database: NAME, timezone: 'Z' });
   t.after(() => db.end());
@@ -194,6 +205,7 @@ test('stars: only managers in the ranking count, and whoever leaves is gone at o
   for (const [who, goals, fee] of [['minh123', 9, 100], ['lan4567', 12, 300], ['hoa4567', 40, 900]]) { await rows("INSERT INTO squads VALUES (?, 5, 'Star', 'ST', 20, NULL, 0, 80, 1, 20, ?, 0, 7)", [ids[who], goals]); await rows("INSERT INTO moves VALUES (?, 0, 2026, 'i', 5, 'Star', 1, ?, 1), (?, 1, 2026, 'i', 99999, 'Boy', 1, 1, 1)", [ids[who], fee, ids[who]]); }
   const show = async () => (await s.get('/api/stars')).data;
   for (const who of [minh, lan]) assert.equal((await who.post('/api/ranking', { tally: '1.2026.3.1.1.1.0.0.0.0.0' })).status, 200);
+  assert.deepEqual((await show()).scorers, [], 'nobody has agreed yet'); for (const who of [minh, lan, hoa]) await who.post('/api/settings', { shows: true });
   const r = await show();
   assert.deepEqual(r.scorers.map(x => [x.manager, x.goals]), [['lan4567', 12], ['minh123', 9]]); assert.deepEqual(r.dearest.slice(0, 2).map(x => x.fee), [300, 100]); assert.deepEqual(r.wanted, [{ name: 'Star', managers: 2, fee: 300 }]);
   await lan.post('/api/unrank', {}); assert.deepEqual((await show()).scorers.map(x => x.manager), ['minh123']);

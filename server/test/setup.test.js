@@ -1,7 +1,7 @@
 // Part 4: `npm run setup`, run as a real process in a copy of the game. The numbers are those of the agreed list.
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), argon2 = require('argon2'), crypto = require('crypto'), zlib = require('zlib');
 const { NAME, SCHEMA, startOver, openDatabase, closeDatabase, rows, serve, session } = require('./helper'), { installed, good, freePort } = require('./installed');
-const REGISTER = '/api/register', LOGIN = '/api/login', ME = '/api/me', SAVE = '/api/save', TABLES = ['career_now', 'catalogue', 'circle_members', 'circles', 'clubs', 'managers', 'moves', 'notes', 'players', 'results', 'save_history', 'saves', 'seasons', 'sessions', 'settings', 'shelf', 'squads', 'users'];
+const REGISTER = '/api/register', LOGIN = '/api/login', ME = '/api/me', SAVE = '/api/save', TABLES = ['career_now', 'catalogue', 'circle_members', 'circles', 'clubs', 'live_matches', 'managers', 'moves', 'notes', 'players', 'results', 'save_history', 'saves', 'seasons', 'sessions', 'settings', 'shelf', 'squads', 'users'];
 const MINH = { username: 'minh123', password: 'mat-khau-tot' }, LAN = { username: 'lan456', password: 'mat-khau-khac' }, CAREER = '{"v":1,"clubs":[],"players":[]}';
 /** The tables as the database describes them, without the next id. */
 const outline = async () => Object.fromEntries(await Promise.all(TABLES.map(async name => [name, (await rows(`SHOW CREATE TABLE ${name}`))[0]['Create Table'].replace(/ AUTO_INCREMENT=\d+/, '')])));
@@ -93,7 +93,7 @@ test('67. setup adds gmail to the tables of the original schema and keeps every 
 test('setup brings the tables of 31 December 2026 up to date: careers are read again, and nothing of them is lost', async t => {
   await startOver(SCHEMA);
   const wanted = await outline();
-  await startOver(SCHEMA.replace(/ {2}edition .*\n/, '') + 'CREATE TABLE signings (user_id BIGINT UNSIGNED PRIMARY KEY) ENGINE=InnoDB; DROP TABLE players, clubs, catalogue, moves, squads, results;');
+  await startOver(SCHEMA.replace(/ {2}edition .*\n/, '').replace(/ {2}shows .*\n/, '') + 'CREATE TABLE signings (user_id BIGINT UNSIGNED PRIMARY KEY) ENGINE=InnoDB; DROP TABLE players, clubs, catalogue, moves, squads, results, live_matches;');
   await rows("INSERT INTO users (id, username, password_hash) VALUES (3, 'minh123', 'x')");
   await rows('INSERT INTO saves (user_id, data, version) VALUES (3, ?, 7)', [zlib.gzipSync(CAREER)]);
   await rows('INSERT INTO career_now (user_id, facts) VALUES (3, 7)');
@@ -103,4 +103,6 @@ test('setup brings the tables of 31 December 2026 up to date: careers are read a
   assert.deepEqual((await rows('SHOW TABLES')).map(x => Object.values(x)[0]).sort(), TABLES);
   assert.deepEqual((await rows('SELECT version, facts, edition FROM saves JOIN career_now USING (user_id)')).map(x => ({ ...x })), [{ version: 7, facts: 7, edition: 0 }]);
   assert.ok((await rows('SELECT COUNT(*) AS n FROM players'))[0].n > 9000);
+  await rows('UPDATE career_now SET edition = 9'); await rows('CREATE TABLE signings (user_id BIGINT UNSIGNED PRIMARY KEY) ENGINE=InnoDB'); // the old version has run once more in between
+  assert.equal((await here.setup()).code, 0); assert.equal((await rows('SELECT edition FROM career_now'))[0].edition, 0);
 });
