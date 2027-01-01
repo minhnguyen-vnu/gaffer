@@ -19,8 +19,8 @@
   /** Whoever joined when less was shown decides for himself, and can take it back at any time. */
   const team = () => !A.user || shows === null ? '' : `<p class="fine">${shows ? 'Others see your team, your matches and your transfers too.' : 'Others do not see your team, your matches and your transfers.'} <button class="link" data-do="showteam:${shows ? '' : 1}">${shows ? 'Hide them' : 'Show them'}</button></p>`;
   async function askShows() { const id = A.user?.id, r = id ? await A.settings() : null; if (!r || r.error || A.user?.id !== id || shows === !!r.shows) return; shows = !!r.shows; if (shown()) draw(); }
-  /** He has read what others see and agrees. */
-  const agree = async () => { const r = await A.settings({ shows: true }); if (!r.error) shows = true; return r; };
+  /** He has read what others see and agrees. `first`: only if he has never said anything about it, for what he has hidden stays hidden. */
+  const agree = async first => { if (first) { const now = await A.settings(); if (now.error || now.shows !== null) return now; } const r = await A.settings({ shows: true }); if (!r.error) shows = true; return r; };
   function everybody() {
     if (!list) return '<p>One moment</p>';
     const own = list.me && list.me.place > list.top.length ? row(list.me, list.me.place) : '';
@@ -71,5 +71,5 @@
     async showteam(v, el) { el.disabled = true; const r = await A.settings({ shows: !!v }); if (r.error) { el.disabled = false; return U.toast(G.Login.trouble(r, 'often')[1]); } shows = !!v; best = null; if (shown()) draw(); },
     half(k) { half = k; draw(); if (k === 'all') { if (!list) ask(A.ranking); } else if (k === 'stars') askStars(); else if (A.user) { G.Friends.load(); askShows(); } },
   });
-  Object.assign(G, { Ranks: { clubOf, row, head, draw, shows: k => half === k && !!shown(), open, agree, team } });
+  Object.assign(G, { Ranks: { clubOf, row, head, draw, shows: k => half === k && !!shown(), open, agree, team, showing: () => shows !== false } });
 }

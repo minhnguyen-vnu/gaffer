@@ -13,9 +13,10 @@
   });
   /** Asks the account for a match that was begun elsewhere. */
   async function ask() {
-    if (!A.user || U.state.live) return;
-    const W = G.W, r = await A.live();
-    if (!r.live || G.W !== W || U.state.live || !H.offer(r.live)) return;
+    if (!A.user) return;
+    const W = G.W, r = await A.live(), L = U.state.live ? G.Live.L : null;
+    if (!r.live || G.W !== W || (U.state.live && (!L || L.done || L.quiet)) || !H.offer(r.live, L)) return;
+    if (L) return location.reload(); // the same match has been played further elsewhere: begin again from there
     mark = r.live.mark;
     if (U.state.playing && !U.passing && !U.root.querySelector('.sheet')) U.show(U.state.tab, true); // the yellow button leads to it
   }

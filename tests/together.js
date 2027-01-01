@@ -7,7 +7,7 @@ const check = (ok, text) => { if (!ok) failed++; process.stdout.write(`${ok ? 'o
 /** What is wrong with the look of the open dialog. */
 const wrong = () => {
   const sheet = document.querySelector('.sheet'), card = sheet.querySelector('.card').getBoundingClientRect(), out = [];
-  if (sheet.scrollWidth > sheet.clientWidth) out.push('too wide');
+  if (sheet.scrollWidth > sheet.clientWidth) out.push(`too wide: ${[...sheet.querySelectorAll('*')].filter(el => el.getBoundingClientRect().right > card.right + .6).map(el => `${el.tagName}.${el.className} ${el.textContent.trim().slice(0, 20)}`).slice(0, 2)}`);
   for (const el of sheet.querySelectorAll('button, input:not([hidden]), textarea, summary')) {
     const r = el.getBoundingClientRect();
     if (!r.width) continue;
@@ -42,7 +42,7 @@ async function walk(browser, [width, height], lang) {
   await one.click('[data-do="half:friends"]'); await one.waitForSelector('[data-friends=new]'); await look(one, 'no table yet');
   await one.fill('.ranks [name=code]', 'abc'); await one.click('[data-friends=join] [type=submit]'); await one.waitForFunction(() => document.getElementById('fr-code-no').textContent); await look(one, 'a code that is none');
   await one.fill('.ranks [name=name]', 'Hội <b>bóng đá</b> phường 5'); await one.click('[data-friends=new] [type=submit]'); await one.waitForSelector('.circle tr.me'); await look(one, 'his table');
-  check(await one.locator('.circle h3').innerText() === 'Hội <b>bóng đá</b> phường 5', `${at}: a name is a name and no markup`);
+  check(await one.locator('.circle .sh h3').innerText() === 'Hội <b>bóng đá</b> phường 5', `${at}: a name is a name and no markup`);
   await one.click('.circle [data-do^=invite]'); await one.waitForFunction(() => window.shared);
   const link = await one.evaluate(() => window.shared.url); check(/^http.*\?friends=[A-Z0-9]{6}$/.test(link), `${at}: the invitation goes to the share sheet`);
 
@@ -51,7 +51,7 @@ async function walk(browser, [width, height], lang) {
   await two.waitForSelector('.ranks .code'); await look(two, 'the invitation');
   check(!two.url().includes('friends'), `${at}: the code does not stay in the address`);
   await two.click('.ranks [data-do=account]'); await join(two, second); await two.click('[data-do=accept]'); await two.waitForSelector('.circle tr.me');
-  check(await two.locator('.circle tr').count() === 3, `${at}: both are in the table`);
+  check(await two.locator('.circle > .scroll tr').count() === 3, `${at}: both are in the table`);
   await act(two, 'close'); await career(two, 'Arsenal', 7); await two.waitForFunction(() => window.Gaffer.Account.state === 'ok');
   await act(one, 'close'); await act(one, 'ranks'); await one.waitForSelector('.ranks'); await one.click('[data-do="half:friends"]'); await one.waitForFunction(n => document.querySelector('.circle td b')?.textContent === n, second);
   check(true, `${at}: whoever has more points stands first, without doing anything for it`);
@@ -66,6 +66,21 @@ async function walk(browser, [width, height], lang) {
   const visible = () => two.evaluate(async n => (await window.Gaffer.Account.manager(n)).squad.length, first); check(await visible() > 10, `${at}: others see the team of a manager who has agreed`);
   await act(one, 'rankback'); await one.click('[data-do="showteam:"]'); await one.waitForSelector('[data-do="showteam:1"]'); await look(one, 'his team is hidden'); check(await visible() === 0, `${at}: hidden, and nobody sees it`);
   await one.click('[data-do="showteam:1"]'); await one.waitForSelector('[data-do="showteam:"]'); check(await visible() > 10, `${at}: and shown again`);
+  // the league: the second one shows his team, the server plays an evening, and then they meet once more
+  await act(two, 'close'); await act(two, 'ranks'); await two.click('[data-do="half:friends"]'); await two.waitForSelector('.month'); await look(two, 'the league of the month');
+  if (await two.locator('.month [data-do="showteam:1"]').count()) { await two.click('.month [data-do="showteam:1"]'); await two.waitForSelector('.circle [data-do="showteam:"]'); }
+  await act(two, 'close'); await act(two, 'ranks'); await two.click('[data-do="half:friends"]'); await two.waitForSelector('.month .meet'); check((await two.locator('.month .meet').innerText()).includes(first), `${at}: he knows whom he meets`);
+  await server.tonight(); await act(two, 'close'); await act(two, 'ranks'); await two.click('[data-do="half:friends"]'); await two.waitForSelector('.month summary'); for (const d of await two.locator('.month summary').all()) await d.click();
+  await look(two, 'the league after an evening'); if (process.env.PICS) await two.screenshot({ path: `${process.env.PICS}/league-${tail}.png` });
+  const month = await two.locator('.month').innerText(); check(await two.locator('.month table tr').count() === 3 && await two.locator('.month .duel').count() === 1 && (lang === 'en' || !/\b(league|match|opponent|table|W-D-L|friendly|month)\b/i.test(month)), `${at}: one match each, in this language`);
+  // the front page tells it too, until he has looked
+  await act(one, 'close'); await one.evaluate(() => dispatchEvent(new Event('online'))); await one.waitForFunction(() => window.Gaffer.Account.evening); await one.evaluate(() => window.Gaffer.UI.show('home')); await one.waitForSelector('.homeg [data-do=evening]');
+  const told = await one.locator('.homeg [data-do=evening]').innerText(); check(told.includes(second) && (lang === 'en' || !/you|league/i.test(told)), `${at}: the front page tells how the evening went: ${told.replace(/\n/g, ', ')}`); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/home-${tail}.png` });
+  await one.click('.homeg [data-do=evening]'); await one.waitForSelector('.month summary'); await one.waitForFunction(() => !document.querySelector('.homeg [data-do=evening]')); await act(one, 'rankback');
+  await two.click('.month .duel'); await two.waitForSelector('.report .versus strong'); await look(two, 'the report of a match');
+  const goals = await two.locator('.report .goals tr').count(), score = (await two.locator('.report .versus strong').innerText()).split('–').map(Number); check(goals >= score[0] + score[1], `${at}: every goal of ${score.join('-')} is in the report`);
+  await two.click('.report [data-do=rankback]'); await two.click(`.circle > .scroll [data-do="manager:${first}"]`); await two.click('.manager [data-do^=duelnow]'); await two.waitForSelector('.report [data-do^=duelnow]'); await look(two, 'a friendly match'); if (process.env.PICS) await two.screenshot({ path: `${process.env.PICS}/duel-${tail}.png` });
+  const words = await two.locator('.report').innerText(); check(lang === 'en' || !/\b(shots|possession|expected|best|red card|play|back)\b/i.test(words), `${at}: the report, in this language`);
   // the best players of everybody
   await one.route(/\/api\/stars/, r => r.fulfill({ json: { scorers: [{ manager: second, club: 0, name: 'Erling <i>Haaland</i>', position: 'ST', goals: 31, played: 30 }], dearest: [{ manager: second, club: 0, name: 'Enzo Fernández', season: 2026, fee: 95000 }], wanted: [{ name: 'Lamine Yamal', managers: 3, fee: 180000 }] } }));
   await one.click('[data-do="half:stars"]'); await one.waitForSelector('.ranks .row'); await look(one, 'the best players of everybody'); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/stars-${tail}.png` });
@@ -73,11 +88,11 @@ async function walk(browser, [width, height], lang) {
   await one.unroute(/\/api\/stars/); await one.click('[data-do="half:friends"]'); await one.waitForSelector('.circle');
   // the records, as the server sends them when seasons have been played (server/test/friends.test.js)
   await one.route(/\/api\/friends/, async r => { const a = await r.fetch(), d = await a.json(); d.tables.forEach(t => { t.records = { best: { name: second, season: 2026, club: 0, points: 91, played: 38 }, trophies: null, dear: { name: second, season: 2027, player: 'Enzo <i>Fernández</i>', fee: 95000 } }; }); await r.fulfill({ response: a, json: d }); });
-  await act(one, 'close'); await act(one, 'ranks'); await one.click('[data-do="half:friends"]'); await one.waitForSelector('.circle summary >> nth=1'); await one.locator('.circle summary').first().click(); await look(one, 'the records of the table'); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/records-${tail}.png` });
-  const best = await one.locator('.circle details').first().innerText(); check(/91 (points|điểm)/.test(best) && best.includes('Enzo <i>Fernández</i>') && best.includes(second) && (lang === 'en' || !/season|signing|points/i.test(best)), `${at}: who holds them, and with what`);
-  await one.unroute(/\/api\/friends/); await act(one, 'close'); await act(one, 'ranks'); await one.click('[data-do="half:friends"]'); await one.waitForFunction(() => document.querySelector('.circle details:first-of-type [data-do^=sendaway]'));
-  await one.click('.circle summary'); await look(one, 'looking after the table'); await one.click('.circle [data-do^=sendaway]'); await one.waitForFunction(() => document.querySelectorAll('.circle tr').length === 2);
-  await one.click('.circle summary'); await one.click('.circle [data-do^=leavetable]'); await one.waitForTimeout(80); check(await one.locator('.circle').count() === 1, `${at}: one tap does not leave`);
+  await act(one, 'close'); await act(one, 'ranks'); await one.click('[data-do="half:friends"]'); await one.waitForSelector('.circle .records'); await one.click('.circle .records summary'); await look(one, 'the records of the table'); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/records-${tail}.png` });
+  const best = await one.locator('.circle .records').innerText(); check(/91 (points|điểm)/.test(best) && best.includes('Enzo <i>Fernández</i>') && best.includes(second) && (lang === 'en' || !/season|signing|points/i.test(best)), `${at}: who holds them, and with what`);
+  await one.unroute(/\/api\/friends/); await act(one, 'close'); await act(one, 'ranks'); await one.click('[data-do="half:friends"]'); await one.waitForFunction(() => !document.querySelector('.circle .records') && document.querySelector('.circle .after [data-do^=sendaway]'));
+  await one.click('.circle .after summary'); await look(one, 'looking after the table'); await one.click('.circle [data-do^=sendaway]'); await one.waitForFunction(() => document.querySelectorAll('.circle > .scroll tr').length === 2);
+  await one.click('.circle .after summary'); await one.click('.circle [data-do^=leavetable]'); await one.waitForTimeout(80); check(await one.locator('.circle').count() === 1, `${at}: one tap does not leave`);
   await one.waitForTimeout(550); await one.click('.circle [data-do^=leavetable]'); await one.waitForSelector('[data-friends=new]');
 
   // a note to us, a new password, the end of the account

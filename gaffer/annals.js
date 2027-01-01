@@ -3,7 +3,7 @@
   const G = Gaffer, S = G.Season, num = Number.isFinite, plain = o => !!o && typeof o === 'object' && !Array.isArray(o);
   /** The numbers of a player, by place in his list. BEST: highest mark of the team. CLEAN: matches without a goal against, goalkeepers only. */
   const PLAYED = 0, GOALS = 1, ASSISTS = 2, MARKS = 3, BEST = 4, CLEAN = 5, YELLOW = 6, RED = 7, SIZE = 8;
-  const COMPS = ['L', 'C', 'E'], WHOLE = 'A'; // league, cup, Europe; and a season of which only the totals are known
+  const COMPS = ['L', 'C', 'E'], MATCHES = [...COMPS, 'K'], WHOLE = 'A'; // league, cup, Europe; and a season of which only the totals are known
   const FULL_MATCH = 60, MOST_ROWS = 15, FEWEST_MEN = 11, FIRST_YEAR = 2026;
   const zeros = n => Array(n).fill(0), compOf = k => k === 'K' ? 'E' : k, two = v => +v.toFixed(2);
 
@@ -26,8 +26,8 @@
     const W = G.W, turn = (s, home) => s ? (home ? [s[0], s[1]] : [s[1], s[0]]) : [null, null];
     return S.schedule().filter(g => g.s && W.log?.[g.step]).map(g => { const home = g.h === W.me; return [W.season, g.step, g.date.toLocaleDateString('sv'), g.comp, W.me, home ? g.a : g.h, home, ...turn(g.s, home), ...turn(g.pens, home)]; });
   }
-  /** Before the reports are thrown away: the results stay for one more season, so that the account gets them even when the new one has begun. */
-  function keep() { const W = G.W; W.done = [...(W.done || []).filter(r => r[0] === W.season), ...played()]; }
+  /** Before the reports are thrown away: the results stay for one more season, so that the account gets them even when the new one has begun. What has been kept of a day stays as it is: after a change of club the reports are still those of the old one. */
+  function keep() { const W = G.W; const l = (W.done || []).filter(r => r[0] >= W.season - 1), had = new Set(l.filter(r => r[0] === W.season).map(r => r[1])); W.done = [...l, ...played().filter(r => !had.has(r[1]))]; }
   /** The season is over: write it into the book of every player. Must run before anybody moves or grows older. */
   function close() {
     const W = G.W, name = W.closed && W.history[0]?.club, led = name ? W.clubs.findIndex(c => c.n === name) : W.me, c = led < 0 ? W.me : led, y = year(c); // whoever goes to another club in summer has that one already
@@ -166,7 +166,7 @@
       if (p.past !== undefined && !(Array.isArray(p.past) && p.past.every(l => row(l, 6) && num(l[0]) && num(l[2]) && num(l[3]) && num(l[4]) && club(l[1])))) delete p.past;
       if (p.leg !== undefined && !(Array.isArray(p.leg) && p.leg.every(l => row(l, 5) && l.every(num) && club(l[0])))) delete p.leg;
     }
-    const match = r => Array.isArray(r) && r.length === 11 && [r[0], r[1], r[4], r[5], r[7], r[8]].every(Number.isInteger) && !!w.clubs[r[4]] && !!w.clubs[r[5]] && /^\d{4}-\d\d-\d\d$/.test(r[2]) && COMPS.includes(r[3]) && typeof r[6] === 'boolean' && [r[9], r[10]].every(v => v === null || Number.isInteger(v));
+    const match = r => Array.isArray(r) && r.length === 11 && [r[0], r[1], r[4], r[5], r[7], r[8]].every(Number.isInteger) && !!w.clubs[r[4]] && !!w.clubs[r[5]] && /^\d{4}-\d\d-\d\d$/.test(r[2]) && MATCHES.includes(r[3]) && typeof r[6] === 'boolean' && [r[9], r[10]].every(v => v === null || Number.isInteger(v));
     if (w.done !== undefined) w.done = Array.isArray(w.done) ? w.done.filter(match) : [];
     if (w.annals) settle(w);
   }

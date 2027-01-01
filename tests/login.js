@@ -373,6 +373,7 @@ const TESTS = [
   [101, 'chromium', async t => {
     const who = await t.person(), page = await t.open({ career: t.careers[0] }), seen = [];
     await signIn(page, who); await gone(page); await until(async () => await page.evaluate(() => window.Gaffer.Account.state === 'ok'), 'saved');
+    await page.waitForLoadState('networkidle'); // what the game itself still asks comes with the cookie
     t.server.prependListener('request', req => seen.push([req.method, req.url.split('?')[0], /iam_token/.test(req.headers.cookie || ''), req.headers.origin || '']));
     const evil = http.createServer((req, res) => res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<form method="post" action="${t.base}/api/logout"><input name="a" value="b"></form><img src="${t.base}/api/me">`));
     await new Promise(ok => evil.listen(0, 'localhost', ok));

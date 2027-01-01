@@ -46,16 +46,16 @@
   /** A side as plain data, with numbers instead of the club and its players, and back again. */
   const freeze = s => { const men = l => l.map(x => ({ ...x, p: x.p.i })); return { ...s, c: s.c.id, on: men(s.on), off: men(s.off), bench: s.bench.map(p => p.i) }; };
   function thaw(s, c) { const men = l => l.map(x => ({ ...x, p: G.player(x.p) })), side = { ...s, c, on: men(s.on), off: men(s.off), bench: s.bench.map(G.player) }; side.pow = { ...power(side), ...s.pow }; return side; } // the strength of then, not of the tired legs of now: it is worked out every five minutes
-  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg] }. `kept`: a match that was cut short, as `freeze` gave it. */
+  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg], own }. `own`: both clubs play with their own eleven and instructions, as two managers have left them (server/duel.js). `kept`: a match that was cut short, as `freeze` gave it. */
   function create(home, away, opts = {}, kept = null) {
-    const me = G.W.me, side = (c, o) => c.id === me ? buildSide(c, c.tac, G.repairXI(c)) : aiSide(c, o);
+    const me = G.W.me, side = (c, o) => c.id === me ? buildSide(c, c.tac, G.repairXI(c)) : opts.own ? buildSide(c, c.tac, c.xi) : aiSide(c, o);
     const M = kept ? { ...kept, h: thaw(kept.h, home), a: thaw(kept.a, away), opts } : { h: side(home, away), a: side(away, home), min: 0, ev: [], opts, done: false, plus: 0, add: 0, breaks: [], poss: 0, ticks: 0, end: 90, pens: null, ball: 50, on: 0, via: [[0, 0, 0], [0, 0, 0]], keep: [], flow: [], boost: null, shouted: -99, said: {} };
     let assist = !!opts.auto;    // the assistant makes the changes when nobody is watching
     const reliefs = M.reliefs ||= [{}, {}]; // when each bench made its last change
     M.assist = () => { G.Flow.close(M); assist = true; };
     const sides = [M.h, M.a]; sides.forEach(s => { s.live = 1; }); // the match is today: nobody recovers any more
     const human = home.id === me ? 0 : away.id === me ? 1 : -1;
-    if (!kept) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
+    if (!kept && !opts.own) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
     M.freeze = () => ({ ...M, h: freeze(M.h), a: freeze(M.a) }); // for JSON: what the match can do is left out there
     M.lam = kept?.lam || expected(M.h, M.a, opts.neutral);
     const add = (t, i, text, extra = {}) => { const e = { m: M.min, x: M.plus, n: M.ticks, t, i, text, ...extra }; M.ev.push(e); return e; };

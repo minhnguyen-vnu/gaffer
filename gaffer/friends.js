@@ -21,7 +21,7 @@
     const who = A.user?.username || 'guest';
     if (!code || !A.on || asked === who || A.choice || U.state.live || U.passing || !U.root?.isConnected || U.root.querySelector('.sheet')) return;
     asked = who;
-    U.sheet(`<div class="ranks"><h2>A friend invites you</h2><p>Your friend has made a table to compare results. Who is in it sees your username, your club, your team, your results and your transfers.</p><p>The code of the table: <b class="code" translate="no">${esc(code)}</b></p>
+    U.sheet(`<div class="ranks"><h2>A friend invites you</h2><p>Your friend has made a table to compare results. Who is in it sees your username, your club and your results.</p><p>Your team, your matches and your transfers can be seen too, by everybody if you are in the ranking. You can hide them at any time.</p><p>The code of the table: <b class="code" translate="no">${esc(code)}</b></p>
       <div class="foot">${A.user ? '<button class="go" data-do="accept">Join the table</button>' : '<button class="go" data-do="account">Sign in to take part</button>'}<button class="btn alt" data-do="refuse">No, thank you</button></div></div>`, true);
   }
 
@@ -32,16 +32,19 @@
   /** The best of everybody in the table. The server reads them from the careers. */
   function records({ best, trophies, dear }) {
     const line = (title, r, what, value) => r ? `<div class="row"><span><b>${title}</b><small><span translate="no">${esc(r.name)}</span> · <span translate="no">${esc(what)}</span> · ${G.Season.seasonName(r.season)}</small></span><i>${value(r)}</i></div>` : '', club = r => r ? G.Ranks.clubOf(r.club)?.n || '' : '';
-    return `<details><summary>Records of this table</summary>${line('Best season', best, club(best), r => U.many(r.points, 'point'))}${line('Most trophies in a season', trophies, club(trophies), r => U.many(r.n, 'trophy', 'trophies'))}${line('Dearest signing', dear, dear?.player, r => G.money(r.fee))}</details>`;
+    return `<details class="records"><summary>Records of this table</summary>${line('Best season', best, club(best), r => U.many(r.points, 'point'))}${line('Most trophies in a season', trophies, club(trophies), r => U.many(r.n, 'trophy', 'trophies'))}${line('Dearest signing', dear, dear?.player, r => G.money(r.fee))}</details>`;
   }
   function one(t, i) {
     const others = t.members.filter(m => m.name !== A.user.username);
     return `<section class="circle"><div class="sh"><h3 translate="no">${esc(t.name)}</h3><span>Code <b class="code" translate="no">${t.code}</b></span></div>
       <div class="scroll"><table class="league">${G.Ranks.head}${t.members.map((m, k) => G.Ranks.row(m, k + 1)).join('')}</table></div>
       <button class="${i ? 'btn' : 'go'}" data-do="invite:${t.code}">Invite friends</button>
-      ${t.records ? records(t.records) : ''}<details><summary>Look after this table</summary>${t.mine && others.length ? `<p>You have been in it longest, so you can send others away. The table gets a new code then.</p><ul class="away">${others.map(m => `<li><b translate="no">${esc(m.name)}</b><button class="btn alt" data-do="sendaway:${t.code}:${esc(m.name)}">Send away</button></li>`).join('')}</ul>` : ''}<button class="btn bad" data-do="leavetable:${t.code}">Leave this table</button></details></section>`;
+      ${G.Duels.league(t.league)}${t.records ? records(t.records) : ''}<details class="after"><summary>Look after this table</summary>${t.mine && others.length ? `<p>You have been in it longest, so you can send others away. The table gets a new code then.</p><ul class="away">${others.map(m => `<li><b translate="no">${esc(m.name)}</b><button class="btn alt" data-do="sendaway:${t.code}:${esc(m.name)}">Send away</button></li>`).join('')}</ul>` : ''}<button class="btn bad" data-do="leavetable:${t.code}">Leave this table</button></details></section>`;
   }
+  /** The table in which the manager is together with `name`. */
+  const common = name => name !== A.user?.username && tables?.find(t => t.members.some(m => m.name === name));
   function view() {
+    G.Duels.reset();
     if (!A.user) return '<p>Make a table with your friends and compare your results. Only those who are in it see it, with the usernames of the others.</p><div class="foot"><button class="go" data-do="account">Sign in to take part</button></div>';
     if (!tables) return '<p>One moment</p>';
     if (!tables.length) return `<p>Make a table with your friends and compare your results. Only those who are in it see it, with the usernames of the others.</p>${forms(true)}`;
@@ -81,7 +84,7 @@
       if (r.error && !NO[r.error]) return U.toast(G.Login.trouble(r, 'often')[1]); // the invitation is still good
       code = null; forget();
       if (r.error) { U.closeSheet(); return U.toast(NO[r.error][1]); }
-      tables = r.tables; await G.Ranks.agree(); G.Ranks.open('friends'); U.toast(G.W ? 'You are in.' : 'You are in. Choose a club, and your results will count.');
+      tables = r.tables; await G.Ranks.agree(true); G.Ranks.open('friends'); U.toast(G.W ? 'You are in.' : 'You are in. Choose a club, and your results will count.');
     },
     refuse() { code = null; forget(); U.closeSheet(); },
     sendaway(v) { const [c, name] = v.split(':'); ask('/leave', { code: c, name }, null, `${name} is out.`); },
@@ -89,5 +92,5 @@
   });
   A.onChange(() => { if (!A.user) tables = null; if (code) setTimeout(offer, WAIT); }); // after the sheet for signing in has closed
   U.onClose(() => { if (code) setTimeout(offer, WAIT); });
-  Object.assign(G, { Friends: { view, send, offer, load: () => ask('') } });
+  Object.assign(G, { Friends: { common, view, send, offer, load: () => ask('') } });
 }

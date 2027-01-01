@@ -1,5 +1,5 @@
 // Reads careers with the rules of the game itself: this runs in a thread of its own (see facts.js), so that a big career holds up nobody. A career comes from a player, so it is checked as the game checks a file.
-const zlib = require('zlib'), { parentPort } = require('worker_threads'), G = require('./rules');
+const zlib = require('zlib'), { parentPort } = require('worker_threads'), G = require('./rules'), { teamOf, duel } = require('./duel');
 const MOST_UNPACKED = 12 * 2 ** 20, SEASONS = 30, LONGEST = 80, MEN = 80, MOST = 4e9;
 const whole = (v, most) => Number.isInteger(v) && v >= 0 && v <= most, count = v => whole(v, 65535) ? v : 0;
 
@@ -21,15 +21,16 @@ const squadOf = w => G.squad(w.me).slice(0, MEN).map(p => {
 }).filter(([id, , , age, , , good, value, , , , mark]) => fits([id, MOST], [age, 255], [value, MOST]) && good >= 0 && good < 1000 && (mark === null || (mark >= 0 && mark < 100)));
 /** The matches of this season and the last one that the manager led: [season, step, career, day, competition, club, opponent, home, scored, conceded, penalties for, against]. */
 const resultsOf = w => [...(w.done || []), ...G.Annals.played()].map(([season, step, ...rest]) => [season, step, w.id ?? null, ...rest]).filter(r => fits([r[0], 65535], [r[1], 65535], [r[8], 255], [r[9], 255]) && /^\d{4}-\d\d-\d\d$/.test(r[3]) && (r[10] === null || fits([r[10], 255], [r[11], 255])));
-/** What the database keeps of a career: { line, now, seasons, moves, squad, results }. `line` are the numbers for the ranking, `now` says where the career is. */
-function facts(zipped) {
+/** What the database keeps of a career, or with `only` nothing but the team: { line, now, seasons, moves, squad, results, team }. `line` are the numbers for the ranking, `now` says where the career is. */
+function facts(zipped, only) {
   const w = G.Save.read(zlib.gunzipSync(zipped, { maxOutputLength: MOST_UNPACKED }).toString('utf8'));
   G.W = w;
   try {
+    if (only) return { club: w.me, team: teamOf(w) };
     const seasons = new Map(w.history.slice(0, SEASONS).map(r => season(w, r)).filter(Boolean).map(s => [s[0], s]));
-    return { line: G.Fame.line(G.Fame.tally(w)), seasons: [...seasons.values()], moves: movesOf(w), squad: squadOf(w), results: resultsOf(w), now: { career: typeof w.id === 'string' ? w.id.slice(0, 16) : null, season: w.season, step: w.step, club: w.me } };
+    return { line: G.Fame.line(G.Fame.tally(w)), seasons: [...seasons.values()], moves: movesOf(w), squad: squadOf(w), results: resultsOf(w), team: teamOf(w), now: { career: typeof w.id === 'string' ? w.id.slice(0, 16) : null, season: w.season, step: w.step, club: w.me } };
   } finally { G.W = null; }
 }
-parentPort.on('message', ({ n, data }) => {
-  try { parentPort.postMessage({ n, facts: facts(data) }); } catch (e) { parentPort.postMessage({ n, error: String(e?.message).slice(0, 200) }); }
+parentPort.on('message', ({ n, data, team, pairs }) => {
+  try { parentPort.postMessage({ n, answer: pairs ? pairs.map(([a, b]) => duel(a, b)) : facts(data, team) }); } catch (e) { parentPort.postMessage({ n, error: String(e?.message).slice(0, 200) }); }
 });

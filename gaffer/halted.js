@@ -31,11 +31,12 @@
     try { return k?.mark === mark(m) && whole(k.X) ? k : null; } catch { return null; }
   }
   const today = () => { const W = G.W, step = W?.cal?.[W.step]; return !step || W.closed || step.k === 'end' || step.k === 'pre' ? undefined : G.Season.matches(step).find(x => x.h === W.me || x.a === W.me); };
-  /** A match from another device. It is taken when it is the one that comes next here, and further than what is kept here. */
-  function offer(k) {
+  /** A match from another device. It is taken when it is the one that comes next here, and further than what is kept here, or than the one on the screen (`L`). Like a file it loses everything that could be markup. */
+  function offer(from, L) {
     try {
-      const m = today();
-      if (!m || !k || k.mark !== mark(m) || !whole(k.X) || !(k.X.min > (find(m)?.X.min ?? 0))) return false;
+      const m = today(), k = JSON.parse(JSON.stringify(from), (_, v) => typeof v === 'string' ? v.replace(/[<>"]/g, '') : v);
+      if (!m || !k || k.mark !== mark(m) || !whole(k.X) || !(k.X.ticks > (L ? L.X.ticks : find(m)?.X.ticks ?? 0))) return false;
+      if (L) L.quiet = true; // what is on the screen is not written down any more
       write(k);
       return !!find(m);
     } catch { return false; } // it is not a match, or not of this version of the game

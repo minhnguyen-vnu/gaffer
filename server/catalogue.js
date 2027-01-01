@@ -1,6 +1,7 @@
 // The clubs and players every new career begins with, in tables of their own. gaffer/data.js fills them (setup.js), the browsers get what is in the tables. Careers that have begun carry their own players and do not change.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), together = require('./together');
 const FILE = path.join(__dirname, '../gaffer/data.js'), AT_ONCE = 500, FRESH = 6e4; // rows in one statement; milliseconds until the server looks whether anything was changed
+const GIVE_UP = 3e4, rest = ms => new Promise(ok => setTimeout(ok, ms).unref()); // milliseconds after which a question without an answer is asked again
 const PATIENCE = 1000; // milliseconds that the first visitor waits for the database: after that he gets the file
 const CLUB = ['id', 'name', 'country', 'tier', 'shirt', 'trim_colour', 'ground', 'capacity', 'europe', 'land', 'parent'];
 const PLAYER = ['id', 'name', 'born', 'age', 'nation', 'position', 'club', 'value', 'contract', 'foot', 'height', 'lent_by', 'played', 'goals', 'assists', 'overall', 'potential', 'strengths', 'estimated', 'fix', 'fix_potential'];
@@ -59,8 +60,8 @@ function catalogue(pool, { now = Date.now, complain = () => {} } = {}) {
   }
   /** Nobody waits for the database but the very first ones, and they not long: a list that is a minute old is as good, and the game has to open when the database does not answer. */
   async function text() {
-    if (now() >= until) work ??= look().finally(() => { work = null; });
-    await (first ??= Promise.race([work, new Promise(ok => setTimeout(ok, PATIENCE).unref())]));
+    if (now() >= until) work ??= Promise.race([look(), rest(GIVE_UP)]).finally(() => { work = null; });
+    await (first ??= Promise.race([work, rest(PATIENCE)]));
     return kept;
   }
   return { text };

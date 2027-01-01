@@ -26,6 +26,7 @@ test('181. a table of friends: begun, joined, brought up to date, left', async t
   const r = await a.do('', { name: 'Hội bóng đá', tally: line(5) }), [table] = r.data.tables, mine = { name: 'manager1', club: 4, season: 2026, played: 20, won: 5, trophies: [0, 0, 0, 0, 0], points: 15 };
   assert.equal(r.status, 201);
   assert.match(table.code, new RegExp(`^[${LETTERS}]{6}$`));
+  assert.equal(table.league.ready, false); delete table.league;
   assert.deepEqual(table, { code: table.code, name: 'Hội bóng đá', mine: true, members: [mine] });
   assert.equal((await b.do('/join', { code: table.code.toLowerCase(), tally: line(9, 7) })).status, 200);
   assert.equal((await b.do('/join', { code: table.code, tally: line(9, 7) })).data.tables.length, 1, 'twice is once');

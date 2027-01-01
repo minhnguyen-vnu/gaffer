@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS circles (
   code        CHAR(6) CHARACTER SET ascii NOT NULL,
   name        VARCHAR(30) CHARACTER SET utf8mb4 NOT NULL,
   created_at  DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  night       DATE NULL,                        -- the last evening of its league that has been played
   UNIQUE KEY circles_code_key (code)
 ) ENGINE=InnoDB;
 
@@ -62,6 +63,28 @@ CREATE TABLE IF NOT EXISTS circle_members (
   KEY circle_members_user_id_idx (user_id),
   FOREIGN KEY (circle_id) REFERENCES circles (id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Matches between two managers of a table, played by the server: see league.js. Kept for three months.
+CREATE TABLE IF NOT EXISTS duels (
+  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  circle_id   INT UNSIGNED NOT NULL,
+  night       DATE NULL,                        -- the evening of the league, NULL for a friendly match
+  home        BIGINT UNSIGNED NOT NULL,
+  away        BIGINT UNSIGNED NOT NULL,
+  home_club   SMALLINT UNSIGNED NOT NULL,
+  away_club   SMALLINT UNSIGNED NOT NULL,
+  home_goals  TINYINT UNSIGNED NOT NULL,
+  away_goals  TINYINT UNSIGNED NOT NULL,
+  report      TEXT CHARACTER SET utf8mb4 NOT NULL, -- JSON: goals, shots, the best man
+  played_at   DATETIME NOT NULL,
+  UNIQUE KEY duels_night_key (circle_id, night, home),
+  KEY duels_home_idx (home, played_at),
+  KEY duels_away_idx (away),
+  KEY duels_played_at_idx (played_at),
+  FOREIGN KEY (circle_id) REFERENCES circles (id) ON DELETE CASCADE,
+  FOREIGN KEY (home) REFERENCES users (id) ON DELETE CASCADE,
+  FOREIGN KEY (away) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- What players write to us. A guest has no user_id. Whoever deletes his account takes his notes with him.
@@ -117,9 +140,19 @@ CREATE TABLE IF NOT EXISTS shelf (
 CREATE TABLE IF NOT EXISTS live_matches (
   user_id     BIGINT UNSIGNED PRIMARY KEY,
   mark        VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, -- which match of which career
-  minute      TINYINT UNSIGNED NOT NULL,
+  ticks       SMALLINT UNSIGNED NOT NULL,       -- minutes played, with the time added on
   data        MEDIUMBLOB NOT NULL,              -- gzipped JSON
   updated_at  DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- The team of a career, ready for a match against another manager: see duel.js.
+CREATE TABLE IF NOT EXISTS teams (
+  user_id     BIGINT UNSIGNED PRIMARY KEY,
+  club        SMALLINT UNSIGNED NOT NULL,
+  strength    DECIMAL(4,1) NOT NULL,            -- of the first eleven
+  version     INT UNSIGNED NOT NULL,            -- of the career it was read from: when that is older, it is read again before a match
+  side        TEXT CHARACTER SET utf8mb4 NOT NULL,                   -- JSON: instructions, the eleven and the bench with their strengths
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -183,7 +216,7 @@ CREATE TABLE IF NOT EXISTS results (
   step        SMALLINT UNSIGNED NOT NULL,       -- its place in the calendar of that season
   career      VARCHAR(16) CHARACTER SET ascii NULL,
   day         DATE NOT NULL,
-  competition CHAR(1) CHARACTER SET ascii NOT NULL, -- L league, C cup, E Europe
+  competition CHAR(1) CHARACTER SET ascii NOT NULL, -- L league, C cup, E Europe, K knockout in Europe
   club        SMALLINT UNSIGNED NOT NULL,       -- the club of the manager
   opponent    SMALLINT UNSIGNED NOT NULL,
   home        BOOLEAN NOT NULL,
