@@ -397,7 +397,7 @@
   }
 
   const Account = {
-    bring, lay, manager, others: () => about('/api/careers'), discard: career => about('/api/career/drop', { career }), settings: some => about('/api/settings', some),
+    bring, lay, manager, stars: () => about('/api/stars'), others: () => about('/api/careers'), discard: career => about('/api/career/drop', { career }), settings: some => about('/api/settings', some),
     write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}), friends: (what, body) => about(`/api/friends${what}`, body),
     renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,

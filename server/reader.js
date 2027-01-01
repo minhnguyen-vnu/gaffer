@@ -1,12 +1,7 @@
 // Reads careers with the rules of the game itself: this runs in a thread of its own (see facts.js), so that a big career holds up nobody. A career comes from a player, so it is checked as the game checks a file.
-const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib'), { parentPort } = require('worker_threads');
-const ROOT = path.join(__dirname, '..'), FIRST_PAGE = 'gaffer/ui.js', MOST_UNPACKED = 12 * 2 ** 20, SEASONS = 30, SIGNINGS = 12, LONGEST = 80;
-const kept = new Map();
-Object.assign(globalThis, { window: globalThis, addEventListener() {}, document: { addEventListener() {} }, localStorage: { getItem: k => kept.get(k) ?? null, setItem() {}, removeItem() {} } });
-// Everything that index.html loads before the first page is plain logic.
-const scripts = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(gaffer\/[a-z0-9-]+\.js)/g)].map(m => m[1]);
-for (const f of ['gaffer/data.js', ...scripts.slice(0, scripts.indexOf(FIRST_PAGE))]) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
-const G = globalThis.Gaffer, whole = (v, most) => Number.isInteger(v) && v >= 0 && v <= most, count = v => whole(v, 65535) ? v : 0;
+const zlib = require('zlib'), { parentPort } = require('worker_threads'), G = require('./rules');
+const MOST_UNPACKED = 12 * 2 ** 20, SEASONS = 30, LONGEST = 80, MEN = 80, MOST = 4e9;
+const whole = (v, most) => Number.isInteger(v) && v >= 0 && v <= most, count = v => whole(v, 65535) ? v : 0;
 
 /** One finished season out of the report the game keeps of it: [year, club, league, place, teams, played, won, drawn, lost, trophies], or null. */
 function season(w, r) {
@@ -16,14 +11,26 @@ function season(w, r) {
   for (const name of Array.isArray(r.won) ? r.won : []) t[G.Fame.KINDS.indexOf(G.Fame.kindOf(name))]++;
   return [year, club, league, r.pos, r.of, count(p), count(won), count(d), count(l), t.join('.')];
 }
-/** What the database keeps of a career: { line, seasons, signings }. `line` are the numbers for the ranking. */
+const nameOf = v => [...String(v)].slice(0, LONGEST).join(''), fits = (...list) => list.every(([v, most]) => whole(v, most));
+/** Who came and who left, the oldest first: [n, season, way, player, name, other club, fee, club]. */
+const movesOf = w => [...(w.moves || [])].reverse().filter(([year, , id, , , fee]) => fits([year, 65535], [id, MOST], [fee, MOST])).map(([year, way, id, name, other, fee, club], n) => [n, year, way, id, nameOf(name), other < 0 ? null : other, fee, club]);
+/** The team: [player, name, position, age, shirt, captain, how good, value, matches, goals, assists, mark]. */
+const squadOf = w => G.squad(w.me).slice(0, MEN).map(p => {
+  const [, m, g, a, r] = G.Annals.legs(p).find(l => l[0] === w.me) || [0, 0, 0, 0, 0];
+  return [p.i, nameOf(p.n), p.pos, p.age, whole(p.no, 255) ? p.no : null, w.capt === p.i, Math.round(p.o * 10) / 10, Math.round(p.v), count(m), count(g), count(a), m ? Math.round(r / m * 100) / 100 : null];
+}).filter(([id, , , age, , , good, value, , , , mark]) => fits([id, MOST], [age, 255], [value, MOST]) && good >= 0 && good < 1000 && (mark === null || (mark >= 0 && mark < 100)));
+/** The matches of this season that the manager led: those with a report. [season, step, career, day, competition, club, opponent, home, scored, conceded, penalties for, against]. */
+const resultsOf = w => G.Season.schedule().filter(g => g.s && w.log?.[g.step]).map(g => {
+  const home = g.h === w.me, pick = s => s ? (home ? [s[0], s[1]] : [s[1], s[0]]) : [null, null];
+  return [w.season, g.step, w.id ?? null, g.date.toLocaleDateString('sv'), g.comp, w.me, home ? g.a : g.h, home, ...pick(g.s), ...pick(g.pens)];
+}).filter(r => fits([r[1], 65535], [r[8], 255], [r[9], 255]) && (r[10] === null || fits([r[10], 255], [r[11], 255])));
+/** What the database keeps of a career: { line, now, seasons, moves, squad, results }. `line` are the numbers for the ranking, `now` says where the career is. */
 function facts(zipped) {
   const w = G.Save.read(zlib.gunzipSync(zipped, { maxOutputLength: MOST_UNPACKED }).toString('utf8'));
   G.W = w;
   try {
-    const seasons = new Map(w.history.slice(0, SEASONS).map(r => season(w, r)).filter(Boolean).map(s => [s[0], s])), bought = new Map();
-    for (const [year, way, id, name, , fee] of w.moves || []) if (way === 'i' && whole(year, 65535) && whole(id, 4e9) && whole(fee, 4e9)) bought.set(`${year} ${id}`, [year, id, [...name].slice(0, LONGEST).join(''), fee]);
-    return { line: G.Fame.line(G.Fame.tally(w)), seasons: [...seasons.values()], signings: [...bought.values()].sort((a, b) => b[3] - a[3]).slice(0, SIGNINGS) };
+    const seasons = new Map(w.history.slice(0, SEASONS).map(r => season(w, r)).filter(Boolean).map(s => [s[0], s]));
+    return { line: G.Fame.line(G.Fame.tally(w)), seasons: [...seasons.values()], moves: movesOf(w), squad: squadOf(w), results: resultsOf(w), now: { career: typeof w.id === 'string' ? w.id.slice(0, 16) : null, season: w.season, step: w.step, club: w.me } };
   } finally { G.W = null; }
 }
 parentPort.on('message', ({ n, data }) => {

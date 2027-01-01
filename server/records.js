@@ -9,7 +9,7 @@ async function records(pool, tables) {
   if (!ids.length) return tables.map(() => null);
   const [[seasons], [signings]] = await Promise.all([
     pool.query('SELECT user_id, season, club, played, won, drawn, lost, trophies FROM seasons WHERE user_id IN (?) AND played >= ? ORDER BY season, user_id', [ids, LEAST]),
-    pool.query('SELECT user_id, season, name, fee FROM (SELECT s.*, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY fee DESC, season, player) AS place FROM signings s WHERE user_id IN (?)) t WHERE place = 1 AND fee > 0 ORDER BY season, user_id', [ids]),
+    pool.query("SELECT user_id, season, name, fee FROM (SELECT s.*, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY fee DESC, season, player) AS place FROM moves s WHERE way = 'i' AND user_id IN (?)) t WHERE place = 1 AND fee > 0 ORDER BY season, user_id", [ids]),
   ]);
   return tables.map(l => {
     if (l.length < SEVERAL) return null;

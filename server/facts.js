@@ -1,5 +1,6 @@
-// What a career says about its manager, read by the game's own rules and put into tables: finished seasons, signings, and the numbers of the ranking. It happens after the answer to the player, one career after the other, and at most once a minute for each player.
-const path = require('path'), { Worker } = require('worker_threads'), together = require('./together'), { tallyOf } = require('./ranking'), { marksIn } = require('./saves');
+// What a career says about its manager, read by the game's own rules and put into tables: finished seasons, who came and left, the team, the matches, and the numbers of the ranking. It happens after the answer to the player, one career after the other, and at most once a minute for each player.
+const path = require('path'), { Worker } = require('worker_threads'), together = require('./together'), { tallyOf } = require('./ranking'), { marksIn } = require('./saves'), sync = require('./sync');
+const EDITION = 2; // goes up when more is read out of a career: then every career is read once more
 const PATIENCE = 2e4, REST = 1e4, MEMORY = 160; // milliseconds for one career; milliseconds without work until the thread ends; megabytes it may use
 const OLD = 20; // careers from before these tables that are read in one go
 
@@ -34,8 +35,8 @@ function facts(pool, ranking, changed, complain, pause = 0) {
   let work = null, clock = null, over = false;
   /** What there is to read of an account: { version, data, marks }, or null when nothing has happened in its career since the last time. Most saves only change the line-up. */
   async function news(id) {
-    const [[now]] = await pool.execute('SELECT s.version, n.facts, n.career, n.club, n.season, n.played FROM saves s LEFT JOIN career_now n ON n.user_id = s.user_id WHERE s.user_id = ?', [id]);
-    if (!now || now.facts > 0) return null;
+    const [[now]] = await pool.execute('SELECT s.version, n.facts, n.edition, n.career, n.club, n.season, n.played FROM saves s LEFT JOIN career_now n ON n.user_id = s.user_id WHERE s.user_id = ?', [id]);
+    if (!now || (now.facts > 0 && now.edition === EDITION)) return null;
     const [[s]] = await pool.execute('SELECT data FROM saves WHERE user_id = ? AND version = ?', [id, now.version]);
     return s ? { version: now.version, data: s.data, marks: now.season === null ? await marksIn(s.data) : now } : null; // without `s` a newer one has just come, and has been noted
   }
@@ -48,11 +49,14 @@ function facts(pool, ranking, changed, complain, pause = 0) {
     const fresh = await together(pool, async db => {
       const [[now]] = await db.execute('SELECT version FROM saves WHERE user_id = ? FOR UPDATE', [id]);
       if (now?.version !== version) return false; // a newer one is on its way
-      await db.execute('INSERT INTO career_now (user_id, career, club, season, played, facts) VALUES (?, ?, ?, ?, ?, ?) AS n ON DUPLICATE KEY UPDATE career = n.career, club = n.club, season = n.season, played = n.played, facts = n.facts', [id, marks?.career ?? null, marks?.club ?? null, marks?.season ?? null, marks?.played ?? null, version]);
+      await db.execute('INSERT INTO career_now (user_id, career, club, season, played, facts, edition) VALUES (?, ?, ?, ?, ?, ?, ?) AS n ON DUPLICATE KEY UPDATE career = n.career, club = n.club, season = n.season, played = n.played, facts = n.facts, edition = n.edition', [id, marks?.career ?? null, marks?.club ?? null, marks?.season ?? null, marks?.played ?? null, version, EDITION]);
       if (!f) return true;
-      for (const table of ['seasons', 'signings']) await db.query(`DELETE FROM ${table} WHERE user_id = ?`, [id]);
-      if (f.seasons.length) await db.query('INSERT INTO seasons (user_id, season, club, league, place, teams, played, won, drawn, lost, trophies) VALUES ?', [f.seasons.map(s => [id, ...s])]);
-      if (f.signings.length) await db.query('INSERT INTO signings (user_id, season, player, name, fee) VALUES ?', [f.signings.map(s => [id, ...s])]);
+      await sync(db, 'seasons', { user_id: id }, ['season', 'club', 'league', 'place', 'teams', 'played', 'won', 'drawn', 'lost', 'trophies'], f.seasons);
+      await sync(db, 'moves', { user_id: id }, ['n', 'season', 'way', 'player', 'name', 'other', 'fee', 'club'], f.moves);
+      await sync(db, 'squads', { user_id: id }, ['player', 'name', 'position', 'age', 'shirt', 'captain', 'overall', 'value', 'played', 'goals', 'assists', 'rating'], f.squad);
+      const w = f.now; // matches of earlier seasons stay, unless this is another career or he has gone back to an earlier state
+      await db.query('DELETE FROM results WHERE user_id = ? AND (career IS NULL OR NOT career <=> ? OR season > ? OR (season = ? AND step > ?))', [id, w.career, w.season, w.season, w.step]);
+      await sync(db, 'results', { user_id: id, season: w.season, club: w.club }, ['season', 'step', 'career', 'day', 'competition', 'club', 'opponent', 'home', 'scored', 'conceded', 'pens_for', 'pens_against'], f.results);
       return true;
     });
     if (!fresh) return;
@@ -75,7 +79,7 @@ function facts(pool, ranking, changed, complain, pause = 0) {
   function note(id) { waiting.add(id); soon(); }
   /** Careers that nobody has read yet, because the server was stopped or because they are older than these tables. */
   async function catchUp() {
-    const [old] = await pool.query(`SELECT s.user_id AS id FROM saves s LEFT JOIN career_now n ON n.user_id = s.user_id WHERE n.user_id IS NULL OR n.facts = 0 ORDER BY s.updated_at DESC LIMIT ${OLD}`);
+    const [old] = await pool.query(`SELECT s.user_id AS id FROM saves s LEFT JOIN career_now n ON n.user_id = s.user_id WHERE n.user_id IS NULL OR n.facts = 0 OR n.edition <> ${EDITION} ORDER BY s.updated_at DESC LIMIT ${OLD}`);
     for (const { id } of old) note(id);
   }
   return { note, catchUp, idle: async () => { begin(); while (work) { await work; begin(); } }, stop: () => { over = true; clearTimeout(clock); waiting.clear(); R.end(); } };

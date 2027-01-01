@@ -19,7 +19,7 @@ const wrong = () => {
 };
 
 async function walk(browser, [width, height], lang) {
-  const closers = [], { base } = await db.serve({ after: f => closers.unshift(f) }, { keep: true }), at = `${browser.browserType().name()} ${width} ${lang}`, tail = `${browser.browserType().name()}${width}${lang}`;
+  const closers = [], { base, server } = await db.serve({ after: f => closers.unshift(f) }, { keep: true }), at = `${browser.browserType().name()} ${width} ${lang}`, tail = `${browser.browserType().name()}${width}${lang}`;
   const errors = [];
   const phone = async (start = base) => {
     const page = await (await browser.newContext({ viewport: { width, height }, hasTouch: width < WIDE, isMobile: width < WIDE, serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage();
@@ -31,7 +31,7 @@ async function walk(browser, [width, height], lang) {
   const look = async (page, what) => { await page.waitForTimeout(80); const l = await page.evaluate(wrong); check(!l.length, `${at}: ${what} ${l.slice(0, 3).join(', ')}`); };
   const act = (page, name, arg) => page.evaluate(([n, a]) => { window.Gaffer.UI.actions[n](a); }, [name, arg]), closed = page => page.waitForSelector('.sheet', { state: 'detached' });
   const join = async (page, username) => { await page.click('.sheet [data-do="signmode:new"]'); await page.fill('.sheet [name=username]', username); await page.fill('.sheet [name=password]', PASSWORD); await page.click('.sheet form .go'); };
-  const career = (page, club, steps) => page.evaluate(([club, steps]) => { const G = window.Gaffer, U = G.UI; G.newWorld(G.parse().clubs.find(c => c.n === club).id, '', true); G.Season.startSeason(); U.goOn(); for (let i = 0; i < steps; i++) G.Market.playStep(null); Object.assign(G.W, { inbox: [] }); Object.assign(G.W.career, { p: 9, w: steps, d: 0, l: 9 - steps }); U.show('home'); G.save(); }, [club, steps]);
+  const career = (page, club, steps) => page.evaluate(([club, steps]) => { const G = window.Gaffer, U = G.UI; G.newWorld(G.parse().clubs.find(c => c.n === club).id, '', true); G.Season.startSeason(); U.goOn(); for (let i = 0; i < steps; i++) G.Market.playStep(null); Object.assign(G.W, { inbox: [] }); G.W.log = Object.fromEntries(G.Season.schedule().filter(g => g.s).map(g => [g.step, { ev: [], r: [], n: [50, 9, 9, 1, 1] }])); Object.assign(G.W.career, { p: 9, w: steps, d: 0, l: 9 - steps }); U.show('home'); G.save(); }, [club, steps]);
 
   // the first manager: the ranking, and a table
   const one = await phone(), first = `first${tail}`, second = `second${tail}`;
@@ -55,6 +55,18 @@ async function walk(browser, [width, height], lang) {
   await act(two, 'close'); await career(two, 'Arsenal', 7); await two.waitForFunction(() => window.Gaffer.Account.state === 'ok');
   await act(one, 'close'); await act(one, 'ranks'); await one.waitForSelector('.ranks'); await one.click('[data-do="half:friends"]'); await one.waitForFunction(n => document.querySelector('.circle td b')?.textContent === n, second);
   check(true, `${at}: whoever has more points stands first, without doing anything for it`);
+  // the page of the other one: his team and his matches, read by the server from his career
+  await server.idle(); await one.click(`.circle [data-do="manager:${second}"]`); await one.waitForSelector('.manager summary'); await one.locator('.manager summary').first().click(); await look(one, 'the page of another manager');
+  for (const d of await one.locator('.manager summary').all()) if (!await d.evaluate(x => x.parentElement.open)) await d.click();
+  const his = await two.evaluate(() => { const G = window.Gaffer; return { squad: G.squad(G.W.me).length, played: Object.keys(G.W.log || {}).length }; }), seen = await one.evaluate(() => ({ squad: document.querySelectorAll('.manager details table tr').length - 1, played: document.querySelectorAll('.manager .res').length, text: document.querySelector('.manager').innerText }));
+  check(seen.squad === his.squad && his.played > 0 && seen.played === Math.min(5, his.played), `${at}: the team of ${his.squad} and ${seen.played} matches of the other manager`);
+  const foreign = lang === 'en' ? null : seen.text.replace(/Premier League|Champions League|Europa League/g, '').match(/\b(team|matches|Home|Away|League|bought|goals?|Captain|Mark|Rating|who)\b/gi); check(!foreign, `${at}: nothing of it is English ${foreign || ''}`);
+  await look(one, 'the page of another manager, all of it open'); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/manager-${tail}.png` });
+  // the best players of everybody
+  await one.route(/\/api\/stars/, r => r.fulfill({ json: { scorers: [{ manager: second, club: 0, name: 'Erling <i>Haaland</i>', position: 'ST', goals: 31, played: 30 }], dearest: [{ manager: second, club: 0, name: 'Enzo Fernández', season: 2026, fee: 95000 }], wanted: [{ name: 'Lamine Yamal', managers: 3, fee: 180000 }] } }));
+  await act(one, 'rankback'); await one.click('[data-do="half:stars"]'); await one.waitForSelector('.ranks .row'); await look(one, 'the best players of everybody'); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/stars-${tail}.png` });
+  const top = await one.locator('.rankbody').innerText(); check(top.includes('Erling <i>Haaland</i>') && (lang === 'en' || !/goals|signings|managers|careers/i.test(top)), `${at}: the best players, in this language`);
+  await one.unroute(/\/api\/stars/); await one.click('[data-do="half:friends"]'); await one.waitForSelector('.circle');
   // the records, as the server sends them when seasons have been played (server/test/friends.test.js)
   await one.route(/\/api\/friends/, async r => { const a = await r.fetch(), d = await a.json(); d.tables.forEach(t => { t.records = { best: { name: second, season: 2026, club: 0, points: 91, played: 38 }, trophies: null, dear: { name: second, season: 2027, player: 'Enzo <i>Fernández</i>', fee: 95000 } }; }); await r.fulfill({ response: a, json: d }); });
   await act(one, 'close'); await act(one, 'ranks'); await one.click('[data-do="half:friends"]'); await one.waitForSelector('.circle summary >> nth=1'); await one.locator('.circle summary').first().click(); await look(one, 'the records of the table'); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/records-${tail}.png` });

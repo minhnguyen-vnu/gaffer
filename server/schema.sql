@@ -82,7 +82,8 @@ CREATE TABLE IF NOT EXISTS career_now (
   club        SMALLINT UNSIGNED NULL,
   season      SMALLINT UNSIGNED NULL,
   played      SMALLINT UNSIGNED NULL,
-  facts       INT UNSIGNED NOT NULL DEFAULT 0,  -- the version of the career that `seasons` and `signings` were read from
+  facts       INT UNSIGNED NOT NULL DEFAULT 0,  -- the version of the career that `seasons`, `moves`, `squads` and `results` were read from
+  edition     TINYINT UNSIGNED NOT NULL DEFAULT 0, -- what was read then: see EDITION in facts.js
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -129,15 +130,58 @@ CREATE TABLE IF NOT EXISTS seasons (
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- The dearest men the manager has bought in this career.
-CREATE TABLE IF NOT EXISTS signings (
+-- Who came to the clubs of the manager and who left them, in the career in `saves`. The game keeps the newest 240.
+CREATE TABLE IF NOT EXISTS moves (
   user_id     BIGINT UNSIGNED NOT NULL,
+  n           SMALLINT UNSIGNED NOT NULL,       -- 0 is the oldest
   season      SMALLINT UNSIGNED NOT NULL,
+  way         CHAR(1) CHARACTER SET ascii NOT NULL, -- i bought, o sold, ...: see WAYS in gaffer/ledger.js
+  player      INT UNSIGNED NOT NULL,            -- his number in `players`; boys from an academy have one of their own
+  name        VARCHAR(80) CHARACTER SET utf8mb4 NOT NULL,
+  other       SMALLINT UNSIGNED NULL,           -- the club he came from or went to
+  fee         INT UNSIGNED NOT NULL,            -- thousands of euros
+  club        SMALLINT UNSIGNED NOT NULL,       -- the club of the manager
+  PRIMARY KEY (user_id, n),
+  KEY moves_way_idx (way, player),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- The team of the manager as it is now, with what every man did for it this season.
+CREATE TABLE IF NOT EXISTS squads (
+  user_id     BIGINT UNSIGNED NOT NULL,
   player      INT UNSIGNED NOT NULL,
   name        VARCHAR(80) CHARACTER SET utf8mb4 NOT NULL,
-  fee         INT UNSIGNED NOT NULL,            -- thousands of euros
-  PRIMARY KEY (user_id, season, player),
-  KEY signings_player_idx (player),
+  position    VARCHAR(3) CHARACTER SET ascii NOT NULL,
+  age         TINYINT UNSIGNED NOT NULL,
+  shirt       TINYINT UNSIGNED NULL,
+  captain     BOOLEAN NOT NULL,
+  overall     DECIMAL(4,1) NOT NULL,
+  value       INT UNSIGNED NOT NULL,            -- thousands of euros
+  played      SMALLINT UNSIGNED NOT NULL,
+  goals       SMALLINT UNSIGNED NOT NULL,
+  assists     SMALLINT UNSIGNED NOT NULL,
+  rating      DECIMAL(4,2) NULL,                -- his average mark
+  PRIMARY KEY (user_id, player),
+  KEY squads_goals_idx (goals),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Every match of the career in `saves`. The game itself keeps only those of the present season; here the earlier ones stay.
+CREATE TABLE IF NOT EXISTS results (
+  user_id     BIGINT UNSIGNED NOT NULL,
+  season      SMALLINT UNSIGNED NOT NULL,
+  step        SMALLINT UNSIGNED NOT NULL,       -- its place in the calendar of that season
+  career      VARCHAR(16) CHARACTER SET ascii NULL,
+  day         DATE NOT NULL,
+  competition CHAR(1) CHARACTER SET ascii NOT NULL, -- L league, C cup, E Europe
+  club        SMALLINT UNSIGNED NOT NULL,       -- the club of the manager
+  opponent    SMALLINT UNSIGNED NOT NULL,
+  home        BOOLEAN NOT NULL,
+  scored      TINYINT UNSIGNED NOT NULL,
+  conceded    TINYINT UNSIGNED NOT NULL,
+  pens_for    TINYINT UNSIGNED NULL,            -- penalties after a draw
+  pens_against TINYINT UNSIGNED NULL,
+  PRIMARY KEY (user_id, season, step),
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -148,4 +192,57 @@ CREATE TABLE IF NOT EXISTS settings (
   sound       BOOLEAN NULL,
   relaxed     BOOLEAN NULL,
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- The clubs and players every new career begins with. `npm run setup` fills them from gaffer/data.js, and the server makes the list for the browsers out of them. The number of a club or a player is his place there: careers know them by it, so it never changes.
+CREATE TABLE IF NOT EXISTS clubs (
+  id          SMALLINT UNSIGNED PRIMARY KEY,
+  name        VARCHAR(60) CHARACTER SET utf8mb4 NOT NULL,
+  country     CHAR(3) CHARACTER SET ascii NOT NULL,
+  tier        TINYINT UNSIGNED NOT NULL,        -- 1 the first division, 3 none that is played
+  shirt       CHAR(7) CHARACTER SET ascii NOT NULL, -- its two colours
+  trim_colour CHAR(7) CHARACTER SET ascii NOT NULL,
+  ground      VARCHAR(80) CHARACTER SET utf8mb4 NOT NULL,
+  capacity    INT UNSIGNED NOT NULL,
+  europe      TINYINT NOT NULL,                 -- 1 Champions League, 2 Europa League, -1 outside UEFA
+  land        VARCHAR(40) CHARACTER SET utf8mb4 NULL,
+  parent      VARCHAR(60) CHARACTER SET utf8mb4 NULL, -- the first team of a reserve side
+  edited      BOOLEAN NOT NULL DEFAULT FALSE,   -- changed here: setup leaves it alone
+  KEY clubs_name_idx (name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS players (
+  id          INT UNSIGNED PRIMARY KEY,
+  name        VARCHAR(80) CHARACTER SET utf8mb4 NOT NULL,
+  born        DATE NULL,
+  age         TINYINT UNSIGNED NOT NULL,
+  nation      CHAR(3) CHARACTER SET ascii NOT NULL,
+  position    VARCHAR(3) CHARACTER SET ascii NOT NULL,
+  club        SMALLINT UNSIGNED NOT NULL,
+  value       INT UNSIGNED NOT NULL,            -- thousands of euros
+  contract    SMALLINT UNSIGNED NOT NULL,       -- the year it ends
+  foot        VARCHAR(5) CHARACTER SET ascii NOT NULL,
+  height      TINYINT UNSIGNED NOT NULL,        -- 0 when nobody knows
+  lent_by     SMALLINT UNSIGNED NULL,
+  played      TINYINT UNSIGNED NULL,            -- last season
+  goals       TINYINT UNSIGNED NULL,
+  assists     TINYINT UNSIGNED NULL,
+  overall     DECIMAL(4,1) NOT NULL,            -- how good he is in his position, worked out by the rules of the game
+  potential   TINYINT UNSIGNED NOT NULL,
+  strengths   VARCHAR(40) CHARACTER SET ascii NOT NULL, -- eight numbers: see ATTR and GK_ATTR in gaffer/world.js
+  estimated   BOOLEAN NOT NULL,                 -- his value is a guess
+  fix         DECIMAL(4,1) NOT NULL,            -- added to every strength
+  fix_potential TINYINT NOT NULL,
+  edited      BOOLEAN NOT NULL DEFAULT FALSE,
+  KEY players_name_idx (name),
+  KEY players_club_idx (club),
+  FOREIGN KEY (club) REFERENCES clubs (id)
+) ENGINE=InnoDB;
+
+-- One row: which file the two tables come from, and a number that goes up with every change, so that the server knows when to make the list again.
+CREATE TABLE IF NOT EXISTS catalogue (
+  id          TINYINT UNSIGNED PRIMARY KEY,
+  source      CHAR(43) CHARACTER SET ascii NOT NULL, -- SHA-256 of gaffer/data.js
+  as_of       DATE NOT NULL,
+  revision    INT UNSIGNED NOT NULL
 ) ENGINE=InnoDB;

@@ -8,6 +8,7 @@
     "setup": "node setup.js",
     "start": "node index.js",
     "notes": "node notes.js",
+    "players": "node players.js",
     "test": "node test/run.js",
     "test:all": "node test/all.js"
   },

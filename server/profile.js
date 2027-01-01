@@ -1,5 +1,5 @@
-// The page of a manager: his seasons and his dearest signings. Only who is in the ranking shows it to everybody; members of a table of friends see each other's.
-const Refusal = require('./refusal'), SHOWN = 15;
+// The page of a manager: his team, his last matches, his seasons, who came and who left. Only who is in the ranking shows it to everybody; members of a table of friends see each other's.
+const Refusal = require('./refusal'), SHOWN = 15, MATCHES = 10;
 function profile(pool) {
   /** Who has this name, and may `asker` see him? */
   async function find(name, asker) {
@@ -13,9 +13,12 @@ function profile(pool) {
   async function page(id) {
     const [[m]] = await pool.execute('SELECT club, season, played, won, drawn, lost, trophies, points FROM managers WHERE user_id = ?', [id]);
     const [seasons] = await pool.query(`SELECT season, club, league, place, teams, played, won, drawn, lost, trophies FROM seasons WHERE user_id = ? ORDER BY season DESC LIMIT ${SHOWN}`, [id]);
-    const [signings] = await pool.query(`SELECT season, player, name, fee FROM signings WHERE user_id = ? ORDER BY fee DESC, player LIMIT ${SHOWN}`, [id]);
+    const [signings] = await pool.query(`SELECT season, player, name, fee FROM moves WHERE user_id = ? AND way = 'i' ORDER BY fee DESC, n LIMIT ${SHOWN}`, [id]);
+    const [moves] = await pool.query(`SELECT season, way, player, name, other, fee FROM moves WHERE user_id = ? ORDER BY n DESC LIMIT ${SHOWN}`, [id]);
+    const [squad] = await pool.query('SELECT player, name, position, age, shirt, captain, overall, played, goals, assists, rating FROM squads WHERE user_id = ? ORDER BY overall DESC, player', [id]);
+    const [results] = await pool.query(`SELECT season, competition, club, opponent, home, scored, conceded, pens_for, pens_against FROM results WHERE user_id = ? ORDER BY season DESC, step DESC LIMIT ${MATCHES}`, [id]);
     const numbers = r => ({ ...r, trophies: r.trophies.split('.').map(Number) });
-    return { now: m ? numbers(m) : null, seasons: seasons.map(numbers), signings };
+    return { now: m ? numbers(m) : null, seasons: seasons.map(numbers), signings, moves, results, squad: squad.map(p => ({ ...p, overall: Number(p.overall), rating: p.rating === null ? null : Number(p.rating) })) };
   }
   const hidden = () => new Refusal(404, 'no-manager'); // the same answer for a name nobody has and for one who does not want to be seen
   return { find, page, hidden };

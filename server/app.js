@@ -1,5 +1,5 @@
 // The server of Gaffer: accounts and careers under /api, and the files of the game. No framework.
-const http = require('http'), net = require('net'), { accounts, newcomer, visitor, secretOf, LIFE } = require('./accounts'), { ranking, tallyOf, newEntry } = require('./ranking'), { circles, newCircle, codeOf } = require('./circles'), { notes, newNote } = require('./notes'), { saves, career, versionOf, MOST_SENT } = require('./saves'), { settings, chosen } = require('./settings'), { facts } = require('./facts'), { profile } = require('./profile'), cache = require('./cache'), limiter = require('./limiter'), files = require('./files'), { down } = require('./db'), Refusal = require('./refusal');
+const http = require('http'), net = require('net'), { accounts, newcomer, visitor, secretOf, LIFE } = require('./accounts'), { ranking, tallyOf, newEntry } = require('./ranking'), { circles, newCircle, codeOf } = require('./circles'), { notes, newNote } = require('./notes'), { saves, career, versionOf, MOST_SENT } = require('./saves'), { settings, chosen } = require('./settings'), { facts } = require('./facts'), { profile } = require('./profile'), { stars } = require('./stars'), cache = require('./cache'), limiter = require('./limiter'), files = require('./files'), { catalogue } = require('./catalogue'), { down } = require('./db'), Refusal = require('./refusal');
 const NOTES = 5, MOST_NOTE = 8192; // notes an hour from one address; bytes of one
 const MOST_FORM = 4096, HOUR = 36e5, JOINS = 10; // bytes in a form; new accounts an hour from one address
 const QUARTER = 9e5, TRIES = 10, GUESSES = 50; // wrong passwords in a quarter of an hour from one address: for one name, and for all names together
@@ -55,7 +55,7 @@ const orGiveBack = (work, ...tries) => work.catch(e => { if (!(e instanceof Refu
 
 /** `secure`: players come over https, so the cookie may only travel that way. `proxy`: they come through a proxy that sets X-Forwarded-For. `root`: where the game is. `remember`: see accounts.js. `gather`: see facts.js. */
 function createApp(pool, { now = Date.now, secure = false, proxy = false, root, remember = 0, gather = 0 } = {}) {
-  const A = accounts(pool, { remember, now }), S = saves(pool), T = settings(pool), P = profile(pool), R = ranking(pool, now), C = circles(pool, R), N = notes(pool), tables = limiter(TABLES, QUARTER, now), letters = limiter(NOTES, HOUR, now), looks = limiter(LOOKS, SPAN, now), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root);
+  const A = accounts(pool, { remember, now }), S = saves(pool), T = settings(pool), P = profile(pool), B = stars(pool, now), R = ranking(pool, now), C = circles(pool, R), N = notes(pool), tables = limiter(TABLES, QUARTER, now), letters = limiter(NOTES, HOUR, now), looks = limiter(LOOKS, SPAN, now), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root, { 'gaffer/data.js': catalogue(pool, { now, complain: (...x) => complain(...x) }).text });
   const complain = (what, e) => process.stderr.write(`${new Date().toISOString()} ${what}: ${e.code || ''} ${e.message}\n`);
   const pages = cache({ ttl: PAGE, bytes: PAGES, size: text => text.length * 2, now }), F = facts(pool, R, id => pages.drop(id), complain, gather);
   const packed = (res, data, more = {}) => res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', 'Content-Length': data.length, 'Cache-Control': 'no-store', ...more }).end(data);
@@ -91,7 +91,7 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
     async 'POST /api/remove'(req, res) {
       const { user } = await sure(req);
       await A.remove(user.id);
-      R.gone(); pages.drop(user.id);
+      R.gone(); B.gone(); pages.drop(user.id);
       setCookie(res, '', 0);
       json(res, 200, {});
     },
@@ -100,6 +100,8 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
       const user = await A.whose(tokenOf(req) || '');
       json(res, 200, await R.show(user?.id));
     },
+    /** The best players in the teams of everybody who is in the ranking. */
+    async 'GET /api/stars'(req, res) { looks.take(addressOf(req)); json(res, 200, await B.show()); },
     async 'POST /api/ranking'(req, res) {
       const { id } = await owner(req), x = newEntry(await form(req));
       stores.take(id);
@@ -110,6 +112,7 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
       const { id } = await owner(req);
       await form(req);
       await R.leave(id);
+      B.gone();
       json(res, 200, await R.show(id));
     },
     async 'GET /api/friends'(req, res) {

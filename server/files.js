@@ -13,7 +13,8 @@ const takes = (accept = '', way) => accept.split(',').some(x => { const [name, .
 /** Whether the browser already has the file with this tag. */
 const has = (known = '', tag) => known.split(',').some(x => [tag, '*'].includes(x.trim().replace(/^W\//, '')));
 
-module.exports = (root = GAME) => {
+/** `made`: files that do not come from the disk, by name. Each is a function that gives { key, plain }, or null: then the file itself is handed out. */
+module.exports = (root = GAME, made = {}) => {
   const kept = new Map(); // by name: { mark, plain, tag, zipped, small }, the last version of each file. `mark` tells whether it is still that version
   let line = Promise.resolve();
   /** Packs a file as small as it gets, for whoever comes later: Brotli saves a sixth of what gzip needs, but the players take seconds. One file after the other, so that the server stays free. */
@@ -21,14 +22,20 @@ module.exports = (root = GAME) => {
     now.small = null;
     line = line.then(() => brotli(now.plain)).then(small => { now.small = small; }, () => { /* gzip will do */ });
   }
+  const tagOf = plain => `"${crypto.createHash('sha256').update(plain).digest('base64url')}"`;
   async function read(name) {
+    const other = await made[name]?.();
+    if (other) {
+      if (kept.get(name)?.mark !== other.key) kept.set(name, { mark: other.key, plain: other.plain, small: undefined, tag: tagOf(other.plain), zipped: null });
+      return kept.get(name);
+    }
     const file = path.join(root, name);
     try {
       const s = await fs.stat(file, { bigint: true }), mark = [s.mtimeNs, s.ctimeNs, s.size, s.ino].join(); // before reading: a change in between shows next time
       if (!s.isFile()) throw new Refusal(404, 'nothing-here');
       const known = kept.get(name);
       if (known?.mark === mark) return known;
-      const plain = await fs.readFile(file), now = { mark, plain, small: undefined, tag: `"${crypto.createHash('sha256').update(plain).digest('base64url')}"`, zipped: null }; // the tag is of what is in the file: whoever puts back the same text sends nothing again
+      const plain = await fs.readFile(file), now = { mark, plain, small: undefined, tag: tagOf(plain), zipped: null }; // the tag is of what is in the file: whoever puts back the same text sends nothing again
       // Two changes in one moment can leave the same times, so a file that was only just written is read again.
       if (Date.now() - Number(s.ctimeMs > s.mtimeMs ? s.ctimeMs : s.mtimeMs) > SETTLED) kept.set(name, now); else kept.delete(name);
       return now;
@@ -44,7 +51,7 @@ module.exports = (root = GAME) => {
     const tags = new Map(await Promise.all(names.map(async n => [n, await read(n).then(f => f.tag, e => { if (e instanceof Refusal) return null; throw e; })]))), key = [bare.tag, ...tags.values()].join();
     if (page?.key === key) return page;
     const plain = Buffer.from(text.replace(NAMED, (all, before, n) => tags.get(n) ? `${before}${n}?v=${versionOf(tags.get(n))}` : all));
-    return page = { key, plain, small: undefined, tag: `"${crypto.createHash('sha256').update(plain).digest('base64url')}"`, zipped: null };
+    return page = { key, plain, small: undefined, tag: tagOf(plain), zipped: null };
   }
   /** Answers with the file at this address. */
   return async (req, res, url) => {

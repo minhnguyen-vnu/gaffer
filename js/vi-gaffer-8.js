@@ -64,4 +64,16 @@ Lang.add('vi', {
   "They like wins, above all in a derby, and take it badly when you sell their heroes. A full ground helps your team.": "Họ thích chiến thắng, nhất là ở derby, và giận khi bạn bán người hùng của họ. Sân đông tiếp sức cho đội bạn.",
   "A livelier market": "Thị trường sôi động hơn",
   "The other clubs buy and sell as much as in real life. The transfer page shows the dearest deals.": "Các CLB khác mua bán nhiều như ngoài đời. Trang Mua bán có danh sách những vụ đắt nhất.",
+  // the page of another manager, and the best players of everybody
+  "The team": "Đội hình",
+  "Last matches": "Các trận gần đây",
+  "At home": "Sân nhà",
+  "Who came and who left": "Ai đến, ai đi",
+  "Goals this season": "Bàn thắng mùa này",
+  "Bought again and again": "Nhiều HLV cùng mua",
+  "{#} managers": "{} HLV",
+  "From the careers of everybody in the ranking.": "Tổng hợp từ sự nghiệp của mọi người trong bảng xếp hạng.",
+  "Nobody in the ranking has played yet.": "Chưa ai trong bảng xếp hạng đá trận nào.",
+  "More of other managers": "Xem kỹ các HLV khác",
+  "Open a name in the ranking: you see the team, the last matches and who came or left. The new tab there shows the best players of everybody.": "Bấm vào một cái tên trong bảng xếp hạng để xem đội hình, các trận gần đây và ai đến, ai đi. Thẻ mới ở đó cho thấy những cầu thủ hay nhất của mọi người.",
 });
