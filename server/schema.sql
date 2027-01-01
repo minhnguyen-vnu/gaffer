@@ -197,6 +197,24 @@ CREATE TABLE IF NOT EXISTS moves (
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- What a manager has done that friends may hear of: see feed.js. Every line is written once.
+CREATE TABLE IF NOT EXISTS feed (
+  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     BIGINT UNSIGNED NOT NULL,
+  career      VARCHAR(16) CHARACTER SET ascii NOT NULL,
+  kind        VARCHAR(4) CHARACTER SET ascii NOT NULL, -- buy, top (his dearest), won, end (of a season without a trophy), rout, seen (this career has been read once)
+  season      SMALLINT UNSIGNED NOT NULL,
+  ref         INT UNSIGNED NOT NULL,            -- the player, the kind of trophy or the place in the calendar
+  club        SMALLINT UNSIGNED NOT NULL,
+  other       SMALLINT UNSIGNED NULL,           -- where the player came from, or who was beaten
+  name        VARCHAR(80) CHARACTER SET utf8mb4 NULL, -- the player, or the league
+  amount      INT UNSIGNED NOT NULL,            -- the fee, the place, or the score (501 is 5-1)
+  quiet       BOOLEAN NOT NULL,                 -- it was there already when the career was read for the first time
+  at          DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  UNIQUE KEY feed_once_key (user_id, career, kind, season, ref),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- The team of the manager as it is now, with what every man did for it this season.
 CREATE TABLE IF NOT EXISTS squads (
   user_id     BIGINT UNSIGNED NOT NULL,

@@ -219,13 +219,22 @@ if (call) {
   X.h.on.find(x => x.p.i === a).must = 1; check(!X.back(a) && X.sub(a, c) && !X.back(c) && X.sub(c, a), 'who had to come on, as the reserve keeper after a red card, stays or makes room for another man'); // as guard() marks him
   const rest = X.h.subs; X.step(); check(!X.back(a) && !X.open().some(q => q.inn.i === a) && X.h.subs <= rest, 'when the match has gone on it is final');
 }
+// ---------- the team of the matchday ----------
+begin('Liverpool');
+{
+  const W = G.W, lg = G.club(W.me).lg, rounds = []; for (let n = 0; n < 60 && rounds.length < 6; n++) { const s = W.cal[W.step]; M.playStep(null); W.inbox = []; if (s.k === 'L' && W.week?.r !== rounds.at(-1)) rounds.push(W.week.r); }
+  const l = G.Weekly.of(lg, rounds.at(-1)), marks = W.news.filter(n => /^Team of the matchday/.test(n.t)); check(rounds.join() === '0,1,2,3,4,5' && l.length === 11 && new Set(l.map(x => x.i)).size === 11 && l.every(x => x.r >= 6.5 && W.lg[lg].teams.includes(x.c)), `eleven men after every matchday, marks ${Math.min(...l.map(x => x.r))} to ${Math.max(...l.map(x => x.r))}`);
+  check(l.filter(x => G.player(x.i).pos === 'GK').length === 1 && !G.Weekly.of(lg, 1) && !G.Weekly.of('ESP', 5), 'one goalkeeper, and only the newest one is kept'); check(marks.length > 0, `own men are named: ${marks[0]?.t}`);
+  const w = JSON.parse(G.Save.pack(W)); check(G.Save.read(JSON.stringify(w)).week.l.length === 11, 'it is saved'); w.week.l[3].n = 5; check(!G.Save.read(JSON.stringify(w)).week, 'and nonsense is thrown away');
+}
 // ---------- release clauses ----------
 begin('Brighton');
 {
   const W = G.W, C = G.Clause, D = G.Deals, me = () => G.club(W.me), in_ = k => W.players.filter(p => p.c >= 0 && p.lp < 0 && G.club(p.c).ctry === k && p.v >= 5000), part = l => l.filter(p => C.of(p)).length / l.length, rich = Math.max(...W.clubs.map(G.Stature.most));
   check(part(in_('ESP')) === 1 && part(in_('POR')) > .7 && part(in_('ENG')) > .03 && part(in_('ENG')) < .25, `who has one: Spain ${(part(in_('ESP')) * 100).toFixed(0)}%, Portugal ${(part(in_('POR')) * 100).toFixed(0)}%, England ${(part(in_('ENG')) * 100).toFixed(0)}%`);
   check(W.players.filter(p => C.of(p) && G.Stature.of(G.club(p.c)) === 4 && p.v > 1e4).every(p => C.of(p) > rich) && W.players.every(p => !C.of(p) || C.of(p) > p.v), 'nobody can pay the one of a star of Madrid or Barcelona');
-  const p = W.players.find(q => C.of(q) && q.c !== W.me && q.v < 2e4 && G.Stature.comes(q, me()) && !M.terms(q).no), from = G.club(p.c), had = from.budget; p.cl = [Math.round(p.v * .6), p.c, p.ct]; me().budget = 4e5; me().wageCap = 1e5; G.squad(me().id).filter(q => q.pos !== 'GK').sort((a, b) => a.o - b.o).slice(0, 4).forEach(q => G.move(q, -1));
+  { const was = W.me; for (const n of ['Real Madrid', 'Barcelona', 'Sevilla', 'Manchester City', 'Benfica']) { const c = W.clubs.find(x => x.n === n); W.me = c.id; W.talks = {}; const l = W.players.filter(x => x.c >= 0 && x.c !== c.id && C.of(x) && C.of(x) <= c.budget && G.Stance.closed(x) && !M.terms(x).no).map(x => [x, D.release(x)]), rivals = l.filter(([x]) => C.loyal(x)), got = l.filter(([, r]) => r.ok); check(rivals.every(([, r]) => !r.ok && /rivals/.test(r.text)) && got.length < 4 && got.every(([x]) => C.of(x) > x.v * 1.6), `${n}: none of the ${rivals.length} best men of a rival comes for his clause, ${got.length} closed men elsewhere would: ${got.map(([x]) => `${x.n} ${G.money(C.of(x))}`).join(', ')}`); } W.me = was; W.talks = {}; }
+  const p = W.players.find(q => C.of(q) && q.c !== W.me && q.v < 2e4 && !C.loyal(q) && G.Stature.comes(q, me()) && !M.terms(q).no), from = G.club(p.c), had = from.budget; p.cl = [Math.round(p.v * .6), p.c, p.ct]; me().budget = 4e5; me().wageCap = 1e5; G.squad(me().id).filter(q => q.pos !== 'GK').sort((a, b) => a.o - b.o).slice(0, 4).forEach(q => G.move(q, -1));
   check(M.price(p) === C.of(p), 'the price is never above it'); W.talks = {}; D.open(p).shut = 1; const r = D.release(p); check(r.ok && D.open(p).stage === 'player' && !D.open(p).shut && D.open(p).deal.cash === C.of(p), `${from.n} have ended the talks and cannot stop it`);
   const asked = D.open(p), plain = D.appeal(asked, asked), low = D.appeal(asked, { ...asked, cl: 2 }); check(low > plain + .04, 'a low clause is worth something to him'); D.finish(p, { ...asked, cl: 2 }); check(p.c === W.me && Math.abs(C.of(p) / p.v - 1.3) < .02 && from.budget > had, 'he comes, and the new one stands in his contract');
   W.relaxed = false; p.paid = 0; p.v = C.of(p) * 1.5; p.mor = 90; check(C.cheap().includes(p) && C.wanted(p) > .1, 'when he is worth more, others notice'); W.relaxed = true; check(!C.wanted(p), 'not in a relaxed career'); W.relaxed = false;

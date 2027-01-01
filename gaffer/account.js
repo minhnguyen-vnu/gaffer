@@ -5,6 +5,7 @@
   const GATHER = 5000, SPACE = 45000, SOONEST = 10000, LATEST = 60000, FRESH = 60000, PATIENCE = 20000, LONG = 90000, TURNS = 6; // milliseconds, and how often one attempt may begin again. SPACE: from one save to the next, because each is the whole career
   const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'name', 'no-table', 'table-full', 'older', 'shelf-full', 'no-save', 'no-manager', 'save', 'tables-full', 'not-yours', 'no-team', 'no-rival', 'enough', 'down', 'error'];
   let started = false, elsewhere = false; // elsewhere: this host has no accounts, so nobody asks again
+  let friend = null; // the newest thing that one of his friends has done
   let evening = null; // the last match in the league of his friends, as /api/me tells it
   let on = false, user = null, savedAt = null, choice = null;
   let there = null;    // the career of the account behind a question: { user, version, at, text, w }
@@ -131,7 +132,7 @@
   async function look(turns = 0) {
     const r = await call('GET', '/api/me'), ours = r.ok ? !!r.data && 'user' in r.data : r.status >= 500 && typeof r.data?.error === 'string', L = link(), before = !!L.user && L.out == null;
     asked = Date.now();
-    if (r.ok && ours) { on = true; trouble = false; if (JSON.stringify(evening) !== JSON.stringify(r.data.evening ?? null)) { evening = r.data.evening ?? null; if (user) tell(); } return arrive(r.data.user, r.data.save, turns); }
+    if (r.ok && ours) { on = true; trouble = false; if (JSON.stringify([evening, friend]) !== JSON.stringify([r.data.evening ?? null, r.data.friend ?? null])) { evening = r.data.evening ?? null; friend = r.data.friend ?? null; if (user) tell(); } return arrive(r.data.user, r.data.save, turns); }
     if (!ours && !on && !before) { elsewhere = r.status > 0 && r.status < 500; return; }
     on = true; // there are accounts here, only not now
     user ??= before ? { username: L.user, gmail: null, id: L.id } : null; // as far as this browser knows
@@ -410,7 +411,7 @@
     write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}), friends: (what, body) => about(`/api/friends${what}`, body),
     renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,
-    get on() { return on; }, get user() { return user; }, get state() { return state(); }, get evening() { return user && evening; }, get savedAt() { return savedAt; }, get choice() { return choice; },
+    get on() { return on; }, get user() { return user; }, get state() { return state(); }, get evening() { return user && evening; }, get friend() { return user && friend; }, get savedAt() { return savedAt; }, get choice() { return choice; },
     onChange(f) { changed.push(f); }, onTake(f) { taken.push(f); }, onOver(f) { over.push(f); },
     PASSWORD: { min: 8, max: 128 },
     /** Which rules a name meets; the server has the same ones. */

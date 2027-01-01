@@ -34,11 +34,11 @@
   actions.stones = () => { const all = G.Medals.all(); U.sheet(`<h2>Milestones</h2><p>${all.filter(m => m.at).length} of ${all.length} reached.</p>${Object.entries(G.Medals.GROUPS).map(([k, t]) => `<h3>${t}</h3><ul class="stones">${all.filter(m => m.group === k).map(stone).join('')}</ul>`).join('')}`); };
 
   // ---------- the end of a season ----------
-  function best(team) {
+  function best(team, title = 'Team of the season') {
     const l = Array.isArray(team) ? team.filter(x => x && typeof x.n === 'string' && G.club(x.c) && [x.r, x.x, x.y].every(Number.isFinite)) : [];
     if (l.length < 11) return '';
     const last = n => { const w = n.split(' '); return w.length > 1 ? w.slice(1).join(' ') : n; }, mine = l.filter(x => x.c === G.W.me).length;
-    return `<section class="panel"><h3>Team of the season</h3><p>The best marks in your league${mine ? `, with ${U.many(mine, 'player')} of yours` : ''}.</p><div class="minip tots">${l.map(x => `<span class="${x.c === G.W.me ? 'me' : ''}" style="left:${x.x}%;top:${95 - x.y * .97}%"><i>${x.r.toFixed(1)}</i>${esc(last(x.n))}<small>${esc(U.shortName(G.club(x.c)))}</small></span>`).join('')}</div></section>`;
+    return `<section class="panel"><h3>${title}</h3><p>The best marks in your league${mine ? `, with ${U.many(mine, 'player')} of yours` : ''}.</p><div class="minip tots">${l.map(x => `<span class="${x.c === G.W.me ? 'me' : ''}" style="left:${x.x}%;top:${95 - x.y * .97}%"><i>${x.r.toFixed(1)}</i>${esc(last(x.n))}<small>${esc(U.shortName(G.club(x.c)))}</small></span>`).join('')}</div></section>`;
   }
   Object.assign(actions, { askboard(k) { const t = C.ask(k); U.show('club', true); U.toast(t); G.save(); } });
   Object.assign(U, { awards, records, milestones, requests, seasonTeam: best });

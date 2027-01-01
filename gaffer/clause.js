@@ -1,7 +1,7 @@
 // Gaffer: release clauses. A sum is written into the contract; whoever pays it may talk to the player, and his club cannot say no. In Spain and Portugal nearly everybody has one, elsewhere some men of smaller clubs. It stays what it was on the day he signed, so a boy who gets better fast becomes a bargain, in the manager's own team too.
 {
   const G = Gaffer, { clamp } = G;
-  const LEAST = 2000, PART = { ESP: 1, POR: .85 }, ELSEWHERE = .16, SMALL = 2, BOY = 1.25, GIANT = 300000; // below this value nobody writes one; how many have one, by country; the size up to which a club elsewhere agrees to it; what it is more for the young; the least for a good man of a giant
+  const LEAST = 2000, PART = { ESP: 1, POR: .85 }, ELSEWHERE = .16, SMALL = 2, BOY = 1.25, GIANT = 300000, STAR = 80, BIG = 3, DEAR = 100000; // below this value nobody writes one; how many have one, by country; the size up to which a club elsewhere agrees to it; what it is more for the young; the least for a good man of a giant; from which rating on, and at clubs of which size, it is never below DEAR, however old he is
   const TIMES = [[1.7, 2.6], [1.7, 2.6], [2.2, 3.2], [3.5, 5], [6, 9]]; // how many times his value, by the size of the club
   const KINDS = ['None', 'A high one', 'A low one'], OWN = [0, 2.2, 1.3], LIKES = [0, .02, .05]; // what the manager can offer: how many times the value, and what it is worth to the player
   const DUE = [[.8, .16], [1, .09], [1.25, .03]]; // the clause as a part of his value, and how often on a full day of the market somebody pays it
@@ -14,8 +14,10 @@
     const c = G.club(p.c), size = G.Stature.of(c), part = PART[c.ctry] ?? (size <= SMALL ? ELSEWHERE : 0);
     if (p.v < LEAST || dice(p, 1) >= part) return 0;
     const [lo, hi] = TIMES[size], v = p.v * (lo + (hi - lo) * dice(p, 7)) * (p.age < 22 ? BOY : 1);
-    return round(size === TIMES.length - 1 && p.v > LEAST * 5 ? Math.max(GIANT, v) : v);
+    return round(Math.max(v, size === TIMES.length - 1 && p.v > LEAST * 5 ? GIANT : size >= BIG && p.o >= STAR ? DEAR : 0));
   }
+  /** His club has to let him talk. But he does not go to a rival, and that is his own word. */
+  const loyal = p => p.c >= 0 && p.c !== G.W.me && !p.listed && (G.Stance.of(p).never || G.Stance.derby(G.club(p.c), G.club(G.W.me))) ? `${p.n} says no. He would never go from ${G.club(p.c).n} to their rivals.` : null;
   /** Every contract that is new since the last time. The manager's own men only when a career begins: later he writes them himself. */
   function write(all = false) {
     const W = G.W; W.clauses = 1;
@@ -42,5 +44,5 @@
     for (const p of w.players) if (p.cl !== undefined && !(Array.isArray(p.cl) && p.cl.length === 3 && p.cl.every(num) && p.cl[0] > 0 && p.cl[0] < 1e7 && p.cl[1] < w.clubs.length)) delete p.cl;
     if (w.clauses !== undefined) w.clauses = 1;
   }
-  Object.assign(G, { Clause: { KINDS, of, write, kinds, kindOf, sum, likes, sign, cheap, wanted, stays, clean } });
+  Object.assign(G, { Clause: { KINDS, of, loyal, write, kinds, kindOf, sum, likes, sign, cheap, wanted, stays, clean } });
 }

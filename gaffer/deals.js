@@ -86,7 +86,7 @@
   }
   /** Pays what stands in his contract. No club can say no to that, not even one that has ended the talks or would never sell. */
   function release(p) {
-    const v = G.Clause.of(p), o = { cash: v, swap: [] }, t = open(p), no = v ? blocked(p, o) : 'There is no release clause in his contract.';
+    const v = G.Clause.of(p), o = { cash: v, swap: [] }, t = open(p), no = v ? blocked(p, o) || G.Clause.loyal(p) : 'There is no release clause in his contract.';
     if (no) return stop(t, no);
     delete t.shut; t.stage = 'player'; t.deal = o; t.pat = 4; wants(p, t);
     return say(t, `You pay the release clause, and ${G.club(p.c).n} have to let him talk to you. ${p.n} asks for ${money(t.wage)} a week.`, true);

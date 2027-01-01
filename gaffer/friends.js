@@ -39,7 +39,7 @@
     return `<section class="circle"><div class="sh"><h3 translate="no">${esc(t.name)}</h3><span>Code <b class="code" translate="no">${t.code}</b></span></div>
       <div class="scroll"><table class="league">${G.Ranks.head}${t.members.map((m, k) => G.Ranks.row(m, k + 1)).join('')}</table></div>
       <button class="${i ? 'btn' : 'go'}" data-do="invite:${t.code}">Invite friends</button>
-      ${G.Duels.league(t.league)}${t.records ? records(t.records) : ''}<details class="after"><summary>Look after this table</summary>${t.mine && others.length ? `<p>You have been in it longest, so you can send others away. The table gets a new code then.</p><ul class="away">${others.map(m => `<li><b translate="no">${esc(m.name)}</b><button class="btn alt" data-do="sendaway:${t.code}:${esc(m.name)}">Send away</button></li>`).join('')}</ul>` : ''}<button class="btn bad" data-do="leavetable:${t.code}">Leave this table</button></details></section>`;
+      ${G.Feed.panel(t.news)}${G.Duels.league(t.league)}${t.records ? records(t.records) : ''}<details class="after"><summary>Look after this table</summary>${t.mine && others.length ? `<p>You have been in it longest, so you can send others away. The table gets a new code then.</p><ul class="away">${others.map(m => `<li><b translate="no">${esc(m.name)}</b><button class="btn alt" data-do="sendaway:${t.code}:${esc(m.name)}">Send away</button></li>`).join('')}</ul>` : ''}<button class="btn bad" data-do="leavetable:${t.code}">Leave this table</button></details></section>`;
   }
   /** The table in which the manager is together with `name`. */
   const common = name => name !== A.user?.username && tables?.find(t => t.members.some(m => m.name === name));

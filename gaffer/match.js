@@ -53,7 +53,7 @@
     let assist = !!opts.auto;    // the assistant makes the changes when nobody is watching
     const reliefs = M.reliefs ||= [{}, {}]; // when each bench made its last change
     M.assist = () => { G.Flow.close(M); assist = true; };
-    const sides = [M.h, M.a]; sides.forEach(s => { s.live = 1; }); // the match is today: nobody recovers any more
+    const sides = [M.h, M.a]; if (!kept && !opts.own) G.Weather.on(M.h, M.a, opts.sky); sides.forEach(s => { s.live = 1; }); // the match is today: nobody recovers any more
     const human = home.id === me ? 0 : away.id === me ? 1 : -1;
     if (!kept && !opts.own) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
     M.freeze = () => ({ ...M, h: freeze(M.h), a: freeze(M.a) }); // for JSON: what the match can do is left out there
@@ -187,7 +187,7 @@
       const from = M.ev.length;
       if (M.spot) { shootout(); over(); return M.ev.slice(from); }
       if (M.plus < M.add) M.plus++; else { M.min++; M.plus = M.add = 0; }
-      for (const s of sides) for (const x of M.plus ? [] : s.on) { x.mins++; x.tired += T.effort(s.tac, M.min) * (1.6 - x.p.a[7] / 110) * (x.busy ? 1.2 : 1) * (x.pos === 'GK' ? .3 : 1); }
+      for (const s of sides) for (const x of M.plus ? [] : s.on) { x.mins++; x.tired += T.effort(s.tac, M.min) * G.Weather.tiring(s) * (1.6 - x.p.a[7] / 110) * (x.busy ? 1.2 : 1) * (x.pos === 'GK' ? .3 : 1); }
       if (M.min % 5 === 0 && !M.plus) rethink();
       // Teams ease off when comfortable, and settle for a point late in a level game.
       const [xh, xa] = opts.agg || [0, 0], gd = M.h.goals + xh - M.a.goals - xa, ease = d => d === 0 && M.min > 80 && !opts.knockout ? .93 : T.ease(d), hour = M.min <= 15 ? .84 : M.min <= 30 ? .94 : M.min > 78 && M.min <= 90 ? 1.12 : 1; // both sides feel their way first, and at the end it opens up

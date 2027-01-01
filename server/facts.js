@@ -1,5 +1,5 @@
 // What a career says about its manager, read by the game's own rules and put into tables: finished seasons, who came and left, the team, the matches, and the numbers of the ranking. It happens after the answer to the player, one career after the other, and at most once a minute for each player.
-const together = require('./together'), { tallyOf } = require('./ranking'), { marksIn } = require('./saves'), sync = require('./sync'), { thread } = require('./thread');
+const together = require('./together'), { tallyOf } = require('./ranking'), { marksIn } = require('./saves'), sync = require('./sync'), { thread } = require('./thread'), { keep } = require('./feed');
 const EDITION = 3; // goes up when more is read out of a career: then every career is read once more
 const OLD = 20; // careers from before these tables that are read in one go
 
@@ -31,6 +31,7 @@ function facts(pool, ranking, changed, complain, pause = 0, R = thread()) {
       await sync(db, 'moves', { user_id: id }, ['n', 'season', 'way', 'player', 'name', 'other', 'fee', 'club'], f.moves);
       await sync(db, 'squads', { user_id: id }, ['player', 'name', 'position', 'age', 'shirt', 'captain', 'overall', 'value', 'played', 'goals', 'assists', 'rating'], f.squad);
       await keepTeam(db, id, version, f.now.club, f.team);
+      await keep(db, id, marks?.career ?? '', f);
       const w = f.now; // matches of earlier seasons stay, unless this is another career or he has gone back to an earlier state
       await db.query('DELETE FROM results WHERE user_id = ? AND (NOT career <=> ? OR season > ? OR (season = ? AND step > ?))', [id, w.career, w.season, w.season, w.step]);
       const parts = new Map([[`${w.season} ${w.club}`, []]]); // by season and club: what is there of another club in the same year stays

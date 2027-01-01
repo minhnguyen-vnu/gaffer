@@ -9,7 +9,7 @@
     const fx = S.nextFixture();
     if (!fx) return null;
     const c = me(), home = fx.h === c.id, o = G.club(home ? fx.a : fx.h), mine = G.Match.buildSide(c, c.tac, G.repairXI(c)), them = G.Match.aiSide(o, c);
-    T.scout(them, mine);
+    T.scout(them, mine); G.Weather.on(home ? mine : them, home ? them : mine);
     const lam = T.expected(home ? mine : them, home ? them : mine, fx.opts?.neutral), [us, op] = home ? lam : [lam[1], lam[0]];
     return { fx, o, mine, them, us, op, odds: T.odds(us, op, 0, T.first(fx.opts, home)), key: `${o.id}|${G.W.step}` };
   }
@@ -95,7 +95,8 @@
     const out = Q.lineup(Q.active()).why.map(w => `<span>${esc(last(w.inn))} plays for ${esc(last(w.p))} (${w.p.inj ? 'injured' : w.p.ban ? 'banned' : 'resting'})</span>`).slice(0, 2).join(', ');
     const todo = [tired && `${tired} of your players are tired`, a && `Win ${win(a.odds[0])} instead of ${win(p.odds[0])}`].filter(Boolean);
     const line = G.Guide.fresh() ? row('Your assistant has prepared the team', '', 'tab:squad', 'See it') : todo.length ? row(todo[0], todo[1] || (tired ? '' : 'Your assistant knows better tactics'), 'ready', 'Prepare my team') : row('Your team is ready', out);
-    return `${oddsBar(p.odds)}${line}`;
+    const sky = G.Weather.of(p.mine).say;
+    return `${oddsBar(p.odds)}${sky ? `<p class="sky">${sky}</p>` : ''}${line}`;
   }
   /** Everything the assistant can do before a match: rest the tired, then the best tactics for the men who are left. Returns what he did, in words. */
   function prepare() {

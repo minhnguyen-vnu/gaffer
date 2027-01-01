@@ -254,10 +254,11 @@
       const M = own && live ? live : G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true }).run();
       m.done(M); if (own) { G.Speech.keep(M); G.Stories.after(M); } G.Match.settle(M, m.comp); // promises first: afterwards a ban for this match is already served
       mark(M);
-      if (m.comp === 'L' && m.key === G.club(W.me).lg) G.Honours.note(M);
+      if (m.comp === 'L' && m.key === G.club(W.me).lg) { G.Honours.note(M); G.Weekly.note(M); }
       if (own) { verdict(M, m.comp); G.Honours.own(M); G.Annals.own(M, m.comp); G.Medals.match(M); }
       out.push({ h: m.h, a: m.a, s: [M.h.goals, M.a.goals], pens: M.pens, comp: m.comp, key: m.key, own, win: M.winner() });
     }
+    if (step.k === 'L' && G.club(W.me).lg) { const L = W.lg[G.club(W.me).lg]; G.Weekly.close(S.roundOf(L.rounds.length, step)); }
     const next = W.cal[W.step + 1];
     if (!next || next.k === 'end') G.Honours.close(step, next);
     G.Days.played(step, out.some(r => r.own));

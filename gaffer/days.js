@@ -55,7 +55,7 @@
 
   // ---------- strength ----------
   /** Energy that comes back in a normal day: about 14 in three days, all of a match in a week. */
-  const rest = p => 3.4 + p.a[7] / 60;
+  const rest = p => (3.4 + p.a[7] / 60) * G.Nations.weary(p);
   /** How much a player gets back on a day. `own` players follow the plan of that day. */
   function gain(p, d) {
     const base = rest(p);

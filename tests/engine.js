@@ -48,4 +48,17 @@ const until = (X, m) => { while (!X.done && X.min < m) X.step(); return X; }, le
   const A = play({}, 40), kept = JSON.parse(JSON.stringify(A.freeze())); check(G.Match.create(me, o, A.opts, kept).run().done, 'a match goes on from before'); for (const s of [kept.h, kept.a]) delete s.usual; delete kept.watch; delete kept.told; delete kept.spoke; check(G.Match.create(me, o, A.opts, kept).run().done, 'and one that was left before all this existed');
   check(T.clean({ m: 4 }).m === 4 && T.clean({ m: 3 }).m === 3 && T.clean({ m: 9 }).m === 1, 'a plan with the new steps is kept, nonsense is not');
 }
+// ---------- the weather ----------
+{
+  const V = G.Weather, W = G.W, was = W.step, name = i => V.KINDS[i].n, count = (k, f) => { const n = V.KINDS.map(() => 0); W.cal.forEach((s, i) => { W.step = i; if (s.k === 'L') for (const id of W.lg[k].teams) if (!f || f(S.date(s.w, s.mid).getMonth())) n[V.at(G.club(id))]++; }); const all = n.reduce((x, y) => x + y, 0); return n.map(v => v / all * 100); }, S = G.Season;
+  const eng = count('ENG'), esp = count('ESP'), vie = count('VIE'), summer = count('ENG', m => m > 3 && m < 10); W.step = was;
+  check(eng[0] > 50 && eng[1] + eng[2] > 15 && esp[5] > eng[5] && vie[5] > 8 && vie[4] === 0 && summer[4] === 0, `the weather fits the country: England dry ${eng[0].toFixed(0)}%, Spain hot ${esp[5].toFixed(0)}%, Vietnam hot ${vie[5].toFixed(0)}%, no snow in summer`);
+  check(V.at(me) === 0, 'before the season it is dry'); W.step = W.cal.findIndex(s => s.k === 'L'); const sky = V.at(me); rest(me.id); const o = G.club(others[2]); rest(o.id); const X = G.Match.create(me, o); check(X.h.sky === sky && X.a.sky === sky && V.at(me) === sky && G.Match.create(me, o, X.opts, JSON.parse(JSON.stringify(X.freeze()))).h.sky === sky, 'the forecast is right, for both teams, and after a break too');
+  const gain = (s, kind, more = {}) => { const Y = G.Match.create(me, o, { sky: kind }), Z = G.Match.create(me, o, { sky: 0 }); Y.retune({ s, p: 2, ...more }); Z.retune({ s, p: 2, ...more }); return Y.lam[0] / Z.lam[0]; };
+  check([2, 4].every(i => gain('direct', i) > 1 && gain('possession', i) < .95) && gain('direct', 3) < .95 && gain('press', 5) < gain('possession', 5), 'long balls in heavy rain and snow, short ones in the wind, no high press in the heat');
+  const words = i => { const Y = G.Match.create(me, o, { sky: i }); Y.retune({ s: 'possession' }); return T.reasons(Y.h, Y.a); }; check(words(2).some(r => r.bad && /^Heavy rain/.test(r.t)) && !words(0).some(r => /rain|heat/.test(r.t)), 'the manager is told');
+  const tired = i => { let s = 0; for (let k = 0; k < 12; k++) { rest(me.id); rest(o.id); s += legs(until(G.Match.create(me, o, { sky: i }), 75).h); } return s / 12; }; check(tired(5) < tired(0) - 2, 'heat costs strength');
+  for (const i of [2, 4, 5]) { const N = 500, R = [0, 0, 0], P = [0, 0, 0]; for (let k = 0; k < N; k++) { const them = G.club(others[k % others.length]); if (k % 20 === 0) for (const q of [me.id, ...others]) rest(q); const Y = G.Match.create(me, them, { sky: i }); Y.outlook().odds.forEach((v, j) => { P[j] += v * 100 / N; }); Y.assist(); Y.run(); R[Y.h.goals > Y.a.goals ? 0 : Y.h.goals === Y.a.goals ? 1 : 2] += 100 / N; } check(Math.max(...P.map((v, j) => Math.abs(v - R[j]))) < 8.5, `${name(i)}: the odds stay honest, shown ${P.map(v => v.toFixed(0)).join('/')}, really ${R.map(v => v.toFixed(0)).join('/')}`); }
+  W.step = was;
+}
 process.exit(failed ? 1 : 0);

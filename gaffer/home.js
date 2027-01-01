@@ -66,7 +66,7 @@
   // On a phone both columns become one: the match, what needs an answer, the week, the table, the board, the news.
   screens.home = () => {
     const { lg } = G.club(G.W.me);
-    return `<div class="two homeg"><div>${match(S.nextFixture())}${G.Duels?.evening() || ''}${G.Guide.top()}${U.weekStrip()}${news()}</div>
+    return `<div class="two homeg"><div>${match(S.nextFixture())}${G.Duels?.evening() || ''}${G.Feed?.newest() || ''}${G.Guide.top()}${U.weekStrip()}${news()}</div>
       <div>${needs()}<section class="panel tab5"><div class="sh"><h3>${LEAGUES[lg].name}</h3><button class="link" data-do="tab:comps">Full table</button></div>${G.Pages.leagueTable(lg, ROWS)}</section>${standing()}</div></div>`;
   };
 

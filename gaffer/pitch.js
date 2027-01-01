@@ -83,13 +83,28 @@
     if (gloves.key !== kits.join()) { const free = GLOVES.filter(g => kits.every(k => far(g, k) > 110)), all = [...free, ...GLOVES]; gloves = { key: kits.join(), two: [all[0], all.find(g => g !== all[0])] }; }
     return gloves.two;
   }
+  // The weather over the pitch: how the grass looks, and what falls: [tint, drops, long or round, how fast].
+  const SKY = [null, ['#1b3a4a22', 26, 1, 1], ['#14283a4a', 70, 1, 1.5], null, ['#ffffff66', 60, 0, .18], ['#ffb02e1f', 0]], still = matchMedia('(prefers-reduced-motion: reduce)');
+  function sky(c, kind, w, h, above) {
+    const k = SKY[kind];
+    if (!k) return;
+    const [tint, n, long, speed] = k, t = still.matches ? 0 : performance.now() / 1000 * speed;
+    if (!above) { c.fillStyle = tint; c.fillRect(0, 0, w, h); return; }
+    c.save(); c.strokeStyle = '#dcebf566'; c.fillStyle = '#fffffff0'; c.lineWidth = 1; c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = i * .7548777 % 1 * w, y = (i * .5698403 + t * (.8 + i * .618034 % 1 * .5)) % 1 * h;
+      if (long) { c.moveTo(x, y); c.lineTo(x - 2, y + h * .035); } else { const s = x + Math.sin(t * 6 + i) * 5; c.moveTo(s + 1.6, y); c.arc(s, y, 1.6, 0, 7); }
+    }
+    if (long) c.stroke(); else c.fill();
+    c.restore();
+  }
   /** @param P the moving match  @param kits shirt colours [home, away]  @param mine side of the manager */
   function draw(cv, P, kits, mine) {
     const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1), c = cv.getContext('2d'), m = Math.max(11, w / 46);
     if (!w || !h) return;
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     c.setTransform(d, 0, 0, d, 0, 0);
-    c.drawImage(lawn(w, h, d, m), 0, 0, w, h);
+    c.drawImage(lawn(w, h, d, m), 0, 0, w, h); sky(c, P.sky, w, h);
     const X = v => m + v / 100 * (w - m * 2), Y = v => m + v / 100 * (h - m * 2), r = Math.max(9.5, w / 47), size = Math.max(12, Math.round(w / 56));
     // each goal wears the colour of the team that defends it, so everybody sees which way they play
     if (P.way) for (const i of [0, 1]) { c.globalAlpha = .85; c.fillStyle = kits[i]; c.fillRect(P.way(i) > 0 ? 0 : w - m, m + (h - m * 2) * .43, m, (h - m * 2) * .14); c.globalAlpha = 1; }
@@ -112,6 +127,7 @@
     const b = P.ball, bx = X(b.x), by = Y(b.y), br = Math.max(4.2, w / 118) * (1 + b.z * .06);
     if (b.z > .1) { c.fillStyle = '#0004'; c.beginPath(); c.ellipse(bx, by + 2, br, br * .5, 0, 0, 7); c.fill(); }
     c.fillStyle = '#fff'; c.strokeStyle = '#111'; c.lineWidth = 1.8; c.beginPath(); c.arc(bx, by - b.z * r * .4, br, 0, 7); c.fill(); c.stroke();
+    sky(c, P.sky, w, h, true);
     // names: who has it, and who it is meant for
     const label = (id, strong) => { const a = P.actors.get(id); if (!a) return; const up = Y(a.y) > h - r * 3.4; tag(c, last(a.p), X(a.x), Y(a.y) + (up ? -1 : 1) * r * (strong ? 2.25 : 2), strong ? size + 1 : size, strong ? '#11161d' : '#11161db0', strong ? '#ffc800' : '#fff', w); };
     if (P.next !== null && P.next !== main) label(P.next, false);

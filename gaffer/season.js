@@ -286,11 +286,10 @@
   const FAMILY = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Phan', 'Vũ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô'], MIDDLE = ['Văn', 'Đức', 'Minh', 'Quang', 'Hữu', 'Thanh', 'Ngọc', 'Tuấn', 'Xuân', 'Công'], GIVEN = ['An', 'Bảo', 'Cường', 'Đạt', 'Dũng', 'Hiếu', 'Hùng', 'Khang', 'Long', 'Nam', 'Phong', 'Phúc', 'Quân', 'Sơn', 'Thắng', 'Tiến', 'Toàn', 'Trung', 'Việt'];
   /** A name of this country. `a`, `b` and `c` (from 0 to 1) say which one. */
   const boyName = (ctry, a = Math.random(), b = Math.random(), c = Math.random()) => { const at = (l, x) => l[Math.min(l.length - 1, Math.floor(x * l.length))]; return ctry === 'VIE' ? `${at(FAMILY, a)} ${at(MIDDLE, b)} ${at(GIVEN, c)}` : `${at(FIRST, a)} ${at(LAST[ctry] || LAST.OTH, b)}`; };
-  const NAT = { ENG: 'ENG', ESP: 'ESP', ITA: 'ITA', GER: 'GER', FRA: 'FRA', POR: 'POR', NED: 'NED', BEL: 'BEL', TUR: 'TUR', VIE: 'VIE', OTH: 'POR' };
   /** A boy of 17 from the academy of a club. With `wait` he is only presented: `enrol` makes him a player of the club. */
   function academy(c, only, wait) {
     const W = G.W, plus = c.id === W.me ? G.Club.levels(c).a : 0, pos = only || pick(G.POS), plain = clamp(c.rep - rnd(12, 22) + plus * 1.2, 46, 72), gift = G.Renewal.gift(plain), o = gift?.o ?? plain;
-    const p = { i: -1, n: boyName(c.ctry), dob: '', age: 17, nat: NAT[c.ctry], pos, c: c.id, v: 0, ct: W.season + 3, foot: pick(['right', 'right', 'left']), h: pos === 'GK' || pos === 'CB' ? 188 : 178, lp: -1, ls: null, a: Array.from({ length: 8 }, () => clamp(o + gauss() * 7, 25, 85)), pot: 0, est: 2, fit: 95, form: 6.7, mor: 70, inj: 0, ban: 0, y: 0, st: [0, 0, 0, 0] };
+    const p = { i: -1, ...G.Origins.born(c), dob: '', age: 17, pos, c: c.id, v: 0, ct: W.season + 3, foot: pick(['right', 'right', 'left']), h: pos === 'GK' || pos === 'CB' ? 188 : 178, lp: -1, ls: null, a: Array.from({ length: 8 }, () => clamp(o + gauss() * 7, 25, 85)), pot: 0, est: 2, fit: 95, form: 6.7, mor: 70, inj: 0, ban: 0, y: 0, st: [0, 0, 0, 0] };
     const k = o / G.rate(p); p.a = p.a.map(v => +clamp(v * k, 20, 90).toFixed(1));
     G.refresh(p);
     p.pot = Math.max(p.o, gift?.pot ?? Math.round(clamp(p.o + rnd(8, 24) + plus * .8 + (Math.random() < .08 ? 8 : 0), p.o, 93)));
@@ -345,6 +344,7 @@
     startSeason();
     G.Days.season(false); // from the first of July
     G.Dugout.summer();
+    news.push(...G.Nations.summer()); // after the legs have been counted for the new season
     return news;
   }
   const FRESH = .75, KEEP = [.7, .3]; // new money in summer; what stays of the old: of a usual budget, and of everything above it

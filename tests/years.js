@@ -22,4 +22,19 @@ near(year(19, 22), .8, 2.6, 'a year makes a good man of 19 to 22 better by'); ne
 near(G.W.players.length / first, .93, 1.1, 'as many players as at the start'); near(mean(G.W.players, p => p.age) - age, -1.2, .8, 'and they are not older, in years'); near(size.at(-1) / size[0], 1, 1.6, 'the career grows, but not too much');
 near(mean(top, p => p.o), 85, 88, 'the hundred best are as good as ever'); near(mean(top, p => p.age), 25, 28.5, 'and not older'); near(G.W.players.filter(p => p.i > born && p.pot > 87).length, 6, 60, 'new boys with a great future');
 near(mean(best, v => v), 75, 96, 'points of a champion'); near(mean(last, v => v), 15, 32, 'points of the last'); near(mean(scorers, v => v), 38, 62, 'goals of the best scorer, all competitions'); near(mean(makers, v => v), 20, 34, 'the most assists');
-near(G.squad(G.W.me).length, 21, 40, 'the squad of a manager who follows his assistant'); process.exit(failed ? 1 : 0);
+near(G.squad(G.W.me).length, 21, 40, 'the squad of a manager who follows his assistant'); 
+// the summers of the national teams: in these years one with a European Championship and a Copa América
+const O = G.Origins, men = k => G.W.players.filter(p => p.nat === k).length, boys = G.W.players.filter(p => p.i > born);
+near(mean(['BRA', 'ARG', 'SEN', 'JPN', 'MAR', 'DEN'], k => men(k) / O.USUAL[k]), .8, 1.15, 'after these years as many Brazilians, Argentinians, Senegalese, Japanese, Moroccans and Danes as at the start');
+near(G.sum(boys.filter(p => p.nat === G.club(G.W.me).ctry && p.c === G.W.me), () => 1) / Math.max(1, boys.filter(p => p.c === G.W.me).length), .4, 1, 'most boys of the own academy are from here');
+near(new Set(boys.map(p => p.n)).size / boys.length, .8, 1, 'new boys have names of their own');
+const N = G.Nations, all = N.teams(), check = (ok, text) => { if (!ok) failed++; process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${text}\n`); };
+check([2026, 2027, 2028, 2030].map(y => N.cups(y).join('')).join() === 'W,,EA,W', 'a World Cup every four years, and the others between two of them');
+check(N.past().map(r => `${r[0]}${r[1]}`).sort().join() === '2028A,2028E' && N.past().every(r => r[2] !== r[3] && (r[5] ? r[4][0] === r[4][1] : r[4][0] > r[4][1])), `two tournaments were played: ${N.past().map(r => `${r[2]} beat ${r[3]} ${r[4].join('-')}`).join(', ')}`);
+check(!G.W.players.some(p => p.tour && p.tour[0] !== G.W.season), 'the tired legs of a summer are forgotten a year later');
+const wins = new Map(), tops = [], sizes = { W: 32, E: 24, A: 8 }; let sound = true;
+for (let i = 0; i < 300; i++) for (const cup of ['W', 'E', 'A']) { const t = N.tournament(cup, all); sound = sound && t.list.length === sizes[cup] && new Set(t.list.map(x => x.k)).size === sizes[cup] && [...t.reach.values()].filter(r => r === 6).length === 1 && [...t.reach.values()].filter(r => r === 5).length === 1; if (cup === 'W') { wins.set(t.win, (wins.get(t.win) || 0) + 1); tops.push(t.best[1]); } }
+check(sound, 'nine hundred tournaments: as many teams as there should be, one winner and one beaten finalist'); near(Math.max(...wins.values()) / 3, 9, 32, 'the best country wins the World Cup, in percent'); near(wins.size, 7, 30, 'as many countries win it at least once in 300'); near(mean(tops, v => v), 5, 8, 'goals of its best scorer');
+const p = G.squad(G.W.me)[0], usual = (G.W.step = 0, G.W.day = 0, delete p.tour, G.Days.gain(p, 30)); p.tour = [G.W.season, 'W', 6]; near(G.Days.gain(p, 30) / usual, .69, .71, 'a world champion recovers more slowly'); check(/30%/.test(N.word(p)), 'and his page says so');
+const back = { players: [{ tour: [G.W.season, 'W', 6] }, { tour: [G.W.season - 1, 'W', 6] }, { tour: 'x' }, { tour: [G.W.season, 'Z', 2] }], season: G.W.season, nats: [...N.past(), 1, null, [2030, 'W', '<b>', 'BRA', [1, 0], 0, ['a', 'BRA', 1]]] }; N.clean(back);
+check(back.nats.length === 2 && back.players.filter(x => x.tour).length === 1, 'a file brings nothing along that is not a tournament'); process.exit(failed ? 1 : 0);

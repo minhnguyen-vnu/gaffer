@@ -99,7 +99,7 @@ function league(pool, ask, now = Date.now, complain = () => {}) {
   }
   /** The newest match of this account in a league, for the front page: { home, away, score, night } or null. */
   async function latest(id) {
-    const [[d]] = await pool.execute("SELECT a.username AS home, b.username AS away, d.home_goals, d.away_goals, DATE_FORMAT(d.night, '%Y-%m-%d') AS night, d.circle_id IS NULL AS open FROM duels d JOIN users a ON a.id = d.home JOIN users b ON b.id = d.away WHERE (d.home = ? OR d.away = ?) AND d.night IS NOT NULL ORDER BY d.night DESC, d.id DESC LIMIT 1", [id, id]);
+    const [[d]] = await pool.execute("SELECT a.username AS home, b.username AS away, d.home_goals, d.away_goals, DATE_FORMAT(d.night, '%Y-%m-%d') AS night, d.circle_id IS NULL AS open FROM duels d JOIN users a ON a.id = d.home JOIN users b ON b.id = d.away WHERE (d.home = ? OR d.away = ?) AND d.night IS NOT NULL AND (d.circle_id IS NOT NULL OR (SELECT COUNT(*) FROM managers m JOIN settings s ON s.user_id = m.user_id AND s.shows WHERE m.open AND m.user_id IN (d.home, d.away)) = 2) ORDER BY d.night DESC, d.id DESC LIMIT 1", [id, id]);
     return d ? { home: d.home, away: d.away, score: [d.home_goals, d.away_goals], night: d.night, open: !!d.open } : null;
   }
   const sweep = () => pool.execute('DELETE FROM duels WHERE played_at < ?', [new Date(now() - KEPT * DAY)]);

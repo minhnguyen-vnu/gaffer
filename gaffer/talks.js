@@ -13,7 +13,7 @@
     return `<dl>${list.filter(Boolean).map(([t, d]) => `<div class="${closed && t === 'Price tag' ? 'shut' : ''}"><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
   }
   /** Is it worth showing that the clause can be paid? Not when his club would take less anyway. */
-  const freed = (p, live) => { const v = G.Clause.of(p); return v && v <= G.club(G.W.me).budget && G.Season.inWindow() && live?.stage !== 'player' && (G.Stance.closed(p) || live?.shut || M.price(p) >= v); };
+  const freed = (p, live) => { const v = G.Clause.of(p); return v && v <= G.club(G.W.me).budget && G.Season.inWindow() && live?.stage !== 'player' && !G.Clause.loyal(p) && (G.Stance.closed(p) || live?.shut || M.price(p) >= v); };
   /** What can be done with him: { say, more, foot }. The buttons of `foot` stay at the bottom of the screen. */
   function choices(p, own) {
     if (G.People.optional(p)) return { say: `<p class="cmp">On loan from ${esc(G.club(p.lp).n)} until the summer. Until then you can buy him for ${money(p.opt)}.</p>`, more: '', foot: `<button class="go" data-do="keephim:${p.i}">Buy him for ${money(p.opt)}</button>` };
@@ -36,7 +36,7 @@
     const old = U.root.querySelector('.sheet'), y = note && old ? old.scrollTop : 0; // an answer appears where the manager is looking
     const own = p.c === G.W.me, c = p.c >= 0 ? G.club(p.c) : FREE, act = choices(p, own), good = U.strengths(p);
     U.sheet(`<div class="pl"><div class="man"><span class="pic">${U.portrait(p, c)}</span><div><h2>${esc(p.n)}</h2><p>${G.POS_NAME[p.pos]}, ${p.age}</p><p>${esc(c.n)}</p>${own ? `<p>Number ${G.Captain.of(p)}${G.Captain.chosen() === p ? ', captain' : ''}</p>` : ''}</div>${rt(p.o)}</div>
-      ${p.inj || p.ban ? `<p><span class="tag bad">${p.inj ? `Injured, ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}` : 'Suspended'}</span>${G.Ailing.name(p) ? ` <span>${G.Ailing.name(p)}</span>` : ''}</p>` : ''}${settling(p)}${note ? `<p class="answer" role="status">${esc(note)}</p>` : ''}
+      ${p.inj || p.ban ? `<p><span class="tag bad">${p.inj ? `Injured, ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}` : 'Suspended'}</span>${G.Ailing.name(p) ? ` <span>${G.Ailing.name(p)}</span>` : ''}</p>` : ''}${settling(p)}${G.Nations.word(p) ? `<p>${G.Nations.word(p)}</p>` : ''}${note ? `<p class="answer" role="status">${esc(note)}</p>` : ''}
       <div class="two even"><div>${powers(p)}${good.length ? `<p class="good">${good.join(', ')}</p>` : ''}${U.compare(p)}${facts(p, own)}</div><div>${act.say}${U.chance(p)}${U.personal(p)}${U.armband(p)}${act.more}</div></div>
       ${U.canCompare(p) ? `<p><button class="btn alt" data-do="versus:${p.i}">Compare with another player</button></p>` : ''}<details class="years"><summary>Season by season</summary>${U.career(p)}</details>${act.foot ? `<div class="foot">${act.foot}</div>` : ''}</div>`);
     if (y) U.root.querySelector('.sheet').scrollTop = y;
