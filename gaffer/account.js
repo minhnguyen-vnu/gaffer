@@ -406,7 +406,7 @@
 
   const Account = {
     bring, lay, manager, live, stars: () => about('/api/stars'), others: () => about('/api/careers'), discard: career => about('/api/career/drop', { career }), settings: some => about('/api/settings', some),
-    now: () => { Save.flush(); return dirty ? push() : Promise.resolve(); }, duel: (code, name) => about('/api/duel', { code, name }),
+    now: () => { Save.flush(); return dirty ? push() : Promise.resolve(); }, arena: () => about('/api/arena'), duel: (code, name) => about('/api/duel', { code, name }),
     write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}), friends: (what, body) => about(`/api/friends${what}`, body),
     renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,

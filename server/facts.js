@@ -3,7 +3,8 @@ const together = require('./together'), { tallyOf } = require('./ranking'), { ma
 const EDITION = 3; // goes up when more is read out of a career: then every career is read once more
 const OLD = 20; // careers from before these tables that are read in one go
 
-const keepTeam = (db, id, version, club, team) => db.execute('INSERT INTO teams (user_id, club, strength, version, side) VALUES (?, ?, ?, ?, ?) AS n ON DUPLICATE KEY UPDATE club = n.club, strength = n.strength, version = n.version, side = n.side', [id, club, team.strength, version, JSON.stringify(team)]);
+/** A career without a whole team plays no matches against others. */
+const keepTeam = (db, id, version, club, team) => !team ? db.execute('DELETE FROM teams WHERE user_id = ?', [id]) : db.execute('INSERT INTO teams (user_id, club, strength, version, side) VALUES (?, ?, ?, ?, ?) AS n ON DUPLICATE KEY UPDATE club = n.club, strength = n.strength, version = n.version, side = n.side', [id, club, team.strength, version, JSON.stringify(team)]);
 /** `changed(id)` is called when something new is in the tables. `pause`: milliseconds in which saves are gathered, so that one account is read at most once in that time. Careers that wait are not kept in memory: `facts` is 0 in the database until they have been read, also after a restart. */
 function facts(pool, ranking, changed, complain, pause = 0, R = thread()) {
   const waiting = new Set(); // accounts

@@ -8,7 +8,13 @@
   }
   const cost = l => G.sum(l.filter(a => a.can), a => a.ask.wage - a.p.w), fees = l => G.sum(l.filter(a => a.can), a => a.ask.bonus);
   const price = l => `<p>Together ${money(Math.max(0, cost(l)))} a week more, and ${money(fees(l))} in signing fees.</p>`;
-  function panel() {
+  /** Own men whom somebody could take away for less than they are worth. */
+  function clauses() {
+    const l = G.Clause.cheap();
+    return l.length ? `<section class="panel"><h3>Cheap release clauses</h3><p>Whoever pays the clause can have them, and you cannot refuse. A new contract changes it.</p>${l.map(p => `<button class="row" data-do="talk:${p.i}"><span><b>${esc(p.n)}</b> ${pos(p.pos)} ${rt(p.o)}<small>Clause ${money(G.Clause.of(p))}, worth ${money(p.v)}</small></span></button>`).join('')}</section>` : '';
+  }
+  const panel = () => ending() + clauses();
+  function ending() {
     const l = G.Signed.advice(), n = l.filter(a => a.can).length;
     if (!l.length) return '<section class="panel"><h3>Contracts running out</h3><p>Everyone is signed beyond next summer.</p></section>';
     return `<section class="panel"><h3>Contracts running out</h3><p>These players leave for nothing in June. Your assistant would do this. Tap a player to talk to him yourself.</p>${lists(l)}${n ? `${price(l)}<div class="btns"><button class="btn" data-do="signall">${n > 1 ? `Sign these ${n}` : 'Sign him'}</button></div>` : ''}</section>`;

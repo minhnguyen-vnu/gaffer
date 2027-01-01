@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS managers (
   lost        SMALLINT UNSIGNED NOT NULL,
   trophies    VARCHAR(30) CHARACTER SET ascii NOT NULL, -- how many of each kind: see ranking.js
   points      INT UNSIGNED NOT NULL,
+  level       SMALLINT UNSIGNED NOT NULL DEFAULT 1000, -- from the open matches of every evening: see arena.js
+  duels       INT UNSIGNED NOT NULL DEFAULT 0,  -- how many of them
   open        BOOLEAN NOT NULL DEFAULT FALSE,   -- in the ranking that everybody sees
   updated_at  DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
   KEY managers_open_idx (open, points),
@@ -68,7 +70,7 @@ CREATE TABLE IF NOT EXISTS circle_members (
 -- Matches between two managers of a table, played by the server: see league.js. Kept for three months.
 CREATE TABLE IF NOT EXISTS duels (
   id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  circle_id   INT UNSIGNED NOT NULL,
+  circle_id   INT UNSIGNED NULL,                -- NULL for the open matches of everybody in the ranking: see arena.js
   night       DATE NULL,                        -- the evening of the league, NULL for a friendly match
   home        BIGINT UNSIGNED NOT NULL,
   away        BIGINT UNSIGNED NOT NULL,
@@ -85,6 +87,12 @@ CREATE TABLE IF NOT EXISTS duels (
   FOREIGN KEY (circle_id) REFERENCES circles (id) ON DELETE CASCADE,
   FOREIGN KEY (home) REFERENCES users (id) ON DELETE CASCADE,
   FOREIGN KEY (away) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- The last evening on which the open matches were played: a single row.
+CREATE TABLE IF NOT EXISTS arena (
+  id          TINYINT UNSIGNED PRIMARY KEY,
+  night       DATE NOT NULL
 ) ENGINE=InnoDB;
 
 -- What players write to us. A guest has no user_id. Whoever deletes his account takes his notes with him.

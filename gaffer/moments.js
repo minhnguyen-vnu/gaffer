@@ -95,7 +95,7 @@
   const stop = () => { halt = true; };
   function market(d) {
     const W = G.W;
-    if (!D.inWindow(d)) { if (W.inbox.some(m => m.k === 'offer')) W.inbox = W.inbox.filter(m => m.k !== 'offer'); return; }
+    if (!D.inWindow(d)) { for (const m of W.inbox.filter(q => q.cl)) M.news(M.answer(m, 'no'), 1); if (W.inbox.some(m => m.k === 'offer')) W.inbox = W.inbox.filter(m => m.k !== 'offer'); return; }
     const last = D.deadline(d), n = d < PRE ? .6 : d < 100 ? 1 : 1.9, deals = Math.floor(n + Math.random()) + (last ? 6 : 0), had = W.inbox.length;
     M.trade(deals); M.suitors(d < PRE ? .06 : last ? .8 : .14);
     if (W.inbox.length > had) D.note('offer', W.inbox.at(-1).t);

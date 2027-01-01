@@ -172,4 +172,31 @@ for (const cut of [1, 30, 50, 80]) {
   begin('Brighton'); G.W.euNext = { ucl: [], uel: [] }; const c = me(), grown = left => { const was = c.budget; G.W.history = []; G.setupClubSeason(c, left); const now = c.budget; c.budget = was; return now; }, usual = grown(0) / .75, two = grown(usual * 2) - grown(usual), one = grown(usual) - grown(0);
   check(Math.abs(one / usual - .7) < .02 && Math.abs(two / usual - .3) < .02, `of a usual budget 70% stays over the summer (${(one / usual * 100).toFixed(0)}%), of what lies above it 30% (${(two / usual * 100).toFixed(0)}%)`);
 }
+
+// ---------- new men settle in, injured ones come back ----------
+begin('Arsenal');
+{
+  const W = G.W, T = G.Settle, by = n => W.players.find(p => p.n === n), to = n => W.clubs.find(c => c.n === n).id, go = (n, c) => { const p = by(n); G.move(p, to(c)); return p; };
+  const own = go('Cole Palmer', 'Arsenal'), far = go('Kylian Mbappé', 'Arsenal');
+  check(own.set < far.set && own.set > 0 && !W.players.some(p => p.set && p !== own && p !== far), `who comes from the same league needs less time: ${own.set} and ${far.set}`);
+  const at = G.today(far, far.pos), need = far.set; delete far.set; check(Math.abs(G.today(far, far.pos) - at - need) < 1e-9, 'a new man plays so much below his best'); far.set = need;
+  const say = T.outlook(by('Lamine Yamal')); check(/^Would need about \d+ weeks/.test(say), say);
+  const p = go('Eldor Shomurodov', 'Arsenal') ?? far; if (T.learns(p)) { const was = me().budget, n = T.weeks(p); T.teach(p); check(me().budget === was - T.price(p) && T.weeks(p) < n && !T.learns(p), 'a teacher costs money and makes it faster'); adds('a teacher'); }
+  const back = G.Save.read(G.Save.pack(W)); check(back.players.find(q => q.i === far.i).set === far.set, 'it goes along in the save');
+  const bad = JSON.parse(G.Save.pack(W)); Object.assign(bad.players.find(q => q.i === far.i), { set: 'x', les: 7, ail: [99, 2] }); const mended = G.Save.read(JSON.stringify(bad)).players.find(q => q.i === far.i); check(mended.set === undefined && mended.les === undefined && mended.ail === undefined, 'nonsense in a file is thrown away');
+  const ill = by('Bukayo Saka'); ill.form = 7.5; G.Days.hurt(ill, 9); check(!!G.Ailing.name(ill), `he has ${G.Ailing.name(ill)}`);
+  const few = by('Declan Rice'); G.Days.hurt(few, 1); let days = 0;
+  while (ill.inj || far.set || p.set) { if (++days > 200) break; if (W.cal[W.step].k === 'end') break; M.playStep(null); W.inbox = []; }
+  check(T.lately(far) && T.lately(own), 'who has just come is not sold again'); { const was = far.came, old = W.players.filter(q => q.c >= 0).slice(0, 400).map(q => ({ ...q, came: W.season - 2 })), on = old.filter(T.lately).length; far.came = W.season - 3; check(!T.lately(far) && on > 120 && on < 280 && old.every(q => T.lately(q) === T.lately(q)), `after two seasons half of them may go (${400 - on} of 400), after three all`); far.came = was; }
+  check(!ill.inj && !ill.ail && !few.ail && !far.set && !p.set, 'after a while all of them are at home, and fit again');
+  check(W.news.concat(Object.values(W.diary || {}).flat()).length > 0 && W.players.filter(q => q.set).every(q => q.set <= 3), 'nobody misses more than three points');
+}
+// ---------- reserve sides, and who breaks easily ----------
+begin('Arsenal');
+{
+  const W = G.W, r = W.clubs.find(c => c.own !== undefined), top = G.club(r.own), bar = () => [...G.squad(top.id)].sort((a, b) => b.o - a.o)[20]?.o ?? 0, star = G.squad(r.id).find(p => p.pos !== 'GK' && p.lp < 0), all = W.players.length;
+  star.o = bar() + 4; G.Renewal.reserves();
+  check(star.c === top.id && !star.set && G.squad(r.id).length > 17 && G.squad(top.id).length > 17 && W.players.length === all, `${star.n} is too good for ${r.n} and goes up to ${top.n}`);
+  const f = W.players.map(p => G.Ailing.frail(p)); check(Math.min(...f) >= .6 && Math.max(...f) < 2.6 && G.Ailing.frail({ i: 5, age: 35 }) > G.Ailing.frail({ i: 5, age: 25 }), `some are hurt more easily than others: ${Math.min(...f).toFixed(1)} to ${Math.max(...f).toFixed(1)}`);
+}
 process.exit(failed ? 1 : 0);

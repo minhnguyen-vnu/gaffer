@@ -126,18 +126,20 @@
 
   /** He is out for so many weeks from today. `hd` is the day of the week on which a week of his is over; without it, on Sundays. */
   const heals = p => Number.isInteger(p.hd) && p.hd >= 0 && p.hd < 7 ? p.hd : 0;
-  function hurt(p, weeks) { p.inj = weeks; p.hd = date(now()).getDay(); }
+  function hurt(p, weeks) { p.inj = weeks; G.Ailing.begin(p, weeks); p.hd = date(now()).getDay(); }
   function bodies(d) {
     const W = G.W, k = plan(d), P = PLANS[k], today = date(d).getDay(), down = [];
     for (const p of W.players) {
       p.fit = clamp(p.fit + gain(p, d), 0, 100);
       p.mor += (62 - p.mor) * (p.mor > 62 ? .011 : .0045); // joy fades sooner than anger
-      if (p.inj && today === heals(p) && --p.inj === 0) { delete p.hd; if (p.c !== W.me) continue; note('fit', `${p.n} is fit again.`); news(`${p.n} is fit again.`, 1); }
-      if (p.c !== W.me || !P) continue;
+      if (p.inj && today === heals(p) && --p.inj === 0) { delete p.hd; const t = G.Ailing.end(p); if (p.c !== W.me) continue; note('fit', `${p.n} is fit again.`); news(t, 1); }
+      if (p.set) G.Settle.day(p);
+      if (p.c !== W.me) { if (p.c >= 0 && !p.inj && G.Ailing.unlucky(p)) hurt(p, G.Ailing.weeks()); continue; }
+      if (!P) continue;
       if (P.mor) p.mor = clamp(p.mor + P.mor, 10, 100);
-      if (P.risk && !p.inj && !away(p) && Math.random() < P.risk) down.push(p);
+      if (!p.inj && !away(p) && ((P.risk && Math.random() < P.risk) || (P.work && G.Ailing.unlucky(p)))) down.push(p);
     }
-    for (const p of down.slice(0, 1)) { hurt(p, 1 + Math.floor(rnd(3))); note('hurt', `${p.n} gets hurt in training.`); news(`${p.n} gets hurt in training. Out for ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}.`, 1); }
+    for (const p of down.slice(0, 1)) { hurt(p, P.risk ? 1 + Math.floor(rnd(3)) : G.Ailing.weeks()); note('hurt', `${p.n} gets hurt in training.`); news(`${p.n} gets hurt in training: ${G.Ailing.name(p)}. Out for ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}.`, 1); }
     const w = work();
     W.work = [w[0] + (P ? P.work : USUAL), w[1] + 1];
     if (P?.prep) W.prep = Math.min(PREP, prep() + 1);

@@ -38,6 +38,9 @@ async function walk(browser, [width, height], lang) {
   await one.click('.herobar [data-do=account]'); await join(one, first); await closed(one); await career(one, 'Brighton', 4);
   await act(one, 'ranks'); await one.waitForSelector('.ranks [data-do=rank]'); await look(one, 'the ranking');
   await one.click('.ranks [data-do=rank]'); await one.waitForSelector('.ranks tr.me'); await look(one, 'he is in the ranking');
+  // the open matches: his team shows at once, and after an evening with somebody else there is a level
+  await one.evaluate(() => window.Gaffer.Account.now()); await server.idle(); await act(one, 'close'); await act(one, 'ranks'); await one.waitForSelector('.month .meet'); await look(one, 'a match every evening');
+  const open = await one.locator('.month').innerText(); check(lang === 'en' || !/\b(level|match|evening|next|your)\b/i.test(open), `${at}: the open matches, in this language`); if (process.env.PICS) await one.screenshot({ path: `${process.env.PICS}/arena-${tail}.png` });
   await one.click('.ranks [data-do=unrank]'); await one.waitForSelector('.ranks [data-do=rank]');
   await one.click('[data-do="half:friends"]'); await one.waitForSelector('[data-friends=new]'); await look(one, 'no table yet');
   await one.fill('.ranks [name=code]', 'abc'); await one.click('[data-friends=join] [type=submit]'); await one.waitForFunction(() => document.getElementById('fr-code-no').textContent); await look(one, 'a code that is none');
@@ -70,7 +73,7 @@ async function walk(browser, [width, height], lang) {
   await act(two, 'close'); await act(two, 'ranks'); await two.click('[data-do="half:friends"]'); await two.waitForSelector('.month'); await look(two, 'the league of the month');
   if (await two.locator('.month [data-do="showteam:1"]').count()) { await two.click('.month [data-do="showteam:1"]'); await two.waitForSelector('.circle [data-do="showteam:"]'); }
   await act(two, 'close'); await act(two, 'ranks'); await two.click('[data-do="half:friends"]'); await two.waitForSelector('.month .meet'); check((await two.locator('.month .meet').innerText()).includes(first), `${at}: he knows whom he meets`);
-  await server.tonight(); await act(two, 'close'); await act(two, 'ranks'); await two.click('[data-do="half:friends"]'); await two.waitForSelector('.month summary'); for (const d of await two.locator('.month summary').all()) await d.click();
+  await db.rows('UPDATE circles SET night = "2026-01-01" WHERE night IS NULL OR night > "2026-01-01"'); await server.tonight(); await act(two, 'close'); await act(two, 'ranks'); await two.click('[data-do="half:friends"]'); await two.waitForSelector('.month summary'); for (const d of await two.locator('.month summary').all()) await d.click();
   await look(two, 'the league after an evening'); if (process.env.PICS) await two.screenshot({ path: `${process.env.PICS}/league-${tail}.png` });
   const month = await two.locator('.month').innerText(); check(await two.locator('.month table tr').count() === 3 && await two.locator('.month .duel').count() === 1 && (lang === 'en' || !/\b(league|match|opponent|table|W-D-L|friendly|month)\b/i.test(month)), `${at}: one match each, in this language`);
   // the front page tells it too, until he has looked

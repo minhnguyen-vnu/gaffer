@@ -73,7 +73,7 @@
     if (no) return { text: no };
     G.Globe.deal(p, from, me, sum);
     G.Ledger.pay('buy', -sum); G.Ledger.moved('i', p, p.lp, sum); if (from) from.budget += Math.round(sum * .8);
-    p.w = keepWage(p); p.lp = -1; p.ct = W.season + YEARS; p.paid = sum; p.mor = clamp(p.mor + 8, 10, 100); p.listed = 0; delete p.opt;
+    p.w = keepWage(p); p.lp = -1; p.ct = W.season + YEARS; p.paid = sum; p.mor = clamp(p.mor + 8, 10, 100); p.listed = 0; delete p.opt; G.Clause.sign(p, {});
     G.Honours.bought(p, sum); G.Fans.bought(p); W.deals = (W.deals || 0) + 1;
     M.news(`${me.n} keep ${p.n} for ${money(sum)}.`, 1);
     return { ok: true, text: `${p.n} is yours until June ${p.ct + 1}.` };

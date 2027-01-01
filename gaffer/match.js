@@ -307,6 +307,8 @@
         p.mor = clamp(p.mor + (res * 2.2 + .3) * blow * (x.mins > 60 ? 1 : .5) - (x.sub && p.role > 1 && x.mins < 30 ? .5 : 0), 10, 100); // whoever only comes on for a while has less of it
         p.fit = clamp(p.fit - x.tired * LEG, 25, 100); // the legs he had at the end are the ones he wakes up with
         if (x.hurt) G.Days.hurt(p, p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m) * G.Staff.healing())) : x.hurt);
+        if (x.hurt && p.c === G.W.me) G.Market.news(`${p.n} has ${G.Ailing.name(p)}. Out for ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}.`, 1);
+        if (p.set) G.Settle.match(p);
         if (x.red) p.ban = x.straight ? 3 : 1;
         else if (x.y1 && competition === 'L' && ++p.y % 5 === 0) p.ban = 1;
       }

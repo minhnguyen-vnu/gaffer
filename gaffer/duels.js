@@ -8,7 +8,7 @@
   // ---------- the league of the month, on the page of a table of friends ----------
   const row = (r, i) => { const c = club(r.club), d = r.scored - r.conceded; return `<tr class="${r.name === A.user?.username ? 'me' : ''}"><td class="n">${i + 1}</td><td class="nmc">${c ? crest(c, 24) : ''}<span><b translate="no">${esc(r.name)}</b><small>${r.strength === null ? '<span>Hides the team</span>' : `<span>Rating</span> ${Math.round(r.strength)}`}</small></span></td><td class="n">${r.played}</td><td class="n hide">${r.won}-${r.drawn}-${r.lost}</td><td class="n">${d > 0 ? '+' : ''}${d}</td><td class="n"><b>${r.points}</b></td></tr>`; };
   const title = m => `<span translate="no">${esc(m.home)}</span> <b class="sc">${m.score[0]}–${m.score[1]}</b> <span translate="no">${esc(m.away)}</span>`;
-  const line = m => `<button class="row duel" data-do="duel:${seen.push(m) - 1}"><span><span>${title(m)}</span><small><span>${m.night ? 'League' : 'Friendly'}</span> · <span>${Lang.date(new Date(m.at), { day: 'numeric', month: 'short' })}</span></small></span><i aria-hidden="true">›</i></button>`;
+  const line = m => `<button class="row duel" data-do="duel:${seen.push(m) - 1}"><span><span>${title(m)}</span><small><span>${m.night ? 'Evening match' : 'Friendly'}</span> · <span>${Lang.date(new Date(m.at), { day: 'numeric', month: 'short' })}</span></small></span><i aria-hidden="true">›</i></button>`;
   /** What the manager should know first: whom he meets next, or what is missing until he can take part. */
   function next(l) {
     if (!l.ready) return `<p class="fine">Every evening the server plays a round with the teams of everybody who shows his own. ${G.Ranks.showing() ? 'Yours is ready as soon as your career has been saved.' : 'Yours is hidden.'}</p>${G.Ranks.showing() ? '' : '<button class="btn" data-do="showteam:1">Show my team and take part</button>'}`;
@@ -20,6 +20,15 @@
     const on = l.rows.some(r => r.played);
     return `<div class="month"><h3>League of the month</h3>${next(l)}${l.champion ? `<p class="fine"><span>Champion of last month:</span> <b translate="no">${esc(l.champion)}</b></p>` : ''}
       ${on ? `<details><summary>Table of the league</summary><div class="scroll"><table class="league"><tr><th></th><th>Manager</th><th class="n">P</th><th class="n hide">W-D-L</th><th class="n">+/-</th><th class="n">Points</th></tr>${l.rows.map(row).join('')}</table></div></details>` : ''}${l.last.length ? `<details><summary>Last matches</summary>${l.last.map(line).join('')}</details>` : ''}</div>`;
+  }
+
+  /** The open matches, under the ranking of everybody: `here` says whether he is in it. */
+  function arena(a, here) {
+    if (!a) return '';
+    seen = [];
+    const level = (r, i) => { const c = club(r.club); return `<tr class="${r.name === A.user?.username ? 'me' : ''}"><td class="n">${i + 1}</td><td class="nmc">${c ? crest(c, 24) : ''}<span><b translate="no">${esc(r.name)}</b><small><span>Rating</span> ${Math.round(r.strength)}</small></span></td><td class="n">${r.played}</td><td class="n"><b>${r.level}</b></td></tr>`; };
+    const own = a.me ? `<p class="meet"><span>Your level:</span> <b>${a.me.level}</b><small><span>${G.Season.ordinal(a.me.place)}</span> · <span>Next match:</span> ${time(a.next)}</small></p>` : here ? `<p class="fine">${G.Ranks.showing() ? 'Your team is ready as soon as your career has been saved.' : 'Show your team to take part.'}</p>` : '<p class="fine">Whoever is in the ranking and shows the team plays against somebody of the same level.</p>';
+    return `<div class="month"><h3>A match every evening</h3>${own}${a.rows.some(r => r.played) ? `<details><summary>The best by level</summary><div class="scroll"><table class="league"><tr><th></th><th>Manager</th><th class="n">P</th><th class="n">Level</th></tr>${a.rows.map(level).join('')}</table></div></details>` : ''}${a.last.length ? `<details><summary>Last matches</summary>${a.last.map(line).join('')}</details>` : ''}</div>`;
   }
 
   // ---------- one match ----------
@@ -42,11 +51,11 @@
     const e = A.evening;
     if (!e || heard(e)) return '';
     const mine = e.home === A.user.username ? 0 : 1, [us, them] = [e.score[mine], e.score[1 - mine]], word = us > them ? 'You won against' : us < them ? 'You lost to' : 'You drew with';
-    return `<section class="panel tip"><button class="row" data-do="evening"><span><span>${word}</span> <b translate="no">${esc(mine ? e.home : e.away)}</b> ${us}–${them}<small>The league with your friends</small></span></button></section>`;
+    return `<section class="panel tip"><button class="row" data-do="evening"><span><span>${word}</span> <b translate="no">${esc(mine ? e.home : e.away)}</b> ${us}–${them}<small>${e.open ? 'The match of the evening' : 'The league with your friends'}</small></span></button></section>`;
   }
   let busy = false;
   Object.assign(actions, {
-    evening() { try { localStorage.setItem(KEY, key(A.evening)); } catch { /* then it is shown once more */ } if (U.state.playing) U.show(U.state.tab, true); G.Ranks.open('friends'); G.Friends.load(); },
+    evening(_, el) { try { localStorage.setItem(KEY, key(A.evening)); } catch { /* then it is shown once more */ } if (U.state.playing) U.show(U.state.tab, true); if (A.evening.open) return actions.ranks('', el); G.Ranks.open('friends'); G.Friends.load(); },
     duel(i) { back = null; if (seen[i]) report(seen[i]); },
     async duelnow(name, el) {
       const t = G.Friends.common(name);
@@ -61,5 +70,5 @@
       G.Friends.load();
     },
   });
-  Object.assign(G, { Duels: { league, ask, evening, reset: () => { seen = []; } } });
+  Object.assign(G, { Duels: { league, arena, ask, evening, reset: () => { seen = []; } } });
 }

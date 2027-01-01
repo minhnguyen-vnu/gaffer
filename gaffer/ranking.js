@@ -21,10 +21,12 @@
   async function askShows() { const id = A.user?.id, r = id ? await A.settings() : null; if (!r || r.error || A.user?.id !== id || shows === !!r.shows) return; shows = !!r.shows; if (shown()) draw(); }
   /** He has read what others see and agrees. `first`: only if he has never said anything about it, for what he has hidden stays hidden. */
   const agree = async first => { if (first) { const now = await A.settings(); if (now.error || now.shows !== null) return now; } const r = await A.settings({ shows: true }); if (!r.error) shows = true; return r; };
+  let nights = null; // the open matches of every evening, as /api/arena tells them
+  async function askNights() { const r = await A.arena(); if (r.error || !shown()) return; nights = r; if (half === 'all') draw(); }
   function everybody() {
     if (!list) return '<p>One moment</p>';
     const own = list.me && list.me.place > list.top.length ? row(list.me, list.me.place) : '';
-    return `${list.top.length ? `<div class="scroll"><table class="league">${head}${list.top.map((x, i) => row(x, i + 1)).join('')}${own}</table></div>` : '<p><b>Nobody is in it yet.</b> Be the first one.</p>'}${foot()}`;
+    return `${list.top.length ? `<div class="scroll"><table class="league">${head}${list.top.map((x, i) => row(x, i + 1)).join('')}${own}</table></div>` : '<p><b>Nobody is in it yet.</b> Be the first one.</p>'}${G.Duels.arena(nights, !!list.me)}${foot()}`;
   }
 
   // ---------- the best players of all managers ----------
@@ -58,7 +60,7 @@
     busy = false; if (el) el.disabled = false;
     if (r.error) return U.toast(G.Login.trouble(r, 'often')[1]);
     list = r; half = 'all'; draw();
-    askShows();
+    askShows(); askNights();
   }
   async function askStars() {
     const r = await A.stars();
@@ -68,7 +70,7 @@
   function open(k) { half = k; U.closeSheet(); draw(); }
   Object.assign(actions, {
     ranks: (_, el) => ask(A.ranking, el), rank: (_, el) => ask(async () => { const r = await A.rank(); if (!r.error) await agree(); return r; }, el), unrank: (_, el) => ask(A.unrank, el),
-    async showteam(v, el) { el.disabled = true; const r = await A.settings({ shows: !!v }); if (r.error) { el.disabled = false; return U.toast(G.Login.trouble(r, 'often')[1]); } shows = !!v; best = null; if (shown()) draw(); },
+    async showteam(v, el) { el.disabled = true; const r = await A.settings({ shows: !!v }); if (r.error) { el.disabled = false; return U.toast(G.Login.trouble(r, 'often')[1]); } shows = !!v; best = null; if (shown()) { draw(); askNights(); } },
     half(k) { half = k; draw(); if (k === 'all') { if (!list) ask(A.ranking); } else if (k === 'stars') askStars(); else if (A.user) { G.Friends.load(); askShows(); } },
   });
   Object.assign(G, { Ranks: { clubOf, row, head, draw, shows: k => half === k && !!shown(), open, agree, team, showing: () => shows !== false } });

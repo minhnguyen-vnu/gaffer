@@ -9,9 +9,11 @@
   // ---------- the player page ----------
   function facts(p, own) {
     const born = p.dob ? G.Season.when(new Date(p.dob + 'T12:00'), { day: 'numeric', month: 'long', year: 'numeric' }) : '', closed = p.c >= 0 && !own && G.Stance.closed(p);
-    const list = [p.c >= 0 && !own && p.lp < 0 && ['Price tag', U.priceTag(p)], ['Market value', `${money(p.v)}${p.est === 1 ? ', estimated' : ''}`], p.c >= 0 && ['Wage', `${money(p.w)}/week`], p.c >= 0 && ['Contract', `June ${p.ct + 1}`], ['Potential', Math.max(p.pot, p.o)], own && ['Fitness', G.Days.target() > G.Days.now() && Math.round(G.fit(p)) !== Math.round(p.fit) ? `${Math.round(p.fit)}%, ${Math.round(G.fit(p))}% on match day` : `${Math.round(p.fit)}%`], own && p.role != null && ['Promised role', D.ROLES[p.role]], born && ['Born', born], p.h && ['Height', `${p.h} cm`], p.foot && ['Foot', esc(p.foot)]];
+    const list = [p.c >= 0 && !own && p.lp < 0 && ['Price tag', U.priceTag(p)], ['Market value', `${money(p.v)}${p.est === 1 ? ', estimated' : ''}`], p.c >= 0 && ['Wage', `${money(p.w)}/week`], p.c >= 0 && ['Contract', `June ${p.ct + 1}`], G.Clause.of(p) && ['Release clause', money(G.Clause.of(p))], ['Potential', Math.max(p.pot, p.o)], own && ['Fitness', G.Days.target() > G.Days.now() && Math.round(G.fit(p)) !== Math.round(p.fit) ? `${Math.round(p.fit)}%, ${Math.round(G.fit(p))}% on match day` : `${Math.round(p.fit)}%`], own && p.role != null && ['Promised role', D.ROLES[p.role]], born && ['Born', born], p.h && ['Height', `${p.h} cm`], p.foot && ['Foot', esc(p.foot)]];
     return `<dl>${list.filter(Boolean).map(([t, d]) => `<div class="${closed && t === 'Price tag' ? 'shut' : ''}"><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
   }
+  /** Is it worth showing that the clause can be paid? Not when his club would take less anyway. */
+  const freed = (p, live) => { const v = G.Clause.of(p); return v && v <= G.club(G.W.me).budget && G.Season.inWindow() && live?.stage !== 'player' && (G.Stance.closed(p) || live?.shut || M.price(p) >= v); };
   /** What can be done with him: { say, more, foot }. The buttons of `foot` stay at the bottom of the screen. */
   function choices(p, own) {
     if (G.People.optional(p)) return { say: `<p class="cmp">On loan from ${esc(G.club(p.lp).n)} until the summer. Until then you can buy him for ${money(p.opt)}.</p>`, more: '', foot: `<button class="go" data-do="keephim:${p.i}">Buy him for ${money(p.opt)}</button>` };
@@ -20,11 +22,13 @@
       more: `<details ${st().sure === String(p.i) ? 'open' : ''}><summary>Loan out or release</summary><div class="btns">${G.Club.canLoan(p) ? `<button class="btn alt" data-do="loanout:${p.i}">Loan out until the summer</button>` : ''}<button class="btn bad" data-do="release:${p.i}">Release</button></div></details>` };
     const t = M.terms(p), star = G.W.shortlist.includes(p.i), live = G.W.talks[p.i] && D.current(p), shut = p.c >= 0 && G.Stance.closed(p) && live?.stage !== 'player', able = !shut && !t.no && !live?.shut;
     const word = live?.stage === 'player' && p.c >= 0 ? 'Go on with the contract' : p.c < 0 ? 'Talk to him' : `Make an offer`;
-    return { say: `<p class="cmp">${t.no ? `<b>Will not join.</b> ${esc(t.no)}` : `<b>${t.keen > 60 ? 'Keen to join you.' : t.keen > 35 ? 'Open to a move.' : 'Would need convincing.'}</b> Expects about ${money(t.wage)} a week.`}${live?.said && !shut ? ` ${esc(live.said)}` : ''}</p>`, more: U.borrowButton(p),
-      foot: `${able ? `<button class="go" data-do="talk:${p.i}">${word}</button>` : ''}<button class="btn alt" data-do="star:${p.i}">${star ? 'Remove from shortlist' : 'Add to shortlist'}</button>` };
+    return { say: `<p class="cmp">${t.no ? `<b>Will not join.</b> ${esc(t.no)}` : `<b>${t.keen > 60 ? 'Keen to join you.' : t.keen > 35 ? 'Open to a move.' : 'Would need convincing.'}</b> Expects about ${money(t.wage)} a week.`}${live?.said && !shut ? ` ${esc(live.said)}` : ''}</p>${shut || t.no ? '' : `<p class="fine">${esc(G.Settle.outlook(p))}</p>`}`, more: U.borrowButton(p),
+      foot: `${freed(p, live) && !t.no ? `<button class="${able ? 'btn alt' : 'go'}" data-do="payclause:${p.i}">Pay the release clause, ${money(G.Clause.of(p))}</button>` : ''}${able ? `<button class="go" data-do="talk:${p.i}">${word}</button>` : ''}<button class="btn alt" data-do="star:${p.i}">${star ? 'Remove from shortlist' : 'Add to shortlist'}</button>` };
   }
   /** Eight strengths as numbers. Green ones stand out, red ones are weak spots. */
   const powers = p => `<div class="at">${p.a.map((v, i) => `<div><b class="${v >= 78 ? 'hi' : v >= 60 ? '' : 'lo'}">${Math.round(v)}</b><span>${(p.pos === 'GK' ? G.GK_ATTR : G.ATTR)[i]}</span></div>`).join('')}</div>`;
+  /** A new man: how long he still needs, and a teacher for the language. */
+  const settling = p => { const l = G.Settle.word(p); return l ? `<p>${l.map(t => `<span>${esc(t)}</span>`).join(' ')}${G.Settle.learns(p) ? ` <button class="link" data-do="teach:${p.i}">${`Pay a teacher, ${money(G.Settle.price(p))}`}</button>` : ''}</p>` : ''; };
   function playerSheet(id, note = '') {
     const p = G.player(+id);
     if (!p) return;
@@ -32,7 +36,7 @@
     const old = U.root.querySelector('.sheet'), y = note && old ? old.scrollTop : 0; // an answer appears where the manager is looking
     const own = p.c === G.W.me, c = p.c >= 0 ? G.club(p.c) : FREE, act = choices(p, own), good = U.strengths(p);
     U.sheet(`<div class="pl"><div class="man"><span class="pic">${U.portrait(p, c)}</span><div><h2>${esc(p.n)}</h2><p>${G.POS_NAME[p.pos]}, ${p.age}</p><p>${esc(c.n)}</p>${own ? `<p>Number ${G.Captain.of(p)}${G.Captain.chosen() === p ? ', captain' : ''}</p>` : ''}</div>${rt(p.o)}</div>
-      ${p.inj || p.ban ? `<p><span class="tag bad">${p.inj ? `Injured, ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}` : 'Suspended'}</span></p>` : ''}${note ? `<p class="answer" role="status">${esc(note)}</p>` : ''}
+      ${p.inj || p.ban ? `<p><span class="tag bad">${p.inj ? `Injured, ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}` : 'Suspended'}</span>${G.Ailing.name(p) ? ` <span>${G.Ailing.name(p)}</span>` : ''}</p>` : ''}${settling(p)}${note ? `<p class="answer" role="status">${esc(note)}</p>` : ''}
       <div class="two even"><div>${powers(p)}${good.length ? `<p class="good">${good.join(', ')}</p>` : ''}${U.compare(p)}${facts(p, own)}</div><div>${act.say}${U.chance(p)}${U.personal(p)}${U.armband(p)}${act.more}</div></div>
       ${U.canCompare(p) ? `<p><button class="btn alt" data-do="versus:${p.i}">Compare with another player</button></p>` : ''}<details class="years"><summary>Season by season</summary>${U.career(p)}</details>${act.foot ? `<div class="foot">${act.foot}</div>` : ''}</div>`);
     if (y) U.root.querySelector('.sheet').scrollTop = y;
@@ -78,6 +82,7 @@
     const full = !own && !t.deal.swap.length && !/^Your squad is full/.test(t.said) && G.squad(G.W.me).length >= M.MAX_SQUAD;
     return `${deal}${full ? `<p class="hintline">Your squad is full: ${G.squad(G.W.me).length} players, and ${M.MAX_SQUAD} is the most. Somebody must leave before he can sign.</p><p><button class="btn alt" data-do="makeroom">Choose who leaves</button></p>` : ''}${dial('wage', 'Wage a week', k.wage, Math.round(t.wage * .5), Math.round(t.wage * 1.4), step, money(k.wage))}
       <b class="lab">Contract until</b>${seg('years', years.map(n => [n, `June ${G.W.season + n + from}`]), k.years)}<b class="lab">His role</b>${seg('role', D.ROLES.map((r, i) => [i, r]), k.role)}
+      <b class="lab">Release clause</b>${seg('clause', G.Clause.kinds().map(i => [i, G.Clause.KINDS[i]]), G.Clause.kindOf(k))}${G.Clause.sum(p, k) ? `<p class="fine">Whoever pays ${money(G.Clause.sum(p, k))} can have him, and you cannot refuse. He likes that.</p>` : ''}
       ${dial('bonus', 'Signing fee, paid once', k.bonus, 0, Math.max(10, t.bonus * 4), Math.max(1, stepFor(t.bonus)), money(k.bonus))}<div id="gf-like">${likes(t, k)}</div>
       <p class="fine">Wage room: ${money(Math.max(0, M.room() + (own ? p.w : 0)))} a week. Budget: ${money(G.club(G.W.me).budget - (own ? 0 : t.deal.cash))}. A role is a promise: leave him out and he will sulk.</p><div class="foot"><button class="go" data-do="makecontract">Offer the contract</button><button class="btn alt" data-do="hisway">Give him what he asks</button><button class="btn alt" data-do="player:${p.i}">Walk away</button></div>`;
   }
@@ -97,7 +102,7 @@
     U.refresh(); G.save();
     if (own) return playerSheet(p.i, r.text);
     const at = G.Squads.fits(p);
-    U.sheet(`<h2>${esc(p.n)} is yours</h2>${plain(p)}<p>${esc(r.text)}</p>${at ? `<p>He is on the bench. ${at.gain > 0 ? `As ${G.POS_NAME[at.pos].toLowerCase()} he is better than ${esc(at.out.n)} by ${at.gain}.` : `As ${G.POS_NAME[at.pos].toLowerCase()} he would play instead of ${esc(at.out.n)}.`}</p>` : ''}<div class="foot">${at ? `<button class="go" data-do="putin:${p.i}">Put him in the team</button>` : ''}<button class="${at ? 'btn alt' : 'go'}" data-do="seesquad">See the squad</button><button class="btn alt" data-do="close">Back to the market</button></div>`, true);
+    U.sheet(`<h2>${esc(p.n)} is yours</h2>${plain(p)}<p>${esc(r.text)}</p>${settling(p)}${at ? `<p>He is on the bench. ${at.gain > 0 ? `As ${G.POS_NAME[at.pos].toLowerCase()} he is better than ${esc(at.out.n)} by ${at.gain}.` : `As ${G.POS_NAME[at.pos].toLowerCase()} he would play instead of ${esc(at.out.n)}.`}</p>` : ''}<div class="foot">${at ? `<button class="go" data-do="putin:${p.i}">Put him in the team</button>` : ''}<button class="${at ? 'btn alt' : 'go'}" data-do="seesquad">See the squad</button><button class="btn alt" data-do="close">Back to the market</button></div>`, true);
   }
 
   // ---------- bids for your players ----------
@@ -111,6 +116,7 @@
   }
 
   Object.assign(actions, {
+    teach(id) { const p = G.player(+id), t = p && G.Settle.teach(p); if (!t) return; G.save(); playerSheet(id, t); },
     player: (id, note) => playerSheet(id, typeof note === 'string' ? note : ''),
     star(id) { const W = G.W, i = +id; W.shortlist = W.shortlist.includes(i) ? W.shortlist.filter(x => x !== i) : [...W.shortlist, i]; U.refresh(); playerSheet(i); G.save(); },
     list(id) { const p = G.player(+id); p.listed = p.listed ? 0 : 1; U.refresh(); playerSheet(id, p.listed ? 'On the transfer list. Bids arrive while a window is open.' : 'No longer for sale.'); G.save(); },
@@ -135,6 +141,8 @@
     },
     years(v) { st().talk.years = +v; table(); },
     role(v) { st().talk.role = +v; table(); },
+    clause(v) { st().talk.cl = +v; table(); },
+    payclause(id) { const p = G.player(+id), r = p && D.release(p); if (!r) return; G.save(); if (r.ok) start(id); else playerSheet(id, r.text); },
     hisway(v, el) { if (!U.sure(el, 'Tap again to sign')) return; const k = st().talk, t = D.open(G.player(k.i)); Object.assign(k, { wage: t.wage, years: t.years, role: t.role, bonus: t.bonus }); actions.makecontract(); },
     makecontract() { const k = st().talk, p = G.player(k.i), r = D.contract(p, k); if (r.ok) return signed(p, k); G.save(); table(); },
     bargain: i => { st().bid = null; bidSheet(i); },

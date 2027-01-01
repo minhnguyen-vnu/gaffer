@@ -2,7 +2,7 @@
 {
   const G = Gaffer, { clamp, weighted, pick, gauss, rnd } = G, { ATT, DEF, last } = G.Tactics;
   const CLOCK = 96;                                    // minutes of an average match with the time added on: all rates are per match
-  const RATE = { foul: 7.5 / CLOCK, card: .0168, straight: .0004, hurt: .0028, off: 1.9 / CLOCK };
+  const RATE = { foul: 7.5 / CLOCK, card: .0168, straight: .0004, hurt: .0036, off: 1.9 / CLOCK };
   const FOULING = [.7, 1, 1.35], CARDS = [.4, 1, 2];   // by how hard a team tackles
   const TRAP = [.55, 1, 1.7];                          // offsides caught by a deep, a normal and a high line
   const FLAGGED_GOAL = .06;                            // offsides with the ball already in the net
@@ -42,14 +42,12 @@
       guard(i); rethink();
     }
 
-    /** Most injuries are small, a few cost half a season. */
-    function weeks() { const r = Math.random(); return Math.round(r < .5 ? rnd(1, 2.4) : r < .82 ? rnd(2.6, 4.4) : r < .96 ? rnd(5, 9) : rnd(12, 28)); }
     /** Tired legs break more easily: 1 for a team with four fifths of its energy, up to twice as often for a worn-out one. */
     const worn = s => clamp(1 + (80 - s.on.reduce((t, x) => t + x.p.fit - x.tired * 4, 0) / Math.max(1, s.on.length)) / 40, .7, 2);
     function injury(i) {
-      const s = sides[i], x = weighted(s.on, q => 1.2 - q.p.fit / 140 + q.tired * .1);
+      const s = sides[i], x = weighted(s.on, q => (1.2 - q.p.fit / 140 + q.tired * .1) * G.Ailing.frail(q.p));
       if (x.pos !== 'GK' && Math.random() < .45) foul(1 - i, 'free', null, x);
-      x.hurt = weeks();
+      x.hurt = G.Ailing.weeks();
       add('injury', i, `${last(x.p)} is down and cannot continue.`, { p: x.p.i });
       const inn = s.bench.filter(p => (p.pos === 'GK') === (x.pos === 'GK')).sort((p, q) => G.today(q, x.pos) - G.today(p, x.pos))[0];
       if (inn && s.subs) takeOff(s, x, inn, i, 'injury');

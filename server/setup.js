@@ -13,6 +13,10 @@ async function setup() {
     if (!shows.length) await db.query('ALTER TABLE settings ADD COLUMN shows BOOLEAN NULL AFTER relaxed');
     const [night] = await db.query("SHOW COLUMNS FROM circles LIKE 'night'");
     if (!night.length) await db.query('ALTER TABLE circles ADD COLUMN night DATE NULL AFTER created_at');
+    const [level] = await db.query("SHOW COLUMNS FROM managers LIKE 'level'");
+    if (!level.length) await db.query('ALTER TABLE managers ADD COLUMN level SMALLINT UNSIGNED NOT NULL DEFAULT 1000 AFTER points, ADD COLUMN duels INT UNSIGNED NOT NULL DEFAULT 0 AFTER level');
+    const [minute] = await db.query("SHOW COLUMNS FROM live_matches LIKE 'minute'");
+    if (minute.length) await db.query('ALTER TABLE live_matches CHANGE minute ticks SMALLINT UNSIGNED NOT NULL');
     await fill(db, () => require('./rules'));
     const [old] = await db.query("SHOW TABLES LIKE 'signings'"); // `moves` has them now, and more
     if (old.length) { // also after the version before this one has run again for a while: what it stored has to be read once more

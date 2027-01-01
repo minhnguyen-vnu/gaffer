@@ -36,7 +36,7 @@ function circles(pool, ranking, league = { show: async () => [] }) {
       try {
         await together(async db => {
           await room(db, id);
-          const [{ insertId }] = await db.execute('INSERT INTO circles (code, name) VALUES (?, ?)', [newCode(), name]);
+          const [{ insertId }] = await db.execute('INSERT INTO circles (code, name, night) VALUES (?, ?, ?)', [newCode(), name, league.night?.() ?? null]);
           await enter(db, id, insertId);
         });
         break;

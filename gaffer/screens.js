@@ -33,7 +33,7 @@
 
   // ---------- rows of players (squad, clubs) ----------
   const squadHead = own => `<tr><th></th><th>Player</th><th class="n hide">Age</th><th class="n">Rating</th>${own ? '<th>Fitness</th><th class="n hide">Form</th><th class="n hide">Apps</th><th class="n hide">Goals</th>' : ''}<th class="n ${own ? 'hide' : ''}">${own ? 'Value' : 'Price tag'}</th></tr>`;
-  const state = (p, own) => p.inj ? ' <span class="tag bad">Injured</span>' : p.ban ? ' <span class="tag bad">Banned</span>' : p.listed && own ? ' <span class="tag">For sale</span>' : p.lp >= 0 ? ' <span class="tag">Loan</span>' : '';
+  const state = (p, own) => p.inj ? ' <span class="tag bad">Injured</span>' : p.ban ? ' <span class="tag bad">Banned</span>' : p.listed && own ? ' <span class="tag">For sale</span>' : p.lp >= 0 ? ' <span class="tag">Loan</span>' : own && G.Settle.word(p) ? ' <span class="tag">New</span>' : '';
   const row = (p, own, act = 'player') => `<tr data-do="${act}:${p.i}" class="${st().sel === p.i ? 'on' : ''}" tabindex="0"><td>${pos(p.pos)}</td><td class="nmc">${esc(p.n)}${state(p, own)}</td><td class="n hide">${p.age}</td><td class="n">${rt(p.o)}${own ? U.growth(p) : ''}</td>${own ? `<td class="fitm">${U.legs(p)}</td><td class="n hide">${p.form.toFixed(1)}</td><td class="n hide">${p.st[0]}</td><td class="n hide">${p.st[1]}</td>` : ''}<td class="n ${own ? 'hide' : ''}">${own ? money(p.v) : p.lp >= 0 ? 'On loan' : U.priceTag(p)}</td></tr>`;
 
   // ---------- transfers ----------

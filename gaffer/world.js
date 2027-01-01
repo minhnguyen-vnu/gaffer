@@ -122,7 +122,7 @@ window.Gaffer = (() => {
   // Names as they are typed on a keyboard that lacks the letters of other languages.
   const LETTERS = { đ: 'd', ð: 'd', ø: 'o', ł: 'l', ı: 'i', ß: 'ss', æ: 'ae', þ: 'th' };
   const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[đðøłıßæþ]/g, x => LETTERS[x]);
-  const today = (p, pos, fit = window.Gaffer.fit(p)) => rate(p, pos) * (.87 + .13 * fit / 100) + (p.form - 6.7) * 1.3 + (p.mor - 60) * .025;
+  const today = (p, pos, fit = window.Gaffer.fit(p)) => rate(p, pos) * (.87 + .13 * fit / 100) + (p.form - 6.7) * 1.3 + (p.mor - 60) * .025 - (p.set || 0);
   const ready = p => !p.inj && !p.ban;
 
   const club = id => W.clubs[id];
@@ -133,11 +133,12 @@ window.Gaffer = (() => {
   }
   function move(p, to) {
     window.Gaffer.Annals.left(p);
-    const from = squads.get(p.c);
+    const from = squads.get(p.c), old = p.c;
     if (from) from.splice(from.indexOf(p), 1);
     p.c = to;
     delete p.no; delete p.vow; // the shirt stays, and so do promises
     if (to >= 0) squads.get(to).push(p);
+    window.Gaffer.Settle.arrive(p, old);
     for (const c of W.clubs) if (c.xi) c.xi = c.xi.map(i => i === p.i ? -1 : i);
   }
   const player = i => W.byId.get(i);
@@ -182,11 +183,14 @@ window.Gaffer = (() => {
   const PAY = c => LEAGUES[c.lg || c.ctry]?.pay ?? 1;
   const wageFor = (p, c) => Math.max(2, Math.round(100 * Math.exp(.13 * (p.o - 77.5)) * (p.age < 21 ? .6 : 1) * (.7 + .3 * LEAGUE_RICH(c)) * PAY(c)));
   /** Market value in thousands of euros from ability, age and potential; used once careers move past the real data. */
+  // What is left of the price of a good man from 28 on, measured against real market values: nobody pays a fortune for three more good years. Weaker men lose less, they never cost much.
+  const FADE = [.9, .7, .6, .53, .47, .4, .38, .36, .34], HIGH = 100000, SLOWER = .75, TOP = 200000; // above HIGH every million is harder to reach
   function worth(p) {
     const old = [0, 1.5, 2.5, 3.5, 5, 6, 7, 7.6, 9, 10.5, 12, 13][clamp(p.age - 29, 0, 11)];
     const young = p.age < 24 ? Math.max(0, p.pot - p.o) * .5 : 0;
     const o = p.o + young - old * .75 - (p.pos === 'GK' ? 1.8 : 0), base = 10 ** (o < 78 ? (o - 68) / 7.7 : 1.3 + (o - 78) / 12.1) * 1000;
-    return Math.max(50, Math.round(Math.min(base, 220000) / 50) * 50);
+    const faded = base * (p.age < 28 ? 1 : FADE[Math.min(p.age - 28, FADE.length - 1)] ** clamp((p.o - 70) / 10, .3, 1)), v = faded > HIGH ? HIGH + (faded - HIGH) * SLOWER : faded;
+    return Math.max(50, Math.round(Math.min(v, TOP) / 50) * 50);
   }
   const money = k => { if (!k) return '€0'; const a = Math.abs(k), s = k < 0 ? '-' : ''; return a >= 1e6 ? `${s}€${(a / 1e6).toFixed(2)}bn` : a >= 1000 ? `${s}€${(a / 1000).toFixed(a >= 1e5 || a % 1000 < 50 ? 0 : 1)}m` : `${s}€${Math.round(a)}k`; };
 

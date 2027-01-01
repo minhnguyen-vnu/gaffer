@@ -5,6 +5,7 @@
 
   // ---------- price tags ----------
   /** What a club asks for a player, in thousands of euros. Stable: the same player shows the same tag until something changes. */
+  const DEAR = 90000, STEEP = .6; // above this fee every million is harder to get: only once has more than 200 been paid
   function price(p, buyer) {
     if (p.c < 0) return 0;
     const W = G.W, rank = G.squad(p.c).filter(q => q.o > p.o).length, years = p.ct - W.season;
@@ -19,8 +20,8 @@
       k *= G.Stance.factor(s); // the harder a club holds on, the dearer he is
       if (rank < 7 && p.o > 79 && !p.listed) least = (p.o - 74) ** 2 * REPLACE * (years < 1 ? .6 : 1) * (p.age > 34 ? .6 : 1); // an old star is worth little on paper, but he has to be replaced
     }
-    const v = Math.max(least, p.v * k), unit = v > 20000 ? 1000 : v > 2000 ? 250 : 50;
-    return Math.max(100, Math.round(v / unit) * unit);
+    const full = Math.max(least, p.v * k), v = full > DEAR ? DEAR + (full - DEAR) * STEEP : full, unit = v > 20000 ? 1000 : v > 2000 ? 250 : 50;
+    return Math.min(G.Clause.of(p) || Infinity, Math.max(100, Math.round(v / unit) * unit));
   }
   const forSale = p => p.lp < 0 && p.c !== G.W.me;
 
@@ -76,8 +77,8 @@
     const W = G.W, buyers = W.clubs.filter(c => c.id !== W.me && c.budget > 2500 && G.squad(c.id).length < 30), yard = deals && usual();
     for (let i = 0; i < deals * BUSY; i++) {
       const c = G.weighted(buyers, b => b.budget ** .7), [pos, level] = need(c, yard);
-      const list = W.players.filter(p => p.pos === pos && p.c >= 0 && p.c !== W.me && p.c !== c.id && p.lp < 0 && !p.paid && p.o > level && p.o < c.rep + 6 && p.age < 33 && G.Stature.comes(p, c) && G.squad(p.c).length > 20);
-      const open = list.sort((a, b) => b.o - a.o).slice(0, 14).filter(q => G.Stance.of(q, c).level < G.Stance.CLOSED), p = open.length && pick(open), fee = p && price(p, c);
+      const list = W.players.filter(p => p.pos === pos && p.c >= 0 && p.c !== W.me && p.c !== c.id && p.lp < 0 && !p.paid && p.o > level && p.o < c.rep + 6 && !G.Settle.lately(p) && p.age < 33 && G.Stature.comes(p, c) && G.squad(p.c).length > 20);
+      const open = list.sort((a, b) => b.o - a.o).slice(0, 14).filter(q => G.Stance.of(q, c).level < G.Stance.CLOSED || (G.Clause.of(q) && G.Clause.of(q) <= G.Stature.most(c))), p = open.length && pick(open), fee = p && price(p, c);
       if (!p || fee > G.Stature.most(c)) continue;
       const from = G.club(p.c), lg = G.club(W.me).lg, bid = W.talks[p.i], eyed = W.shortlist.includes(p.i) || bid?.deal || bid?.pat < 4; // on his list, or he has made an offer
       c.budget -= fee; from.budget += Math.round(fee * .8);
@@ -96,13 +97,13 @@
     if (W.inbox.filter(m => m.k === 'offer').length > 3) return;
     for (const p of G.squad(W.me)) {
       if (p.lp >= 0 || p.bye || W.inbox.some(m => m.p === p.i) || (p.paid && !p.listed)) continue;
-      const chance = p.listed ? .42 : p.o > 72 ? .035 : .014;
-      if (Math.random() > chance * share) continue;
-      const fee = Math.round(fair(p, p.v * (p.listed ? rnd(.72, 1.08) : rnd(.95, 1.4))) / 100) * 100;
+      const freed = G.Clause.wanted(p), due = Math.random() < freed * share, chance = p.listed ? .42 : p.o > 72 ? .035 : .014;
+      if (!due && Math.random() > chance * share) continue;
+      const fee = due ? G.Clause.of(p) : Math.round(fair(p, p.v * (p.listed ? rnd(.72, 1.08) : rnd(.95, 1.4))) / 100) * 100;
       const to = W.clubs.filter(c => c.id !== W.me && G.Stature.most(c) >= fee && G.Stature.suits(p, c) && G.Stature.comes(p, c));
       if (!to.length || fee < 100) continue;
       const c = pick(to);
-      W.inbox.push({ k: 'offer', p: p.i, c: c.id, fee, t: `${c.n} bid ${money(fee)} for ${p.n}` });
+      W.inbox.push({ k: 'offer', p: p.i, c: c.id, fee, ...(due ? { cl: 1 } : {}), t: due ? `${c.n} pay the release clause of ${p.n}: ${money(fee)}` : `${c.n} bid ${money(fee)} for ${p.n}` });
     }
   }
   function answer(m, how) {
@@ -111,6 +112,10 @@
     if (!p || p.c !== W.me) { drop(); return 'That offer is no longer on the table.'; }
     if (how === 'yes') { if (!sell(p, c, m.fee)) return G.Club.spare(p) ? 'You need to keep at least 17 players.' : 'He is your last goalkeeper. Find another one first.'; drop(); return `${p.n} has gone to ${c.n} for ${money(m.fee)}.`; }
     drop();
+    if (m.cl) { // his club cannot say no, only he can
+      if (G.Clause.stays(p, c)) { p.mor = clamp(p.mor + 4, 10, 100); return `${p.n} listens to you and stays.`; }
+      return sell(p, c, m.fee) ? `${p.n} thanks you for everything and goes to ${c.n} for ${money(m.fee)}.` : `${p.n} stays: without him you would not have a team.`;
+    }
     if (!p.listed && G.Stature.pull(c) > G.Stature.pull(G.club(W.me)) + 2) { p.mor = clamp(p.mor - 9, 10, 100); return `Rejected. ${p.n} is a little disappointed.`; }
     return 'Rejected.';
   }

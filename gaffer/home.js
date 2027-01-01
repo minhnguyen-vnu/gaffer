@@ -7,6 +7,7 @@
   function inboxCard(m, i) {
     if (m.k === 'offer') {
       const p = G.player(m.p);
+      if (m.cl && p) return `<div class="msg"><b>${esc(m.t)}</b><p>${rt(p.o)} ${p.age} years old, worth ${money(p.v)}. You cannot refuse, but he may listen to you.</p><div class="btns"><button class="btn" data-do="answer:${i}:no">Ask him to stay</button><button class="btn alt" data-do="answer:${i}:yes">Let him go</button></div></div>`;
       return `<div class="msg"><b>${esc(m.t)}</b>${p ? `<p>${rt(p.o)} ${p.age} years old, worth ${money(p.v)}. You do not have to sell.</p>` : ''}<div class="btns"><button class="btn" data-do="answer:${i}:yes">Accept</button><button class="btn alt" data-do="bargain:${i}">Negotiate</button><button class="btn alt" data-do="answer:${i}:no">Reject</button></div></div>`;
     }
     if (m.k === 'youth') return `<div class="msg"><b>Youth day</b><p>${U.many(G.Youth.boys().length, 'boy')} from your academy would like to sign for you. Have a look at them.</p><div class="btns"><button class="btn" data-do="youth">Meet the boys</button></div></div>`;

@@ -141,7 +141,7 @@ begin('Everton');
 begin('Brighton');
 check(G.Fame.suitor() === null, 'nobody calls a manager who has only just begun');
 let call = null;
-while (!call && G.W.cal[G.W.step].k !== 'end') { M.playStep(null); Object.assign(G.W, { conf: 90, career: { p: 40, w: 30, d: 6, l: 4 } }); G.Days.reach(); call = G.W.inbox.find(m => m.id === 'call') || null; if (!call) G.W.inbox = []; }
+for (let n = 0; !call && n < 3; n++) { if (n) begin('Brighton'); while (!call && G.W.cal[G.W.step].k !== 'end') { M.playStep(null); Object.assign(G.W, { conf: 90, career: { p: 40, w: 30, d: 6, l: 4 } }); G.Days.reach(); call = G.W.inbox.find(m => m.id === 'call') || null; if (!call) G.W.inbox = []; } } // it is a matter of luck in which week, and now and then a season passes without one
 check(!!call, 'a manager who wins gets a call');
 if (call) {
   const c = G.club(call.o), old = G.W.me, at = S.position(c.id);
@@ -218,6 +218,22 @@ if (call) {
   X.sub(one, a); const again = G.Match.create(me, X.a.c, X.opts, JSON.parse(JSON.stringify(X.freeze()))); check(again.open().length === X.open().length && again.back(a), 'also after the page was closed in between');
   X.h.on.find(x => x.p.i === a).must = 1; check(!X.back(a) && X.sub(a, c) && !X.back(c) && X.sub(c, a), 'who had to come on, as the reserve keeper after a red card, stays or makes room for another man'); // as guard() marks him
   const rest = X.h.subs; X.step(); check(!X.back(a) && !X.open().some(q => q.inn.i === a) && X.h.subs <= rest, 'when the match has gone on it is final');
+}
+// ---------- release clauses ----------
+begin('Brighton');
+{
+  const W = G.W, C = G.Clause, D = G.Deals, me = () => G.club(W.me), in_ = k => W.players.filter(p => p.c >= 0 && p.lp < 0 && G.club(p.c).ctry === k && p.v >= 5000), part = l => l.filter(p => C.of(p)).length / l.length, rich = Math.max(...W.clubs.map(G.Stature.most));
+  check(part(in_('ESP')) === 1 && part(in_('POR')) > .7 && part(in_('ENG')) > .03 && part(in_('ENG')) < .25, `who has one: Spain ${(part(in_('ESP')) * 100).toFixed(0)}%, Portugal ${(part(in_('POR')) * 100).toFixed(0)}%, England ${(part(in_('ENG')) * 100).toFixed(0)}%`);
+  check(W.players.filter(p => C.of(p) && G.Stature.of(G.club(p.c)) === 4 && p.v > 1e4).every(p => C.of(p) > rich) && W.players.every(p => !C.of(p) || C.of(p) > p.v), 'nobody can pay the one of a star of Madrid or Barcelona');
+  const p = W.players.find(q => C.of(q) && q.c !== W.me && q.v < 2e4 && G.Stature.comes(q, me()) && !M.terms(q).no), from = G.club(p.c), had = from.budget; p.cl = [Math.round(p.v * .6), p.c, p.ct]; me().budget = 4e5; me().wageCap = 1e5; G.squad(me().id).filter(q => q.pos !== 'GK').sort((a, b) => a.o - b.o).slice(0, 4).forEach(q => G.move(q, -1));
+  check(M.price(p) === C.of(p), 'the price is never above it'); W.talks = {}; D.open(p).shut = 1; const r = D.release(p); check(r.ok && D.open(p).stage === 'player' && !D.open(p).shut && D.open(p).deal.cash === C.of(p), `${from.n} have ended the talks and cannot stop it`);
+  const asked = D.open(p), plain = D.appeal(asked, asked), low = D.appeal(asked, { ...asked, cl: 2 }); check(low > plain + .04, 'a low clause is worth something to him'); D.finish(p, { ...asked, cl: 2 }); check(p.c === W.me && Math.abs(C.of(p) / p.v - 1.3) < .02 && from.budget > had, 'he comes, and the new one stands in his contract');
+  W.relaxed = false; p.paid = 0; p.v = C.of(p) * 1.5; p.mor = 90; check(C.cheap().includes(p) && C.wanted(p) > .1, 'when he is worth more, others notice'); W.relaxed = true; check(!C.wanted(p), 'not in a relaxed career'); W.relaxed = false;
+  let bid = null; for (let n = 0; n < 400 && !bid; n++) { W.inbox = []; M.suitors(1); bid = W.inbox.find(m => m.cl && m.p === p.i); } check(bid?.fee === C.of(p), `a bid that cannot be refused: ${bid?.t}`);
+  if (bid) { let stay = 0, go = 0; for (let n = 0; n < 60; n++) { p.mor = n % 2 ? 95 : 15; const ok = C.stays(p, G.club(bid.c)); if (ok) n % 2 ? stay++ : go++; } check(stay > go + 8, `who is happy stays more often: ${stay} and ${go} of 30`); const save = Math.random; Math.random = () => .999; const text = M.answer(bid, 'no'); Math.random = save; check(p.c === bid.c && !W.inbox.includes(bid), text); }
+  const q = G.squad(W.me).find(x => x.lp < 0 && x.v > 3000); D.finish(q, { ...D.asks(q), cl: 1 }); const v = C.of(q); check(v > q.v * 2, 'a high one for an own man'); q.ct++; check(!C.of(q), 'a new contract ends the old one'); D.finish(q, D.asks(q)); check(!C.of(q) && q.cl === undefined, 'and without a word there is none');
+  const w = JSON.parse(G.Save.pack(W)), some = w.players.find(x => x.cl), back = G.Save.read(JSON.stringify(w)).players.find(x => x.i === some.i); check(String(back.cl) === String(some.cl), 'it is saved'); for (const bad of ['x', [1], [1, 2, 'a'], [-5, 1, 2028], [9e9, 1, 2028]]) { some.cl = bad; check(G.Save.read(JSON.stringify(w)).players.find(x => x.i === some.i).cl === undefined, `nonsense is thrown away: ${JSON.stringify(bad)}`); }
+  delete w.clauses; w.players.forEach(x => { delete x.cl; }); const old = G.Save.read(JSON.stringify(w)); G.Save.put(old); check(old.clauses === 1 && old.players.some(C.of) && !G.squad(old.me).some(C.of), 'an older career: the others have them from now on, the own men not'); check(G.Save.pack(old).length < 3e6, `and it still fits: ${(G.Save.pack(old).length / 1e6).toFixed(2)} MB`);
 }
 // ---------- the transfer market of the others, and the best player in the world ----------
 {

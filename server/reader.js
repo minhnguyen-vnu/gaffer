@@ -1,5 +1,5 @@
 // Reads careers with the rules of the game itself: this runs in a thread of its own (see facts.js), so that a big career holds up nobody. A career comes from a player, so it is checked as the game checks a file.
-const zlib = require('zlib'), { parentPort } = require('worker_threads'), G = require('./rules'), { teamOf, duel } = require('./duel');
+const zlib = require('zlib'), { parentPort } = require('worker_threads'), G = require('./rules'), { teamOf, duels } = require('./duel');
 const MOST_UNPACKED = 12 * 2 ** 20, SEASONS = 30, LONGEST = 80, MEN = 80, MOST = 4e9;
 const whole = (v, most) => Number.isInteger(v) && v >= 0 && v <= most, count = v => whole(v, 65535) ? v : 0;
 
@@ -32,5 +32,5 @@ function facts(zipped, only) {
   } finally { G.W = null; }
 }
 parentPort.on('message', ({ n, data, team, pairs }) => {
-  try { parentPort.postMessage({ n, answer: pairs ? pairs.map(([a, b]) => duel(a, b)) : facts(data, team) }); } catch (e) { parentPort.postMessage({ n, error: String(e?.message).slice(0, 200) }); }
+  try { parentPort.postMessage({ n, answer: pairs ? duels(pairs) : facts(data, team) }); } catch (e) { parentPort.postMessage({ n, error: String(e?.message).slice(0, 200) }); }
 });
