@@ -246,6 +246,7 @@
    */
   function playStep(live) {
     const W = G.W, step = W.cal[W.step], out = [], fresh = step.k === 'pre' && W.day === undefined; // a new career starts just before the season
+    G.Selector.finish(); // the calendar goes on: what is left of the summer tournament is played without him
     G.Days.reach();
     G.Club.keepers();
     G.Annals.book(); // before the round: a new yearbook must not count these matches twice

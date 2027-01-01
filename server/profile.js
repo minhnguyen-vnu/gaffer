@@ -1,5 +1,5 @@
 // The page of a manager: his team, his last matches, his seasons, who came and who left. Only who is in the ranking shows it to everybody; members of a table of friends see each other's.
-const Refusal = require('./refusal'), SHOWN = 15, MATCHES = 10;
+const Refusal = require('./refusal'), SHOWN = 15, MATCHES = 10, SCORER = 5, STARS = 5; // SCORER: goals in a season from which on a man is in the list of the best
 function profile(pool) {
   /** Who has this name, and may `asker` see him? */
   async function find(name, asker) {
@@ -17,11 +17,12 @@ function profile(pool) {
     const [moves] = await pool.query(`SELECT season, way, player, name, other, fee FROM moves WHERE user_id = ? ORDER BY n DESC LIMIT ${SHOWN}`, [id]);
     const [squad] = await pool.query('SELECT player, name, position, age, shirt, captain, overall, played, goals, assists, rating FROM squads WHERE user_id = ? ORDER BY overall DESC, player', [id]);
     const [results] = await pool.query(`SELECT season, competition, club, opponent, home, scored, conceded, pens_for, pens_against FROM results WHERE user_id = ? ORDER BY season DESC, step DESC LIMIT ${MATCHES}`, [id]);
+    const [best] = await pool.query(`SELECT season, club, name, played, goals, assists FROM yearbook WHERE user_id = ? AND goals >= ${SCORER} ORDER BY goals DESC, assists DESC, played, season LIMIT ${STARS}`, [id]);
     const numbers = r => ({ ...r, trophies: r.trophies.split('.').map(Number) });
-    return { now: m ? numbers(m) : null, seasons: seasons.map(numbers), signings, moves, results, squad: squad.map(p => ({ ...p, overall: Number(p.overall), rating: p.rating === null ? null : Number(p.rating) })) };
+    return { now: m ? numbers(m) : null, seasons: seasons.map(numbers), signings, moves, results, best, squad: squad.map(p => ({ ...p, overall: Number(p.overall), rating: p.rating === null ? null : Number(p.rating) })) };
   }
   /** The page as `asker` may see it: whoever joined before this existed has not agreed to show his team. */
-  const seen = (who, asker, all) => who.shows || who.id === asker ? all : { ...all, moves: [], squad: [], results: [] };
+  const seen = (who, asker, all) => who.shows || who.id === asker ? all : { ...all, moves: [], squad: [], results: [], best: [] };
   const hidden = () => new Refusal(404, 'no-manager'); // the same answer for a name nobody has and for one who does not want to be seen
   return { find, page, seen, hidden };
 }

@@ -21,14 +21,16 @@ const squadOf = w => G.squad(w.me).slice(0, MEN).map(p => {
 }).filter(([id, , , age, , , good, value, , , , mark]) => fits([id, MOST], [age, 255], [value, MOST]) && good >= 0 && good < 1000 && (mark === null || (mark >= 0 && mark < 100)));
 /** The matches of this season and the last one that the manager led: [season, step, career, day, competition, club, opponent, home, scored, conceded, penalties for, against]. */
 const resultsOf = w => [...(w.done || []), ...G.Annals.played()].map(([season, step, ...rest]) => [season, step, w.id ?? null, ...rest]).filter(r => fits([r[0], 65535], [r[1], 65535], [r[8], 255], [r[9], 255]) && /^\d{4}-\d\d-\d\d$/.test(r[3]) && (r[10] === null || fits([r[10], 255], [r[11], 255])));
-/** What the database keeps of a career, or with `only` nothing but the team: { line, now, seasons, moves, squad, results, team }. `line` are the numbers for the ranking, `now` says where the career is. */
+/** What every man of the manager's team did in every season: [season, club, player, name, position, matches, goals, assists, average mark]. Years that are only known together are left out. */
+const yearsOf = w => (w.annals?.years || []).filter(y => !y.old).slice(0, SEASONS).flatMap(y => G.Annals.lines([y]).slice(0, MEN).map(m => [y.s, y.c, m.id, nameOf(m.n), G.POS.includes(m.pos) ? m.pos : '', count(m.v[0]), count(m.v[1]), count(m.v[2]), m.rated ? Math.min(10, Math.round(m.v[3] / m.rated * 100) / 100) : null])).filter(([s, c, id, , , n]) => n && fits([s, 65535], [c, 65535], [id, MOST]));
+/** What the database keeps of a career, or with `only` nothing but the team: { line, now, seasons, moves, squad, results, lands, years, team }. `line` are the numbers for the ranking, `now` says where the career is. */
 function facts(zipped, only) {
   const w = G.Save.read(zlib.gunzipSync(zipped, { maxOutputLength: MOST_UNPACKED }).toString('utf8'));
   G.W = w;
   try {
     if (only) return { club: w.me, team: teamOf(w) };
     const seasons = new Map(w.history.slice(0, SEASONS).map(r => season(w, r)).filter(Boolean).map(s => [s[0], s]));
-    return { line: G.Fame.line(G.Fame.tally(w)), seasons: [...seasons.values()], moves: movesOf(w), squad: squadOf(w), results: resultsOf(w), team: teamOf(w), now: { career: typeof w.id === 'string' ? w.id.slice(0, 16) : null, season: w.season, step: w.step, club: w.me } };
+    return { line: G.Fame.line(G.Fame.tally(w)), seasons: [...seasons.values()], moves: movesOf(w), squad: squadOf(w), results: resultsOf(w), lands: G.Selector.led(), years: yearsOf(w), team: teamOf(w), now: { career: typeof w.id === 'string' ? w.id.slice(0, 16) : null, season: w.season, step: w.step, club: w.me } };
   } finally { G.W = null; }
 }
 parentPort.on('message', ({ n, data, team, pairs }) => {

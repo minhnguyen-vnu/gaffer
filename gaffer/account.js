@@ -302,7 +302,7 @@
   /** One request about the account of the player: what the server answers, or { error }. When it says that nobody is signed in, that is looked into. */
   async function about(url, body) {
     if (!user) return { error: 'error' };
-    const r = await call(body ? 'POST' : 'GET', `${url}?user=${user.username}`, body && JSON.stringify(body));
+    const r = await call(body ? 'POST' : 'GET', `${url}${url.includes('?') ? '&' : '?'}user=${user.username}`, body && JSON.stringify(body));
     if (r.status === 401) check();
     return r.ok && r.data ? r.data : { error: r.ok ? 'error' : r.error, wait: r.wait };
   }
@@ -407,7 +407,7 @@
 
   const Account = {
     bring, lay, manager, live, stars: () => about('/api/stars'), others: () => about('/api/careers'), discard: career => about('/api/career/drop', { career }), settings: some => about('/api/settings', some),
-    now: () => { Save.flush(); return dirty ? push() : Promise.resolve(); }, arena: () => about('/api/arena'), duel: (code, name) => about('/api/duel', { code, name }),
+    now: () => { Save.flush(); return dirty ? push() : Promise.resolve(); }, arena: () => about('/api/arena'), against: club => about(`/api/against?club=${club}`), duel: (code, name) => about('/api/duel', { code, name }),
     write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}), friends: (what, body) => about(`/api/friends${what}`, body),
     renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,

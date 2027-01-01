@@ -84,7 +84,7 @@
     if (!G.W?.cal?.[G.W.step]) return p.fit; // no season yet
     const s = span(), base = rest(p), up = (from, days) => Math.min(100, from + base * days);
     if (!s.n) return p.fit;
-    if (p.c !== G.W.me) return up(p.fit, s.others);
+    if (p.c !== G.W.me) return s.back === undefined || s.back > due() || p.inj || !called(p) ? up(p.fit, s.others) : up(Math.max(30, up(p.fit, s.back - now()) - TRIP), due() - s.back); // theirs are away as well
     if (p.inj || !called(p)) return up(p.fit, s.own);
     return s.back === undefined ? up(p.fit, s.duty) : up(Math.max(30, up(p.fit, s.duty) - TRIP), s.home);
   }
@@ -103,7 +103,7 @@
     const W = G.W, weeks = new Set(W.cal.filter(s => s.k !== 'pre' && s.k !== 'end').map(s => s.w));
     return [2, 31].filter(w => !weeks.has(w)).map(w => { const sat = index(S.date(w)); return [sat - 5, sat + 2]; });
   }
-  const CALLED = 23;
+  const CALLED = 23, FAIR = 71; // so many for each country; of countries without a team of their own in this game only men who are better than this
   let nations = {};
   /** Is he one of the best of his country? */
   function called(p) {
@@ -111,7 +111,7 @@
     if (nations.W !== W || nations.s !== W.season) {
       const by = new Map();
       for (const q of W.players) if (q.c >= 0) { if (!by.has(q.nat)) by.set(q.nat, []); by.get(q.nat).push(q); }
-      nations = { W, s: W.season, set: new Set([...by.values()].flatMap(l => l.sort((a, b) => b.o - a.o).slice(0, CALLED)).filter(q => q.o > 71).map(q => q.i)) };
+      nations = { W, s: W.season, set: new Set([...by.values()].flatMap(l => l.sort((a, b) => b.o - a.o).slice(0, CALLED)).filter(q => q.o > FAIR || G.Nations.LANDS[q.nat]).map(q => q.i)) };
     }
     return nations.set.has(p.i);
   }

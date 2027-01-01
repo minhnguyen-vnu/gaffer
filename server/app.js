@@ -1,5 +1,5 @@
 // The server of Gaffer: accounts and careers under /api, and the files of the game. No framework.
-const http = require('http'), net = require('net'), { accounts, newcomer, visitor, secretOf, LIFE } = require('./accounts'), { ranking, tallyOf, newEntry } = require('./ranking'), { circles, newCircle, codeOf } = require('./circles'), { notes, newNote } = require('./notes'), { saves, career, versionOf, MOST_SENT } = require('./saves'), { settings, chosen } = require('./settings'), { facts } = require('./facts'), { profile } = require('./profile'), { stars } = require('./stars'), { lives, newLive, MOST_LIVE } = require('./live'), { thread } = require('./thread'), { league } = require('./league'), { arena } = require('./arena'), { latest } = require('./feed'), cache = require('./cache'), limiter = require('./limiter'), files = require('./files'), { catalogue } = require('./catalogue'), { down } = require('./db'), Refusal = require('./refusal');
+const http = require('http'), net = require('net'), { against, clubOf } = require('./against'), { accounts, newcomer, visitor, secretOf, LIFE } = require('./accounts'), { ranking, tallyOf, newEntry } = require('./ranking'), { circles, newCircle, codeOf } = require('./circles'), { notes, newNote } = require('./notes'), { saves, career, versionOf, MOST_SENT } = require('./saves'), { settings, chosen } = require('./settings'), { facts } = require('./facts'), { profile } = require('./profile'), { stars } = require('./stars'), { lives, newLive, MOST_LIVE } = require('./live'), { thread } = require('./thread'), { league } = require('./league'), { arena } = require('./arena'), { latest } = require('./feed'), cache = require('./cache'), limiter = require('./limiter'), files = require('./files'), { catalogue } = require('./catalogue'), { down } = require('./db'), Refusal = require('./refusal');
 const NOTES = 5, MOST_NOTE = 8192; // notes an hour from one address; bytes of one
 const MOST_FORM = 4096, HOUR = 36e5, JOINS = 10; // bytes in a form; new accounts an hour from one address
 const QUARTER = 9e5, TRIES = 10, GUESSES = 50; // wrong passwords in a quarter of an hour from one address: for one name, and for all names together
@@ -212,6 +212,8 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
       if (x.shows !== undefined) { B.gone(); Z.gone(); }
       json(res, 200, await T.show(id));
     },
+    /** His own matches against one club, in all seasons. */
+    async 'GET /api/against'(req, res) { const { id } = await owner(req), club = clubOf(asked(req).get('club')); looks.take(addressOf(req)); json(res, 200, await against(pool).show(id, club)); },
     /** The page of a manager. */
     async 'GET /api/manager'(req, res) {
       looks.take(addressOf(req));

@@ -61,4 +61,14 @@ const until = (X, m) => { while (!X.done && X.min < m) X.step(); return X; }, le
   for (const i of [2, 4, 5]) { const N = 500, R = [0, 0, 0], P = [0, 0, 0]; for (let k = 0; k < N; k++) { const them = G.club(others[k % others.length]); if (k % 20 === 0) for (const q of [me.id, ...others]) rest(q); const Y = G.Match.create(me, them, { sky: i }); Y.outlook().odds.forEach((v, j) => { P[j] += v * 100 / N; }); Y.assist(); Y.run(); R[Y.h.goals > Y.a.goals ? 0 : Y.h.goals === Y.a.goals ? 1 : 2] += 100 / N; } check(Math.max(...P.map((v, j) => Math.abs(v - R[j]))) < 8.5, `${name(i)}: the odds stay honest, shown ${P.map(v => v.toFixed(0)).join('/')}, really ${R.map(v => v.toFixed(0)).join('/')}`); }
   W.step = was;
 }
+
+// ---------- the forecast, on the way through a season ----------
+for (const club of ['Liverpool', 'Hà Nội']) {
+  const c = G.parse().clubs.find(x => x.n === club) || G.parse().clubs.find(x => x.ctry === 'VIE'); G.newWorld(c.id, '', true); G.Season.startSeason(); const W = G.W, told = new Map(), V = G.Weather; let n = 0, early = 0, wrong = 0;
+  while (W.cal[W.step].k !== 'end') {
+    const fx = G.Season.nextFixture(), at = fx && W.cal.indexOf(fx.step); if (fx) { const h = { c: G.club(fx.h) }; V.forecast(h, { c: G.club(fx.a) }, fx); if (at > W.step) early++; told.set(at, [...(told.get(at) || []), h.sky]); if (at === W.step) { n++; const X = G.Match.create(G.club(fx.h), G.club(fx.a), fx.opts); if (told.get(at).some(v => v !== X.h.sky)) wrong++; } }
+    G.Market.playStep(null); W.inbox = [];
+  }
+  check(n > 20 && early > 3 && !wrong, `${G.club(c.id).n}: in ${n} matches the weather was as it had been forecast, ${early} times some rounds before`);
+}
 process.exit(failed ? 1 : 0);

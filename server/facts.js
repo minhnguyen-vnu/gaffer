@@ -30,6 +30,7 @@ function facts(pool, ranking, changed, complain, pause = 0, R = thread()) {
       await sync(db, 'seasons', { user_id: id }, ['season', 'club', 'league', 'place', 'teams', 'played', 'won', 'drawn', 'lost', 'trophies'], f.seasons);
       await sync(db, 'moves', { user_id: id }, ['n', 'season', 'way', 'player', 'name', 'other', 'fee', 'club'], f.moves);
       await sync(db, 'squads', { user_id: id }, ['player', 'name', 'position', 'age', 'shirt', 'captain', 'overall', 'value', 'played', 'goals', 'assists', 'rating'], f.squad);
+      await sync(db, 'yearbook', { user_id: id }, ['season', 'club', 'player', 'name', 'position', 'played', 'goals', 'assists', 'rating'], f.years);
       await keepTeam(db, id, version, f.now.club, f.team);
       await keep(db, id, marks?.career ?? '', f);
       const w = f.now; // matches of earlier seasons stay, unless this is another career or he has gone back to an earlier state

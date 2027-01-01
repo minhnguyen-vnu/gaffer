@@ -5,13 +5,14 @@
   const redraw = () => U.show(U.state.tab, true);
 
   // ---------- the plan against the next opponent ----------
-  function preview() {
+  /** `free`: as if nobody followed a star. */
+  function preview(free) {
     const fx = S.nextFixture();
     if (!fx) return null;
     const c = me(), home = fx.h === c.id, o = G.club(home ? fx.a : fx.h), mine = G.Match.buildSide(c, c.tac, G.repairXI(c)), them = G.Match.aiSide(o, c);
-    T.scout(them, mine); G.Weather.on(home ? mine : them, home ? them : mine);
+    T.scout(them, mine); G.Weather.forecast(home ? mine : them, home ? them : mine, fx); const by = free ? null : G.Shadow.brief({ h: home ? mine : them, a: home ? them : mine }, home ? 0 : 1, G.W.cal.indexOf(fx.step));
     const lam = T.expected(home ? mine : them, home ? them : mine, fx.opts?.neutral), [us, op] = home ? lam : [lam[1], lam[0]];
-    return { fx, o, mine, them, us, op, odds: T.odds(us, op, 0, T.first(fx.opts, home)), key: `${o.id}|${G.W.step}` };
+    return { fx, o, mine, them, by, us, op, odds: T.odds(us, op, 0, T.first(fx.opts, home)), key: `${o.id}|${G.W.step}` };
   }
   /** What the assistant would do against the next opponent, or null when he agrees with you. */
   function advice(p = preview()) {

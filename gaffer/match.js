@@ -46,7 +46,7 @@
   /** A side as plain data, with numbers instead of the club and its players, and back again. */
   const freeze = s => { const men = l => l.map(x => ({ ...x, p: x.p.i })); return { ...s, c: s.c.id, on: men(s.on), off: men(s.off), bench: s.bench.map(p => p.i) }; };
   function thaw(s, c) { const men = l => l.map(x => ({ ...x, p: G.player(x.p) })), side = { ...s, c, on: men(s.on), off: men(s.off), bench: s.bench.map(G.player) }; side.pow = { ...power(side), ...s.pow }; return side; } // the strength of then, not of the tired legs of now: it is worked out every five minutes
-  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg], own }. `own`: both clubs play with their own eleven and instructions, as two managers have left them (server/duel.js). `kept`: a match that was cut short, as `freeze` gave it. */
+  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg], own }. `own`: both clubs play with their own eleven and instructions, as two managers have left them (server/duel.js). `led`: the side whose instructions nobody changes but its manager (selector.js). `kept`: a match that was cut short, as `freeze` gave it. */
   function create(home, away, opts = {}, kept = null) {
     const me = G.W.me, side = (c, o) => c.id === me ? buildSide(c, c.tac, G.repairXI(c)) : opts.own ? buildSide(c, c.tac, c.xi) : aiSide(c, o);
     const M = kept ? { ...kept, h: thaw(kept.h, home), a: thaw(kept.a, away), opts } : { h: side(home, away), a: side(away, home), min: 0, ev: [], opts, done: false, plus: 0, add: 0, breaks: [], poss: 0, ticks: 0, end: 90, pens: null, ball: 50, on: 0, via: [[0, 0, 0], [0, 0, 0]], keep: [], flow: [], boost: null, shouted: -99, said: {} };
@@ -56,9 +56,11 @@
     const sides = [M.h, M.a]; if (!kept && !opts.own) G.Weather.on(M.h, M.a, opts.sky); sides.forEach(s => { s.live = 1; }); // the match is today: nobody recovers any more
     const human = home.id === me ? 0 : away.id === me ? 1 : -1;
     if (!kept && !opts.own) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
+    const told = !kept && !opts.own && human >= 0 ? G.Shadow.brief(M, human) : null; // whom the manager wants followed from the first minute
     M.freeze = () => ({ ...M, h: freeze(M.h), a: freeze(M.a) }); // for JSON: what the match can do is left out there
     M.lam = kept?.lam || expected(M.h, M.a, opts.neutral);
     const add = (t, i, text, extra = {}) => { const e = { m: M.min, x: M.plus, n: M.ticks, t, i, text, ...extra }; M.ev.push(e); return e; };
+    if (told) add('look', human, `${last(told.p)} follows ${last(G.player(sides[human].guard))} wherever he goes now.`);
     const rethink = () => { G.Shadow.all(M).forEach((gone, i) => { if (gone && i === human) add('look', i, `${gone} is off. Nobody has to follow him any more.`); }); sides.forEach(s => { s.pow = power(s); }); M.lam = expected(M.h, M.a, opts.neutral); };
 
     /** Which side of the pitch the attack uses, and how it came about. */
@@ -147,7 +149,7 @@
       if (BENCH.includes(M.min)) G.Relief.minute(M, s, sides[1 - i], reliefs[i], (slot, inn, why) => takeOff(s, slot, inn, i, why));
       const after = human === 1 - i && G.Shadow.answer(M, i);
       if (after) { rethink(); add('tac', i, after); }
-      const say = G.Flow.answer(M, i);
+      const say = opts.led === i ? null : G.Flow.answer(M, i);
       if (say) { rethink(); if (human >= 0) add('tac', i, say); }
       // Against the manager, the other bench reads the game and answers.
       if (human === 1 - i && [46, 58, 68].includes(M.min) && !(diff > 0 && M.min < 60)) {
@@ -240,7 +242,7 @@
     };
     /** Who takes the penalties of the shoot-out, first to last. */
     M.order = ids => { sides[human].order = [...ids]; };
-    M.retune = tac => { const s = M.h.c.id === me ? M.h : M.a; G.Flow.mark(M); if (tac.m !== undefined) G.Foresight.hand(M, sides.indexOf(s)); Object.assign(s.tac, tac); rethink(); };
+    M.retune = tac => { const s = M.h.c.id === me || opts.led === 0 ? M.h : M.a; G.Flow.mark(M); if (tac.m !== undefined) G.Foresight.hand(M, sides.indexOf(s)); Object.assign(s.tac, tac); rethink(); };
     /** Another shape for the players who are on, each in the place that suits him best. */
     M.reshape = tac => {
       const s = M.h.c.id === me ? M.h : M.a, on = [...s.on], keep = on.some(x => x.pos === 'GK');

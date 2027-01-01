@@ -11,12 +11,14 @@
     const c = me(), home = fx.h === c.id, o = G.club(home ? fx.a : fx.h);
     return { fx, o, c, home, them: G.Match.aiSide(o, c) };
   }
+  /** Somebody follows a star, if the manager has said so. */
+  const told = (m, mine, them) => G.Shadow.brief({ h: m.home ? mine : them, a: m.home ? them : mine }, m.home ? 0 : 1, G.W.cal.indexOf(m.fx.step));
   /** Win, draw and defeat for an eleven with these tactics. `mend` changes the players on paper first, for "what if everybody were fresh?". */
   function odds(m, xi, tac, mend) {
     let mine = G.Match.buildSide(m.c, tac, xi);
     if (mend) { mine = { ...mine, on: mine.on.map(x => ({ ...x, p: { ...x.p, ...mend(x.p) } })) }; mine.pow = T.power(mine); }
     const them = { ...m.them, tac: { ...m.them.tac } };
-    T.scout(them, mine); G.Weather.on(m.home ? mine : them, m.home ? them : mine);
+    T.scout(them, mine); G.Weather.forecast(m.home ? mine : them, m.home ? them : mine, m.fx); told(m, mine, them);
     const lam = T.expected(m.home ? mine : them, m.home ? them : mine, m.fx.opts?.neutral);
     return T.odds(...(m.home ? lam : [lam[1], lam[0]]), 0, T.first(m.fx.opts, m.home));
   }
@@ -71,7 +73,7 @@
   /** Better instructions for this eleven, or null when he would leave them. In a knock-out only going through counts. */
   function orders(m, xi, tac) {
     const mine = G.Match.buildSide(m.c, tac, xi), them = { ...m.them, tac: { ...m.them.tac } }, { knockout, neutral } = m.fx.opts || {}, ahead = T.first(m.fx.opts, m.home);
-    T.scout(them, mine); G.Weather.on(m.home ? mine : them, m.home ? them : mine);
+    T.scout(them, mine); G.Weather.forecast(m.home ? mine : them, m.home ? them : mine, m.fx); told(m, mine, them);
     return T.advise(mine, them, t => { const x = { ...mine, tac: t }, lam = T.expected(m.home ? x : them, m.home ? them : x, neutral), [us, op] = m.home ? lam : [lam[1], lam[0]], o = T.odds(us, op, 0, ahead), q = knockout ? T.odds(us, op, ahead) : null; return [o, q ? q[0] * 2.5 + q[1] * 1.25 : score(o)]; });
   }
 

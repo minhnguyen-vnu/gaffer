@@ -10,6 +10,8 @@
     end: r => [`<span>finished</span> <b>${G.Season.ordinal(r.amount)}</b>`, `<span>${esc(G.LEAGUES[r.name]?.name || '')}</span> · ${G.Season.seasonName(r.season)}`],
     rout: r => [`<span>beat</span> ${own(club(r.other)?.n || '')} <b>${Math.floor(r.amount / 100)}–${r.amount % 100}</b>`, G.Season.seasonName(r.season)],
   };
+  const N = G.Nations;
+  WORDS.land = r => { const [land, cup] = r.name.split(' '), n = N.CUPS[cup]?.n || ''; return r.amount === 6 ? [`<span>won</span> <b>${n}</b>`, `<span>${esc(N.name(land))}</span> · ${r.season}`] : [`<span>reached</span> <b>${N.REACH[r.amount] || ''}</b>`, `<span>${n}</span> ${r.season} · <span>${esc(N.name(land))}</span>`]; };
   WORDS.top = r => { const [a, b] = WORDS.buy(r); return [a, `${b} · <span>Dearest signing so far</span>`]; };
   const sentence = r => { const w = WORDS[r.kind]?.(r); return w && [`${own(r.who)} ${w[0]}`, w[1]]; };
   const day = at => Lang.date(new Date(at), { day: 'numeric', month: 'short' });

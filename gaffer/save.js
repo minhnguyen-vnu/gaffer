@@ -116,7 +116,7 @@
     for (const c of w.clubs) c.tac = G.Tactics.clean(c.tac);
     neat(w);
     w.history = w.history.filter(r => r && typeof r === 'object');
-    G.Annals.clean(w); G.Ledger.clean(w); G.Medals.clean(w); G.Friendly.clean(w); G.Staff.clean(w); G.Captain.clean(w); G.Settle.clean(w); G.Nations.clean(w); G.Weekly.clean(w); G.Clause.clean(w); G.Ailing.clean(w); G.Speech.clean(w); G.Ultimatum.clean(w); G.Dugout.clean(w); G.Foresight.clean(w); G.Stories.clean(w); G.Globe.clean(w); G.Fans.clean(w);
+    G.Annals.clean(w); G.Ledger.clean(w); G.Medals.clean(w); G.Friendly.clean(w); G.Staff.clean(w); G.Captain.clean(w); G.Settle.clean(w); G.Nations.clean(w); G.Selector.clean(w); G.Shadow.clean(w); G.Caps.clean(w); G.Weekly.clean(w); G.Clause.clean(w); G.Ailing.clean(w); G.Speech.clean(w); G.Ultimatum.clean(w); G.Dugout.clean(w); G.Foresight.clean(w); G.Stories.clean(w); G.Globe.clean(w); G.Fans.clean(w);
     return upgrade(w);
   }
   /** Bring an older career up to date: the December 2026 ability review is applied to the players as they are now, so growth is kept. */

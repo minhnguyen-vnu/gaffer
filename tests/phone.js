@@ -38,8 +38,25 @@ async function dialogs({ page, at }) {
     const found = [...await page.evaluate(wrong)];
     for (const share of [.5, 1]) { await page.evaluate(s => { const el = document.querySelector('.sheet'); el.scrollTop = el.scrollHeight * s; }, share); await page.waitForTimeout(60); found.push(...await page.evaluate(wrong)); }
     check(!found.length, `${at}: the dialog "${name}" ${found.slice(0, 2).join(', ')}`);
+    if (name === 'briefing') { // one of ours follows one of theirs, for this match
+      const star = await page.evaluate(() => document.getElementById('br-mark').options[1].value); await page.selectOption('#br-mark', star);
+      check(await page.evaluate(id => window.Gaffer.W.mark?.[3] === +id && document.getElementById('br-mark').value === id && document.querySelector('.brmark .how').textContent.length > 20 && document.activeElement.id === 'br-mark', star) && !(await page.evaluate(wrong)).length, `${at}: one of ours marks a star`);
+      await page.selectOption('#br-mark', ''); check(await page.evaluate(() => !('mark' in window.Gaffer.W)), `${at}: and nobody again`);
+    }
     await act(page, 'close');
   }
+}
+
+// ---------- a national team in the summer ----------
+async function nation({ page, at }) {
+  const safe = await page.evaluate(() => window.Gaffer.Save.pack(window.Gaffer.W)), look = async what => { const found = [...await page.evaluate(wrong), ...await page.evaluate(() => [...document.querySelectorAll('.sheet button, .sheet select, .sheet summary')].map(el => [el, el.getBoundingClientRect()]).filter(([, r]) => r.width && r.height < 43.9).map(([el, r]) => `${el.textContent.trim().slice(0, 12)} ${Math.round(r.height)} high`).slice(0, 2))]; check(!found.length, `${at}: ${what} ${found.slice(0, 2).join(', ')}`); };
+  await page.evaluate(() => { const G = window.Gaffer, W = G.W; W.season = 2030; W.step = 0; delete W.day; W.inbox = []; G.Nations.summer(); G.UI.show('home'); }); await page.locator('[data-do=go]:visible').first().click();
+  await page.waitForSelector('.nat [data-do^=natake]'); await look('a country asks'); await page.locator('[data-do^=natake]').first().click(); await page.waitForSelector('.nat details'); await page.click('.nat summary'); await look('the eleven of a country');
+  const other = await page.evaluate(() => { const s = document.querySelector('#gf-nat-p10'); return [...s.options].find(o => !window.Gaffer.Selector.job().xi.includes(+o.value)).value; }); await page.selectOption('#gf-nat-p10', other); check(await page.evaluate(id => window.Gaffer.Selector.job().xi[10] === +id && document.querySelector('.nat details').open, other), `${at}: another forward plays`);
+  await page.selectOption('#gf-nat-f', '4-4-2'); await page.click('[data-do=natkick]'); await page.waitForSelector('[data-do=naton]'); await look('half-time'); await page.selectOption('#gf-nat-m', '2');
+  for (let i = 0; i < 2 && await page.locator('[data-do=naton]').count(); i++) await page.click('[data-do=naton]'); await look('the match is over'); await page.click('[data-do=natseen]'); await page.click('[data-do=close]'); check(await page.locator('.needs [data-do=nation]').count() === 1, `${at}: the front page leads back to it`);
+  await page.evaluate(() => { const X = window.Gaffer.Selector; while (X.next()) { X.kick(); X.on(); X.on(); X.seen(); } }); await page.click('.needs [data-do=nation]'); await look('the end of it'); await page.click('[data-do=natend]'); check(await page.evaluate(() => !window.Gaffer.Selector.job() && !document.querySelector('.sheet')), `${at}: and back to the club`);
+  await page.evaluate(text => { const G = window.Gaffer; G.W = G.Save.read(text); G.save(); G.UI.show('home'); }, safe);
 }
 
 // ---------- the back button ----------
@@ -188,6 +205,6 @@ async function run(type, sizes, all) {
   await browser.close();
 }
 (async () => {
-  await Promise.all([run(webkit, UPRIGHT, [dialogs, back, cut]), run(chromium, UPRIGHT, [dialogs, back, cut]), run(webkit, SIDEWAYS, [dialogs, sideways]), run(chromium, SIDEWAYS, [sideways]), run(webkit, COMPUTER, [dialogs]), run(webkit, UPRIGHT, [careers]), run(chromium, UPRIGHT, [careers]), run(webkit, [UPRIGHT[1]], [harm]), run(chromium, [UPRIGHT[1]], [harm]), run(webkit, UPRIGHT, [wishes]), run(chromium, SIDEWAYS, [wishes])]);
+  await Promise.all([run(webkit, UPRIGHT, [dialogs, back, cut]), run(chromium, UPRIGHT, [dialogs, back, cut]), run(webkit, SIDEWAYS, [dialogs, sideways]), run(chromium, SIDEWAYS, [sideways]), run(webkit, COMPUTER, [dialogs]), run(webkit, UPRIGHT, [careers]), run(chromium, UPRIGHT, [careers]), run(webkit, [UPRIGHT[1]], [harm]), run(chromium, [UPRIGHT[1]], [harm]), run(webkit, UPRIGHT, [wishes]), run(chromium, SIDEWAYS, [wishes]), run(webkit, [...UPRIGHT, ...COMPUTER], [nation]), run(chromium, [UPRIGHT[1], SIDEWAYS[0]], [nation])]);
   process.exit(failed ? 1 : 0);
 })();

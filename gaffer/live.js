@@ -15,6 +15,7 @@
     const W = G.W, step = W.cal[W.step];
     U.state.talk = null; U.closeSheet();
     if (U.passing) return U.stopDays();
+    if (G.Selector.job()) return G.Nation.open(); // a national team waits for an answer, or for its coach
     if (G.Days.left()) return U.pass();
     if (step.k === 'end') return G.Pages.seasonEnd();
     const m = step.k === 'pre' ? null : S.matches(step).find(x => x.h === W.me || x.a === W.me);

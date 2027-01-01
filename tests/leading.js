@@ -115,6 +115,13 @@ begin('Everton');
   const T = G.Shadow, o = G.W.clubs.find(c => c.n === 'Manchester City'), play = mark => { let goals = 0; for (let k = 0; k < 500; k++) { const X = G.Match.create(me(), o), s = T.stars(X, 0)[0]; if (mark) X.shadow(s.p.i); while (!X.done) X.step(); goals += s.g; } return goals / 500; }, free = play(false), held = play(true);
   check(held < free * .85, `their best forward scores ${free.toFixed(2)} a match, ${held.toFixed(2)} when somebody follows him`);
   const X = G.Match.create(me(), o), star = T.stars(X, 0)[0], was = X.outlook(); X.shadow(star.p.i); const by = X.h.on.find(x => x.busy); check(by && by.pos !== 'GK' && star.held > 0 && X.h.guard === star.p.i && X.outlook().them < was.them, `${by?.p.n} follows ${star.p.n}`);
+  {
+    const W = G.W, was = W.step, fx = G.Season.nextFixture(), at = W.cal.indexOf(fx.step), home = fx.h === W.me, foe = G.club(home ? fx.a : fx.h), make = () => G.Match.create(G.club(fx.h), G.club(fx.a), fx.opts), side = Z => home ? Z.h : Z.a; W.step = at;
+    const quiet = make(), his = T.stars(quiet, home ? 0 : 1)[0].p.i; T.plan(foe.id, at, his); const Z = make(), by = side(Z).on.find(x => x.busy);
+    check(side(quiet).guard == null && side(Z).guard === his && by && (home ? Z.a : Z.h).on.find(x => x.p.i === his).held > 0 && Z.ev.some(e => e.m === 0 && /follows/.test(e.text)), 'told before the match: he follows him from the first minute');
+    const A = G.Assistant, m = A.match(), q = A.odds(m, G.repairXI(me()), me().tac), z = Z.outlook().odds; check(q.every((v, i) => Math.abs(v - z[i]) < .02), `and the odds before the match know it: ${(q[0] * 100).toFixed(1)}% and ${(z[0] * 100).toFixed(1)}%`);
+    W.step = at + 1; check(side(make()).guard == null, 'only for this one match'); W.step = at; W.mark = [W.season, at, foe.id, 1e9]; T.clean(W); check(W.mark === undefined, 'a plan that cannot be right is dropped'); T.plan(foe.id, at, null); check(!('mark' in W), 'and it can be taken back'); W.step = was;
+  }
   const Y = G.Match.create(me(), o, {}, JSON.parse(JSON.stringify(X.freeze()))); check(Y.h.guard === star.p.i && Math.abs(Y.outlook().them - X.outlook().them) < 1e-9, 'he still does after a refresh');
   X.a.on = X.a.on.filter(x => x !== star); X.retune({}); check(X.h.guard === null && !X.h.on.some(x => x.busy) && /is off/.test(X.ev.at(-1).text), 'when the star has gone he plays his own game again');
   X.shadow(T.stars(X, 0)[0].p.i); X.shadow(null); check(![...X.h.on, ...X.a.on].some(x => x.busy || x.held), 'and so he does when he is told to');

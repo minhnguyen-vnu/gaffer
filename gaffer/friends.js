@@ -30,9 +30,9 @@
   const forms = first => `<form data-friends="new" novalidate>${field('name', 'Name of the table', `maxlength="${LONGEST}"`)}<button class="${first ? 'go' : 'btn'}" type="submit">Begin a table</button></form>
     <form data-friends="join" novalidate>${field('code', 'Or the code of a friend', 'maxlength="12" autocapitalize="characters"')}<button class="btn alt" type="submit">Join the table</button></form>`;
   /** The best of everybody in the table. The server reads them from the careers. */
-  function records({ best, trophies, dear }) {
+  function records({ best, trophies, dear, goals }) {
     const line = (title, r, what, value) => r ? `<div class="row"><span><b>${title}</b><small><span translate="no">${esc(r.name)}</span> · <span translate="no">${esc(what)}</span> · ${G.Season.seasonName(r.season)}</small></span><i>${value(r)}</i></div>` : '', club = r => r ? G.Ranks.clubOf(r.club)?.n || '' : '';
-    return `<details class="records"><summary>Records of this table</summary>${line('Best season', best, club(best), r => U.many(r.points, 'point'))}${line('Most trophies in a season', trophies, club(trophies), r => U.many(r.n, 'trophy', 'trophies'))}${line('Dearest signing', dear, dear?.player, r => G.money(r.fee))}</details>`;
+    return `<details class="records"><summary>Records of this table</summary>${line('Best season', best, club(best), r => U.many(r.points, 'point'))}${line('Most trophies in a season', trophies, club(trophies), r => U.many(r.n, 'trophy', 'trophies'))}${line('Dearest signing', dear, dear?.player, r => G.money(r.fee))}${line('Most goals in a season', goals, goals?.player, r => U.many(r.n, 'goal'))}</details>`;
   }
   function one(t, i) {
     const others = t.members.filter(m => m.name !== A.user.username);

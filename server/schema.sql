@@ -197,18 +197,35 @@ CREATE TABLE IF NOT EXISTS moves (
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- What every man of the manager's team did in every season: matches, goals, passes, mark (reader.js finds it in the yearbook of the career).
+CREATE TABLE IF NOT EXISTS yearbook (
+  user_id     BIGINT UNSIGNED NOT NULL,
+  season      SMALLINT UNSIGNED NOT NULL,
+  club        SMALLINT UNSIGNED NOT NULL,       -- the club of the manager in that season
+  player      INT UNSIGNED NOT NULL,
+  name        VARCHAR(80) CHARACTER SET utf8mb4 NOT NULL,
+  position    CHAR(2) CHARACTER SET ascii NOT NULL,
+  played      SMALLINT UNSIGNED NOT NULL,       -- all competitions
+  goals       SMALLINT UNSIGNED NOT NULL,
+  assists     SMALLINT UNSIGNED NOT NULL,
+  rating      DECIMAL(4,2) NULL,                -- the average mark
+  PRIMARY KEY (user_id, season, club, player),
+  KEY yearbook_goals_idx (user_id, goals),
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- What a manager has done that friends may hear of: see feed.js. Every line is written once.
 CREATE TABLE IF NOT EXISTS feed (
   id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id     BIGINT UNSIGNED NOT NULL,
   career      VARCHAR(16) CHARACTER SET ascii NOT NULL,
-  kind        VARCHAR(4) CHARACTER SET ascii NOT NULL, -- buy, top (his dearest), won, end (of a season without a trophy), rout, seen (this career has been read once)
+  kind        VARCHAR(4) CHARACTER SET ascii NOT NULL, -- buy, top (his dearest), won, end (of a season without a trophy), rout, land (a national team), seen (this career has been read once)
   season      SMALLINT UNSIGNED NOT NULL,
   ref         INT UNSIGNED NOT NULL,            -- the player, the kind of trophy or the place in the calendar
   club        SMALLINT UNSIGNED NOT NULL,
   other       SMALLINT UNSIGNED NULL,           -- where the player came from, or who was beaten
-  name        VARCHAR(80) CHARACTER SET utf8mb4 NULL, -- the player, or the league
-  amount      INT UNSIGNED NOT NULL,            -- the fee, the place, or the score (501 is 5-1)
+  name        VARCHAR(80) CHARACTER SET utf8mb4 NULL, -- the player, the league, or country and tournament
+  amount      INT UNSIGNED NOT NULL,            -- the fee, the place, the score (501 is 5-1), or how far the country came
   quiet       BOOLEAN NOT NULL,                 -- it was there already when the career was read for the first time
   at          DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
   UNIQUE KEY feed_once_key (user_id, career, kind, season, ref),

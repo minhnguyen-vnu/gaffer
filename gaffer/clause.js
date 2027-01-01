@@ -17,7 +17,7 @@
     return round(Math.max(v, size === TIMES.length - 1 && p.v > LEAST * 5 ? GIANT : size >= BIG && p.o >= STAR ? DEAR : 0));
   }
   /** His club has to let him talk. But he does not go to a rival, and that is his own word. */
-  const loyal = p => p.c >= 0 && p.c !== G.W.me && !p.listed && (G.Stance.of(p).never || G.Stance.derby(G.club(p.c), G.club(G.W.me))) ? `${p.n} says no. He would never go from ${G.club(p.c).n} to their rivals.` : null;
+  const loyal = p => p.c >= 0 && p.c !== G.W.me && !p.listed && (G.Stance.of(p).never || G.Stance.derby(G.club(p.c), G.club(G.W.me))) ? `${p.n} says no. You are rivals of ${G.club(p.c).n}, and he will not go behind their back. They would have to agree.` : null;
   /** Every contract that is new since the last time. The manager's own men only when a career begins: later he writes them himself. */
   function write(all = false) {
     const W = G.W; W.clauses = 1;

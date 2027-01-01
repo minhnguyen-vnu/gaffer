@@ -35,47 +35,68 @@ JPN Japan A|KOR South Korea A|AUS Australia A|KSA Saudi Arabia A|VIE Vietnam A`.
     [a, b].forEach((t, i) => { for (let g = 0; g < s[i]; g++) { const p = weighted(t.xi, q => EYE[q.pos] * (q.o / 80) ** 4); scorers.set(p, (scorers.get(p) || 0) + 1); } });
     return { s, pens: knockout && s[0] === s[1], win: s[0] > s[1] || (s[0] === s[1] && Math.random() < .5) ? a : b };
   }
-  /** A whole tournament, or null. Gives { cup, win, second, s, pens, best: [player, goals], reach: how far each country came }. */
-  function tournament(cup, all) {
+  const ROUNDS = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
+  /** A tournament that has not begun, or null when a country has too few men. It is plain data, countries by their three letters, so that it can be saved in the middle. */
+  function begin(cup, all) {
     const list = field(all, CUPS[cup]);
     if (list.length < CUPS[cup].size) return null; // after many years a country may have too few men
-    const n = list.length / 4, groups = Array.from({ length: n }, () => []), scorers = new Map(), reach = new Map(), table = new Map(list.map(t => [t, [0, 0, 0]]));
-    for (let pot = 0; pot < 4; pot++) G.shuffle(list.slice(pot * n, pot * n + n)).forEach((t, i) => groups[i].push(t)); // one of each strength in every group
-    for (const g of groups) for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const { s } = play(g[i], g[j], scorers); [[g[i], 0], [g[j], 1]].forEach(([t, k]) => { const r = table.get(t), d = s[k] - s[1 - k]; r[0] += d > 0 ? 3 : d ? 0 : 1; r[1] += d; r[2] += s[k]; }); }
-    const order = (a, b) => { const x = table.get(a), y = table.get(b); return y[0] - x[0] || y[1] - x[1] || y[2] - x[2] || b.v - a.v; }, sorted = groups.map(g => [...g].sort(order)), firsts = sorted.map(g => g[0]), seconds = sorted.map(g => g[1]), need = 2 ** Math.ceil(Math.log2(n * 2));
-    for (const t of list) reach.set(t.k, 0);
-    let left = [...firsts.sort(order), ...seconds.sort(order), ...sorted.map(g => g[2]).sort(order).slice(0, need - n * 2)], last = null;
-    while (left.length > 1) { // the best against the last, as far as it goes
-      const stage = 6 - Math.log2(left.length), half = left.length / 2, next = [];
-      for (const t of left) reach.set(t.k, stage);
-      for (let i = 0; i < half; i++) { const a = left[i], b = left[left.length - 1 - i], r = play(a, b, scorers, true); last = { a, b, ...r }; next.push(r.win); }
-      left = next;
-    }
-    reach.set(left[0].k, 6);
-    const second = last.win === last.a ? last.b : last.a, best = [...scorers].sort((x, y) => y[1] - x[1] || y[0].o - x[0].o)[0];
-    return { cup, win: last.win.k, second: second.k, s: last.win === last.a ? last.s : [last.s[1], last.s[0]], pens: last.pens, best, reach, list };
+    const n = list.length / 4, groups = Array.from({ length: n }, () => []);
+    for (let pot = 0; pot < 4; pot++) G.shuffle(list.slice(pot * n, pot * n + n)).forEach((t, i) => groups[i].push(t.k)); // one of each strength in every group
+    return { cup, teams: list.map(t => t.k), groups, tab: Object.fromEntries(list.map(t => [t.k, [0, 0, 0]])), reach: Object.fromEntries(list.map(t => [t.k, 0])), goals: {}, round: 0, left: null, end: null };
   }
-  /** The summer between two seasons: plays what is due, notes who was there and gives the news for the manager, the most important last. */
-  function summer() {
-    const W = G.W, news = [], due = cups(W.season);
-    for (const p of W.players) delete p.tour;
-    if (!due.length) return news;
-    const all = teams();
-    for (const cup of due) {
-      const t = tournament(cup, all), { n } = CUPS[cup], own = [];
-      if (!t) continue;
-      for (const team of t.list) for (const p of team.men) {
-        const far = t.reach.get(team.k);
-        if (far) p.tour = [W.season, cup, far];
-        if (far === 6) p.mor = clamp(p.mor + 14, 10, 100);
-        if (p.c === W.me) own.push([p, far]);
-      }
-      W.nats = [[W.season, cup, t.win, t.second, t.s, t.pens ? 1 : 0, [t.best[0].n, t.best[0].nat, t.best[1]]], ...past()].slice(0, KEPT);
-      news.push(`${n} ${W.season}: ${name(t.win)} beat ${name(t.second)} ${t.s[0]}-${t.s[1]}${t.pens ? ' on penalties' : ''} in the final.`, `Top scorer of the ${n}: ${t.best[0].n} (${name(t.best[0].nat)}), ${t.best[1]} goals.`);
-      for (const [p, far] of own.filter(([, f]) => f > 2).sort((a, b) => a[1] - b[1]).slice(-4)) news.push(far === 6 ? `${p.n} has won the ${n} with ${name(p.nat)}.` : `${p.n} reached the ${REACH[far]} of the ${n} with ${name(p.nat)}.`);
-      if (own.length) news.push(own.length > 1 ? `${own.length} of your players were at the ${n}. Whoever went far has tired legs until November.` : `${own[0][0].n} was at the ${n}.`);
+  /** Who meets whom now: [[country, country]], or nothing when it is over. */
+  const pairs = t => t.end ? [] : t.left ? t.left.slice(0, t.left.length / 2).map((k, i) => [k, t.left[t.left.length - 1 - i]]) : t.groups.flatMap(g => ROUNDS[t.round].map(([a, b]) => [g[a], g[b]]));
+  const order = (t, by) => (a, b) => { const x = t.tab[a], y = t.tab[b]; return y[0] - x[0] || y[1] - x[1] || y[2] - x[2] || (by.get(b)?.v || 0) - (by.get(a)?.v || 0); };
+  /** Plays one round. `mine`: the match that the manager has led, { k, s: [for, against], pens, won, by: [ids of his scorers and theirs] }. */
+  function advance(t, by, mine = null) {
+    const next = [];
+    for (const [a, b] of pairs(t)) {
+      const own = mine && (mine.k === a || mine.k === b), flip = own && mine.k === b, scorers = new Map();
+      const r = own ? { s: flip ? [mine.s[1], mine.s[0]] : mine.s, pens: mine.pens, win: mine.won === flip ? b : a } : (({ s, pens, win }) => ({ s, pens, win: win.k }))(play(by.get(a), by.get(b), scorers, !!t.left));
+      for (const [id, g] of own ? mine.by.map(i => [i, 1]) : [...scorers].map(([p, g]) => [p.i, g])) t.goals[id] = (t.goals[id] || 0) + g;
+      if (!t.left) [[a, 0], [b, 1]].forEach(([k, i]) => { const c = t.tab[k], d = r.s[i] - r.s[1 - i]; c[0] += d > 0 ? 3 : d ? 0 : 1; c[1] += d; c[2] += r.s[i]; });
+      else { next.push(own ? (mine.won ? mine.k : mine.k === a ? b : a) : r.win); if (t.left.length === 2) t.end = { win: next[0], second: next[0] === a ? b : a, s: next[0] === a ? r.s : [r.s[1], r.s[0]], pens: !!r.pens }; }
     }
+    if (t.left) t.left = next;
+    else if (++t.round === ROUNDS.length) { // the first two of every group, and the best thirds until it is a power of two; the best meets the last
+      const by3 = order(t, by), sorted = t.groups.map(g => [...g].sort(by3)), place = i => sorted.map(g => g[i]).sort(by3), need = 2 ** Math.ceil(Math.log2(t.groups.length * 2));
+      t.left = [...place(0), ...place(1), ...place(2).slice(0, need - t.groups.length * 2)];
+    }
+    for (const k of t.left || []) t.reach[k] = 6 - Math.log2(t.left.length);
+    return t;
+  }
+  const finish = (t, by) => { while (!t.end) advance(t, by); return t; };
+  const byName = all => new Map(all.map(t => [t.k, t]));
+  /** The man with most goals: [player, goals]. Who has stopped in the meantime is forgotten. */
+  const scorer = t => Object.entries(t.goals).map(([i, n]) => [G.player(+i), n]).filter(([p]) => p).sort((x, y) => y[1] - x[1] || y[0].o - x[0].o)[0] || null;
+  /** A whole tournament at once, or null. */
+  function tournament(cup, all) { const t = begin(cup, all); return t && finish(t, byName(all)); }
+  /** A tournament is over: who was there is tired, the champions are happy, and it is written down. Gives the news, the most important last. */
+  function conclude(t, all) {
+    const W = G.W, by = byName(all), { n } = CUPS[t.cup], own = [], news = [], best = scorer(t), { win, second, s, pens } = t.end;
+    const first = t.groups.length && 6 - Math.ceil(Math.log2(t.groups.length * 2)), played = far => ROUNDS.length + Math.max(0, Math.min(far, 5) - first + 1); // the round after the groups, and how many matches that makes
+    for (const k of t.teams) for (const p of by.get(k)?.xi || []) G.Caps.add(p, played(t.reach[k]), t.goals[p.i] || 0);
+    for (const k of t.teams) for (const p of by.get(k)?.men || []) {
+      const far = t.reach[k];
+      if (far) p.tour = [W.season, t.cup, far];
+      if (far === 6) p.mor = clamp(p.mor + 14, 10, 100);
+      if (p.c === W.me) own.push([p, far]);
+    }
+    if (best) W.nats = [[W.season, t.cup, win, second, s, pens ? 1 : 0, [best[0].n, best[0].nat, best[1]]], ...past()].slice(0, KEPT);
+    news.push(`${n} ${W.season}: ${name(win)} beat ${name(second)} ${s[0]}-${s[1]}${pens ? ' on penalties' : ''} in the final.`);
+    if (best) news.push(`Top scorer of the ${n}: ${best[0].n} (${name(best[0].nat)}), ${best[1]} goals.`);
+    for (const [p, far] of own.filter(([, f]) => f > 2).sort((a, b) => a[1] - b[1]).slice(-4)) news.push(far === 6 ? `${p.n} has won the ${n} with ${name(p.nat)}.` : `${p.n} reached the ${REACH[far]} of the ${n} with ${name(p.nat)}.`);
+    if (own.length) news.push(own.length > 1 ? `${own.length} of your players were at the ${n}. Whoever went far has tired legs until November.` : `${own[0][0].n} was at the ${n}.`);
     return news;
+  }
+  /** The summer between two seasons: plays what is due and gives the news. A country may want the manager for it: that tournament waits for him (selector.js). */
+  function summer() {
+    const W = G.W, due = cups(W.season);
+    for (const p of W.players) delete p.tour;
+    delete W.nation;
+    if (!due.length) return [];
+    const all = teams(), ready = due.map(cup => begin(cup, all)).filter(Boolean), asked = G.Selector.invite(ready, all);
+    return ready.filter(t => t !== asked).flatMap(t => conclude(finish(t, byName(all)), all));
   }
   const toured = (t, season) => Array.isArray(t) && t.length === 3 && t[0] === season && !!CUPS[t[1]] && Number.isInteger(t[2]) && t[2] > 0 && t[2] < REACH.length;
   const tired = p => !!p.tour && toured(p.tour, G.W.season) && MONTHS.includes(G.Days.date(G.Days.now()).getMonth());
@@ -87,5 +108,5 @@ JPN Japan A|KOR South Korea A|AUS Australia A|KSA Saudi Arabia A|VIE Vietnam A`.
   /** Earlier tournaments, the newest first. */
   const past = () => (Array.isArray(G.W?.nats) ? G.W.nats : []).filter(whole);
   function clean(w) { if (w.nats !== undefined) w.nats = Array.isArray(w.nats) ? w.nats.filter(whole).slice(0, KEPT) : []; for (const p of w.players) if (p.tour !== undefined && !toured(p.tour, w.season)) delete p.tour; }
-  Object.assign(G, { Nations: { CUPS, LANDS, REACH, name, cups, teams, field, tournament, summer, weary, word, past, clean } });
+  Object.assign(G, { Nations: { CUPS, LANDS, REACH, ROUNDS, name, cups, teams, byName, field, play, begin, pairs, order, advance, finish, conclude, scorer, tournament, summer, weary, word, past, clean } });
 }
