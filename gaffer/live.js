@@ -15,6 +15,7 @@
     const W = G.W, step = W.cal[W.step];
     U.state.talk = null; U.closeSheet();
     if (U.passing) return U.stopDays();
+    if (G.Selector.job()) return G.Nation.open(); // a national team waits for an answer, or for its coach
     if (G.Days.left()) return U.pass();
     if (step.k === 'end') return G.Pages.seasonEnd();
     const m = step.k === 'pre' ? null : S.matches(step).find(x => x.h === W.me || x.a === W.me);
@@ -28,7 +29,7 @@
     const W = G.W, kept = G.Halted.find(m), X = G.Match.create(G.club(m.h), G.club(m.a), m.opts, kept?.X);
     G.Pitch.forget();
     L = { m, X, w: W, run: true, kits: U.kits(X.h.c, X.a.c), half: false, mine: m.h === W.me ? 0 : 1, done: false, score: [0, 0], skim: 0, on: null, quiet: false, plan: W.plan };
-    L.P = G.Play.create(X, seen);
+    L.P = G.Play.create(X, seen); L.P.sky = X.h.sky;
     L.P.onWhistle = n => { if (!L.quiet) whistle(n); };
     Object.assign(L.P.due, { title: 'KICK-OFF', sub: G.Breaks.way(L) });
     L.P.onKick = (i, ok) => { L.kicks = L.P.pens.map(k => k.filter(Boolean).length); board(); if (ok && !L.quiet) roar(i === L.mine); };
@@ -40,7 +41,7 @@
     awake(true);
     if (kept) return goOn();
     if (G.Guide.fresh()) { L.wait = true; L.run = false; buttons(); } // the first match begins when the manager says so
-    feed([{ m: 0, t: 'ko', i: -1, text: `${m.label} at ${m.opts.neutral ? 'a neutral ground' : X.h.c.ground}. We are under way.` }]);
+    feed([{ m: 0, t: 'ko', i: -1, text: `${m.label} at ${m.opts.neutral ? 'a neutral ground' : X.h.c.ground}. We are under way.` }, ...(G.Weather.of(X.h).say ? [{ m: 0, t: 'look', i: -1, text: G.Weather.of(X.h).say }] : [])]);
   }
   /** A match that was cut short: it waits until the manager is ready, or is in the break it was in. */
   function goOn() {

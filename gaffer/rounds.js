@@ -19,7 +19,7 @@
     const all = days(k), r = chosen(all), { list, step } = all[r], date = step >= 0 ? S.when(S.date(G.W.cal[step].w, G.W.cal[step].mid), { weekday: 'long', day: 'numeric', month: 'long' }) : '';
     const go = (to, sign, label) => `<button class="btn alt" data-do="matchday:${to}" aria-label="${label}" ${to < 0 || to >= all.length ? 'disabled' : ''}>${sign}</button>`;
     return `<section class="panel mdays"><div class="turn">${go(r - 1, '‹', 'Matchday before')}<label for="gf-md"><span class="sr">Matchday</span><select id="gf-md" data-in="matchday">${all.map((_, i) => `<option value="${i}" ${i === r ? 'selected' : ''}>Matchday ${i + 1}</option>`).join('')}</select></label>${go(r + 1, '›', 'Next matchday')}</div>
-      <p class="when">${date}</p><ul class="fx">${list.map(f => line(f, step)).join('')}</ul></section>`;
+      <p class="when">${date}</p><ul class="fx">${list.map(f => line(f, step)).join('')}</ul></section>${U.seasonTeam(G.Weekly.of(k, r), 'Team of the matchday')}`;
   }
   Object.assign(actions, { matchday(r) { st().matchday = +r; U.show('comps', true); } });
   Object.assign(U, { rounds: page });

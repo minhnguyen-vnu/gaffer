@@ -46,19 +46,21 @@
   /** A side as plain data, with numbers instead of the club and its players, and back again. */
   const freeze = s => { const men = l => l.map(x => ({ ...x, p: x.p.i })); return { ...s, c: s.c.id, on: men(s.on), off: men(s.off), bench: s.bench.map(p => p.i) }; };
   function thaw(s, c) { const men = l => l.map(x => ({ ...x, p: G.player(x.p) })), side = { ...s, c, on: men(s.on), off: men(s.off), bench: s.bench.map(G.player) }; side.pow = { ...power(side), ...s.pow }; return side; } // the strength of then, not of the tired legs of now: it is worked out every five minutes
-  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg] }. `kept`: a match that was cut short, as `freeze` gave it. */
+  /** opts: { neutral, knockout, agg: [homeAgg, awayAgg], own }. `own`: both clubs play with their own eleven and instructions, as two managers have left them (server/duel.js). `led`: the side whose instructions nobody changes but its manager (selector.js). `kept`: a match that was cut short, as `freeze` gave it. */
   function create(home, away, opts = {}, kept = null) {
-    const me = G.W.me, side = (c, o) => c.id === me ? buildSide(c, c.tac, G.repairXI(c)) : aiSide(c, o);
+    const me = G.W.me, side = (c, o) => c.id === me ? buildSide(c, c.tac, G.repairXI(c)) : opts.own ? buildSide(c, c.tac, c.xi) : aiSide(c, o);
     const M = kept ? { ...kept, h: thaw(kept.h, home), a: thaw(kept.a, away), opts } : { h: side(home, away), a: side(away, home), min: 0, ev: [], opts, done: false, plus: 0, add: 0, breaks: [], poss: 0, ticks: 0, end: 90, pens: null, ball: 50, on: 0, via: [[0, 0, 0], [0, 0, 0]], keep: [], flow: [], boost: null, shouted: -99, said: {} };
     let assist = !!opts.auto;    // the assistant makes the changes when nobody is watching
     const reliefs = M.reliefs ||= [{}, {}]; // when each bench made its last change
     M.assist = () => { G.Flow.close(M); assist = true; };
-    const sides = [M.h, M.a]; sides.forEach(s => { s.live = 1; }); // the match is today: nobody recovers any more
+    const sides = [M.h, M.a]; if (!kept && !opts.own) G.Weather.on(M.h, M.a, opts.sky); sides.forEach(s => { s.live = 1; }); // the match is today: nobody recovers any more
     const human = home.id === me ? 0 : away.id === me ? 1 : -1;
-    if (!kept) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
+    if (!kept && !opts.own) sides.forEach((s, i) => { if (i !== human) T.scout(s, sides[1 - i]); });
+    const told = !kept && !opts.own && human >= 0 ? G.Shadow.brief(M, human) : null; // whom the manager wants followed from the first minute
     M.freeze = () => ({ ...M, h: freeze(M.h), a: freeze(M.a) }); // for JSON: what the match can do is left out there
     M.lam = kept?.lam || expected(M.h, M.a, opts.neutral);
     const add = (t, i, text, extra = {}) => { const e = { m: M.min, x: M.plus, n: M.ticks, t, i, text, ...extra }; M.ev.push(e); return e; };
+    if (told) add('look', human, `${last(told.p)} follows ${last(G.player(sides[human].guard))} wherever he goes now.`);
     const rethink = () => { G.Shadow.all(M).forEach((gone, i) => { if (gone && i === human) add('look', i, `${gone} is off. Nobody has to follow him any more.`); }); sides.forEach(s => { s.pow = power(s); }); M.lam = expected(M.h, M.a, opts.neutral); };
 
     /** Which side of the pitch the attack uses, and how it came about. */
@@ -147,7 +149,7 @@
       if (BENCH.includes(M.min)) G.Relief.minute(M, s, sides[1 - i], reliefs[i], (slot, inn, why) => takeOff(s, slot, inn, i, why));
       const after = human === 1 - i && G.Shadow.answer(M, i);
       if (after) { rethink(); add('tac', i, after); }
-      const say = G.Flow.answer(M, i);
+      const say = opts.led === i ? null : G.Flow.answer(M, i);
       if (say) { rethink(); if (human >= 0) add('tac', i, say); }
       // Against the manager, the other bench reads the game and answers.
       if (human === 1 - i && [46, 58, 68].includes(M.min) && !(diff > 0 && M.min < 60)) {
@@ -187,7 +189,7 @@
       const from = M.ev.length;
       if (M.spot) { shootout(); over(); return M.ev.slice(from); }
       if (M.plus < M.add) M.plus++; else { M.min++; M.plus = M.add = 0; }
-      for (const s of sides) for (const x of M.plus ? [] : s.on) { x.mins++; x.tired += T.effort(s.tac, M.min) * (1.6 - x.p.a[7] / 110) * (x.busy ? 1.2 : 1) * (x.pos === 'GK' ? .3 : 1); }
+      for (const s of sides) for (const x of M.plus ? [] : s.on) { x.mins++; x.tired += T.effort(s.tac, M.min) * G.Weather.tiring(s) * (1.6 - x.p.a[7] / 110) * (x.busy ? 1.2 : 1) * (x.pos === 'GK' ? .3 : 1); }
       if (M.min % 5 === 0 && !M.plus) rethink();
       // Teams ease off when comfortable, and settle for a point late in a level game.
       const [xh, xa] = opts.agg || [0, 0], gd = M.h.goals + xh - M.a.goals - xa, ease = d => d === 0 && M.min > 80 && !opts.knockout ? .93 : T.ease(d), hour = M.min <= 15 ? .84 : M.min <= 30 ? .94 : M.min > 78 && M.min <= 90 ? 1.12 : 1; // both sides feel their way first, and at the end it opens up
@@ -240,7 +242,7 @@
     };
     /** Who takes the penalties of the shoot-out, first to last. */
     M.order = ids => { sides[human].order = [...ids]; };
-    M.retune = tac => { const s = M.h.c.id === me ? M.h : M.a; G.Flow.mark(M); if (tac.m !== undefined) G.Foresight.hand(M, sides.indexOf(s)); Object.assign(s.tac, tac); rethink(); };
+    M.retune = tac => { const s = M.h.c.id === me || opts.led === 0 ? M.h : M.a; G.Flow.mark(M); if (tac.m !== undefined) G.Foresight.hand(M, sides.indexOf(s)); Object.assign(s.tac, tac); rethink(); };
     /** Another shape for the players who are on, each in the place that suits him best. */
     M.reshape = tac => {
       const s = M.h.c.id === me ? M.h : M.a, on = [...s.on], keep = on.some(x => x.pos === 'GK');
@@ -307,6 +309,8 @@
         p.mor = clamp(p.mor + (res * 2.2 + .3) * blow * (x.mins > 60 ? 1 : .5) - (x.sub && p.role > 1 && x.mins < 30 ? .5 : 0), 10, 100); // whoever only comes on for a while has less of it
         p.fit = clamp(p.fit - x.tired * LEG, 25, 100); // the legs he had at the end are the ones he wakes up with
         if (x.hurt) G.Days.hurt(p, p.c === G.W.me ? Math.max(1, Math.round(x.hurt * (1 - .1 * G.Club.levels().m) * G.Staff.healing())) : x.hurt);
+        if (x.hurt && p.c === G.W.me) G.Market.news(`${p.n} has ${G.Ailing.name(p)}. Out for ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}.`, 1);
+        if (p.set) G.Settle.match(p);
         if (x.red) p.ban = x.straight ? 3 : 1;
         else if (x.y1 && competition === 'L' && ++p.y % 5 === 0) p.ban = 1;
       }

@@ -55,7 +55,7 @@
 
   // ---------- strength ----------
   /** Energy that comes back in a normal day: about 14 in three days, all of a match in a week. */
-  const rest = p => 3.4 + p.a[7] / 60;
+  const rest = p => (3.4 + p.a[7] / 60) * G.Nations.weary(p);
   /** How much a player gets back on a day. `own` players follow the plan of that day. */
   function gain(p, d) {
     const base = rest(p);
@@ -84,7 +84,7 @@
     if (!G.W?.cal?.[G.W.step]) return p.fit; // no season yet
     const s = span(), base = rest(p), up = (from, days) => Math.min(100, from + base * days);
     if (!s.n) return p.fit;
-    if (p.c !== G.W.me) return up(p.fit, s.others);
+    if (p.c !== G.W.me) return s.back === undefined || s.back > due() || p.inj || !called(p) ? up(p.fit, s.others) : up(Math.max(30, up(p.fit, s.back - now()) - TRIP), due() - s.back); // theirs are away as well
     if (p.inj || !called(p)) return up(p.fit, s.own);
     return s.back === undefined ? up(p.fit, s.duty) : up(Math.max(30, up(p.fit, s.duty) - TRIP), s.home);
   }
@@ -103,7 +103,7 @@
     const W = G.W, weeks = new Set(W.cal.filter(s => s.k !== 'pre' && s.k !== 'end').map(s => s.w));
     return [2, 31].filter(w => !weeks.has(w)).map(w => { const sat = index(S.date(w)); return [sat - 5, sat + 2]; });
   }
-  const CALLED = 23;
+  const CALLED = 23, FAIR = 71; // so many for each country; of countries without a team of their own in this game only men who are better than this
   let nations = {};
   /** Is he one of the best of his country? */
   function called(p) {
@@ -111,7 +111,7 @@
     if (nations.W !== W || nations.s !== W.season) {
       const by = new Map();
       for (const q of W.players) if (q.c >= 0) { if (!by.has(q.nat)) by.set(q.nat, []); by.get(q.nat).push(q); }
-      nations = { W, s: W.season, set: new Set([...by.values()].flatMap(l => l.sort((a, b) => b.o - a.o).slice(0, CALLED)).filter(q => q.o > 71).map(q => q.i)) };
+      nations = { W, s: W.season, set: new Set([...by.values()].flatMap(l => l.sort((a, b) => b.o - a.o).slice(0, CALLED)).filter(q => q.o > FAIR || G.Nations.LANDS[q.nat]).map(q => q.i)) };
     }
     return nations.set.has(p.i);
   }
@@ -126,18 +126,20 @@
 
   /** He is out for so many weeks from today. `hd` is the day of the week on which a week of his is over; without it, on Sundays. */
   const heals = p => Number.isInteger(p.hd) && p.hd >= 0 && p.hd < 7 ? p.hd : 0;
-  function hurt(p, weeks) { p.inj = weeks; p.hd = date(now()).getDay(); }
+  function hurt(p, weeks) { p.inj = weeks; G.Ailing.begin(p, weeks); p.hd = date(now()).getDay(); }
   function bodies(d) {
     const W = G.W, k = plan(d), P = PLANS[k], today = date(d).getDay(), down = [];
     for (const p of W.players) {
       p.fit = clamp(p.fit + gain(p, d), 0, 100);
       p.mor += (62 - p.mor) * (p.mor > 62 ? .011 : .0045); // joy fades sooner than anger
-      if (p.inj && today === heals(p) && --p.inj === 0) { delete p.hd; if (p.c !== W.me) continue; note('fit', `${p.n} is fit again.`); news(`${p.n} is fit again.`, 1); }
-      if (p.c !== W.me || !P) continue;
+      if (p.inj && today === heals(p) && --p.inj === 0) { delete p.hd; const t = G.Ailing.end(p); if (p.c !== W.me) continue; note('fit', `${p.n} is fit again.`); news(t, 1); }
+      if (p.set) G.Settle.day(p);
+      if (p.c !== W.me) { if (p.c >= 0 && !p.inj && G.Ailing.unlucky(p)) hurt(p, G.Ailing.weeks()); continue; }
+      if (!P) continue;
       if (P.mor) p.mor = clamp(p.mor + P.mor, 10, 100);
-      if (P.risk && !p.inj && !away(p) && Math.random() < P.risk) down.push(p);
+      if (!p.inj && !away(p) && ((P.risk && Math.random() < P.risk) || (P.work && G.Ailing.unlucky(p)))) down.push(p);
     }
-    for (const p of down.slice(0, 1)) { hurt(p, 1 + Math.floor(rnd(3))); note('hurt', `${p.n} gets hurt in training.`); news(`${p.n} gets hurt in training. Out for ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}.`, 1); }
+    for (const p of down.slice(0, 1)) { hurt(p, P.risk ? 1 + Math.floor(rnd(3)) : G.Ailing.weeks()); note('hurt', `${p.n} gets hurt in training.`); news(`${p.n} gets hurt in training: ${G.Ailing.name(p)}. Out for ${p.inj} ${p.inj > 1 ? 'weeks' : 'week'}.`, 1); }
     const w = work();
     W.work = [w[0] + (P ? P.work : USUAL), w[1] + 1];
     if (P?.prep) W.prep = Math.min(PREP, prep() + 1);

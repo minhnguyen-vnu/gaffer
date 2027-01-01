@@ -22,8 +22,8 @@ function ranking(pool, now = Date.now) {
     const [[{ part }]] = await pool.execute('SELECT EXISTS (SELECT 1 FROM managers WHERE user_id = ?) OR EXISTS (SELECT 1 FROM circle_members WHERE user_id = ?) AS part', [id, id]);
     if (part) { await put(id, x, false); kept.drop(id); } // the list of the best may be a little behind, his own line not
   }
-  /** Takes away the results of somebody who takes part in nothing any more. */
-  const forget = id => again(() => pool.execute('DELETE FROM managers WHERE user_id = ? AND NOT open AND NOT EXISTS (SELECT 1 FROM circle_members WHERE user_id = ?)', [id, id]));
+  /** Takes away the results of somebody who takes part in nothing any more. Who has played open matches keeps the level, seen by nobody: or leaving and coming back would wash it clean. */
+  const forget = id => again(() => pool.execute('DELETE FROM managers WHERE user_id = ? AND NOT open AND duels = 0 AND NOT EXISTS (SELECT 1 FROM circle_members WHERE user_id = ?)', [id, id]));
   async function leave(id) { await pool.execute('UPDATE managers SET open = FALSE WHERE user_id = ?', [id]); await forget(id); kept.clear(); }
   const COLUMNS = 'm.club, m.season, m.played, m.won, m.trophies, m.points';
   const shown = ({ username, club, season, played, won, trophies, points }) => ({ name: username, club, season, played, won, trophies: trophies.split('.').map(Number), points });

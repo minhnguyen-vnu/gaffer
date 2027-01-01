@@ -95,21 +95,20 @@
   const stop = () => { halt = true; };
   function market(d) {
     const W = G.W;
-    if (!D.inWindow(d)) { if (W.inbox.some(m => m.k === 'offer')) W.inbox = W.inbox.filter(m => m.k !== 'offer'); return; }
+    if (!D.inWindow(d)) { for (const m of W.inbox.filter(q => q.cl)) M.news(M.answer(m, 'no'), 1); if (W.inbox.some(m => m.k === 'offer')) W.inbox = W.inbox.filter(m => m.k !== 'offer'); return; }
     const last = D.deadline(d), n = d < PRE ? .6 : d < 100 ? 1 : 1.9, deals = Math.floor(n + Math.random()) + (last ? 6 : 0), had = W.inbox.length;
     M.trade(deals); M.suitors(d < PRE ? .06 : last ? .8 : .14);
     if (W.inbox.length > had) D.note('offer', W.inbox.at(-1).t);
     if (last) { D.note('deadline', 'Deadline day: the transfer window closes tonight.'); stop(); }
   }
   function comeBack() {
-    const men = mine().filter(p => D.called(p) && !p.inj);
+    const men = mine().filter(p => D.called(p) && !p.inj), goals = G.Caps.home();
     if (!men.length) return;
-    const hero = pick(men), hurt = Math.random() < .25 ? pick(men.filter(p => p !== hero)) : null;
-    men.forEach(p => { p.fit = clamp(p.fit - rnd(4, 14), 30, 100); });
+    const { hero, lines } = G.Caps.told(men, goals), hurt = Math.random() < .25 ? pick(men.filter(p => p !== hero)) : null;
     form([hero], .35); hero.mor = clamp(hero.mor + 6, 10, 100);
     if (hurt) D.hurt(hurt, 1 + Math.floor(rnd(2)));
-    const t = `${men.length === 1 ? 'One player is' : `${men.length} of your players are`} back from the national teams. ${hero.n} played very well.${hurt ? ` ${hurt.n} comes back injured.` : ''}`;
-    D.note('nation', t); M.news(t, 1);
+    const t = `${men.length === 1 ? 'One player is' : `${men.length} of your players are`} back from the national teams.`;
+    D.note('nation', t); lines.forEach(x => D.note('nation', x)); [hurt && `${hurt.n} comes back injured from the national team.`, ...lines.reverse(), t].filter(Boolean).forEach(x => M.news(x, 1)); // the newest stands first
   }
   /** Everything that belongs to day `d`. Called once, when the day begins. */
   function today(d) {

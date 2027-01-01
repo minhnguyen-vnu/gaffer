@@ -4,9 +4,9 @@
   const BUSY = 6, LEAST = 2, MOST = 14;           // what following costs him going forward, in points; what it takes from the star
   const STARS = 4, LOOK = [28, 46, 60], HOT = 7.4; // so many to choose from; when the other manager looks for a man who hurts him; and from which mark on
   const other = (M, i) => (i ? M.h : M.a), side = (M, i) => (i ? M.a : M.h);
-  const now = x => G.today(x.p, x.pos, x.p.fit) - x.tired;
+  const now = s => x => (s.live ? G.today(x.p, x.pos, x.p.fit) : G.today(x.p, x.pos)) - x.tired; // before the match they still recover
   /** The men of the other team who are worth following, the most dangerous first. */
-  const stars = (M, i) => other(M, i).on.filter(x => ATT[x.pos] > .3).sort((a, b) => ATT[b.pos] * now(b) - ATT[a.pos] * now(a)).slice(0, STARS);
+  const stars = (M, i) => { const o = other(M, i), v = now(o); return o.on.filter(x => ATT[x.pos] > .3).sort((a, b) => ATT[b.pos] * v(b) - ATT[a.pos] * v(a)).slice(0, STARS); };
   /** Who follows him: a good defender or midfielder who is near him anyway. The pitches of both teams face each other. */
   function follower(s, star) {
     const far = x => Math.hypot(100 - star.x - x.x, (100 - star.y - x.y) * .7);
@@ -19,9 +19,9 @@
     if (s.guard == null) return null;
     const star = o.on.find(x => x.p.i === s.guard), by = star && (s.on.find(x => x.p.i === s.guardBy && x.pos !== 'GK') || follower(s, star));
     if (!by) { const p = G.player(s.guard); s.guard = s.guardBy = null; return !star && p ? last(p) : null; }
-    const rest = o.on.filter(x => x !== star && x.pos !== 'GK' && ATT[x.pos] > .2), usual = rest.length ? G.sum(rest, now) / rest.length : now(star);
+    const rest = o.on.filter(x => x !== star && x.pos !== 'GK' && ATT[x.pos] > .2), v = now(o), usual = rest.length ? G.sum(rest, v) / rest.length : v(star);
     s.guardBy = by.p.i; by.busy = BUSY;
-    star.held = clamp(4 + (now(star) - usual) * .8 + (by.p.a[4] - 72) * .12 - by.tired * .3, LEAST, MOST);
+    star.held = clamp(4 + (v(star) - usual) * .8 + (by.p.a[4] - 72) * .12 - by.tired * .3, LEAST, MOST);
     return null;
   }
   /** Both sides from the beginning: nobody keeps a mark from before. Returns the names of the stars who have gone, one for each side. */
@@ -57,5 +57,19 @@
     const by = set(M, i, star.p.i);
     return by && `${last(by.p)} follows ${last(star.p)} wherever he goes now.`;
   }
-  Object.assign(G, { Shadow: { stars, all, note, restore, set, answer } });
+  // ---------- told before the match ----------
+  // `W.mark` is [season, place of the match in the calendar, club, player]: it counts for that one match.
+  const due = (club, step) => { const q = G.W.mark; return Array.isArray(q) && q[0] === G.W.season && q[1] === step && q[2] === club ? q[3] : null; };
+  /** The manager wants this man of `club` followed in the match at `step`, null for nobody. */
+  function plan(club, step, id) { if (id === null) delete G.W.mark; else G.W.mark = [G.W.season, step, club, id]; }
+  /** Side `i` goes into the match as its manager has told it. Returns who follows a star, or null. Without a word from him nothing changes. */
+  function brief(M, i, step = G.W.step) {
+    const s = side(M, i), o = other(M, i), id = due(o.c.id, step);
+    if (id === null || !o.on.some(x => x.p.i === id)) return null;
+    s.guard = id; s.guardBy = null; all(M); [M.h, M.a].forEach(x => { x.pow = T.power(x); });
+    return s.on.find(x => x.p.i === s.guardBy) || null;
+  }
+  /** Keeps only what can be right in a career from a file. */
+  function clean(w) { const q = w.mark; if (q !== undefined && !(Array.isArray(q) && q.length === 4 && q.every(v => Number.isInteger(v) && v >= 0) && w.clubs[q[2]] && w.players.some(p => p.i === q[3]))) delete w.mark; }
+  Object.assign(G, { Shadow: { stars, all, plan, due, brief, clean, note, restore, set, answer } });
 }

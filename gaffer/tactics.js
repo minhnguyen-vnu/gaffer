@@ -86,13 +86,15 @@
     const tempo = t.p ?? 2;
     if (tempo < 2) { const q = k(A.pas - B.sta + 1, .012 * (2 - tempo)); add([.79, .92][tempo] * q, [.84, .9][tempo] / q ** .5, up => up ? 'Keeping the ball works: they are running after it.' : 'You keep the ball, but it leads to few chances.'); }
     if (tempo > 2) { const q = k(A.fPace - B.dPace - QUICK, .01 * (tempo - 2)); add([1.09, 1.18][tempo - 3] * q, [1.05, 1.13][tempo - 3], up => up ? 'Quick, forward passes catch them before they are ready.' : 'Playing this fast gives the ball away.'); }
+    const sky = G.Weather.effect(x);
+    if (sky) out.push([sky[0], 1, sky[1] === 1 ? null : () => sky[2], sky[1]]); // what it takes from both teams is no fault of this plan
     if (t.k === 2) add(1, .92, () => 'Hard tackling stops attacks, but brings twice the cards.');
     if (t.k === 0) add(1, 1.06, () => 'Careful tackling: hardly any cards, but they get more time.');
     return out;
   }
   const total = list => list.reduce((t, e) => [t[0] * e[0], t[1] * e[1]], [1, 1]);
   /** The plan in words for the manager, strongest effect first. */
-  const reasons = (x, y) => effects(x, y).filter(e => e[2]).map(([own, opp, say]) => { const g = own / opp; return { good: g > 1.015, bad: g < .985, size: Math.max(Math.abs(Math.log(own)), Math.abs(Math.log(opp))), t: say(g >= 1) }; }).sort((a, b) => b.size - a.size);
+  const reasons = (x, y) => effects(x, y).filter(e => e[2]).map(([all, opp, say, mine]) => { const own = mine ?? all, g = own / opp; return { good: g > 1.015, bad: g < .985, size: Math.max(Math.abs(Math.log(own)), Math.abs(Math.log(opp))), t: say(g >= 1) }; }).sort((a, b) => b.size - a.size);
 
   // A shape can be stretched, but not for free: too few defenders or an empty midfield is punished, and a sixth forward adds nothing.
   const thin = Y => (5.3 / Math.min(5.3, Math.max(1.5, Y.ds))) ** 1.25, engine = X => (Math.min(3, Math.max(.5, X.ms)) / 3) ** .5;

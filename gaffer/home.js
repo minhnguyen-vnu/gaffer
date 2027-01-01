@@ -7,6 +7,7 @@
   function inboxCard(m, i) {
     if (m.k === 'offer') {
       const p = G.player(m.p);
+      if (m.cl && p) return `<div class="msg"><b>${esc(m.t)}</b><p>${rt(p.o)} ${p.age} years old, worth ${money(p.v)}. You cannot refuse, but he may listen to you.</p><div class="btns"><button class="btn" data-do="answer:${i}:no">Ask him to stay</button><button class="btn alt" data-do="answer:${i}:yes">Let him go</button></div></div>`;
       return `<div class="msg"><b>${esc(m.t)}</b>${p ? `<p>${rt(p.o)} ${p.age} years old, worth ${money(p.v)}. You do not have to sell.</p>` : ''}<div class="btns"><button class="btn" data-do="answer:${i}:yes">Accept</button><button class="btn alt" data-do="bargain:${i}">Negotiate</button><button class="btn alt" data-do="answer:${i}:no">Reject</button></div></div>`;
     }
     if (m.k === 'youth') return `<div class="msg"><b>Youth day</b><p>${U.many(G.Youth.boys().length, 'boy')} from your academy would like to sign for you. Have a look at them.</p><div class="btns"><button class="btn" data-do="youth">Meet the boys</button></div></div>`;
@@ -21,7 +22,7 @@
   }
   function needs() {
     const W = G.W, me = G.club(W.me), out = leaving(), shop = W.cal[W.step].k === 'pre' && !G.Guide.fresh(), test = shop ? G.Days.FRIENDLIES.find(d => G.Friendly.open(d) && G.Friendly.opponent(d)) : null;
-    const vows = G.Speech.waiting(), rows = `${vows.map(p => `<button class="row" data-do="player:${p.i}"><span>You promised ${esc(p.n)} a start<small>${p.vow > 1 ? `He waits for one of the next ${p.vow} matches.` : 'The next match is the last chance to keep your word.'}</small></span></button>`).join('')}${shop ? `<button class="row" data-do="tab:market"><span>The transfer window is open<small>${money(me.budget)} to spend, ${money(Math.max(0, M.room()))} a week for wages</small></span></button>` : ''}${out.length ? `<button class="row" data-do="clubtab:deals"><span>${U.many(out.length, 'contract')} running out in June<small>${out.slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}${out.length > NAMES ? ` and ${out.length - NAMES} more` : ''}</small></span></button>` : ''}${G.People.options().length && W.cal[W.step].w >= LATE ? `<button class="row" data-do="clubtab:deals"><span>${G.People.options().slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}<small>On loan until the summer. You can still buy.</small></span></button>` : ''}${test ? `<button class="row" data-do="guests:${test}"><span>Friendly against ${esc(G.Friendly.opponent(test).n)}<small>In ${U.many(test - G.Days.now(), 'day')}. You can still choose somebody else.</small></span></button>` : ''}`;
+    const vows = G.Speech.waiting(), rows = `${G.Nation.row()}${vows.map(p => `<button class="row" data-do="player:${p.i}"><span>You promised ${esc(p.n)} a start<small>${p.vow > 1 ? `He waits for one of the next ${p.vow} matches.` : 'The next match is the last chance to keep your word.'}</small></span></button>`).join('')}${shop ? `<button class="row" data-do="tab:market"><span>The transfer window is open<small>${money(me.budget)} to spend, ${money(Math.max(0, M.room()))} a week for wages</small></span></button>` : ''}${out.length ? `<button class="row" data-do="clubtab:deals"><span>${U.many(out.length, 'contract')} running out in June<small>${out.slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}${out.length > NAMES ? ` and ${out.length - NAMES} more` : ''}</small></span></button>` : ''}${G.People.options().length && W.cal[W.step].w >= LATE ? `<button class="row" data-do="clubtab:deals"><span>${G.People.options().slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}<small>On loan until the summer. You can still buy.</small></span></button>` : ''}${test ? `<button class="row" data-do="guests:${test}"><span>Friendly against ${esc(G.Friendly.opponent(test).n)}<small>In ${U.many(test - G.Days.now(), 'day')}. You can still choose somebody else.</small></span></button>` : ''}`;
     const lost = G.Save.failed ? '<div class="msg"><b>This browser no longer stores your career</b><p>Save it to a file now, or what you play from here on is lost when this page closes.</p><div class="btns"><button class="btn" data-do="savefile">Save to a file</button></div></div>' : ''; // a short message at the edge of the screen is too little for that
     return lost || W.inbox.length || rows ? `<section class="panel needs"><h3>Needs you</h3>${lost}${inboxCards()}${rows}</section>` : '';
   }
@@ -65,7 +66,7 @@
   // On a phone both columns become one: the match, what needs an answer, the week, the table, the board, the news.
   screens.home = () => {
     const { lg } = G.club(G.W.me);
-    return `<div class="two homeg"><div>${match(S.nextFixture())}${G.Guide.top()}${U.weekStrip()}${news()}</div>
+    return `<div class="two homeg"><div>${match(S.nextFixture())}${G.Duels?.evening() || ''}${G.Feed?.newest() || ''}${G.Guide.top()}${U.weekStrip()}${news()}</div>
       <div>${needs()}<section class="panel tab5"><div class="sh"><h3>${LEAGUES[lg].name}</h3><button class="link" data-do="tab:comps">Full table</button></div>${G.Pages.leagueTable(lg, ROWS)}</section>${standing()}</div></div>`;
   };
 

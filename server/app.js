@@ -1,11 +1,12 @@
 // The server of Gaffer: accounts and careers under /api, and the files of the game. No framework.
-const http = require('http'), net = require('net'), { accounts, newcomer, visitor, secretOf, LIFE } = require('./accounts'), { ranking, tallyOf, newEntry } = require('./ranking'), { circles, newCircle, codeOf } = require('./circles'), { notes, newNote } = require('./notes'), { saves, career, versionOf, MOST_SENT } = require('./saves'), { settings, chosen } = require('./settings'), { facts } = require('./facts'), { profile } = require('./profile'), cache = require('./cache'), limiter = require('./limiter'), files = require('./files'), { down } = require('./db'), Refusal = require('./refusal');
+const http = require('http'), net = require('net'), { against, clubOf } = require('./against'), { accounts, newcomer, visitor, secretOf, LIFE } = require('./accounts'), { ranking, tallyOf, newEntry } = require('./ranking'), { circles, newCircle, codeOf } = require('./circles'), { notes, newNote } = require('./notes'), { saves, career, versionOf, MOST_SENT } = require('./saves'), { settings, chosen } = require('./settings'), { facts } = require('./facts'), { profile } = require('./profile'), { stars } = require('./stars'), { lives, newLive, MOST_LIVE } = require('./live'), { thread } = require('./thread'), { league } = require('./league'), { arena } = require('./arena'), { latest } = require('./feed'), cache = require('./cache'), limiter = require('./limiter'), files = require('./files'), { catalogue } = require('./catalogue'), { down } = require('./db'), Refusal = require('./refusal');
 const NOTES = 5, MOST_NOTE = 8192; // notes an hour from one address; bytes of one
 const MOST_FORM = 4096, HOUR = 36e5, JOINS = 10; // bytes in a form; new accounts an hour from one address
 const QUARTER = 9e5, TRIES = 10, GUESSES = 50; // wrong passwords in a quarter of an hour from one address: for one name, and for all names together
 const LOOKS = 60; // times in five minutes that one address may ask for the ranking
 const TABLES = 20; // tables of friends that one address may begin or try to join in a quarter of an hour, or codes could be guessed
 const PAGE = 6e4, PAGES = 8 * 2 ** 20; // milliseconds the page of a manager is kept; bytes all of them may take
+const MINUTES = 60; // times in five minutes that one account may send the match it is in
 const SPAN = 3e5, STORES = 90; // saves in five minutes for one account. The game sends one in 45 seconds, and one more whenever it is left
 // Scripts only from here, and no other site may show the game inside its own page. The game has styles in the page, Google Fonts, and drawings in its style sheet.
 const HEADERS = new Map([
@@ -55,9 +56,9 @@ const orGiveBack = (work, ...tries) => work.catch(e => { if (!(e instanceof Refu
 
 /** `secure`: players come over https, so the cookie may only travel that way. `proxy`: they come through a proxy that sets X-Forwarded-For. `root`: where the game is. `remember`: see accounts.js. `gather`: see facts.js. */
 function createApp(pool, { now = Date.now, secure = false, proxy = false, root, remember = 0, gather = 0 } = {}) {
-  const A = accounts(pool, { remember, now }), S = saves(pool), T = settings(pool), P = profile(pool), R = ranking(pool, now), C = circles(pool, R), N = notes(pool), tables = limiter(TABLES, QUARTER, now), letters = limiter(NOTES, HOUR, now), looks = limiter(LOOKS, SPAN, now), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root);
+  const A = accounts(pool, { remember, now }), S = saves(pool), T = settings(pool), P = profile(pool), B = stars(pool, now), V = lives(pool), minutes = limiter(MINUTES, SPAN, now), R = ranking(pool, now), N = notes(pool), tables = limiter(TABLES, QUARTER, now), letters = limiter(NOTES, HOUR, now), looks = limiter(LOOKS, SPAN, now), joins = limiter(JOINS, HOUR, now), tries = limiter(TRIES, QUARTER, now), guesses = limiter(GUESSES, QUARTER, now), stores = limiter(STORES, SPAN, now), file = files(root, { 'gaffer/data.js': catalogue(pool, { now, complain: (...x) => complain(...x) }).text });
   const complain = (what, e) => process.stderr.write(`${new Date().toISOString()} ${what}: ${e.code || ''} ${e.message}\n`);
-  const pages = cache({ ttl: PAGE, bytes: PAGES, size: text => text.length * 2, now }), F = facts(pool, R, id => pages.drop(id), complain, gather);
+  const pages = cache({ ttl: PAGE, bytes: PAGES, size: text => text.length * 2, now }), X = thread(), F = facts(pool, R, id => pages.drop(id), complain, gather, X), E = league(pool, X.ask, now, complain), Z = arena(pool, E, now, complain), C = circles(pool, R, E);
   const packed = (res, data, more = {}) => res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', 'Content-Length': data.length, 'Cache-Control': 'no-store', ...more }).end(data);
   /** Where a request comes from. A proxy adds the address it sees at the end of X-Forwarded-For; what stands before that can be made up. */
   const addressOf = req => network((proxy && (req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '');
@@ -91,7 +92,7 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
     async 'POST /api/remove'(req, res) {
       const { user } = await sure(req);
       await A.remove(user.id);
-      R.gone(); pages.drop(user.id);
+      R.gone(); B.gone(); Z.gone(); pages.drop(user.id);
       setCookie(res, '', 0);
       json(res, 200, {});
     },
@@ -100,6 +101,10 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
       const user = await A.whose(tokenOf(req) || '');
       json(res, 200, await R.show(user?.id));
     },
+    /** The best players in the teams of everybody who is in the ranking. */
+    async 'GET /api/stars'(req, res) { looks.take(addressOf(req)); json(res, 200, await B.show()); },
+    /** The open matches of every evening. */
+    async 'GET /api/arena'(req, res) { looks.take(addressOf(req)); json(res, 200, await Z.show((await A.whose(tokenOf(req) || ''))?.id)); },
     async 'POST /api/ranking'(req, res) {
       const { id } = await owner(req), x = newEntry(await form(req));
       stores.take(id);
@@ -110,6 +115,7 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
       const { id } = await owner(req);
       await form(req);
       await R.leave(id);
+      B.gone(); Z.gone();
       json(res, 200, await R.show(id));
     },
     async 'GET /api/friends'(req, res) {
@@ -132,6 +138,12 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
       if (name !== undefined && typeof name !== 'string') throw new Refusal(400, 'form');
       await C.part(id, codeOf(code), name);
       json(res, 200, { tables: await C.list(id) });
+    },
+    /** A friendly match against a friend, played at once. */
+    async 'POST /api/duel'(req, res) {
+      const { id } = await owner(req), { code, name } = await form(req);
+      minutes.take(id);
+      json(res, 200, { match: await E.friendly(id, codeOf(code), name) });
     },
     /** A note to us, from a guest too. */
     async 'POST /api/note'(req, res) {
@@ -159,7 +171,7 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
     },
     async 'GET /api/me'(req, res) {
       const user = await A.whose(tokenOf(req) || ''); // asks the database without a cookie too: this is how the game learns whether accounts work at all
-      json(res, 200, { user: shown(user), save: user && await S.about(user.id) });
+      json(res, 200, { user: shown(user), save: user && await S.about(user.id), ...(user && { evening: await E.latest(user.id), friend: await latest(pool, user.id) }) });
     },
     async 'GET /api/save'(req, res) {
       const { id } = await owner(req), save = await S.load(id);
@@ -184,20 +196,31 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
       await S.drop(id, name);
       json(res, 200, await S.others(id));
     },
+    /** The match he is in the middle of. */
+    async 'GET /api/live'(req, res) { const text = await V.show((await owner(req)).id); res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(`{"live":${text}}`); },
+    async 'POST /api/live'(req, res) {
+      const { id } = await owner(req);
+      minutes.take(id);
+      await V.keep(id, newLive(await form(req, MOST_LIVE)));
+      json(res, 200, {});
+    },
     async 'GET /api/settings'(req, res) { json(res, 200, await T.show((await owner(req)).id)); },
     async 'POST /api/settings'(req, res) {
       const { id } = await owner(req), x = chosen(await form(req));
       stores.take(id);
       await T.change(id, x);
+      if (x.shows !== undefined) { B.gone(); Z.gone(); }
       json(res, 200, await T.show(id));
     },
+    /** His own matches against one club, in all seasons. */
+    async 'GET /api/against'(req, res) { const { id } = await owner(req), club = clubOf(asked(req).get('club')); looks.take(addressOf(req)); json(res, 200, await against(pool).show(id, club)); },
     /** The page of a manager. */
     async 'GET /api/manager'(req, res) {
       looks.take(addressOf(req));
-      const who = await P.find(asked(req).get('name'), (await A.whose(tokenOf(req) || ''))?.id);
+      const viewer = (await A.whose(tokenOf(req) || ''))?.id, who = await P.find(asked(req).get('name'), viewer);
       if (!who) throw P.hidden();
       const text = await pages.get(who.id, async () => JSON.stringify(await P.page(who.id)));
-      json(res, 200, { name: who.username, ...JSON.parse(text) });
+      json(res, 200, { name: who.username, ...P.seen(who, viewer, JSON.parse(text)) });
     },
     async 'PUT /api/save'(req, res) {
       const { id } = await owner(req), version = versionOf(asked(req).get('version'));
@@ -223,6 +246,6 @@ function createApp(pool, { now = Date.now, secure = false, proxy = false, root, 
     json(res, no.status, { error: no.code, ...no.more });
   }));
   if (proxy) server.keepAliveTimeout = 125e3; // longer than Caddy keeps a line that is not used: whoever hangs up first must not be this side, or an upload may be lost on its way
-  return Object.assign(server, { sweep: async () => { await A.sweep(); await C.sweep(); await S.sweep(); await F.catchUp(); }, idle: F.idle, stop: F.stop, stats: () => ({ sessions: A.stats(), ranking: R.stats(), pages: pages.stats() }) });
+  return Object.assign(server, { sweep: async () => { await A.sweep(); await C.sweep(); await S.sweep(); await E.sweep(); await F.catchUp(); }, tonight: async () => await E.tonight() + await Z.tonight(), idle: async () => { await F.idle(); await E.idle(); await Z.idle(); }, stop: F.stop, stats: () => ({ sessions: A.stats(), ranking: R.stats(), pages: pages.stats() }) });
 }
 module.exports = { createApp };

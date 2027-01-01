@@ -3,8 +3,10 @@
 {
   const G = Gaffer, { Save } = G, { imul } = Math, CLOUD = 'arcade.gaffer.cloud', SAVE = 'arcade.gaffer.save', OTHER = 'other', AUTO = 'auto', APART = -1;
   const GATHER = 5000, SPACE = 45000, SOONEST = 10000, LATEST = 60000, FRESH = 60000, PATIENCE = 20000, LONG = 90000, TURNS = 6; // milliseconds, and how often one attempt may begin again. SPACE: from one save to the next, because each is the whole career
-  const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'name', 'no-table', 'table-full', 'older', 'shelf-full', 'no-save', 'no-manager', 'save', 'tables-full', 'not-yours', 'down', 'error'];
+  const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'name', 'no-table', 'table-full', 'older', 'shelf-full', 'no-save', 'no-manager', 'save', 'tables-full', 'not-yours', 'no-team', 'no-rival', 'enough', 'down', 'error'];
   let started = false, elsewhere = false; // elsewhere: this host has no accounts, so nobody asks again
+  let friend = null; // the newest thing that one of his friends has done
+  let evening = null; // the last match in the league of his friends, as /api/me tells it
   let on = false, user = null, savedAt = null, choice = null;
   let there = null;    // the career of the account behind a question: { user, version, at, text, w }
   let dirty = false;   // something here may not be in the account yet
@@ -65,10 +67,10 @@
 
   // ---------- talking to the server ----------
   /** One request. It never throws: without an answer `error` is 'offline'. */
-  async function call(method, url, body, type = 'application/json', most = PATIENCE) {
+  async function call(method, url, body, type = 'application/json', most = PATIENCE, keepalive = false) {
     const stop = new AbortController(), clock = setTimeout(() => stop.abort(), most);
     try {
-      const r = await fetch(url, { method, body, signal: stop.signal, cache: 'no-store', headers: body === undefined ? {} : { 'Content-Type': type } }), text = await r.text();
+      const r = await fetch(url, { method, body, signal: stop.signal, cache: 'no-store', keepalive, headers: body === undefined ? {} : { 'Content-Type': type } }), text = await r.text();
       let data = null;
       if (text.length < 30000) try { data = JSON.parse(text); } catch { /* not from our server */ }
       return { ok: r.ok, status: r.status, headers: r.headers, text, data, wait: data?.wait, error: CODES.includes(data?.error) ? data.error : r.status >= 500 ? 'down' : 'error' };
@@ -130,7 +132,7 @@
   async function look(turns = 0) {
     const r = await call('GET', '/api/me'), ours = r.ok ? !!r.data && 'user' in r.data : r.status >= 500 && typeof r.data?.error === 'string', L = link(), before = !!L.user && L.out == null;
     asked = Date.now();
-    if (r.ok && ours) { on = true; trouble = false; return arrive(r.data.user, r.data.save, turns); }
+    if (r.ok && ours) { on = true; trouble = false; if (JSON.stringify([evening, friend]) !== JSON.stringify([r.data.evening ?? null, r.data.friend ?? null])) { evening = r.data.evening ?? null; friend = r.data.friend ?? null; if (user) tell(); } return arrive(r.data.user, r.data.save, turns); }
     if (!ours && !on && !before) { elsewhere = r.status > 0 && r.status < 500; return; }
     on = true; // there are accounts here, only not now
     user ??= before ? { username: L.user, gmail: null, id: L.id } : null; // as far as this browser knows
@@ -300,7 +302,7 @@
   /** One request about the account of the player: what the server answers, or { error }. When it says that nobody is signed in, that is looked into. */
   async function about(url, body) {
     if (!user) return { error: 'error' };
-    const r = await call(body ? 'POST' : 'GET', `${url}?user=${user.username}`, body && JSON.stringify(body));
+    const r = await call(body ? 'POST' : 'GET', `${url}${url.includes('?') ? '&' : '?'}user=${user.username}`, body && JSON.stringify(body));
     if (r.status === 401) check();
     return r.ok && r.data ? r.data : { error: r.ok ? 'error' : r.error, wait: r.wait };
   }
@@ -325,6 +327,13 @@
     if (!user) return { error: 'error' };
     const me = user.username, packed = await zip(text), r = await call('PUT', `/api/career?user=${me}`, packed || text, packed ? 'application/gzip' : 'application/json', LONG);
     return r.ok && r.data ? r.data : { error: r.error || 'error' };
+  }
+  /** The match he is in the middle of, for his other devices: without `match` it asks for it, with null it is over. `leaving`: the page is about to close. */
+  async function live(match, leaving = false) {
+    if (!user) return { error: 'error' };
+    const r = await call(match === undefined ? 'GET' : 'POST', `/api/live?user=${user.username}`, match === undefined ? undefined : JSON.stringify({ live: match }), undefined, undefined, leaving);
+    if (!r.ok) return { error: r.error };
+    try { return JSON.parse(r.text); } catch { return { error: 'error' }; }
   }
   /** The page of a manager, by his name. */
   const manager = async name => { const r = await call('GET', `/api/manager?name=${encodeURIComponent(name)}`); return r.ok && r.data?.name ? r.data : { error: r.ok ? 'error' : r.error, wait: r.wait }; };
@@ -397,11 +406,12 @@
   }
 
   const Account = {
-    bring, lay, manager, others: () => about('/api/careers'), discard: career => about('/api/career/drop', { career }), settings: some => about('/api/settings', some),
+    bring, lay, manager, live, stars: () => about('/api/stars'), others: () => about('/api/careers'), discard: career => about('/api/career/drop', { career }), settings: some => about('/api/settings', some),
+    now: () => { Save.flush(); return dirty ? push() : Promise.resolve(); }, arena: () => about('/api/arena'), against: club => about(`/api/against?club=${club}`), duel: (code, name) => about('/api/duel', { code, name }),
     write, ranking, rank: () => about('/api/ranking', { tally: G.Fame.line(G.Fame.tally()) }), unrank: () => about('/api/unrank', {}), friends: (what, body) => about(`/api/friends${what}`, body),
     renew: (password, fresh) => about('/api/password', { password, fresh }), alone: password => about('/api/alone', { password }), remove,
     start, leave, decide, join: enterBy('/api/register'), enter: enterBy('/api/login'), busy: () => false,
-    get on() { return on; }, get user() { return user; }, get state() { return state(); }, get savedAt() { return savedAt; }, get choice() { return choice; },
+    get on() { return on; }, get user() { return user; }, get state() { return state(); }, get evening() { return user && evening; }, get friend() { return user && friend; }, get savedAt() { return savedAt; }, get choice() { return choice; },
     onChange(f) { changed.push(f); }, onTake(f) { taken.push(f); }, onOver(f) { over.push(f); },
     PASSWORD: { min: 8, max: 128 },
     /** Which rules a name meets; the server has the same ones. */

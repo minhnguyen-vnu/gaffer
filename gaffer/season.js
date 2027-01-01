@@ -107,6 +107,7 @@
     W.split = W.season; // from here on goals are also counted per competition
     for (const c of W.clubs) while (G.squad(c.id).length < FEWEST_MEN) academy(c); // a few small clubs are short of players in the data
     W.target = target(W.me);
+    G.Clause.write(!W.clauses && !W.history.length);
     G.Ledger.book(); // a new career, too, begins its books with the season
     G.Cups.draws();
     G.People.mark(true);
@@ -285,11 +286,10 @@
   const FAMILY = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Phan', 'Vũ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô'], MIDDLE = ['Văn', 'Đức', 'Minh', 'Quang', 'Hữu', 'Thanh', 'Ngọc', 'Tuấn', 'Xuân', 'Công'], GIVEN = ['An', 'Bảo', 'Cường', 'Đạt', 'Dũng', 'Hiếu', 'Hùng', 'Khang', 'Long', 'Nam', 'Phong', 'Phúc', 'Quân', 'Sơn', 'Thắng', 'Tiến', 'Toàn', 'Trung', 'Việt'];
   /** A name of this country. `a`, `b` and `c` (from 0 to 1) say which one. */
   const boyName = (ctry, a = Math.random(), b = Math.random(), c = Math.random()) => { const at = (l, x) => l[Math.min(l.length - 1, Math.floor(x * l.length))]; return ctry === 'VIE' ? `${at(FAMILY, a)} ${at(MIDDLE, b)} ${at(GIVEN, c)}` : `${at(FIRST, a)} ${at(LAST[ctry] || LAST.OTH, b)}`; };
-  const NAT = { ENG: 'ENG', ESP: 'ESP', ITA: 'ITA', GER: 'GER', FRA: 'FRA', POR: 'POR', NED: 'NED', BEL: 'BEL', TUR: 'TUR', VIE: 'VIE', OTH: 'POR' };
   /** A boy of 17 from the academy of a club. With `wait` he is only presented: `enrol` makes him a player of the club. */
   function academy(c, only, wait) {
     const W = G.W, plus = c.id === W.me ? G.Club.levels(c).a : 0, pos = only || pick(G.POS), plain = clamp(c.rep - rnd(12, 22) + plus * 1.2, 46, 72), gift = G.Renewal.gift(plain), o = gift?.o ?? plain;
-    const p = { i: -1, n: boyName(c.ctry), dob: '', age: 17, nat: NAT[c.ctry], pos, c: c.id, v: 0, ct: W.season + 3, foot: pick(['right', 'right', 'left']), h: pos === 'GK' || pos === 'CB' ? 188 : 178, lp: -1, ls: null, a: Array.from({ length: 8 }, () => clamp(o + gauss() * 7, 25, 85)), pot: 0, est: 2, fit: 95, form: 6.7, mor: 70, inj: 0, ban: 0, y: 0, st: [0, 0, 0, 0] };
+    const p = { i: -1, ...G.Origins.born(c), dob: '', age: 17, pos, c: c.id, v: 0, ct: W.season + 3, foot: pick(['right', 'right', 'left']), h: pos === 'GK' || pos === 'CB' ? 188 : 178, lp: -1, ls: null, a: Array.from({ length: 8 }, () => clamp(o + gauss() * 7, 25, 85)), pot: 0, est: 2, fit: 95, form: 6.7, mor: 70, inj: 0, ban: 0, y: 0, st: [0, 0, 0, 0] };
     const k = o / G.rate(p); p.a = p.a.map(v => +clamp(v * k, 20, 90).toFixed(1));
     G.refresh(p);
     p.pot = Math.max(p.o, gift?.pot ?? Math.round(clamp(p.o + rnd(8, 24) + plus * .8 + (Math.random() < .08 ? 8 : 0), p.o, 93)));
@@ -313,7 +313,7 @@
     const pillars = new Set(W.clubs.filter(c => c.id !== me).flatMap(c => [...G.squad(c.id)].sort((a, b) => Math.max(b.o, b.age < 22 ? b.pot - 5 : 0) - Math.max(a.o, a.age < 22 ? a.pot - 5 : 0)).slice(0, PILLARS)).map(p => p.i));
     for (const p of [...W.players]) {
       p.age++; p.paid = 0;
-      if (p.lp >= 0) { const back = p.lp; p.lp = -1; delete p.opt; if (back !== p.c && G.club(back)) { if (back === me) G.Ledger.moved('h', p, p.c); else if (p.c === me) G.Ledger.moved('g', p, back); G.move(p, back); } }
+      if (p.lp >= 0) { const back = p.lp; p.lp = -1; delete p.opt; if (back !== p.c && G.club(back)) { if (back === me) G.Ledger.moved('h', p, p.c); else if (p.c === me) G.Ledger.moved('g', p, back); G.move(p, back); G.Settle.back(p); } }
       if (G.Renewal.stops(p)) { if (p.c === me) { news.push(p.bye ? `${p.n} has ended his career, as he said he would.` : `${p.n} has retired.`); G.Ledger.moved('t', p, -1); } p.gone = 1; G.move(p, -1); continue; }
       if (pillars.has(p.i) && p.c >= 0 && p.c !== me && p.age < 34 && p.ct - W.season <= 1 && Math.random() < RENEW) p.ct = W.season + 3 + Math.floor(rnd(2)); // clubs do not let the contracts of their best men run out
       if (p.c >= 0 && p.ct < W.season) {
@@ -336,6 +336,7 @@
       G.Ledger.moved('y', academy(G.club(me), want), me);
     }
     if (men.length > start) news.push(`So many players have left that ${men.length - start === 1 ? 'one more boy comes' : `${men.length - start} more boys come`} up from the academy. Find some new men soon.`);
+    G.Renewal.reserves();
     for (const [c, got] of G.Renewal.strengthen()) if (c.lg === G.club(me).lg) news.push(`${c.n} ${W.lg[c.lg]?.teams.includes(c.id) ? 'want to do better' : 'have come up'} and sign ${got.length > 1 ? `${got.slice(0, -1).join(', ')} and ${got.at(-1)}` : got[0]}.`);
     for (const c of W.clubs) { const left = c.budget; G.setupClubSeason(c, left); }
     for (const c of W.clubs) if (c.id !== me || fresh) for (const p of [...G.squad(c.id)].filter(q => q.pos !== 'GK').sort((a, b) => a.o - b.o).slice(0, Math.max(0, G.squad(c.id).length - 30))) { const to = pick(W.clubs.filter(q => q.id !== me && q.rep < c.rep && G.squad(q.id).length < 28)); if (to) G.move(p, to.id); }
@@ -343,6 +344,7 @@
     startSeason();
     G.Days.season(false); // from the first of July
     G.Dugout.summer();
+    news.push(...G.Nations.summer()); // after the legs have been counted for the new season
     return news;
   }
   const FRESH = .75, KEEP = [.7, .3]; // new money in summer; what stays of the old: of a usual budget, and of everything above it

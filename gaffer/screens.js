@@ -33,7 +33,7 @@
 
   // ---------- rows of players (squad, clubs) ----------
   const squadHead = own => `<tr><th></th><th>Player</th><th class="n hide">Age</th><th class="n">Rating</th>${own ? '<th>Fitness</th><th class="n hide">Form</th><th class="n hide">Apps</th><th class="n hide">Goals</th>' : ''}<th class="n ${own ? 'hide' : ''}">${own ? 'Value' : 'Price tag'}</th></tr>`;
-  const state = (p, own) => p.inj ? ' <span class="tag bad">Injured</span>' : p.ban ? ' <span class="tag bad">Banned</span>' : p.listed && own ? ' <span class="tag">For sale</span>' : p.lp >= 0 ? ' <span class="tag">Loan</span>' : '';
+  const state = (p, own) => p.inj ? ' <span class="tag bad">Injured</span>' : p.ban ? ' <span class="tag bad">Banned</span>' : p.listed && own ? ' <span class="tag">For sale</span>' : p.lp >= 0 ? ' <span class="tag">Loan</span>' : own && G.Settle.word(p) ? ' <span class="tag">New</span>' : '';
   const row = (p, own, act = 'player') => `<tr data-do="${act}:${p.i}" class="${st().sel === p.i ? 'on' : ''}" tabindex="0"><td>${pos(p.pos)}</td><td class="nmc">${esc(p.n)}${state(p, own)}</td><td class="n hide">${p.age}</td><td class="n">${rt(p.o)}${own ? U.growth(p) : ''}</td>${own ? `<td class="fitm">${U.legs(p)}</td><td class="n hide">${p.form.toFixed(1)}</td><td class="n hide">${p.st[0]}</td><td class="n hide">${p.st[1]}</td>` : ''}<td class="n ${own ? 'hide' : ''}">${own ? money(p.v) : p.lp >= 0 ? 'On loan' : U.priceTag(p)}</td></tr>`;
 
   // ---------- transfers ----------
@@ -118,7 +118,7 @@
     career: ['Career', () => {
       const W = G.W, k = W.career;
       return `<div class="two even"><div><section class="panel"><h3>Your career</h3><dl class="nums tight"><div><dt>Matches</dt><dd>${k.p}</dd></div><div><dt>Won</dt><dd>${k.w}</dd></div><div><dt>Drawn</dt><dd>${k.d}</dd></div><div><dt>Lost</dt><dd>${k.l}</dd></div></dl>${W.trophies.length ? `<ul class="aims">${W.trophies.map(t => `<li class="ok"><b>${esc(t[0])}</b> ${t[1]}</li>`).join('')}</ul>` : '<p>The trophy cabinet is empty. For now.</p>'}${U.awards()}</section>${U.milestones()}</div>
-        <div>${G.Login.place('ranks')}${U.records()}${W.history.length ? `<section class="panel"><h3>Past seasons</h3><div class="scroll"><table>${W.history.map(h => `<tr ${U.statsKnown(h.season, h.club) ? `data-do="statsof:${h.season.slice(0, 4)}" tabindex="0"` : ''}><td>${h.season}</td><td class="nmc">${esc(h.club)}${h.won.length ? `<small>${h.won.join(', ')}</small>` : ''}</td><td class="n">${S.ordinal(h.pos)}</td></tr>`).join('')}</table></div></section>` : ''}</div></div>`;
+        <div>${G.Login.place('ranks')}${U.records()}${U.coached()}${W.history.length ? `<section class="panel"><h3>Past seasons</h3><div class="scroll"><table>${W.history.map(h => `<tr ${U.statsKnown(h.season, h.club) ? `data-do="statsof:${h.season.slice(0, 4)}" tabindex="0"` : ''}><td>${h.season}</td><td class="nmc">${esc(h.club)}${h.won.length ? `<small>${h.won.join(', ')}</small>` : ''}</td><td class="n">${S.ordinal(h.pos)}</td></tr>`).join('')}</table></div></section>` : ''}</div></div>`;
     }],
   };
   screens.club = () => {

@@ -234,7 +234,7 @@ Lang.add('vi', {
   "Tap again to leave": "Chạm lần nữa để rời",
   "Another table": "Thêm bảng khác",
   "A friend invites you": "Bạn được mời",
-  "Your friend has made a table to compare results. Who is in it sees your username, your club, your results and your dearest signings.": "Bạn của bạn đã lập một bảng để so thành tích. Người trong bảng sẽ thấy tên đăng nhập, CLB, thành tích và những bản hợp đồng đắt nhất của bạn.",
+  "Your friend has made a table to compare results. Who is in it sees your username, your club, your team, your results and your transfers.": "Bạn của bạn đã lập một bảng để so thành tích. Người trong bảng sẽ thấy tên đăng nhập, CLB, đội hình, kết quả và các vụ chuyển nhượng của bạn.",
   "The code of the table:": "Mã của bảng:",
   "No, thank you": "Không, cảm ơn",
   "Your table is ready. Invite your friends.": "Bảng đã sẵn sàng. Mời bạn bè vào đi.",
@@ -398,7 +398,7 @@ Lang.add('vi', {
   "Sign in to take part": "Đăng nhập để tham gia",
   "Join the ranking": "Tham gia bảng xếp hạng",
   "Leave the ranking": "Rời bảng xếp hạng",
-  "Everybody can see your username, your club, your results and your dearest signings.": "Mọi người sẽ thấy tên đăng nhập, CLB, thành tích và những bản hợp đồng đắt nhất của bạn.",
+  "Everybody can see your username, your club, your team, your results and your transfers.": "Mọi người sẽ thấy tên đăng nhập, CLB, đội hình, kết quả và các vụ chuyển nhượng của bạn.",
   "Your results are brought up to date with every match you save.": "Thành tích của bạn được cập nhật sau mỗi trận.",
 
   // new men

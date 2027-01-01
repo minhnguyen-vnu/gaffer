@@ -47,7 +47,7 @@
         for (let n = 0; n < SIGNINGS && core(c) < aim && G.squad(c.id).length < 33; n++) {
           const [pos, level] = gap(c), far = c.uefa === 0;
           // reserves of better clubs, good men of smaller ones, and whoever is free
-          const list = W.players.filter(p => p.pos === pos && p.c !== W.me && p.c !== c.id && p.lp < 0 && !p.paid && p.o > level + 1 && p.o < aim + 5 && p.age > 19 && p.age < 33 && (p.c < 0 || ((G.club(p.c).uefa === 0) === far && G.squad(p.c).length > 21 && (G.Stature.comes(p, c) || G.squad(p.c).filter(q => q.o > p.o).length > 12))));
+          const list = W.players.filter(p => p.pos === pos && p.c !== W.me && p.c !== c.id && p.lp < 0 && !p.paid && !G.Settle.lately(p) && p.o > level + 1 && p.o < aim + 5 && p.age > 19 && p.age < 33 && (p.c < 0 || ((G.club(p.c).uefa === 0) === far && G.squad(p.c).length > 21 && (G.Stature.comes(p, c) || G.squad(p.c).filter(q => q.o > p.o).length > 12))));
           const p = list.length && pick(list.sort((a, b) => b.o - a.o).slice(0, 12));
           if (!p) continue;
           if (p.c >= 0) p.paid = p.v;
@@ -59,5 +59,15 @@
     }
     return news;
   }
-  Object.assign(G, { Renewal: { fade, stops, speed, gift, boys, strengthen } });
+  const READY = 21, OLDEST = 24, FULL = 25; // the place in the first team that a man of the reserves has to be good enough for; from this age on nobody is a boy any more; men in a squad
+  /** Reserve sides: whoever is good enough goes up to the first team, and boys who do not play there come down. Without this they would grow as strong as the clubs of a first division. */
+  function reserves() {
+    for (const r of G.W.clubs.filter(c => c.own !== undefined && c.id !== G.W.me && c.own !== G.W.me)) {
+      const top = G.club(r.own), bar = [...G.squad(top.id)].sort((a, b) => b.o - a.o)[READY - 1]?.o ?? 0;
+      for (const p of G.squad(r.id).filter(q => q.pos !== 'GK' && q.lp < 0 && q.o > bar).sort((a, b) => b.o - a.o)) { G.move(p, top.id); G.Settle.back(p); p.w = G.wageFor(p, top); }
+      for (const p of G.squad(r.id).filter(q => q.pos !== 'GK' && q.age >= OLDEST && q.o > r.rep)) { const to = G.pick(G.W.clubs.filter(c => c.id !== G.W.me && c.own === undefined && c.ctry === r.ctry && Math.abs(c.rep - p.o) < 4 && G.squad(c.id).length < 30)); if (to) { G.move(p, to.id); p.ct = G.W.season + 2; p.w = G.wageFor(p, to); } }
+      for (const p of G.squad(top.id).filter(q => q.pos !== 'GK' && q.age < 21 && q.o < bar).sort((a, b) => a.o - b.o)) { if (G.squad(r.id).length >= FULL || G.squad(top.id).length <= FULL) break; G.move(p, r.id); G.Settle.back(p); }
+    }
+  }
+  Object.assign(G, { Renewal: { reserves, fade, stops, speed, gift, boys, strengthen } });
 }

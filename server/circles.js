@@ -1,5 +1,5 @@
 // Tables of friends: a small ranking that only its members see. Whoever has the code can join. The one who has been in it longest looks after it.
-const crypto = require('crypto'), allOrNothing = require('./together'), Refusal = require('./refusal'), { tallyOf } = require('./ranking'), { records } = require('./records');
+const crypto = require('crypto'), allOrNothing = require('./together'), Refusal = require('./refusal'), { tallyOf } = require('./ranking'), { records } = require('./records'), { feeds } = require('./feed');
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTVWXYZ', LENGTH = 6, CODE = new RegExp(`^[${LETTERS}]{${LENGTH}}$`); // without those that look like others
 const MINE = 5, MEMBERS = 50, SHORTEST = 2, LONGEST = 30, AGAIN = 5; // tables of one manager; managers in a table; characters in its name; tries for a code nobody has
 const newCode = () => Array.from({ length: LENGTH }, () => LETTERS[crypto.randomInt(LETTERS.length)]).join('');
@@ -17,7 +17,7 @@ function codeOf(code) {
   return text;
 }
 /** `ranking` keeps the results of everybody, those who are only in tables of friends too. */
-function circles(pool, ranking) {
+function circles(pool, ranking, league = { show: async () => [] }) {
   const together = work => allOrNothing(pool, work);
   /** Puts somebody in. His own row is locked first and then the table, always in this order, so two requests never wait for each other. */
   async function enter(db, id, circle) {
@@ -36,7 +36,7 @@ function circles(pool, ranking) {
       try {
         await together(async db => {
           await room(db, id);
-          const [{ insertId }] = await db.execute('INSERT INTO circles (code, name) VALUES (?, ?)', [newCode(), name]);
+          const [{ insertId }] = await db.execute('INSERT INTO circles (code, name, night) VALUES (?, ?, ?)', [newCode(), name, league.night?.() ?? null]);
           await enter(db, id, insertId);
         });
         break;
@@ -78,10 +78,10 @@ function circles(pool, ranking) {
       WHERE me.user_id = ? ORDER BY me.joined_at, c.id, m.points IS NULL, m.points DESC, m.played, u.id`, [id]);
     const tables = new Map();
     for (const r of found) tables.set(r.id, [...(tables.get(r.id) || []), r]);
-    const lists = [...tables.values()], best = await records(pool, lists.map(l => l.map(r => [r.user_id, r.username])));
+    const lists = [...tables.values()], games = await league.show(id, lists.map(l => ({ id: l[0].id, members: l.map(r => ({ id: r.user_id, name: r.username })) }))), people = lists.map(l => l.map(r => [r.user_id, r.username])), [best, news] = await Promise.all([records(pool, people), feeds(pool, people)]);
     return lists.map((l, i) => {
       const first = [...l].sort((a, b) => a.joined_at - b.joined_at || a.user_id - b.user_id)[0];
-      return { code: l[0].code, name: l[0].name, mine: first.user_id === id, members: l.map(r => ({ name: r.username, ...(r.club === null ? { club: null } : { club: r.club, season: r.season, played: r.played, won: r.won, trophies: r.trophies.split('.').map(Number), points: r.points }) })), ...(best[i] && { records: best[i] }) };
+      return { code: l[0].code, name: l[0].name, mine: first.user_id === id, members: l.map(r => ({ name: r.username, ...(r.club === null ? { club: null } : { club: r.club, season: r.season, played: r.played, won: r.won, trophies: r.trophies.split('.').map(Number), points: r.points }) })), ...(news[i].length && { news: news[i] }), ...(best[i] && { records: best[i] }), ...(games[i] && { league: games[i] }) };
     });
   }
   /** Who deletes his account leaves without a word: tables that nobody is in any more are cleared away, and results that nobody sees. */

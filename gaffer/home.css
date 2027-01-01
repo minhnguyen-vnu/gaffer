@@ -37,7 +37,7 @@ main.ended{padding-bottom:40px}.ended>.panel{display:flex;flex-wrap:wrap;gap:14p
 .half{display:grid;justify-items:center;align-content:center;gap:10px;min-height:172px;padding:14px 22px;text-align:center}.half b{font:700 34px/1 var(--display);overflow-wrap:anywhere}
 .half:first-child{clip-path:polygon(0 0,calc(100% + 14px) 0,calc(100% - 18px) 100%,0 100%)}.half:last-child{clip-path:polygon(18px 0,100% 0,100% 100%,-14px 100%)}
 .half:focus-visible{outline-offset:-10px;outline-color:currentColor;box-shadow:none}
-.under{padding:14px var(--pad) 6px}.agg{font-weight:600}
+.under{padding:14px var(--pad) 6px}.agg{font-weight:600}.sky{margin:2px 0 10px;font-size:14px;color:var(--ink2)}
 .tip{color:var(--ink2)}.panel.tip{display:block;margin-top:0;font-size:16px;color:var(--ink)}.panel.tip .link{margin-bottom:-10px}
 .fresh{margin-bottom:12px}.fresh li{padding:4px 0}
 .needs .msg:first-of-type{border-top:0;padding-top:0}

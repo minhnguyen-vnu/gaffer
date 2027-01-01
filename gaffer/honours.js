@@ -100,5 +100,5 @@
   /** The best of the book for one column: 1 matches, 2 goals, 3 assists. */
   const leaders = (k, n = 3) => Object.values(book().men).filter(m => Array.isArray(m) && num(m[k]) && m[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, n);
 
-  Object.assign(G, { Honours: { note, close, award, awards, prizes, eleven, book, own, bought, leaders, BEST } });
+  Object.assign(G, { Honours: { note, close, award, awards, prizes, eleven, book, own, bought, leaders, BEST, SHAPE, FITS } });
 }

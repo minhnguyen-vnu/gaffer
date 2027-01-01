@@ -13,6 +13,11 @@
     return `<section class="panel"><h3>Your records</h3><dl><div><dt>Longest run without defeat</dt><dd>${U.many(b.best, 'match', 'matches')}</dd></div>${Array.isArray(b.win) ? `<div><dt>Biggest win</dt><dd>${esc(`${b.win[0]}-${b.win[1]}`)} against ${esc(b.win[2])}</dd></div>` : ''}${Array.isArray(b.buy) && b.buy[1] > 1 ? `<div><dt>Dearest signing</dt><dd>${esc(b.buy[0])}, ${money(+b.buy[1] || 0)}</dd></div>` : ''}</dl>
       <div class="bests"><div><h4 class="sub">Most goals for you</h4><ul class="best">${list(2, 'goal') || '<li>Nobody yet</li>'}</ul></div><div><h4 class="sub">Most matches for you</h4><ul class="best">${list(1, 'match')}</ul></div></div></section>`;
   }
+  /** The countries he has led in the summers. */
+  function coached() {
+    const l = G.Selector.led(), N = G.Nations;
+    return l.length ? `<section class="panel"><h3>National teams you led</h3><ul class="best">${l.map(([y, cup, k, far]) => `<li><span><span>${N.name(k)}</span>, <span>${N.CUPS[cup].n} ${y}</span></span><b>${far === 6 ? 'Champions!' : N.REACH[far]}</b></li>`).join('')}</ul></section>` : '';
+  }
   /** What can be asked of the board, with the chance in words. */
   function requests() {
     const left = C.waits(), W = G.W, l = C.wishes(), cash = l.some(k => k !== 'time');
@@ -34,12 +39,12 @@
   actions.stones = () => { const all = G.Medals.all(); U.sheet(`<h2>Milestones</h2><p>${all.filter(m => m.at).length} of ${all.length} reached.</p>${Object.entries(G.Medals.GROUPS).map(([k, t]) => `<h3>${t}</h3><ul class="stones">${all.filter(m => m.group === k).map(stone).join('')}</ul>`).join('')}`); };
 
   // ---------- the end of a season ----------
-  function best(team) {
+  function best(team, title = 'Team of the season') {
     const l = Array.isArray(team) ? team.filter(x => x && typeof x.n === 'string' && G.club(x.c) && [x.r, x.x, x.y].every(Number.isFinite)) : [];
     if (l.length < 11) return '';
     const last = n => { const w = n.split(' '); return w.length > 1 ? w.slice(1).join(' ') : n; }, mine = l.filter(x => x.c === G.W.me).length;
-    return `<section class="panel"><h3>Team of the season</h3><p>The best marks in your league${mine ? `, with ${U.many(mine, 'player')} of yours` : ''}.</p><div class="minip tots">${l.map(x => `<span class="${x.c === G.W.me ? 'me' : ''}" style="left:${x.x}%;top:${95 - x.y * .97}%"><i>${x.r.toFixed(1)}</i>${esc(last(x.n))}<small>${esc(U.shortName(G.club(x.c)))}</small></span>`).join('')}</div></section>`;
+    return `<section class="panel"><h3>${title}</h3><p>The best marks in your league${mine ? `, with ${U.many(mine, 'player')} of yours` : ''}.</p><div class="minip tots">${l.map(x => `<span class="${x.c === G.W.me ? 'me' : ''}" style="left:${x.x}%;top:${95 - x.y * .97}%"><i>${x.r.toFixed(1)}</i>${esc(last(x.n))}<small>${esc(U.shortName(G.club(x.c)))}</small></span>`).join('')}</div></section>`;
   }
   Object.assign(actions, { askboard(k) { const t = C.ask(k); U.show('club', true); U.toast(t); G.save(); } });
-  Object.assign(U, { awards, records, milestones, requests, seasonTeam: best });
+  Object.assign(U, { awards, records, coached, milestones, requests, seasonTeam: best });
 }

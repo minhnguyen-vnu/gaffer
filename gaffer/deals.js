@@ -84,6 +84,13 @@
     t.ask = Math.max(t.low, round(t.ask - (t.ask - Math.min(total, t.ask)) * rnd(.3, .55)));
     return say(t, total >= t.low * .94 ? `Close. ${c.n} would take ${money(t.ask)}.` : `Not enough for ${c.n}. They would take ${money(t.ask)}.`);
   }
+  /** Pays what stands in his contract. No club can say no to that, not even one that has ended the talks or would never sell. */
+  function release(p) {
+    const v = G.Clause.of(p), o = { cash: v, swap: [] }, t = open(p), no = v ? blocked(p, o) || G.Clause.loyal(p) : 'There is no release clause in his contract.';
+    if (no) return stop(t, no);
+    delete t.shut; t.stage = 'player'; t.deal = o; t.pat = 4; wants(p, t);
+    return say(t, `You pay the release clause, and ${G.club(p.c).n} have to let him talk to you. ${p.n} asks for ${money(t.wage)} a week.`, true);
+  }
   const say = (t, text, ok = false) => { t.said = text; t.stuck = 0; return { ok, text }; };
   const stop = (t, text) => { t.said = text; t.stuck = 1; return { ok: false, text }; };
 
@@ -109,7 +116,7 @@
   /** How good a contract looks to him: 1 is exactly what he asked for. */
   function appeal(t, d) {
     const fee = clamp((d.bonus - t.bonus) / (t.wage * 52 * Math.max(1, d.years)) * .9, -.1, .14);
-    return d.wage / t.wage + fee - Math.abs(d.years - t.years) * .025 + clamp((d.role - t.role) * .06, -.2, .08);
+    return d.wage / t.wage + fee - Math.abs(d.years - t.years) * .025 + clamp((d.role - t.role) * .06, -.2, .08) + G.Clause.likes(d);
   }
   function contract(p, d) {
     const W = G.W, t = open(p), own = p.c === W.me, k = M.terms(p);
@@ -156,9 +163,10 @@
       const what = [t.deal.cash ? money(t.deal.cash) : '', ...going.map(q => q.n)].filter(Boolean).join(' and ');
       M.news(`${me.n} sign ${p.n}${from ? ` from ${from.n} for ${what || 'nothing'}` : ' on a free transfer'}.`, 1);
     }
+    G.Clause.sign(p, d);
     delete W.talks[p.i]; delete W.talks['r' + p.i];
     return { ok: true, text: own ? `${p.n} signs until June ${p.ct + 1}.` : `${p.n} is yours until June ${p.ct + 1}.` };
   }
 
-  Object.assign(G, { Deals: { ROLES, asks, open, current, offer, contract, finish, wishes, swapValue, refuses, offerValue, appeal, blocked, fit, round } });
+  Object.assign(G, { Deals: { ROLES, asks, open, current, offer, release, contract, finish, wishes, swapValue, refuses, offerValue, appeal, blocked, fit, round } });
 }

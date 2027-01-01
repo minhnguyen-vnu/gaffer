@@ -20,6 +20,8 @@
     }
     return html ? `${html}</ul>` : '<p>Quiet so far.</p>';
   }
-  const papers = () => U.sheet(`<h2>News</h2><div class="seg" role="group" aria-label="News">${[['all', 'Everything'], ['own', 'Your club']].map(([k, t]) => `<button data-do="papersof:${k}" aria-pressed="${own === (k === 'own')}">${t}</button>`).join('')}</div>${list()}`);
+  /** The tournaments of the national teams in this career. */
+  const nations = () => { const l = G.Nations.past(), N = G.Nations; return l.length ? `<details><summary>National teams</summary><ul class="news">${l.map(([y, cup, win, second, s, pens, best]) => `<li><b>${N.CUPS[cup].n} ${y}</b><br><span>${`${N.name(win)} beat ${N.name(second)} ${s[0]}-${s[1]}${pens ? ' on penalties' : ''} in the final.`}</span><br><span>${`Top scorer: ${esc(best[0])}, ${best[2]} goals.`}</span></li>`).join('')}</ul></details>` : ''; };
+  const papers = () => U.sheet(`<h2>News</h2><div class="seg" role="group" aria-label="News">${[['all', 'Everything'], ['own', 'Your club']].map(([k, t]) => `<button data-do="papersof:${k}" aria-pressed="${own === (k === 'own')}">${t}</button>`).join('')}</div>${nations()}${list()}`);
   Object.assign(actions, { papers, papersof(k) { own = k === 'own'; papers(); U.root.querySelector(`.sheet [data-do="papersof:${k}"]`)?.focus(); } });
 }

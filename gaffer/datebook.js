@@ -112,6 +112,7 @@
   }
   function begin(to = null) {
     if (run) return stop();
+    if (G.Selector.job()) return G.Nation.open();
     U.closeSheet();
     Object.assign(st(), { day: null, month: null, sel: null });
     run = { to, log: [], timer: 0 }; since = performance.now();

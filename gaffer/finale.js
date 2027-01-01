@@ -64,7 +64,7 @@
       if (st().summer) {
         // The new club has already renewed the contracts it wanted to keep, as every club does.
         for (const p of G.squad(+id)) if (p.lp < 0 && p.ct <= G.W.season && Math.random() < .86) p.ct = G.W.season + 2 + Math.floor(Math.random() * 3);
-        G.W.me = +id; left = S.rollover(true); st().summer = false;
+        G.Annals.keep(); G.W.me = +id; left = S.rollover(true); st().summer = false;
       }
       M.takeJob(+id); left.reverse().forEach(t => M.news(t, 1)); M.news(`Welcome to ${G.club(+id).n}. The board wants: ${G.W.target.text.toLowerCase()}.`, 1); G.save(); U.show('home'); },
   });
