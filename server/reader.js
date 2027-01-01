@@ -1,6 +1,6 @@
 // Reads careers with the rules of the game itself: this runs in a thread of its own (see facts.js), so that a big career holds up nobody. A career comes from a player, so it is checked as the game checks a file.
-const zlib = require('zlib'), { parentPort } = require('worker_threads'), G = require('./rules'), { teamOf, duels } = require('./duel');
-const MOST_UNPACKED = 12 * 2 ** 20, SEASONS = 30, LONGEST = 80, MEN = 80, MOST = 4e9;
+const { parentPort } = require('worker_threads'), G = require('./rules'), { teamOf, duels } = require('./duel');
+const SEASONS = 30, LONGEST = 80, MEN = 80, MOST = 4e9;
 const whole = (v, most) => Number.isInteger(v) && v >= 0 && v <= most, count = v => whole(v, 65535) ? v : 0;
 
 /** One finished season out of the report the game keeps of it: [year, club, league, place, teams, played, won, drawn, lost, trophies], or null. */
@@ -24,8 +24,8 @@ const resultsOf = w => [...(w.done || []), ...G.Annals.played()].map(([season, s
 /** What every man of the manager's team did in every season: [season, club, player, name, position, matches, goals, assists, average mark]. Years that are only known together are left out. */
 const yearsOf = w => (w.annals?.years || []).filter(y => !y.old).slice(0, SEASONS).flatMap(y => G.Annals.lines([y]).slice(0, MEN).map(m => [y.s, y.c, m.id, nameOf(m.n), G.POS.includes(m.pos) ? m.pos : '', count(m.v[0]), count(m.v[1]), count(m.v[2]), m.rated ? Math.min(10, Math.round(m.v[3] / m.rated * 100) / 100) : null])).filter(([s, c, id, , , n]) => n && fits([s, 65535], [c, 65535], [id, MOST]));
 /** What the database keeps of a career, or with `only` nothing but the team: { line, now, seasons, moves, squad, results, lands, years, team }. `line` are the numbers for the ranking, `now` says where the career is. */
-function facts(zipped, only) {
-  const w = G.Save.read(zlib.gunzipSync(zipped, { maxOutputLength: MOST_UNPACKED }).toString('utf8'));
+function facts(bytes, only) {
+  const w = G.Save.read(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('utf8')); // unpacked already, see thread.js
   G.W = w;
   try {
     if (only) return { club: w.me, team: teamOf(w) };
@@ -33,6 +33,7 @@ function facts(zipped, only) {
     return { line: G.Fame.line(G.Fame.tally(w)), seasons: [...seasons.values()], moves: movesOf(w), squad: squadOf(w), results: resultsOf(w), lands: G.Selector.led(), years: yearsOf(w), team: teamOf(w), now: { career: typeof w.id === 'string' ? w.id.slice(0, 16) : null, season: w.season, step: w.step, club: w.me } };
   } finally { G.W = null; }
 }
-parentPort.on('message', ({ n, data, team, pairs }) => {
+parentPort.on('message', ({ n, data, team, pairs, bye }) => {
+  if (bye) return parentPort.close(); // nothing holds the thread any more, and it ends by itself
   try { parentPort.postMessage({ n, answer: pairs ? duels(pairs) : facts(data, team) }); } catch (e) { parentPort.postMessage({ n, error: String(e?.message).slice(0, 200) }); }
 });

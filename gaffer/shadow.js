@@ -70,6 +70,6 @@
     return s.on.find(x => x.p.i === s.guardBy) || null;
   }
   /** Keeps only what can be right in a career from a file. */
-  function clean(w) { const q = w.mark; if (q !== undefined && !(Array.isArray(q) && q.length === 4 && q.every(v => Number.isInteger(v) && v >= 0) && w.clubs[q[2]] && w.players[q[3]])) delete w.mark; }
+  function clean(w) { const q = w.mark; if (q !== undefined && !(Array.isArray(q) && q.length === 4 && q.every(v => Number.isInteger(v) && v >= 0) && w.clubs[q[2]] && w.players.some(p => p.i === q[3]))) delete w.mark; }
   Object.assign(G, { Shadow: { stars, all, plan, due, brief, clean, note, restore, set, answer } });
 }

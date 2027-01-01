@@ -4,7 +4,7 @@
   const ASK = 3, ABOVE = 1, HOME = 4, FRESH = 96, STOPS = [45, 65], KEPT = 20; // countries that ask; how much better than his own name they may be; the same for the country he works in; legs on the day of a match; minutes at which he may change something; summers that are remembered
   let game = null; // the match that is being played, only in memory: after a refresh it begins again
   /** The job of this summer, or null: { s: season, t: tournament, of: [countries that ask], k: his country or null, tac, xi, log: [[round, opponent, for, against, penalties]] }. */
-  const job = () => { const n = G.W?.nation; return n && n.s === G.W.season ? n : null; };
+  const job = () => { const n = G.W?.nation; if (game && game.own !== G.W) game = null; /* another career has been opened */ return n && n.s === G.W.season ? n : null; };
   /** Somebody asks him, or nobody does. Of the tournaments that are ready one may wait for him. */
   function invite(ready, all) {
     const W = G.W, by = N.byName(all), top = G.Fame.level(), home = G.club(W.me).ctry;
@@ -42,30 +42,39 @@
     return p ? { opp: p[0] === n.k ? p[1] : p[0], stage: n.t.left ? N.REACH[6 - Math.log2(n.t.left.length)] : N.REACH[0], knockout: !!n.t.left } : null;
   }
 
+  /** Can it go on? A country may have lost too many men; then the tournament is called off. Whoever is hurt makes room for another. */
+  function sound() {
+    const n = job(), by = n && N.byName(N.teams());
+    if (!n) return false;
+    if (!n.t.teams.every(k => by.has(k))) { game = null; delete G.W.nation; return false; }
+    if (n.k && !game && !n.xi.every(i => by.get(n.k).men.some(p => p.i === i))) n.xi = G.autoXI(by.get(n.k).men, n.tac);
+    return true;
+  }
+
   // ---------- a match ----------
   /** The engine needs a world with two clubs: for a moment it gets a small one with copies of the men, so that nothing of the match touches the career. */
   function inside(f) { const W = G.W; G.W = game.W; try { return f(game.M); } finally { G.W = W; } }
   function kick() {
-    const n = job(), x = next();
+    const n = sound() && job(), x = n && next();
     if (!x || game) return;
     const men = (k, c) => team(k).men.map(p => ({ i: p.i, n: p.n, pos: p.pos, a: [...p.a], o: p.o, pot: p.pot, form: p.form, mor: clamp(p.mor, 40, 90), nat: p.nat, age: p.age, c, lp: -1, fit: FRESH, inj: 0, ban: 0, st: [0, 0, 0, 0], y: 0, v: 0, w: 0 })), a = men(n.k, 0), b = men(x.opp, 1);
     const club = (id, k, tac, xi) => ({ id, n: N.name(k), ctry: k, lg: null, tier: 1, rep: team(k).v, form: [], tac, xi });
     const clubs = [club(0, n.k, T.clean(n.tac), [...n.xi]), club(1, x.opp, T.clean({ f: '4-3-3', m: 1, s: 'balanced' }), null)];
-    game = { W: { season: G.W.season, step: 0, me: -1, clubs, players: [...a, ...b], log: {} }, M: null, x, at: 0 };
+    game = { own: G.W, W: { season: G.W.season, step: 0, me: -1, clubs, players: [...a, ...b], log: {} }, M: null, x, at: 0 };
     const W = G.W; G.W = game.W;
     try { clubs[1].xi = G.autoXI(b, clubs[1].tac); game.M = G.Match.create(clubs[0], clubs[1], { neutral: true, own: true, auto: true, led: 0, knockout: x.knockout }); } finally { G.W = W; }
     on();
   }
   /** Plays on to the next stop, or to the end. */
   function on() {
-    if (!game) return;
+    if (!job() || !game) return;
     const stop = STOPS[game.at++] ?? Infinity;
     inside(M => { while (!M.done && M.min < stop || (stop === STOPS[0] && !M.ev.some(e => e.t === 'ht'))) M.step(); });
     if (game.M.done) over();
   }
   /** What can be seen of the match: { us, them, min, goals: [minute, side, name], shots, done, pens }. */
   function look() {
-    if (!game) return null;
+    if (!job() || !game) return null;
     const M = game.M, name = id => game.W.players.find(p => p.i === id)?.n || '';
     return { opp: game.x.opp, stage: game.x.stage, us: M.h.goals, them: M.a.goals, min: M.min, half: game.at === 1, shots: [M.h.shots, M.a.shots], ball: Math.round(M.poss / Math.max(1, M.ticks) * 100), goals: M.ev.filter(e => e.t === 'goal').map(e => [e.m, e.i, name(e.p)]), reds: M.ev.filter(e => e.t === 'red').map(e => [e.m, e.i, name(e.p)]), done: M.done, pens: M.pens };
   }
@@ -79,12 +88,12 @@
   const seen = () => { if (game?.M.done) game = null; };
   /** The summer is over for him, or he does not want to: the rest is played without him, and the news are written. */
   function finish() {
-    const n = job();
+    const n = sound() && job();
     if (!n) return;
     const W = G.W, all = N.teams(), t = N.finish(n.t, N.byName(all)), far = n.k ? t.reach[n.k] : 0, cup = N.CUPS[t.cup].n, land = n.k && N.name(n.k);
     game = null;
     const news = N.conclude(t, all);
-    if (n.k && far === 6) G.Honours.award(`${cup} winners`, `${land} ${W.season}`);
+    if (n.k && far === 6) G.Honours.award(`${cup} winners`, `${land}, ${W.season}`); // with a comma, so that the country is translated by itself
     if (n.k) news.push(far === 6 ? `You have won the ${cup} with ${land}!` : `You reached the ${N.REACH[far]} of the ${cup} with ${land}.`);
     if (n.k) W.coached = [[W.season, t.cup, n.k, far], ...led()].slice(0, KEPT);
     delete W.nation;
@@ -107,5 +116,5 @@
   }
   const one = r => Array.isArray(r) && r.length === 4 && int(r[0], 2000, 9999) && typeof r[1] === 'string' && Object.hasOwn(N.CUPS, r[1]) && land(r[2]) && int(r[3], 0, 6);
   function clean(w) { if (w.coached !== undefined) w.coached = Array.isArray(w.coached) ? w.coached.filter(one).slice(0, KEPT) : []; if (w.nation === undefined) return; if (!whole(w.nation, w)) delete w.nation; else if (w.nation.k) w.nation.tac = T.clean(w.nation.tac); }
-  Object.assign(G, { Selector: { job, invite, take, set, put, next, kick, on, look, seen, finish, led, team, slots, clean } });
+  Object.assign(G, { Selector: { job, sound, invite, take, set, put, next, kick, on, look, seen, finish, led, team, slots, clean } });
 }

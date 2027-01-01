@@ -32,7 +32,7 @@
     return `${head(won ? 'Champions!' : 'Your summer is over', `<span>${title(n)}</span> · ${country(n.k)}`)}<p>${won ? 'The whole country is on the streets, and your name is everywhere.' : `You reached the ${N.REACH[far]}. They thank you for these weeks.`}</p>${log(n)}<div class="foot"><button class="go" data-do="natend">Back to the club</button></div>`;
   }
   function open() {
-    const n = X.job();
+    const n = X.sound() && X.job();
     if (!n) return U.closeSheet();
     const m = X.look(), x = X.next();
     U.sheet(`<div class="nat">${!n.k ? asked(n) : m ? m.done ? after(n, m) : during(n, m) : x ? ready(n, x) : end(n)}</div>`);
