@@ -43,11 +43,18 @@
   }
 
   /** Can it go on? A country may have lost too many men; then the tournament is called off. Whoever is hurt makes room for another. */
-  function sound() {
-    const n = job(), by = n && N.byName(N.teams());
+  function sound(all) {
+    const n = job(), by = n && (all || N.byName(N.teams()));
     if (!n) return false;
     if (!n.t.teams.every(k => by.has(k))) { game = null; delete G.W.nation; return false; }
-    if (n.k && !game && !n.xi.every(i => by.get(n.k).men.some(p => p.i === i))) n.xi = G.autoXI(by.get(n.k).men, n.tac);
+    if (n.k && !game) { // only his place is given to somebody else: the others were chosen by the manager
+      const men = by.get(n.k).men, places = slots(n.tac);
+      n.xi.forEach((id, s) => {
+        if (men.some(p => p.i === id)) return;
+        const at = places[s][0], best = men.filter(p => !n.xi.includes(p.i)).sort((a, b) => (b.pos === 'GK') - (a.pos === 'GK') ? ((at === 'GK') === (a.pos === 'GK') ? -1 : 1) : G.rate(b, at) - G.rate(a, at))[0];
+        n.xi = n.xi.map((i, q) => q === s ? best.i : i);
+      });
+    }
     return true;
   }
 

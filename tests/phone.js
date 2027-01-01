@@ -51,7 +51,7 @@ async function dialogs({ page, at }) {
 async function nation({ page, at }) {
   const safe = await page.evaluate(() => window.Gaffer.Save.pack(window.Gaffer.W)), look = async what => { const found = [...await page.evaluate(wrong), ...await page.evaluate(() => [...document.querySelectorAll('.sheet button, .sheet select, .sheet summary')].map(el => [el, el.getBoundingClientRect()]).filter(([, r]) => r.width && r.height < 43.9).map(([el, r]) => `${el.textContent.trim().slice(0, 12)} ${Math.round(r.height)} high`).slice(0, 2))]; check(!found.length, `${at}: ${what} ${found.slice(0, 2).join(', ')}`); };
   await page.evaluate(() => { const G = window.Gaffer, W = G.W; W.season = 2030; W.step = 0; delete W.day; W.inbox = []; G.Nations.summer(); G.UI.show('home'); }); await page.locator('[data-do=go]:visible').first().click();
-  await page.waitForSelector('.nat [data-do^=natake]'); await look('a country asks'); await page.locator('[data-do^=natake]').first().click(); await page.waitForSelector('.nat details'); await page.click('.nat summary'); await look('the eleven of a country');
+  await page.waitForSelector('.nat [data-do^=natake]'); const took = await page.evaluate(() => { const N = window.Gaffer.Nations, one = performance.now(); N.teams(); const base = performance.now() - one, from = performance.now(); window.Gaffer.UI.actions.nation(); return [performance.now() - from, base]; }); check(took[0] < took[1] * 12 + 60, `${at}: the countries that ask are there at once (${Math.round(took[0])} ms, one look at all countries takes ${Math.round(took[1])})`); await look('a country asks'); await page.locator('[data-do^=natake]').first().click(); await page.waitForSelector('.nat details'); await page.click('.nat summary'); await look('the eleven of a country');
   const other = await page.evaluate(() => { const s = document.querySelector('#gf-nat-p10'); return [...s.options].find(o => !window.Gaffer.Selector.job().xi.includes(+o.value)).value; }); await page.selectOption('#gf-nat-p10', other); check(await page.evaluate(id => window.Gaffer.Selector.job().xi[10] === +id && document.querySelector('.nat details').open, other), `${at}: another forward plays`);
   await page.selectOption('#gf-nat-f', '4-4-2'); await page.click('[data-do=natkick]'); await page.waitForSelector('[data-do=naton]'); await look('half-time'); await page.selectOption('#gf-nat-m', '2');
   for (let i = 0; i < 2 && await page.locator('[data-do=naton]').count(); i++) await page.click('[data-do=naton]'); await look('the match is over'); await page.click('[data-do=natseen]'); await page.click('[data-do=close]'); check(await page.locator('.needs [data-do=nation]').count() === 1, `${at}: the front page leads back to it`);
@@ -201,7 +201,7 @@ async function run(type, sizes, all) {
   if (!parts.length) return;
   const browser = await type.launch();
   try { await Promise.all(sizes.map(async size => { const p = await open(browser, size); for (const part of parts) await part(p); check(!p.errors.length, `${p.at}: no errors ${p.errors.slice(0, 3).join(' | ')}`); })); }
-  catch (e) { check(false, `${type.name()} ${e.message.slice(0, 300)}`); }
+  catch (e) { check(false, `${type.name()} ${e.message.slice(0, 1200)}`); }
   await browser.close();
 }
 (async () => {

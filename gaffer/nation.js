@@ -1,7 +1,8 @@
 // Gaffer: the pages of a national team in the summer. Who asks, the eleven and how they play, the match with two stops to change something, and how it went (the rules are in selector.js).
 {
   const G = Gaffer, U = G.UI, X = G.Selector, N = G.Nations, T = G.Tactics, { esc, actions } = U, STYLES = T.STYLES.map(([k, n]) => [k, n]);
-  const title = n => `${N.CUPS[n.t.cup].n} ${n.s}`, country = k => `<span>${N.name(k)}</span>`, rated = k => Math.round(X.team(k)?.v || 0);
+  let all = new Map(); // every country as it is now: to work it out takes a phone a moment, so it is done once for a page
+  const title = n => `${N.CUPS[n.t.cup].n} ${n.s}`, country = k => `<span>${N.name(k)}</span>`, rated = k => Math.round(all.get(k)?.v || 0);
   const select = (id, label, list, now, more = '') => `<label for="gf-nat-${id}">${label}<select id="gf-nat-${id}" data-in="nat${id}" ${more}>${list.map(([v, t]) => `<option value="${v}" ${String(v) === String(now) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
   const how = tac => select('m', 'Mentality', T.MOODS.map(m => [m, T.MENTALITY[m].n]), tac.m) + select('s', 'Style of play', STYLES, tac.s);
   const head = (a, b) => `<h2>${a}</h2><p>${b}</p>`;
@@ -11,12 +12,12 @@
     <div class="foot"><button class="btn alt" data-do="natno">No, I need a holiday</button></div>`;
   /** The group he is in, until the knockout begins. */
   function group(n) {
-    const g = n.t.groups.find(l => l.includes(n.k)), l = [...g].sort(N.order(n.t, N.byName(N.teams())));
+    const g = n.t.groups.find(l => l.includes(n.k)), l = [...g].sort(N.order(n.t, all));
     return n.t.left || n.t.end ? '' : `<table class="league natgroup"><tr><th></th><th class="l">Country</th><th>Pts</th><th>GD</th></tr>${l.map((k, i) => `<tr class="${k === n.k ? 'me' : ''}"><td>${i + 1}</td><td class="l">${country(k)}</td><td><b>${n.t.tab[k][0]}</b></td><td>${n.t.tab[k][1] > 0 ? '+' : ''}${n.t.tab[k][1]}</td></tr>`).join('')}</table>`;
   }
   const log = n => n.log.length ? `<ul class="natlog">${n.log.map(([stage, k, a, b, pens]) => `<li><small>${stage}</small>${country(k)}<b>${a}–${b}</b>${pens ? `<small>${pens === 1 ? 'won on penalties' : 'lost on penalties'}</small>` : ''}</li>`).join('')}</ul>` : '';
   function ready(n, x) {
-    const men = X.team(n.k).men, by = new Map(men.map(p => [p.i, p])), places = X.slots(n.tac), word = (p, at) => `${esc(p.n)}, ${Math.round(G.rate(p, at))}`;
+    const men = all.get(n.k).men, by = new Map(men.map(p => [p.i, p])), places = X.slots(n.tac), word = (p, at) => `${esc(p.n)}, ${Math.round(G.rate(p, at))}`;
     return `${head(country(n.k), `<span>${title(n)}</span> · <span>${x.stage}</span>`)}${group(n)}${log(n)}
       <p class="natnext"><span>Next:</span> <b>${country(x.opp)}</b> <span>${`Rating ${rated(x.opp)}, you have ${rated(n.k)}`}</span></p>
       <div class="opts">${select('f', 'Formation', Object.keys(G.FORMATIONS).map(f => [f, f]), n.tac.f)}${how(n.tac)}</div>
@@ -32,7 +33,8 @@
     return `${head(won ? 'Champions!' : 'Your summer is over', `<span>${title(n)}</span> · ${country(n.k)}`)}<p>${won ? 'The whole country is on the streets, and your name is everywhere.' : `You reached the ${N.REACH[far]}. They thank you for these weeks.`}</p>${log(n)}<div class="foot"><button class="go" data-do="natend">Back to the club</button></div>`;
   }
   function open() {
-    const n = X.sound() && X.job();
+    all = N.byName(N.teams());
+    const n = X.sound(all) && X.job();
     if (!n) return U.closeSheet();
     const m = X.look(), x = X.next();
     U.sheet(`<div class="nat">${!n.k ? asked(n) : m ? m.done ? after(n, m) : during(n, m) : x ? ready(n, x) : end(n)}</div>`);
