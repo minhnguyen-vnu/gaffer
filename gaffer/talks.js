@@ -73,11 +73,11 @@
   }
   const scale = (p, t, k) => { const v = D.offerValue(p, k); return `<div class="total" id="gf-total"><span>Your offer is worth <b>${money(v)}</b></span><span>They want ${money(t.ask)}</span><span class="meter"><i class="${v >= t.ask ? '' : v >= t.ask * .85 ? 'md' : 'lo'}" style="width:${clamp(v / t.ask * 100, 0, 100)}%"></i></span></div>`; };
   function playerPart(p, t, k) {
-    const own = p.c === G.W.me, step = stepFor(t.wage), years = [1, 2, 3, 4, 5].filter(n => p.age + n < 42);
+    const own = p.c === G.W.me, step = stepFor(t.wage), from = own ? 1 : 0, all = [1, 2, 3, 4, 5].filter(n => p.age + n < 42 || n === 1), longer = own ? all.filter(n => G.W.season + n > p.ct) : all, years = longer.length ? longer : all; // his new contract begins when the old one ends
     const deal = own ? '' : `<p>${p.c < 0 ? 'No transfer fee.' : `Agreed with ${esc(G.club(p.c).n)}: ${[t.deal.cash ? money(t.deal.cash) : '', ...t.deal.swap.map(i => esc(G.player(i).n))].filter(Boolean).join(' and ')}.`}</p>`;
     const full = !own && !t.deal.swap.length && !/^Your squad is full/.test(t.said) && G.squad(G.W.me).length >= M.MAX_SQUAD;
     return `${deal}${full ? `<p class="hintline">Your squad is full: ${G.squad(G.W.me).length} players, and ${M.MAX_SQUAD} is the most. Somebody must leave before he can sign.</p><p><button class="btn alt" data-do="makeroom">Choose who leaves</button></p>` : ''}${dial('wage', 'Wage a week', k.wage, Math.round(t.wage * .5), Math.round(t.wage * 1.4), step, money(k.wage))}
-      <b class="lab">Contract until</b>${seg('years', years.map(n => [n, `June ${G.W.season + n}`]), k.years)}<b class="lab">His role</b>${seg('role', D.ROLES.map((r, i) => [i, r]), k.role)}
+      <b class="lab">Contract until</b>${seg('years', years.map(n => [n, `June ${G.W.season + n + from}`]), k.years)}<b class="lab">His role</b>${seg('role', D.ROLES.map((r, i) => [i, r]), k.role)}
       ${dial('bonus', 'Signing fee, paid once', k.bonus, 0, Math.max(10, t.bonus * 4), Math.max(1, stepFor(t.bonus)), money(k.bonus))}<div id="gf-like">${likes(t, k)}</div>
       <p class="fine">Wage room: ${money(Math.max(0, M.room() + (own ? p.w : 0)))} a week. Budget: ${money(G.club(G.W.me).budget - (own ? 0 : t.deal.cash))}. A role is a promise: leave him out and he will sulk.</p><div class="foot"><button class="go" data-do="makecontract">Offer the contract</button><button class="btn alt" data-do="hisway">Give him what he asks</button><button class="btn alt" data-do="player:${p.i}">Walk away</button></div>`;
   }
@@ -135,7 +135,7 @@
     },
     years(v) { st().talk.years = +v; table(); },
     role(v) { st().talk.role = +v; table(); },
-    hisway() { const k = st().talk, t = D.open(G.player(k.i)); Object.assign(k, { wage: t.wage, years: t.years, role: t.role, bonus: t.bonus }); actions.makecontract(); },
+    hisway(v, el) { if (!U.sure(el, 'Tap again to sign')) return; const k = st().talk, t = D.open(G.player(k.i)); Object.assign(k, { wage: t.wage, years: t.years, role: t.role, bonus: t.bonus }); actions.makecontract(); },
     makecontract() { const k = st().talk, p = G.player(k.i), r = D.contract(p, k); if (r.ok) return signed(p, k); G.save(); table(); },
     bargain: i => { st().bid = null; bidSheet(i); },
     askprice() {

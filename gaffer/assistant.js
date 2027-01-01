@@ -18,7 +18,7 @@
     const them = { ...m.them, tac: { ...m.them.tac } };
     T.scout(them, mine);
     const lam = T.expected(m.home ? mine : them, m.home ? them : mine, m.fx.opts?.neutral);
-    return T.odds(...(m.home ? lam : [lam[1], lam[0]]));
+    return T.odds(...(m.home ? lam : [lam[1], lam[0]]), 0, T.first(m.fx.opts, m.home));
   }
   /** What a man is worth in a place today. Tired legs fade during a match, so they count a little more than on the first whistle. */
   const value = (p, pos) => G.today(p, pos) - (G.fit(p) < 62 ? 6 : G.fit(p) < TIRED ? 2 : 0);
@@ -70,9 +70,9 @@
 
   /** Better instructions for this eleven, or null when he would leave them. In a knock-out only going through counts. */
   function orders(m, xi, tac) {
-    const mine = G.Match.buildSide(m.c, tac, xi), them = { ...m.them, tac: { ...m.them.tac } }, { agg, knockout, neutral } = m.fx.opts || {}, ahead = agg ? (m.home ? 1 : -1) * (agg[0] - agg[1]) : 0;
+    const mine = G.Match.buildSide(m.c, tac, xi), them = { ...m.them, tac: { ...m.them.tac } }, { knockout, neutral } = m.fx.opts || {}, ahead = T.first(m.fx.opts, m.home);
     T.scout(them, mine);
-    return T.advise(mine, them, t => { const x = { ...mine, tac: t }, lam = T.expected(m.home ? x : them, m.home ? them : x, neutral), [us, op] = m.home ? lam : [lam[1], lam[0]], o = T.odds(us, op), q = knockout ? T.odds(us, op, ahead) : null; return [o, q ? q[0] * 2.5 + q[1] * 1.25 : score(o)]; });
+    return T.advise(mine, them, t => { const x = { ...mine, tac: t }, lam = T.expected(m.home ? x : them, m.home ? them : x, neutral), [us, op] = m.home ? lam : [lam[1], lam[0]], o = T.odds(us, op, 0, ahead), q = knockout ? T.odds(us, op, ahead) : null; return [o, q ? q[0] * 2.5 + q[1] * 1.25 : score(o)]; });
   }
 
   /** The whole report. `best` is everything he would do at once. */
@@ -143,5 +143,18 @@
     }
     return out;
   }
-  Object.assign(G, { Assistant: { report, changes, shapes, condition, swap, all, use, keep, back, onPitch, odds, match, HOT, COLD, TIRED } });
+  const PLAIN = .035, LITTLE = .01, EARLY = 20;     // what an instruction must be worth, as a part of a win, before he speaks up; less will do when it is a quarter more than there is to hope for now; the first minute in which he speaks
+  /**
+   * The one instruction that would help most with this score and this clock: { k, v, need } or null. `need`: we have to score, hold on, or want more.
+   * He is silent until the last change has been judged. `seen`: the score as the manager knows it.
+   */
+  function plan(X, i, seen) {
+    if (X.min < EARLY || X.watch) return null;
+    const [xh, xa] = X.opts.agg || [0, 0], two = (xh - xa) * (i ? -1 : 1), d = seen[0] - seen[1] + two, tac = (i ? X.a : X.h).tac;
+    const score = i ? [seen[1], seen[0] + two] : [seen[0] + two, seen[1]], worth = t => { const o = X.suppose(t, score, true).odds; return X.opts.knockout ? o[0] + o[1] / 2 : o[0] + o[1] / 3; };
+    const now = worth({}), list = [...T.MOODS.map(v => ['m', v]), ...T.STYLES.map(([v]) => ['s', v]), ...T.LINES.map(([v]) => ['l', +v])].filter(([k, v]) => tac[k] !== v).map(([k, v]) => ({ k, v, gain: worth({ [k]: v }) - now }));
+    const best = list.sort((a, b) => b.gain - a.gain)[0];
+    return best.gain < PLAIN && (best.gain < LITTLE || best.gain < now / 4) ? null : { ...best, need: d < 0 ? 'goal' : d > 0 ? 'hold' : 'more' };
+  }
+  Object.assign(G, { Assistant: { plan, report, changes, shapes, condition, swap, all, use, keep, back, onPitch, odds, match, HOT, COLD, TIRED } });
 }

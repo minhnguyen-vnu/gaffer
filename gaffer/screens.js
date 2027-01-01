@@ -27,7 +27,7 @@
   Object.assign(actions, {
     clubsheet(id) {
       const c = G.club(+id), l = [...G.squad(c.id)].sort((a, b) => b.o - a.o);
-      U.sheet(`<div class="bh">${crest(c, 56)}<div><h2>${esc(c.n)}</h2><p>${esc(c.ground)} · squad value ${money(G.sum(l, p => p.v))}</p></div></div><div class="scroll"><table>${squadHead(false)}${l.map(p => row(p, false)).join('')}</table></div>`);
+      U.sheet(`<div class="bh">${crest(c, 56)}<div><h2>${esc(c.n)}</h2><p>${esc(c.ground)} · squad value ${money(G.sum(l, p => p.v))}</p>${G.Dugout.fresh(c) ? `<p>New manager: ${esc(c.boss.n)}</p>` : ''}</div></div><div class="scroll"><table>${squadHead(false)}${l.map(p => row(p, false)).join('')}</table></div>`);
     },
   });
 
@@ -45,7 +45,7 @@
   const WHO = [['get', 'Players I could get'], ['', 'Everybody'], ['free', 'Free agents'], ['loan', 'To borrow']];
   const AGES = [['', 'Any age'], [19, '19 or younger'], [21, '21 or younger'], [23, '23 or younger'], [26, '26 or younger'], [29, '29 or younger']];
   const SORTS = [['o', 'Best rating'], ['pot', 'Highest potential'], ['value', 'Best value for money'], ['dear', 'Most expensive'], ['cheap', 'Cheapest'], ['young', 'Youngest']];
-  const VIEWS = [['tips', 'Suggested'], ['all', 'Search'], ['star', 'Shortlist'], ['mine', 'For sale']];
+  const VIEWS = [['tips', 'Tips'], ['all', 'Search'], ['star', 'Shortlist'], ['mine', 'For sale'], ['big', 'Top deals']];
   const view = () => VIEWS.some(([k]) => k === st().mk) ? st().mk : 'tips';
   const SORT = { o: p => p.o * 1000 + p.v / 1e4, pot: p => Math.max(p.pot, p.o) * 1000 + p.o, cheap: p => -M.price(p), dear: p => M.price(p), young: p => -p.age * 1000 + p.o, value: p => p.o * 3 - Math.log10(M.price(p) + 100) * 24 };
   const sorted = l => l.map(p => [SORT[f('sort')](p), p]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
@@ -75,6 +75,7 @@
   function marketRows() {
     const v = view();
     if (v === 'tips') return U.tips();
+    if (v === 'big') return U.dearest();
     const lent = v === 'all' && f('who') === 'loan', l = v === 'star' ? sorted(G.W.players.filter(p => G.W.shortlist.includes(p.i))) : v === 'mine' ? sorted(G.squad(G.W.me).filter(p => p.listed)) : results();
     if (!l.length || typeof l === 'string') return `<p>${l.length ? l : EMPTY[v]}</p>`;
     return `<p class="fine">${lent ? 'These clubs would lend you a player until the summer. You pay a small fee and his wage. ' : ''}${Lang.num(l.length)} ${l.length === 1 ? 'player' : 'players'}</p>${table(l, lent)}`;
@@ -107,14 +108,11 @@
     sum: ['Overview', () => {
       const W = G.W, c = G.club(W.me), l = G.squad(W.me), w = G.wages(W.me) + G.Staff.wages(), at = W.lg[c.lg].tab[c.id].p;
       return `<div class="two even"><div><section class="panel"><h3>Money</h3><dl><div><dt>Transfer budget</dt><dd>${money(c.budget)}</dd></div><div><dt>Squad value</dt><dd>${money(G.sum(l, p => p.v))}</dd></div><div><dt>Players</dt><dd>${l.length} of ${M.MAX_SQUAD} at most</dd></div></dl><p>Wages: <b>${money(w)}</b> of ${money(c.wageCap)} a week</p>${meter(w / c.wageCap * 100, w > c.wageCap ? 'lo' : w > c.wageCap * .94 ? 'md' : '')}</section>
-        <section class="panel"><h3>${U.trust()}</h3>${U.gauge()}<p class="fine">They want: <b>${W.target.text.toLowerCase()}</b>.${at ? ` You are ${S.ordinal(S.position(c.id))} now.` : ''} ${W.relaxed ? 'Relaxed career: only dropping out of the leagues of this game costs you the job.' : 'Wins fill this bar, defeats empty it.'}</p></section>${U.requests()}</div>
+        <section class="panel"><h3>${U.trust()}</h3>${U.gauge()}<p class="fine">They want: <b>${W.target.text.toLowerCase()}</b>.${at ? ` You are ${S.ordinal(S.position(c.id))} now.` : ''} ${W.relaxed ? 'Relaxed career: only dropping out of the leagues of this game costs you the job.' : 'Wins and a good place in the table fill this bar, defeats empty it.'}</p></section>${U.supporters()}${U.requests()}</div>
         <div>${U.aims()}${U.savePanel()}</div></div>${CREDITS()}`;
     }],
     money: ['Money', () => U.purse()],
-    deals: ['Contracts', () => {
-      const W = G.W, l = G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0).sort((a, b) => b.o - a.o);
-      return `<section class="panel"><h3>Contracts running out</h3><p>${l.length ? 'These players leave for nothing in June. Tap one to offer him a new contract.' : 'Everyone is signed beyond next summer.'}</p>${l.length ? `<div class="scroll"><table>${l.map(p => `<tr data-do="player:${p.i}" tabindex="0"><td>${pos(p.pos)}</td><td class="nmc">${esc(p.n)}<small>${p.age} years old</small></td><td class="n">${money(p.w)}/week</td><td class="n">${rt(p.o)}</td></tr>`).join('')}</table></div>` : ''}</section>${U.options()}${U.loans()}`;
-    }],
+    deals: ['Contracts', () => `${U.contracts()}${U.options()}${U.loans()}`],
     build: ['Buildings', () => U.facilities()],
     staff: ['Staff', () => U.staffPage()],
     career: ['Career', () => {

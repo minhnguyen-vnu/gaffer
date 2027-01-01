@@ -107,7 +107,8 @@ window.Gaffer = (() => {
   let W = null;              // everything saved
   let squads = new Map();    // club id -> players (derived)
 
-  const familiar = (a, b) => a === b ? 1 : FAMILIAR[[a, b].sort().join('-')] ?? .82;
+  const NEAR = Object.fromEntries(Object.keys(WEIGHTS).map(a => [a, Object.fromEntries(Object.keys(WEIGHTS).map(b => [b, a === b ? 1 : FAMILIAR[[a, b].sort().join('-')] ?? .82]))])); // looked up a hundred thousand times a matchday
+  const familiar = (a, b) => NEAR[a]?.[b] ?? (a === b ? 1 : .82);
   /** Rating of a player in a given position, before condition and form. */
   function rate(p, pos = p.pos) {
     if ((p.pos === 'GK') !== (pos === 'GK')) return 28;
@@ -121,7 +122,7 @@ window.Gaffer = (() => {
   // Names as they are typed on a keyboard that lacks the letters of other languages.
   const LETTERS = { đ: 'd', ð: 'd', ø: 'o', ł: 'l', ı: 'i', ß: 'ss', æ: 'ae', þ: 'th' };
   const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[đðøłıßæþ]/g, x => LETTERS[x]);
-  const today = (p, pos) => rate(p, pos) * (.87 + .13 * window.Gaffer.fit(p) / 100) + (p.form - 6.7) * 1.3 + (p.mor - 60) * .025;
+  const today = (p, pos, fit = window.Gaffer.fit(p)) => rate(p, pos) * (.87 + .13 * fit / 100) + (p.form - 6.7) * 1.3 + (p.mor - 60) * .025;
   const ready = p => !p.inj && !p.ban;
 
   const club = id => W.clubs[id];
@@ -135,7 +136,7 @@ window.Gaffer = (() => {
     const from = squads.get(p.c);
     if (from) from.splice(from.indexOf(p), 1);
     p.c = to;
-    delete p.no; // the shirt stays
+    delete p.no; delete p.vow; // the shirt stays, and so do promises
     if (to >= 0) squads.get(to).push(p);
     for (const c of W.clubs) if (c.xi) c.xi = c.xi.map(i => i === p.i ? -1 : i);
   }
@@ -146,9 +147,9 @@ window.Gaffer = (() => {
     const slots = slotsOf(shape), xi = Array(11).fill(-1), used = new Set(), pairs = [];
     let pool = list.filter(ready);
     if (pool.length < 11) pool = list;
-    for (const p of pool) for (let s = 0; s < 11; s++) {
-      if ((p.pos === 'GK') !== (s === 0)) continue;
-      pairs.push([today(p, slots[s][0]) - (window.Gaffer.fit(p) < 62 ? 6 : 0), p.i, s]);
+    for (const p of pool) {
+      const fit = window.Gaffer.fit(p), worth = {}; // two centre-backs, one sum
+      for (let s = 0; s < 11; s++) if ((p.pos === 'GK') === (s === 0)) pairs.push([worth[slots[s][0]] ??= today(p, slots[s][0], fit) - (fit < 62 ? 6 : 0), p.i, s]);
     }
     pairs.sort((a, b) => b[0] - a[0]);
     for (const [, id, s] of pairs) if (xi[s] < 0 && !used.has(id)) { xi[s] = id; used.add(id); }
@@ -221,13 +222,17 @@ window.Gaffer = (() => {
     club(me).wageCap = wageRoom(me);
     return W;
   }
+  /** The formation that suits the men of a club best. */
+  function bestShape(c) {
+    const list = squad(c.id);
+    return AI_SHAPES.map(f => { const xi = autoXI(list, f); return [f, sum(xi, id => id < 0 ? 40 : rate(player(id), FORMATIONS[f][xi.indexOf(id)][0])) + (f === '4-2-3-1' || f === '4-3-3' ? 6 : 0)]; }).sort((a, b) => b[1] - a[1])[0][0];
+  }
   function setupClub(c) {
     c.rep = +reputation(c.id).toFixed(1);
     const base = Math.max(0, c.rep - 66);
     c.budget = Math.round((base * base * .42 + 4) * LEAGUE_RICH(c)) * 1000;
-    const list = squad(c.id);
     delete c.tac.slots;
-    c.tac.f = AI_SHAPES.map(f => { const xi = autoXI(list, f); return [f, sum(xi, id => id < 0 ? 40 : rate(player(id), FORMATIONS[f][xi.indexOf(id)][0])) + (f === '4-2-3-1' || f === '4-3-3' ? 6 : 0)]; }).sort((a, b) => b[1] - a[1])[0][0];
+    c.tac.f = bestShape(c);
     c.tac.s = STYLES[(c.id * 7 + 3) % 5];
   }
   const wages = id => sum(squad(id), p => p.w || 0);
@@ -240,6 +245,6 @@ window.Gaffer = (() => {
     clamp, rnd, pick, gauss, sum, shuffle, weighted,
     get W() { return W; }, set W(w) { W = w; if (w) link(); },
     plain, rate, today, ready, refresh, club, squad, move, player, autoXI, repairXI, bench, familiar,
-    wageFor, worth, money, wages, reputation, setupClub, parse, newWorld, link, index,
+    wageFor, worth, money, wages, reputation, setupClub, bestShape, parse, newWorld, link, index,
   };
 })();

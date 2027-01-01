@@ -29,12 +29,17 @@
   const field = (id, label, more) => `<div class="field"><label for="fr-${id}">${label}</label><input id="fr-${id}" name="${id}" type="text" autocomplete="off" autocorrect="off" spellcheck="false" ${more} aria-describedby="fr-${id}-no"><p class="oops" id="fr-${id}-no" role="alert"></p></div>`;
   const forms = first => `<form data-friends="new" novalidate>${field('name', 'Name of the table', `maxlength="${LONGEST}"`)}<button class="${first ? 'go' : 'btn'}" type="submit">Begin a table</button></form>
     <form data-friends="join" novalidate>${field('code', 'Or the code of a friend', 'maxlength="12" autocapitalize="characters"')}<button class="btn alt" type="submit">Join the table</button></form>`;
+  /** The best of everybody in the table. The server reads them from the careers. */
+  function records({ best, trophies, dear }) {
+    const line = (title, r, what, value) => r ? `<div class="row"><span><b>${title}</b><small><span translate="no">${esc(r.name)}</span> · <span translate="no">${esc(what)}</span> · ${G.Season.seasonName(r.season)}</small></span><i>${value(r)}</i></div>` : '', club = r => r ? G.Ranks.clubOf(r.club)?.n || '' : '';
+    return `<details><summary>Records of this table</summary>${line('Best season', best, club(best), r => U.many(r.points, 'point'))}${line('Most trophies in a season', trophies, club(trophies), r => U.many(r.n, 'trophy', 'trophies'))}${line('Dearest signing', dear, dear?.player, r => G.money(r.fee))}</details>`;
+  }
   function one(t, i) {
     const others = t.members.filter(m => m.name !== A.user.username);
     return `<section class="circle"><div class="sh"><h3 translate="no">${esc(t.name)}</h3><span>Code <b class="code" translate="no">${t.code}</b></span></div>
       <div class="scroll"><table class="league">${G.Ranks.head}${t.members.map((m, k) => G.Ranks.row(m, k + 1)).join('')}</table></div>
       <button class="${i ? 'btn' : 'go'}" data-do="invite:${t.code}">Invite friends</button>
-      <details><summary>Look after this table</summary>${t.mine && others.length ? `<p>You have been in it longest, so you can send others away. The table gets a new code then.</p><ul class="away">${others.map(m => `<li><b translate="no">${esc(m.name)}</b><button class="btn alt" data-do="sendaway:${t.code}:${esc(m.name)}">Send away</button></li>`).join('')}</ul>` : ''}<button class="btn bad" data-do="leavetable:${t.code}">Leave this table</button></details></section>`;
+      ${t.records ? records(t.records) : ''}<details><summary>Look after this table</summary>${t.mine && others.length ? `<p>You have been in it longest, so you can send others away. The table gets a new code then.</p><ul class="away">${others.map(m => `<li><b translate="no">${esc(m.name)}</b><button class="btn alt" data-do="sendaway:${t.code}:${esc(m.name)}">Send away</button></li>`).join('')}</ul>` : ''}<button class="btn bad" data-do="leavetable:${t.code}">Leave this table</button></details></section>`;
   }
   function view() {
     if (!A.user) return '<p>Make a table with your friends and compare your results. Only those who are in it see it, with the usernames of the others.</p><div class="foot"><button class="go" data-do="account">Sign in to take part</button></div>';

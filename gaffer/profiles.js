@@ -11,13 +11,13 @@
     const c = me(), home = fx.h === c.id, o = G.club(home ? fx.a : fx.h), mine = G.Match.buildSide(c, c.tac, G.repairXI(c)), them = G.Match.aiSide(o, c);
     T.scout(them, mine);
     const lam = T.expected(home ? mine : them, home ? them : mine, fx.opts?.neutral), [us, op] = home ? lam : [lam[1], lam[0]];
-    return { fx, o, mine, them, us, op, odds: T.odds(us, op), key: `${o.id}|${G.W.step}` };
+    return { fx, o, mine, them, us, op, odds: T.odds(us, op, 0, T.first(fx.opts, home)), key: `${o.id}|${G.W.step}` };
   }
   /** What the assistant would do against the next opponent, or null when he agrees with you. */
   function advice(p = preview()) {
     if (!p) return null;
-    const home = p.fx.h === me().id, { agg, knockout, neutral } = p.fx.opts || {}, ahead = agg ? (home ? 1 : -1) * (agg[0] - agg[1]) : 0;
-    return T.advise(p.mine, p.them, tac => { const x = { ...p.mine, tac }, lam = T.expected(home ? x : p.them, home ? p.them : x, neutral), [us, op] = home ? lam : [lam[1], lam[0]], o = T.odds(us, op), t = knockout ? T.odds(us, op, ahead) : null; return [o, t ? t[0] * 2.5 + t[1] * 1.25 : o[0] * 3 + o[1]]; }); // in a knock-out only going through counts
+    const home = p.fx.h === me().id, { knockout, neutral } = p.fx.opts || {}, ahead = T.first(p.fx.opts, home);
+    return T.advise(p.mine, p.them, tac => { const x = { ...p.mine, tac }, lam = T.expected(home ? x : p.them, home ? p.them : x, neutral), [us, op] = home ? lam : [lam[1], lam[0]], o = T.odds(us, op, 0, ahead), t = knockout ? T.odds(us, op, ahead) : null; return [o, t ? t[0] * 2.5 + t[1] * 1.25 : o[0] * 3 + o[1]]; }); // in a knock-out only going through counts
   }
   const inWords = t => { const name = (list, v) => list.find(q => q[0] === v)[1].toLowerCase(); return `${T.MENTALITY[t.m].n}, ${name(T.STYLES, t.s)}, ${T.HIGH[t.l]}${t.w === 'mixed' ? '' : `, attacking ${name(T.FOCUS, t.w)}`}`; };
   /** One row: what he would change, and a button that does it. */
@@ -34,7 +34,7 @@
   /** What the scouts know about the other side. */
   function report({ them, mine }) {
     const [lane, v] = T.bestLane(mine.pow, them.pow), star = [...them.on].filter(x => x.pos !== 'GK').sort((a, b) => T.ATT[b.pos] * G.today(b.p, b.pos) - T.ATT[a.pos] * G.today(a.p, a.pos))[0], t = them.tac;
-    return `They play ${G.shapeName(G.slotsOf(t))} with ${T.PLAN[t.s]} and ${T.HIGH[t.l]}${t.m === 2 ? ', and they attack' : t.m === 0 ? ', and they are careful' : ''}. Watch ${esc(last(star.p))}. ${v > 1.03 ? `Their weak side is ${lane === 'middle' ? 'the middle' : `your ${lane}`}.` : 'They have no weak side.'}`;
+    return `They play ${G.shapeName(G.slotsOf(t))} with ${T.PLAN[t.s]} and ${T.HIGH[t.l]}${T.bold(t.m) > 0 ? ', and they attack' : T.bold(t.m) < 0 ? ', and they are careful' : ''}. Watch ${esc(last(star.p))}. ${v > 1.03 ? `Their weak side is ${lane === 'middle' ? 'the middle' : `your ${lane}`}.` : 'They have no weak side.'}`;
   }
   /** The chances at the top of the squad page. */
   function chances() {

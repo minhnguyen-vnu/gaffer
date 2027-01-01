@@ -26,14 +26,14 @@
   /** How big a club may be that wants him: the better his results and the more he has won, the bigger. */
   function level() {
     const W = G.W, c = G.club(W.me), k = W.career, share = (k.w + k.d / 3) / Math.max(1, k.p), won = W.trophies.slice(-6).reduce((s, [n]) => s + WORTH[kindOf(n)] / 100, 0);
-    return c.rep + Math.min(REACH, Math.max(-1, (share - .42) * 12) + won * STEP);
+    return G.Stature.pull(c) + Math.min(REACH, Math.max(-1, (share - .42) * 12) + won * STEP);
   }
   /** A club that has just let its manager go and wants this one, or null. Clubs do so when they stand far below what they expected. */
   function suitor() {
     const W = G.W, me = G.club(W.me), games = Object.values(W.lg[me.lg].tab[W.me] || {}).length && W.lg[me.lg].tab[W.me].p;
     if (games < SETTLED || W.conf < HAPPY || (W.wooed ?? -999) > G.W.season * 366 + G.Days.now() - WAITS) return null;
     const top = level(), sorry = W.clubs.filter(c => {
-      if (!c.lg || !W.lg[c.lg] || c.id === W.me || c.rep > top || c.rep < me.rep + .8 || c.own !== undefined) return false;
+      if (!c.lg || !W.lg[c.lg] || c.id === W.me || G.Stature.pull(c) > top || G.Stature.pull(c) < G.Stature.pull(me) + .8 || c.own !== undefined) return false;
       const teams = W.lg[c.lg].teams, should = teams.filter(i => G.club(i).rep > c.rep).length + 1;
       return G.Season.position(c.id) >= should + 4;
     });

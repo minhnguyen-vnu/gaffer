@@ -2,7 +2,7 @@
 // account.js and save.js run as they are, in browsers made for Node, against the real server. The numbers are those of the agreed list.
 const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), zlib = require('zlib');
 const { closeDatabase, rows, serve } = require('./helper'), { Browser, pass, quiet, CLOUD } = require('./browser');
-const { prepare, MINH, LAN, GATHER, LONG, COPY, TITLE, ours, theirs, cloud, same, holds, plain, state, card, shown, copyOf, person, played } = require('./careers');
+const { prepare, MINH, LAN, GATHER, SPACE, LONG, COPY, TITLE, ours, theirs, cloud, same, holds, plain, state, card, shown, copyOf, person, played } = require('./careers');
 
 before(prepare);
 after(closeDatabase);
@@ -86,7 +86,7 @@ test('77. the career of the account is chosen: the one here becomes a safety cop
   await tab.G.Save.restore(COPY); // and there is a way back
   await quiet();
   same(b.text, ours[2]);
-  await pass(GATHER);
+  await pass(SPACE);
   await holds(minh, ours[2], 4);
   assert.equal(tab.A.choice, null);
 });

@@ -2,7 +2,7 @@
 {
   const G = Gaffer, { clamp, weighted, pick, gauss, rnd } = G, { ATT, DEF, last } = G.Tactics;
   const CLOCK = 96;                                    // minutes of an average match with the time added on: all rates are per match
-  const RATE = { foul: 7.5 / CLOCK, card: .0168, straight: .0004, hurt: .0009, off: 1.9 / CLOCK };
+  const RATE = { foul: 7.5 / CLOCK, card: .0168, straight: .0004, hurt: .0028, off: 1.9 / CLOCK };
   const FOULING = [.7, 1, 1.35], CARDS = [.4, 1, 2];   // by how hard a team tackles
   const TRAP = [.55, 1, 1.7];                          // offsides caught by a deep, a normal and a high line
   const FLAGGED_GOAL = .06;                            // offsides with the ball already in the net
@@ -24,7 +24,7 @@
     /** A foul by side i. Every card belongs to one, and the other side always gets the ball. */
     function foul(i, set = 'free', card = null, onto = null) {
       const s = sides[i], o = sides[1 - i], club = o.c.n;
-      const x = weighted(s.on, q => (q.pos === 'GK' ? (set === 'pen' ? .3 : .001) : DEF[q.pos] + .15) * (q.y1 ? (card ? .3 : .6) : 1));
+      const x = weighted(s.on, q => (q.pos === 'GK' ? (set === 'pen' ? .3 : .001) : DEF[q.pos] + .15) * (q.busy ? 1.7 : 1) * (q.y1 ? (card ? .3 : .6) : 1));
       const v = onto || weighted(o.on, q => q.pos === 'GK' ? .001 : ATT[q.pos] + .25);
       const act = pick(set === 'pen' ? BOX : card === 'red' ? WILD : FOUL), [what, why] = act, second = card === 'yellow' && x.y1;
       s.fouls++;
@@ -42,10 +42,14 @@
       guard(i); rethink();
     }
 
+    /** Most injuries are small, a few cost half a season. */
+    function weeks() { const r = Math.random(); return Math.round(r < .5 ? rnd(1, 2.4) : r < .82 ? rnd(2.6, 4.4) : r < .96 ? rnd(5, 9) : rnd(12, 28)); }
+    /** Tired legs break more easily: 1 for a team with four fifths of its energy, up to twice as often for a worn-out one. */
+    const worn = s => clamp(1 + (80 - s.on.reduce((t, x) => t + x.p.fit - x.tired * 4, 0) / Math.max(1, s.on.length)) / 40, .7, 2);
     function injury(i) {
       const s = sides[i], x = weighted(s.on, q => 1.2 - q.p.fit / 140 + q.tired * .1);
       if (x.pos !== 'GK' && Math.random() < .45) foul(1 - i, 'free', null, x);
-      x.hurt = Math.max(1, Math.round(Math.abs(gauss()) * 5 + rnd(1, 3)));
+      x.hurt = weeks();
       add('injury', i, `${last(x.p)} is down and cannot continue.`, { p: x.p.i });
       const inn = s.bench.filter(p => (p.pos === 'GK') === (x.pos === 'GK')).sort((p, q) => G.today(q, x.pos) - G.today(p, x.pos))[0];
       if (inn && s.subs) takeOff(s, x, inn, i, 'injury');
@@ -54,12 +58,12 @@
 
     /** What the referee sees of side i in this minute. */
     function minute(i) {
-      const s = sides[i], k = s.tac.k ?? 1, shout = boost(i)?.cards ?? 1, r = Math.random();
+      const s = sides[i], k = s.tac.k ?? 1, shout = boost(i)?.cards ?? 1, hurt = RATE.hurt * worn(s), r = Math.random();
       const card = RATE.card * CARDS[k] * shout, all = Math.max(card, RATE.foul * FOULING[k] * clamp(shout, .6, 1.3));
       if (r < card) foul(i, 'free', 'yellow');
       else if (r < card + RATE.straight) foul(i, 'free', 'red');
-      else if (r < card + RATE.straight + RATE.hurt) injury(i);
-      else if (r < all + RATE.straight + RATE.hurt && watched) foul(i);
+      else if (r < card + RATE.straight + hurt) injury(i);
+      else if (r < all + RATE.straight + hurt && watched) foul(i);
     }
 
     /** A forward goes too early. A high line catches more of them. */

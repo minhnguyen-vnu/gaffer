@@ -98,7 +98,7 @@ button.row::after,.kinds button::after{content:"›";font:700 24px/1 var(--displ
 .panel>.seg{margin-inline:calc(var(--pad)*-1);padding-inline:calc(var(--pad) - 14px)}.panel>.seg:first-child{margin-top:-10px}
 .seg.tabs{background:#fff;margin:0 0 16px;padding-inline:6px;border:0}
 @media(max-width:900px){.seg.tabs{margin-bottom:8px;padding-inline:2px}}
-@media(max-width:350px){.seg button{padding-inline:11px}}
+@media(max-width:350px){.seg button{padding-inline:11px}.seg.tabs button{padding-inline:8px}}
 
 /* fields */
 label{display:block;font-size:14px;font-weight:600}

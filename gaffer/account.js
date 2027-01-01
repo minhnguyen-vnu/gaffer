@@ -2,13 +2,14 @@
 // A career is written over only by a later state of the same one, or because the player said so. Whatever is in doubt becomes a question (`choice`).
 {
   const G = Gaffer, { Save } = G, { imul } = Math, CLOUD = 'arcade.gaffer.cloud', SAVE = 'arcade.gaffer.save', OTHER = 'other', AUTO = 'auto', APART = -1;
-  const GATHER = 5000, SOONEST = 10000, LATEST = 60000, FRESH = 60000, PATIENCE = 20000, LONG = 90000, TURNS = 6; // milliseconds, and how often one attempt may begin again
+  const GATHER = 5000, SPACE = 45000, SOONEST = 10000, LATEST = 60000, FRESH = 60000, PATIENCE = 20000, LONG = 90000, TURNS = 6; // milliseconds, and how often one attempt may begin again. SPACE: from one save to the next, because each is the whole career
   const CODES = ['username', 'password', 'gmail', 'username-taken', 'gmail-taken', 'wrong', 'too-many', 'name', 'no-table', 'table-full', 'older', 'shelf-full', 'no-save', 'no-manager', 'save', 'tables-full', 'not-yours', 'down', 'error'];
   let started = false, elsewhere = false; // elsewhere: this host has no accounts, so nobody asks again
   let on = false, user = null, savedAt = null, choice = null;
   let there = null;    // the career of the account behind a question: { user, version, at, text, w }
   let dirty = false;   // something here may not be in the account yet
   let trouble = false; // the server could not be reached; a timer runs
+  let lately = 0; // when a career arrived there the last time
   let loose = null;    // a career of the account that this browser had no room for: { user, version, sum, w }. It is only in memory
   let own = null;      // whose career this tab has in memory: the link that was true for it
   let sound = -1;      // the stamp of a stored career that is known to be readable
@@ -223,7 +224,7 @@
     released?.();
     setLink({ ...L, sent });
     const packed = await zip(text), r = await call('PUT', `/api/save?user=${me}&version=${version}${tally()}`, packed || text, packed ? 'application/gzip' : 'application/json', LONG);
-    if (r.ok && Number.isInteger(r.data?.version)) { arrived(r.data.version, sent, L); savedAt = Date.parse(r.headers.get('date')) || Date.now(); calm(); if (Save.when() !== at) moved(); return { ok: true }; }
+    if (r.ok && Number.isInteger(r.data?.version)) { lately = Date.now(); arrived(r.data.version, sent, L); savedAt = Date.parse(r.headers.get('date')) || Date.now(); calm(); if (Save.when() !== at) moved(); return { ok: true }; }
     if (r.status === 409 && r.data) await settle(r.data.save, turns + 1);
     else if (r.status === 401) await look(turns + 1);
     else { later(); return no(r.error); }
@@ -247,7 +248,7 @@
   function moved() {
     if (!user) return;
     dirty = true;
-    if (!choice && !loose && !trouble) plan(GATHER); // with trouble a timer runs already
+    if (!choice && !loose && !trouble) plan(Math.max(GATHER, Math.min(SPACE, lately + SPACE - Date.now()))); // with trouble a timer runs already
   }
   /** Called by save.js after every write. `goesOn`: what it replaced was an earlier state of the career in this tab, and not one that another tab had put there. */
   function wrote(ok, goesOn) {

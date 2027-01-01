@@ -27,7 +27,7 @@
     paper: { who: () => mine().filter(p => p.lp < 0).sort((a, b) => b.o - a.o)[Math.floor(rnd(4))], t: 'In the newspaper', b: p => `A newspaper writes that ${p.n} wants to leave.`,
       o: [['Talk to him at once', p => { p.mor += 8; return 'He laughs about it. He is happy here.'; }], ['"He is not for sale"', p => { const ok = p.mor > 50; p.mor += ok ? 5 : -5; return ok ? 'He likes that you fight for him.' : 'He would have liked to be asked first.'; }], ['Ignore it', p => { p.mor -= 4; return 'The story is gone after two days. He noticed that you said nothing.'; }]] },
     fans: { t: 'The fans invite you', b: () => 'The supporters ask you to an evening with questions and beer.',
-      o: [['You go', () => { board(3); return 'You stay until midnight. They sing your name.'; }], ['You send two players', () => { mood(3); return 'A nice evening for everybody.'; }], ['No time', () => { board(-2); return 'They are disappointed.'; }]] },
+      o: [['You go', () => { board(3); G.Fans.move(6, 'You spent an evening with them.'); return 'You stay until midnight. They sing your name.'; }], ['You send two players', () => { mood(3); G.Fans.move(3); return 'A nice evening for everybody.'; }], ['No time', () => { board(-2); G.Fans.move(-4, 'You had no time for them.'); return 'They are disappointed.'; }]] },
     doctor: { who: () => pick(mine().filter(p => p.inj > 1)), t: 'The doctor asks', b: p => `${p.n} could come back a week earlier, with a small risk.`,
       o: [['Take the risk', p => { if (Math.random() < .3) { p.inj += 2; return 'It was too early. He is out for two more weeks.'; } p.inj--; p.fit = Math.min(p.fit, 75); return 'It works. He is back a week earlier.'; }], ['Give him time', p => { p.mor += 5; return 'He is thankful for your patience.'; }]] },
     video: { t: 'The analysts', b: () => 'Your analysts have found a weakness in many teams of your league. It costs an afternoon to practise.',
@@ -107,7 +107,7 @@
     const hero = pick(men), hurt = Math.random() < .25 ? pick(men.filter(p => p !== hero)) : null;
     men.forEach(p => { p.fit = clamp(p.fit - rnd(4, 14), 30, 100); });
     form([hero], .35); hero.mor = clamp(hero.mor + 6, 10, 100);
-    if (hurt) hurt.inj = 1 + Math.floor(rnd(2));
+    if (hurt) D.hurt(hurt, 1 + Math.floor(rnd(2)));
     const t = `${men.length === 1 ? 'One player is' : `${men.length} of your players are`} back from the national teams. ${hero.n} played very well.${hurt ? ` ${hurt.n} comes back injured.` : ''}`;
     D.note('nation', t); M.news(t, 1);
   }
@@ -127,7 +127,7 @@
     if (has('press')) { const m = pressDays().find(x => x[0] === d); if (m && d === D.due() - 1) card('talk', D.due(), { o: m[1].o.id }); }
     if (has('board')) card('report', d + STAY);
     if (has('xmas')) card('xmas', d + 1);
-    if (has('paper')) { const n = mine().filter(p => p.ct <= W.season && p.lp < 0).length; if (n) { const t = `${n === 1 ? 'One of your players' : `${n} of your players`} may talk to other clubs from today: ${n === 1 ? 'his contract ends' : 'their contracts end'} in June.`; D.note('paper', t); M.news(t, 1); } }
+    if (has('paper')) { const n = mine().filter(p => p.ct <= W.season && p.lp < 0 && !p.bye).length; if (n) { const t = `${n === 1 ? 'One of your players' : `${n} of your players`} may talk to other clubs from today: ${n === 1 ? 'his contract ends' : 'their contracts end'} in June.`; D.note('paper', t); M.news(t, 1); } }
     if (d >= D.at(...YOUTH)) { const n = W.inbox.length; G.Youth.call(); if (W.inbox.length > n) D.note('youth', 'Youth day: the best boys of your academy'); }
     for (const [a, b] of D.breaks()) { if (d === a) { const n = mine().filter(D.called).length; if (n) { const t = `${n === 1 ? 'One of your players leaves' : `${n} of your players leave`} for the national teams.`; D.note('nation', t); } } if (d === b) comeBack(); }
     for (const e of plan) if (e[0] === 'cake') D.note(...e);

@@ -362,6 +362,7 @@ const TESTS = [
     await place(page, 'ok'); t.check(/\d\d:\d\d/.test(await page.locator('.sheet').innerText()), 'with the time it was saved');
     const [held, cut] = gate(); await page.route('**/api/save?*', async r => { await held; await r.abort().catch(() => {}); }); // on its way until the line is cut
     await page.evaluate(() => { window.Gaffer.W.career.d++; window.Gaffer.save(); }); await place(page, 'wait'); // only a career that has changed is sent
+    await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); }); // it does not wait for its turn: up to 45 seconds after the last one
     cut(); await place(page, 'offline');
     await page.click('.sheet [data-do=signout]'); await gone(page); await place(page, 'idle');
     const other = await t.person(); await t.put(other, b);

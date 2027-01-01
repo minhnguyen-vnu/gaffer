@@ -32,6 +32,7 @@
   function refuses(q, seller) {
     if (q.lp >= 0) return 'is only on loan with you';
     if (!G.Club.spare(q)) return 'is your last goalkeeper';
+    if (q.bye) return 'stops in the summer';
     if (q.inj > 8) return 'is badly injured';
     if (seller.rep < q.o - 9) return `will not step down to ${seller.n}`;
     return null;
@@ -92,12 +93,15 @@
     const better = G.squad(G.W.me).filter(q => q !== p && q.o > p.o).length;
     return p.age < 20 && better > 8 ? 0 : better < 4 ? 3 : better < 12 ? 2 : 1;
   }
+  function first(p) {
+    const own = p.c === G.W.me, base = own ? Math.max(G.wageFor(p, G.club(G.W.me)) * 1.06, p.w * 1.04) : M.terms(p).wage, wage = Math.max(1, Math.round(base * (own && p.mor < 45 ? 1.12 : 1)));
+    return { role: fit(p), wage, years: Math.max(p.age > 34 ? 1 : p.age > 31 ? 2 : p.age > 28 ? 3 : 4, own ? Math.min(5, p.ct - G.W.season + 1) : 1), bonus: round(wage * (p.c < 0 ? 20 : 8)) };
+  }
+  /** What one of your men asks for now, whether you have talked to him or not. */
+  const asks = p => { const t = G.W.talks['r' + p.i], { role, wage, years, bonus } = t?.wage ? t : first(p); return { role, wage, years, bonus }; };
   function wants(p, t) {
-    const own = p.c === G.W.me, k = M.terms(p), base = own ? Math.max(G.wageFor(p, G.club(G.W.me)) * 1.06, p.w * 1.04) : k.wage;
-    t.role = fit(p);
-    t.wage = Math.max(1, Math.round(base * (own && p.mor < 45 ? 1.12 : 1)));
-    t.years = p.age > 34 ? 1 : p.age > 31 ? 2 : p.age > 28 ? 3 : 4;
-    t.bonus = round(t.wage * (p.c < 0 ? 20 : 8));
+    const own = p.c === G.W.me, k = M.terms(p);
+    Object.assign(t, first(p));
     const keen = own ? clamp(p.mor, 20, 95) : k.keen;
     t.need = clamp(.98 - (keen - 20) * .0018 + rnd(-.02, .02), .8, 1);
     if (!t.said) t.said = `${p.n} asks for ${money(t.wage)} a week.`;
@@ -111,6 +115,7 @@
     const W = G.W, t = open(p), own = p.c === W.me, k = M.terms(p);
     if (t.shut) return say(t, `${p.n} does not want to talk any more for now.`);
     if (!own && k.no) return say(t, k.no);
+    if (own && p.bye) return say(t, `${p.n} stops in the summer. He has made up his mind.`);
     if (own && p.age > 35 && p.ct > W.season) return say(t, 'He will decide next summer whether to play on.');
     if (own && p.mor < 30) return say(t, `${p.n} is too unhappy to talk about a new contract.`);
     const freed = own ? p.w : sum(t.deal.swap, i => G.player(i)?.w || 0);
@@ -135,15 +140,17 @@
     const cost = own ? 0 : offerValue(p, t.deal); // before anybody moves: cash and the players given
     if (!own && t.deal.cash) G.Ledger.pay('buy', -t.deal.cash);
     if (d.bonus) G.Ledger.pay('sign', -d.bonus);
-    p.w = d.wage; p.ct = W.season + d.years - 1; p.role = d.role; p.listed = 0; p.free = 0;
-    if (own) p.mor = clamp(p.mor + 10, 0, 100);
+    // a new contract with one of your own begins when the old one ends
+    const until = p.ct;
+    p.w = d.wage; p.ct = own ? Math.max(p.ct, W.season + d.years) : W.season + d.years - 1; p.role = d.role; p.listed = 0; p.free = 0;
+    if (own) { if (p.ct > until) p.mor = clamp(p.mor + 10, 0, 100); }
     else {
       if (from) from.budget += Math.round(t.deal.cash * .8);
       p.mor = 80; p.paid = Math.max(1, Math.round(cost)); p.b = p.o; delete p.tr;
       G.Honours.bought(p, Math.round(cost));
       G.Ledger.moved(from ? 'i' : 's', p, from?.id, t.deal.cash);
-      for (const q of going) { q.listed = 0; delete q.role; q.ct = W.season + 3; q.w = G.wageFor(q, from); q.mor = 70; q.paid = 1; G.Ledger.moved('x', q, from.id); G.move(q, from.id); }
-      G.move(p, me.id);
+      for (const q of going) { q.listed = 0; delete q.role; q.ct = W.season + 3; q.w = G.wageFor(q, from); q.mor = 70; q.paid = 1; G.Ledger.moved('x', q, from.id); G.Fans.sold(q, from); G.move(q, from.id); }
+      G.Globe.deal(p, from, me, cost); G.move(p, me.id); G.Fans.bought(p);
       W.shortlist = W.shortlist.filter(i => i !== p.i);
       W.deals = (W.deals || 0) + 1;
       const what = [t.deal.cash ? money(t.deal.cash) : '', ...going.map(q => q.n)].filter(Boolean).join(' and ');
@@ -153,5 +160,5 @@
     return { ok: true, text: own ? `${p.n} signs until June ${p.ct + 1}.` : `${p.n} is yours until June ${p.ct + 1}.` };
   }
 
-  Object.assign(G, { Deals: { ROLES, open, current, offer, contract, finish, wishes, swapValue, refuses, offerValue, appeal, blocked, fit, round } });
+  Object.assign(G, { Deals: { ROLES, asks, open, current, offer, contract, finish, wishes, swapValue, refuses, offerValue, appeal, blocked, fit, round } });
 }

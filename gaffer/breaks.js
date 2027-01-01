@@ -2,20 +2,12 @@
 {
   const G = Gaffer, U = G.UI, { esc, actions } = U, { last } = G.Tactics, FIRST = 5;
   const $ = id => document.getElementById(id), live = () => G.Live.L, mine = L => L.mine ? L.X.a : L.X.h;
-  /** What can be said, with what it does, by the state of the score. */
-  const TALK = {
-    up: [['Keep doing this', 1.03], ['Go and kill the game', 1.07], ['Stay calm, stay solid', 1]],
-    down: [['I believe in you', 1.06], ['That was not good enough', 1.1], ['Stick to the plan', 1.02]],
-    level: [['One goal wins this', 1.06], ['Be patient', 1.02], ['I expect more', 1.08]],
-    extra: [['You have more left than they do', 1.06], ['Stay calm, no mistakes', 1.02], ['Win it before penalties', 1.08]],
-  };
   /** The panel for the break the match is in: ht, et or pk. */
   function show() {
-    const L = live(), d = (L.score[0] - L.score[1]) * (L.mine ? -1 : 1);
+    const L = live();
     if (L.half === 'pk') return penalties(L);
-    const extra = L.half === 'et', lines = TALK[extra ? 'extra' : d > 0 ? 'up' : d < 0 ? 'down' : 'level'];
-    L.lines = lines;
-    $('lv-p').innerHTML = `<div class="panel"><h3>${extra ? 'Extra time' : 'Half-time talk'}</h3><p>${extra ? 'Nobody has won, so you play 30 more minutes in two halves. You get one more substitution. ' : ''}What do you tell them?</p><div class="kinds says">${lines.map(([t], i) => `<button data-do="lvtalk:${i}"><b>${t}</b></button>`).join('')}</div>${U.liveTips(2)}<p><button class="link" data-do="lvchange">Change tactics or players first</button></p></div>`;
+    const extra = L.half === 'et', lines = G.Speech.SAY[G.Speech.moment(L.X, L.score)];
+    $('lv-p').innerHTML = `<div class="panel"><h3>${extra ? 'Extra time' : 'Half-time talk'}</h3><p>${extra ? 'Nobody has won, so you play 30 more minutes in two halves. You get one more substitution. ' : ''}What do you tell them?</p><div class="kinds says">${lines.map(([t], i) => `<button data-do="lvtalk:${i}"><b>${t}</b></button>`).join('')}</div>${G.Swaps.list()}${U.liveTips(2)}<p><button class="link" data-do="lvchange">Change tactics or players first</button></p></div>`;
   }
 
   // ---------- who takes the penalties ----------

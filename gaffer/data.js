@@ -120,7 +120,7 @@ window.GafferData = {
   ["Bayern Munich", "GER", 1, "#dc052d", "#ffffff", "Allianz Arena", 75024, 1],
   ["Paderborn", "GER", 1, "#000000", "#ffffff", "Home Deluxe Arena", 15000, 0],
   ["Schalke 04", "GER", 1, "#004d9d", "#ffffff", "Veltins-Arena", 62273, 0],
-  ["Stuttgart", "GER", 1, "#ffffff", "#e32219", "MHPArena", 15000, 1],
+  ["Stuttgart", "GER", 1, "#ffffff", "#e32219", "MHPArena", 60449, 1],
   ["Wolfsburg", "GER", 2, "#1a3a2f", "#ffffff", "Volkswagen Arena", 30000, 0],
   ["St. Pauli", "GER", 2, "#3d2e27", "#ffffff", "Millerntor-Stadion", 29546, 0],
   ["Heidenheim", "GER", 2, "#ff0000", "#ffffff", "Voith-Arena", 15000, 0],

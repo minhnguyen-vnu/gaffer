@@ -44,14 +44,17 @@
     function home(a) {
       const t = sides[a.i].tac, b = P.ball, f = fwd(a.i, b.x), across = over(a.i, b.y), mine = owner() === a.i;
       if (a.pos === 'GK') return put(a.i, clamp(3 + (f - 50) * .09, 2.5, 9), 50 + (across - 50) * .14);
-      const push = ((t.l ?? 1) - 1) * 5 + (t.m - 1) * 3, wide = mine ? 1.04 : .8;
+      const brave = G.Tactics.bold(t.m), push = ((t.l ?? 1) - 1) * 8 + brave * 4 + (mine ? 0 : t.s === 'press' ? (/ST|W$|AM/.test(a.pos) ? 9 : 5) : t.s === 'counter' ? -5 : 0), wide = mine ? (t.s === 'possession' ? 1.12 : 1.04) : brave < 0 ? .7 : .8;
       let x = a.sy * .74 + 6 + (f - 50) * (mine ? .42 : .4) + push + (mine ? 5 : -3), y = 50 + (a.sx - 50) * wide + (across - 50) * (mine ? .1 : .3);
       // Full-backs join the attack on their side; the others look for space with short runs.
-      if (mine && /^[LR]B$/.test(a.pos) && f > 48 && Math.abs(across - a.sx) < 45 && t.m > 0) x += t.m === 2 ? 20 : 13;
+      if (mine && /^[LR]B$/.test(a.pos) && f > 48 && Math.abs(across - a.sx) < 45 && brave >= 0) x += brave > 0 ? 20 : 13;
+      if (mine && brave === 2 && a.pos === 'CB' && f > 50) x += 9; // everybody goes forward
       x += a.ox; y += a.oy;
       if (mine && t.w !== 'mixed' && t.w) y += ((t.w === 'left' ? 24 : t.w === 'right' ? 76 : 50) - y) * (/[WM]$|ST/.test(a.pos) ? .22 : .06); // attacks lean to the chosen side
       x += Math.sin(time * .7 + a.seed) * 1.3; y += Math.cos(time * .6 + a.seed * 2) * 1.6;
-      if (!mine && a.mark) { const m = act(a.mark); if (m) { x += (fwd(a.i, m.x) - 3.5 - x) * .5; y += (over(a.i, m.y) - y) * .5; } }
+      const star = sides[a.i].guard != null && sides[a.i].guardBy === a.id && act(sides[a.i].guard);
+      if (star) { const w = mine ? .4 : .85; x += (fwd(a.i, star.x) - 3 - x) * w; y += (over(a.i, star.y) - y) * w; } // he follows one man and nobody else
+      else if (!mine && a.mark) { const m = act(a.mark); if (m) { x += (fwd(a.i, m.x) - 3.5 - x) * .5; y += (over(a.i, m.y) - y) * .5; } }
       return put(a.i, clamp(x, 7, 96), clamp(y, 4, 96));
     }
     /** A few times a second the players look around: attackers choose a run, defenders choose a man. */

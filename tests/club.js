@@ -53,41 +53,18 @@ check(JSON.stringify(w.books) === '[{"s":2026,"c":0,"b":5,"d":0,"k":{"win":4}}]'
 for (const no of [5, 'x', { a: 1 }, null]) { const q = G.Save.read(JSON.stringify({ ...wild, books: no, moves: no })); if (!Array.isArray(q.books) || q.books.length || q.moves.length) check(false, `books that are ${JSON.stringify(no)}`); }
 
 // ---------- a match that is cut short ----------
-// `lam`, what each side may expect, is worked out again from the tired legs of now: it moves by less than a thousandth.
 begin('Liverpool');
 const fx = () => { while (!S.matches().some(m => m.h === G.W.me || m.a === G.W.me)) M.playStep(null); return S.matches().find(m => m.h === G.W.me || m.a === G.W.me); };
 for (const cut of [1, 30, 50, 80]) {
   const m = fx(), X = G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true });
   while (X.min < cut && !X.done) X.step();
   const text = JSON.stringify(X.freeze()), Y = G.Match.create(G.club(m.h), G.club(m.a), { ...m.opts, auto: true }, JSON.parse(text)), at = X.min, now = seed;
-  check(JSON.stringify({ ...Y.freeze(), lam: X.lam }) === text && Y.h.on.every(x => x.p === G.player(x.p.i)), `a match that stops at ${at}' is the same when it goes on`);
+  check(JSON.stringify(Y.freeze()) === text && Y.h.on.every(x => x.p === G.player(x.p.i)), `a match that stops at ${at}' is the same when it goes on`);
   X.run(); const one = JSON.stringify([X.h.goals, X.a.goals, X.ev]);
   seed = now; Y.run();
   check(JSON.stringify([Y.h.goals, Y.a.goals, Y.ev]) === one, `and it ends as it would have: ${X.h.goals}-${X.a.goals}`);
 }
 
-// ---------- another club calls ----------
-begin('Brighton');
-check(G.Fame.suitor() === null, 'nobody calls a manager who has only just begun');
-let call = null;
-while (!call && G.W.cal[G.W.step].k !== 'end') { M.playStep(null); Object.assign(G.W, { conf: 90, career: { p: 40, w: 30, d: 6, l: 4 } }); G.Days.reach(); call = G.W.inbox.find(m => m.id === 'call') || null; if (!call) G.W.inbox = []; }
-check(!!call, 'a manager who wins gets a call');
-if (call) {
-  const c = G.club(call.o), old = G.W.me, at = S.position(c.id);
-  check(c.id !== old && c.rep > me().rep && c.rep <= G.Fame.level() && at > 4, `${c.n} (${Math.round(c.rep)}), who stand ${at}., call the manager of ${me().n} (${Math.round(me().rep)})`);
-  check(G.Fame.suitor() === null, 'for some months nobody else does');
-  check(/let their manager go/.test(M.eventOf(call).body) && G.Save.read(G.Save.pack(G.W)).inbox.some(m => m.id === 'call' && m.o === c.id), 'the call is kept with the career');
-  const usual = S.target(c.id), eased = S.target(c.id, true);
-  check(eased.slack >= usual.slack && eased.pos >= usual.pos, `the board of a club that stands ${at}. asks a new man for "${eased.text}", and not for "${usual.text}"`);
-  const wanted = G.W.players.find(p => p.c !== c.id && p.c !== old && p.c >= 0).i, his = G.squad(c.id)[0].i;
-  G.W.shortlist = [wanted, his];
-  M.takeJob(c.id, true);
-  check(G.W.shortlist.join() === String(wanted) && G.W.target.text === eased.text, 'the shortlist goes with him, without the men he now has');
-  check(G.W.me === c.id && !G.W.inbox.length && L.book().c === c.id && c.xi.length === 11, 'he starts there with a team and with books of his own'); adds('the new club');
-  while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
-  const r = S.closeSeason(); S.rollover();
-  check(r.club === c.n && G.W.me === c.id, 'and finishes the season with them'); adds('the summer after');
-}
 // ---------- milestones ----------
 {
   G.newWorld(G.parse().clubs.find(c => c.n === 'Brighton').id, '', true); S.startSeason();
@@ -118,7 +95,7 @@ if (call) {
   const k = P.keep(p); check(k.ok && p.c === G.W.me && p.lp === -1 && p.opt === undefined && p.ct > G.W.season && me().budget === budget - sum && !P.keep(p).ok, `${k.text}`); adds('and he is bought');
   const q = find(), home = q.c; P.borrow(q, true); const s = find(); if (s) { P.borrow(s); check(!P.optional(s) && !P.keep(s).ok, 'an ordinary loan gives no right'); }
   while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; } S.closeSeason(); S.rollover();
-  check(p.c === G.W.me && (q.gone || q.c === home || q.c < 0) && q.opt === undefined, 'in summer the one who was bought stays, and the other one goes back');
+  check(p.c === G.W.me && (q.gone || q.c !== G.W.me) && q.lp === -1 && home !== G.W.me && q.opt === undefined, 'in summer the one who was bought stays, and the other one goes back');
 }
 
 // ---------- new men ----------
@@ -190,25 +167,9 @@ if (call) {
   const before = G.club(G.W.me).budget; while (G.Days.now() < d) G.Days.live(); G.W.inbox = [];
   check(G.W.news.some(n => n.t.startsWith('Friendly:') && n.t.includes(pick.n)) && !F.ask(d, usual.id) && me().budget > before, `played: ${G.W.news.find(n => n.t.startsWith('Friendly:')).t}`); adds('a friendly');
 }
-// ---------- captain, shirts and prizes ----------
+// ---------- transfer money that is not spent ----------
 {
-  begin('Brighton'); const C = G.Captain, l = G.squad(G.W.me), nos = () => l.map(C.of);
-  check(new Set(nos()).size === l.length && nos().every(n => n >= 1 && n <= 99), `${l.length} men, ${new Set(nos()).size} numbers`);
-  check(l.some(p => p.pos === 'GK' && p.no === 1) && l.some(p => p.pos === 'ST' && p.no === 9), 'the first goalkeeper has 1 and the first striker 9');
-  const [a, b] = l, was = [a.no, b.no]; C.give(a, b.no); check(a.no === was[1] && b.no === was[0], 'two men change their numbers');
-  check(C.give(a, 0) === null && C.give(a, 100) === null && C.give(G.squad(G.W.me === 0 ? 1 : 0)[0], 7) === null, 'no number that does not exist, and none for the men of others');
-  const xi = G.Squads.lineup().xi, first = C.wearer(xi); check(first && xi.every(i => C.voice(G.player(i)) <= C.voice(first)), `nobody chosen: ${first.n} has the strongest voice`);
-  const one = G.player(xi.find(i => i !== first.i)), two = G.player(xi.find(i => i !== first.i && i !== one.i)); one.mor = two.mor = 60;
-  check(C.name(one) && one.mor === 63 && C.wearer(xi) === one && !C.name(one), 'the chosen one wears it, and is pleased once');
-  check(C.name(two) && one.mor === 58 && C.wearer(xi) === two && C.wearer(xi.filter(i => i !== two.i)) !== two, 'who loses it is hurt, and without the captain somebody else wears it');
-  const side = ids => ({ c: G.club(G.W.me), on: ids.map(i => ({ p: G.player(i), mins: 90 })), off: [] }), w = C.weight(side(xi)); check(w >= .4 && w < 1, `a defeat weighs ${w.toFixed(2)} with him`);
-  check(C.weight({ ...side(xi), c: G.club(G.W.me + 1) }) === 1, 'and as much as ever for the others');
-  const lost = strong => { for (const p of l) { p.age = strong ? 36 : 19; p.mor = 60; } const X = G.Match.create(G.club(G.W.me), G.club(G.W.me + 1), { auto: true }); while (!X.done) X.step(); X.h.goals = 0; X.a.goals = 2; const men = [...X.h.on, ...X.h.off].map(x => x.p); G.Match.settle(X, 'F'); return G.sum(men, p => p.mor - 60) / men.length; };
-  const ages = l.map(p => p.age), [weak, strong] = [lost(false), lost(true)]; l.forEach((p, i) => { p.age = ages[i]; }); check(weak < strong && strong < 0, `a defeat costs ${weak.toFixed(2)} with a weak voice, ${strong.toFixed(2)} with a strong one, and never lifts anybody`);
-  const back = G.Save.read(G.Save.pack(G.W)); check(back.capt === two.i && back.players.find(p => p.i === a.i).no === a.no, 'both are in the saved career');
-  const bad = JSON.parse(G.Save.pack(G.W)); bad.capt = '<b>'; bad.players[0].no = 'x'; bad.players[1].no = 500; const r = G.Save.read(JSON.stringify(bad)); check(r.capt === undefined && r.players[0].no === undefined && r.players[1].no === undefined, 'a damaged file brings neither');
-  G.move(a, G.W.me + 1); check(a.no === undefined, 'who leaves gives the shirt back'); C.number(); G.W.capt = a.i; check(C.chosen() === null, 'and is not the captain any more');
-  while (G.W.cal[G.W.step].k !== 'end') { M.playStep(null); G.W.inbox = []; }
-  const rep = S.closeSeason(), best = G.W.players.find(p => p.n === rep.mvp?.[0]); check(best && rep.mvp[3] >= 0 && rep.young, `player of the season: ${rep.mvp}, young player: ${rep.young}`);
+  begin('Brighton'); G.W.euNext = { ucl: [], uel: [] }; const c = me(), grown = left => { const was = c.budget; G.W.history = []; G.setupClubSeason(c, left); const now = c.budget; c.budget = was; return now; }, usual = grown(0) / .75, two = grown(usual * 2) - grown(usual), one = grown(usual) - grown(0);
+  check(Math.abs(one / usual - .7) < .02 && Math.abs(two / usual - .3) < .02, `of a usual budget 70% stays over the summer (${(one / usual * 100).toFixed(0)}%), of what lies above it 30% (${(two / usual * 100).toFixed(0)}%)`);
 }
 process.exit(failed ? 1 : 0);

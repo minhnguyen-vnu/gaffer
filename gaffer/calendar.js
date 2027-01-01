@@ -52,8 +52,8 @@
   }
   Object.assign(actions, {
     report,
-    build(k) { const t = C.build(k); U.show('club', true); U.toast(t); G.save(); },
-    loanout(id) { const r = C.loanOut(G.player(+id)); if (r.ok) { U.closeSheet(); U.show(U.state.tab, true); G.save(); } U.toast(r.text); },
+    build(k, el) { if (!U.sure(el, 'Tap again to build')) return; const t = C.build(k); U.show('club', true); U.toast(t); G.save(); },
+    loanout(id, el) { if (!U.sure(el, 'Tap again to loan him out')) return; const r = C.loanOut(G.player(+id)); if (r.ok) { U.closeSheet(); U.show(U.state.tab, true); G.save(); } U.toast(r.text); },
   });
   Object.assign(U, { fixtures: page, facilities, loans, noteMatch: note, story });
 }

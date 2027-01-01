@@ -86,5 +86,6 @@ input[aria-invalid=true]{border:2px solid var(--red)}
 .lendb{margin:10px 0 8px}.lendb+.fine{margin:0 0 12px}
 .finder{margin:0 0 8px}.finder .row{min-height:52px}.finder .row>span:not([class]){flex:1;min-width:0}.finder .row>.pos{flex:0 0 32px}.finder .row :is(b,small){display:block;overflow-wrap:anywhere}#gf-found:not(:empty){margin-top:8px}
 @media(max-width:700px),(max-height:480px){.card.slim:has(.finder){min-height:100%;margin-top:0}} /* the field stays where it is, above the keyboard of the phone */
-.ranks .who{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left}.ranks .who b{text-decoration:underline;text-decoration-color:#11161d55;text-underline-offset:3px}
+.ranks .mgr{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left}.ranks .mgr b{text-decoration:underline;text-decoration-color:#11161d55;text-underline-offset:3px}
+.ranks .me .mgr{color:#fff}.ranks .me .mgr b{text-decoration-color:#ffffff88}.ranks .row{gap:12px}.ranks .row>span{flex:1;min-width:0;overflow-wrap:anywhere}.ranks .row i{flex:none;font-style:normal;font-weight:600;color:var(--ink)}
 .manager .bh h2{overflow-wrap:anywhere}.manager .row{gap:12px}.manager .row>span{flex:1;min-width:0}.manager .row b{display:block;overflow-wrap:anywhere}.manager .row i{flex:none;font-style:normal;font-weight:600}.manager td{height:44px}.manager th{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.manager h3{margin:18px 0 4px}.manager details{margin-top:14px}

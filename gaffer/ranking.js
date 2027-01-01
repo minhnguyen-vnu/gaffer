@@ -6,7 +6,7 @@
   const cups = t => { const n = t.reduce((a, b) => a + b, 0); return n ? ` · <span>${U.many(n, 'trophy', 'trophies')}</span>` : ''; };
   function row(x, place) {
     const c = x.club === null ? null : clubOf(x.club), mine = x.name === A.user?.username;
-    return `<tr class="${mine ? 'me' : ''}"><td class="n">${place}</td><td class="nmc"><button class="who" data-do="manager:${esc(x.name)}">${c ? crest(c, 24) : ''}<span><b translate="no">${esc(x.name)}</b><small>${x.club === null ? '<span>No career yet</span>' : `${c ? `<span>${esc(U.shortName(c))}</span>` : ''}${cups(x.trophies)}`}</small></span></button></td><td class="n hide">${x.played ?? ''}</td><td class="n hide">${x.won ?? ''}</td><td class="n pts">${Lang.num(x.points ?? 0)}</td></tr>`;
+    return `<tr class="${mine ? 'me' : ''}"><td class="n">${place}</td><td class="nmc"><button class="mgr" data-do="manager:${esc(x.name)}">${c ? crest(c, 24) : ''}<span><b translate="no">${esc(x.name)}</b><small>${x.club === null ? '<span>No career yet</span>' : `${c ? `<span>${esc(U.shortName(c))}</span>` : ''}${cups(x.trophies)}`}</small></span></button></td><td class="n hide">${x.played ?? ''}</td><td class="n hide">${x.won ?? ''}</td><td class="n pts">${Lang.num(x.points ?? 0)}</td></tr>`;
   }
   const head = '<tr><th></th><th>Manager</th><th class="n hide">P</th><th class="n hide">W</th><th class="n">Points</th></tr>';
   /** What the manager can do: sign in, join, or leave. */

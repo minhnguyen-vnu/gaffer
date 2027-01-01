@@ -37,5 +37,10 @@
   }
   // The result at once, for days when there is no time to watch.
   U.actions.quick = () => { U.actions.go(); if (G.Live.L) U.actions.lvskip(); };
-  Object.assign(U, { tips: tipsPage, compare });
+  /** The dearest transfers in the world, this season and the last one. */
+  function dearest() {
+    const W = G.W, l = G.Globe.deals(), part = (s, title) => { const now = l.filter(d => d[0] === s); return now.length ? `<h3>${title}</h3><ol class="fees">${now.map(([, i, n, a, b, fee]) => { const known = G.player(i), mine = a === W.me || b === W.me; return `<li class="${mine ? 'me' : ''}"><${known ? `button data-do="player:${i}"` : 'div'}><span class="nm"><b>${esc(n)}</b><small>${esc(U.shortName(G.club(a)))} → ${esc(U.shortName(G.club(b)))}</small></span><strong>${money(fee)}</strong></${known ? 'button' : 'div'}></li>`; }).join('')}</ol>` : ''; };
+    return part(W.season, 'This season') + part(W.season - 1, 'Last season') || '<p>No big transfer yet. Come back when the window is open.</p>';
+  }
+  Object.assign(U, { tips: tipsPage, compare, dearest });
 }

@@ -17,11 +17,11 @@
   /** Contracts that run out, from the middle of the season on. */
   function leaving() {
     const W = G.W, s = W.cal[W.step];
-    return s.w >= 19 && s.k !== 'end' ? G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0).sort((a, b) => b.o - a.o) : [];
+    return s.w >= 19 && s.k !== 'end' ? G.squad(W.me).filter(p => p.ct <= W.season && p.lp < 0 && !p.bye).sort((a, b) => b.o - a.o) : [];
   }
   function needs() {
     const W = G.W, me = G.club(W.me), out = leaving(), shop = W.cal[W.step].k === 'pre' && !G.Guide.fresh(), test = shop ? G.Days.FRIENDLIES.find(d => G.Friendly.open(d) && G.Friendly.opponent(d)) : null;
-    const rows = `${shop ? `<button class="row" data-do="tab:market"><span>The transfer window is open<small>${money(me.budget)} to spend, ${money(Math.max(0, M.room()))} a week for wages</small></span></button>` : ''}${out.length ? `<button class="row" data-do="clubtab:deals"><span>${U.many(out.length, 'contract')} running out in June<small>${out.slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}${out.length > NAMES ? ` and ${out.length - NAMES} more` : ''}</small></span></button>` : ''}${G.People.options().length && W.cal[W.step].w >= LATE ? `<button class="row" data-do="clubtab:deals"><span>${G.People.options().slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}<small>On loan until the summer. You can still buy.</small></span></button>` : ''}${test ? `<button class="row" data-do="guests:${test}"><span>Friendly against ${esc(G.Friendly.opponent(test).n)}<small>In ${U.many(test - G.Days.now(), 'day')}. You can still choose somebody else.</small></span></button>` : ''}`;
+    const vows = G.Speech.waiting(), rows = `${vows.map(p => `<button class="row" data-do="player:${p.i}"><span>You promised ${esc(p.n)} a start<small>${p.vow > 1 ? `He waits for one of the next ${p.vow} matches.` : 'The next match is the last chance to keep your word.'}</small></span></button>`).join('')}${shop ? `<button class="row" data-do="tab:market"><span>The transfer window is open<small>${money(me.budget)} to spend, ${money(Math.max(0, M.room()))} a week for wages</small></span></button>` : ''}${out.length ? `<button class="row" data-do="clubtab:deals"><span>${U.many(out.length, 'contract')} running out in June<small>${out.slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}${out.length > NAMES ? ` and ${out.length - NAMES} more` : ''}</small></span></button>` : ''}${G.People.options().length && W.cal[W.step].w >= LATE ? `<button class="row" data-do="clubtab:deals"><span>${G.People.options().slice(0, NAMES).map(p => esc(G.Tactics.last(p))).join(', ')}<small>On loan until the summer. You can still buy.</small></span></button>` : ''}${test ? `<button class="row" data-do="guests:${test}"><span>Friendly against ${esc(G.Friendly.opponent(test).n)}<small>In ${U.many(test - G.Days.now(), 'day')}. You can still choose somebody else.</small></span></button>` : ''}`;
     const lost = G.Save.failed ? '<div class="msg"><b>This browser no longer stores your career</b><p>Save it to a file now, or what you play from here on is lost when this page closes.</p><div class="btns"><button class="btn" data-do="savefile">Save to a file</button></div></div>' : ''; // a short message at the edge of the screen is too little for that
     return lost || W.inbox.length || rows ? `<section class="panel needs"><h3>Needs you</h3>${lost}${inboxCards()}${rows}</section>` : '';
   }
@@ -47,9 +47,17 @@
 
   // ---------- the board, the cups, the news ----------
   const TRUST = [[15, 'Your job is on the line'], [35, 'The board is getting nervous'], [65, 'The board is happy to wait and see'], [Infinity, 'The board is delighted with you']];
+  /** What the board has asked for, when it has. */
+  const order = () => { const w = G.Ultimatum.now(); return w ? `${U.many(w.need, 'point')} from the next ${w.left > 1 ? `${w.left} league matches` : 'league match'}, or you are out${w.got ? `. You have ${w.got} so far` : ''}` : ''; };
   const trust = () => TRUST.find(([most]) => Math.round(G.W.conf) < most)[1];
   const gauge = () => { const v = Math.round(G.W.conf); return meter(v, v < 25 ? 'lo' : v < 50 ? 'md' : ''); };
-  const standing = () => `<section class="panel"><button class="row" data-do="tab:club"><span>${trust()}<small>They want: ${G.W.target.text.toLowerCase()}</small></span>${gauge()}</button>${U.cupRows()}</section>`;
+  const cheer = () => { const v = Math.round(G.Fans.mood()); return meter(v, v < 30 ? 'lo' : v < 45 ? 'md' : ''); }, last = () => G.Fans.now().why[0]?.[1];
+  /** The supporters on the club page: what they think, why, and what it is worth. */
+  function supporters() {
+    const { v, why } = G.Fans.now(), f = Math.round((G.Fans.push(G.club(G.W.me)) - 1) * 100);
+    return `<section class="panel"><h3>${G.Fans.word(v)}</h3>${cheer()}<p class="fine">They like wins, above all in a derby, and big names. ${Math.abs(f) < 1 ? 'The better their mood, the fuller the ground.' : f > 0 ? `A full ground helps: your team scores ${f}% more at home.` : `An unhappy ground does not help: your team scores ${-f}% less at home.`}</p>${why.length ? `<ul class="news moods">${why.slice(0, 4).map(([d, t]) => `<li><b class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : '−'}${Math.max(1, Math.round(Math.abs(d)))}</b><span>${esc(t)}</span></li>`).join('')}</ul>` : ''}</section>`;
+  }
+  const standing = () => `<section class="panel"><button class="row" data-do="tab:club"><span>${trust()}<small${order() ? ' class="due"' : ''}>${order() || `They want: ${G.W.target.text.toLowerCase()}`}</small></span>${gauge()}</button><button class="row" data-do="tab:club"><span>${G.Fans.word(G.Fans.mood())}${last() ? `<small>${esc(last())}</small>` : ''}</span>${cheer()}</button>${U.cupRows()}</section>`;
   function news() {
     const l = G.W.news, line = n => `<li class="${n.me ? 'me' : ''}">${esc(n.t)}</li>`;
     return `<section class="panel late"><div class="sh"><h3>News</h3>${l.length > NEWS ? '<button class="link" data-do="papers">All news</button>' : ''}</div><ul class="news">${l.slice(0, NEWS).map(line).join('') || '<li>Quiet so far.</li>'}</ul></section>`;
@@ -62,8 +70,9 @@
   };
 
   Object.assign(actions, {
-    answer(v) { const [i, how] = v.split(':'), m = G.W.inbox[+i]; if (!m) return; const t = M.answer(m, how); U.closeSheet(); U.show(st().tab, true); U.toast(t); G.save(); },
+    /** A man who has been sold does not come back: that takes two taps. */
+    answer(v, el) { const [i, how] = v.split(':'), m = G.W.inbox[+i]; if (!m || (how === 'yes' && !U.sure(el, 'Tap again to sell him'))) return; const t = M.answer(m, how); U.closeSheet(); U.show(st().tab, true); U.toast(t); G.save(); },
     decide(v) { const [i, k] = v.split(':'), m = G.W.inbox[+i]; if (!m) return; const t = M.resolve(m, +k); U.show(st().tab, true); U.toast(t); G.save(); },
   });
-  Object.assign(U, { inboxCards, trust, gauge });
+  Object.assign(U, { inboxCards, trust, gauge, supporters });
 }

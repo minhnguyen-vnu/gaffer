@@ -45,7 +45,7 @@
 .under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:76px;padding:10px var(--pad)}.under p{margin:0;flex:1 1 200px;color:var(--ink2)}.under label{flex:1 1 100%}
 .tact{display:grid}.tact label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:0 12px;padding:4px 0;border-top:1px solid var(--line);font-size:16px;font-weight:500}.tact label:first-child{border:0}
 .tact select{margin:0;border-color:transparent;font-weight:600;text-align:right;text-align-last:right;padding-inline-start:4px}@media(hover:hover){.tact select:hover{border-color:var(--edge)}}.tact .tip{grid-column:1/-1;margin:0 0 6px;font-size:14px}
-.tact1 .why{margin-bottom:4px}
+.tact1 .why{margin-bottom:4px}.script small{margin-left:8px;font-weight:500}
 
 /* the formations as small pitches */
 .shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 12px}.shapes button{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2}
